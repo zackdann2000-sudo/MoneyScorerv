@@ -93,7 +93,6 @@ if (GS_CONFIG_OK) {
   try {
     importScripts(GS_FCM_SDK + "firebase-app-compat.js");
     importScripts(GS_FCM_SDK + "firebase-messaging-compat.js");
-    /* eslint-disable no-undef */
     firebase.initializeApp(GS_CONFIG);
     const messaging = firebase.messaging();
 
