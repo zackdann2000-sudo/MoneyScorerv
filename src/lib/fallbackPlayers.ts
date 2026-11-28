@@ -139,6 +139,49 @@ export function ehFallback<T extends ApiPlayerLike>(
    posição, com selo de "elenco base" e asterisco em quem a fonte não confirmou.
    ========================================================================== */
 
+/** Linha de `fallback_team_map` como o resolvedor precisa ver. */
+export type TimeNoMapa = {
+  teamKey: string;
+  teamName: string;
+  countryCode?: string;
+  division?: number;
+  /** Id do clube na fonte oficial (ESPN). Nulo = ainda não ligado. */
+  externalTeamId?: string | null;
+};
+
+/**
+ * Acha o time do arquivo ("br_0") a partir do que a partida oferece.
+ *
+ * ORDEM OBRIGATÓRIA, e é isso que o teste protege:
+ *   1. `externalTeamId` — vínculo estável, imune a mudança de grafia do nome;
+ *   2. nome exato normalizado — só quando o id não está mapeado;
+ *   3. nada — e aí o fallback NÃO serve plantel (melhor vazio que o time errado).
+ *
+ * Se o id aponta para um clube e o nome para outro, o ID vence: a fonte pode
+ * escrever "Sporting" e "Sporting CP", mas o id é o mesmo número.
+ */
+export function resolverTimeNoMapa<T extends TimeNoMapa>(
+  mapa: T[] | null | undefined,
+  ids: { externalTeamId?: string | null; teamName?: string | null }
+): T | null {
+  const times = Array.isArray(mapa) ? mapa.filter(Boolean) : [];
+  if (!times.length) return null;
+
+  const externo = String(ids?.externalTeamId ?? "").trim();
+  if (externo) {
+    const porId = times.find((t) => String(t.externalTeamId ?? "").trim() === externo);
+    if (porId) return porId;
+  }
+
+  const alvo = normName(String(ids?.teamName ?? ""));
+  if (alvo) {
+    const porNome = times.find((t) => normName(t.teamName) === alvo);
+    if (porNome) return porNome;
+  }
+
+  return null;
+}
+
 export type JogadorExibicao = { name: string; naoVerificado: boolean };
 export type GrupoPosicao = { posicao: Posicao; jogadores: JogadorExibicao[] };
 

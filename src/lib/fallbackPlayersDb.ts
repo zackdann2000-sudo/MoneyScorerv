@@ -16,6 +16,7 @@ import { normName } from "@/lib/playerKey";
 import {
   mergeSquad,
   elencoBaseParaExibicao,
+  resolverTimeNoMapa,
   type ElencoBase,
   type FallbackPlayer,
   type MergeSquadResult,
@@ -106,17 +107,14 @@ export async function acharTimePorNome(teamName: string): Promise<TimeMapeado | 
 
 /**
  * Plantel de fallback do time de uma partida, quando dá para saber de quem é.
- * Tenta o id externo (mais confiável) e depois o nome. `null` = sem mapa, e aí
- * NÃO serve plantel: preferimos vazio a arriscar o time errado.
+ * ID externo primeiro, nome depois (ver `resolverTimeNoMapa`). `null` = sem
+ * mapa, e aí NÃO serve plantel: preferimos vazio a arriscar o time errado.
  */
 export async function plantelDoTimeDaPartida(ids: {
   externalTeamId?: string | null;
   teamName?: string | null;
 }): Promise<FallbackPlayer[]> {
-  const mapa = await carregarMapaDeTimes();
-  const externo = String(ids.externalTeamId || "").trim();
-  let time = externo ? mapa.find((t) => t.externalTeamId === externo) : undefined;
-  if (!time && ids.teamName) time = mapa.find((t) => normName(t.teamName) === normName(ids.teamName!));
+  const time = resolverTimeNoMapa(await carregarMapaDeTimes(), ids);
   if (!time) return [];
   return carregarPlantelFallback(time.teamKey);
 }
@@ -154,10 +152,7 @@ export async function elencoBaseDoTimeDaPartida(ids: {
   externalTeamId?: string | null;
   teamName?: string | null;
 }): Promise<ElencoBase | null> {
-  const mapa = await carregarMapaDeTimes();
-  const externo = String(ids.externalTeamId || "").trim();
-  let time = externo ? mapa.find((t) => t.externalTeamId === externo) : undefined;
-  if (!time && ids.teamName) time = mapa.find((t) => normName(t.teamName) === normName(ids.teamName!));
+  const time = resolverTimeNoMapa(await carregarMapaDeTimes(), ids);
   if (!time) return null;
 
   const plantel = await carregarPlantelFallback(time.teamKey);

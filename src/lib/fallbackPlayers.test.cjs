@@ -8,7 +8,7 @@
  */
 const assert = require("assert");
 const { normName, playerKey, isUnverified, cleanPlayerName } = require("./playerKey.js");
-const { mergeSquad, ehFallback, POSICOES, elencoBaseParaExibicao } = require("./fallbackPlayers.js");
+const { mergeSquad, ehFallback, POSICOES, elencoBaseParaExibicao, resolverTimeNoMapa } = require("./fallbackPlayers.js");
 
 function fp(name, position, teamKey = "br_0", verified = true) {
   return {
@@ -152,7 +152,36 @@ function main() {
   ]);
   assert.strictEqual(sujo.total, 1);
 
-  console.log("✅ fallbackPlayers: 34 asserções OK");
+  /* ---------------- resolvedor do mapa: ID primeiro, nome depois ---------------- */
+  const mapa = [
+    { teamKey: "br_0", teamName: "Flamengo", countryCode: "br", division: 1, externalTeamId: "819" },
+    { teamKey: "br_1", teamName: "Palmeiras", countryCode: "br", division: 1, externalTeamId: null },
+    { teamKey: "br_4", teamName: "São Paulo", countryCode: "br", division: 1, externalTeamId: "2026" },
+    { teamKey: "pt_1", teamName: "Porto", countryCode: "pt", division: 1, externalTeamId: "437" },
+  ];
+
+  // O ID vence o nome quando os dois estão presentes e discordam.
+  assert.strictEqual(
+    resolverTimeNoMapa(mapa, { externalTeamId: "819", teamName: "Palmeiras" }).teamKey,
+    "br_0",
+    "id manda: nome errado não troca o clube"
+  );
+  // ID desconhecido → cai para o nome exato.
+  assert.strictEqual(resolverTimeNoMapa(mapa, { externalTeamId: "999999", teamName: "Palmeiras" }).teamKey, "br_1");
+  // Time sem id, casado por nome com acento/caixa diferentes.
+  assert.strictEqual(resolverTimeNoMapa(mapa, { teamName: "sao paulo" }).teamKey, "br_4");
+  assert.strictEqual(resolverTimeNoMapa(mapa, { teamName: "  SÃO   PAULO " }).teamKey, "br_4");
+  // Id com espaços acidentais ainda casa.
+  assert.strictEqual(resolverTimeNoMapa(mapa, { externalTeamId: " 437 " }).teamKey, "pt_1");
+  // Nada casando → null (e o fallback não serve plantel).
+  assert.strictEqual(resolverTimeNoMapa(mapa, { externalTeamId: "1", teamName: "Real Madrid" }), null);
+  assert.strictEqual(resolverTimeNoMapa(mapa, {}), null);
+  assert.strictEqual(resolverTimeNoMapa(null, { teamName: "Flamengo" }), null);
+  assert.strictEqual(resolverTimeNoMapa([], { teamName: "Flamengo" }), null);
+  // Nome vazio não pode casar com o primeiro time do mapa.
+  assert.strictEqual(resolverTimeNoMapa(mapa, { teamName: "" }), null);
+
+  console.log("✅ fallbackPlayers: 41 asserções OK");
 }
 
 main();

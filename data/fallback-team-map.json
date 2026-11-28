@@ -18,5 +18,10 @@
   { "team_key": "br_16", "team_name": "Fortaleza", "country_code": "br", "division": 1 },
   { "team_key": "br_17", "team_name": "Juventude", "country_code": "br", "division": 1 },
   { "team_key": "br_18", "team_name": "Sport Recife", "country_code": "br", "division": 1 },
-  { "team_key": "br_19", "team_name": "Vitória", "country_code": "br", "division": 1 }
+  { "team_key": "br_19", "team_name": "Vitória", "country_code": "br", "division": 1 },
+  { "team_key": "pt_0", "team_name": "Benfica", "country_code": "pt", "division": 1 },
+  { "team_key": "pt_1", "team_name": "Porto", "country_code": "pt", "division": 1 },
+  { "team_key": "pt_2", "team_name": "Sporting CP", "country_code": "pt", "division": 1 },
+  { "team_key": "pt_3", "team_name": "Braga", "country_code": "pt", "division": 1 },
+  { "team_key": "pt_4", "team_name": "Vitória de Guimarães", "country_code": "pt", "division": 1 }
 ]
