@@ -96,12 +96,6 @@
     "division": 1
   },
   {
-    "team_key": "br_16",
-    "team_name": "Fortaleza",
-    "country_code": "br",
-    "division": 1
-  },
-  {
     "team_key": "br_17",
     "team_name": "Juventude",
     "country_code": "br",
@@ -202,6 +196,126 @@
     "team_name": "Goiás",
     "country_code": "br",
     "division": 2
+  },
+  {
+    "team_key": "it_0",
+    "team_name": "Inter de Milão",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_1",
+    "team_name": "Juventus",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_2",
+    "team_name": "Milan",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_3",
+    "team_name": "Napoli",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_4",
+    "team_name": "Atalanta",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_5",
+    "team_name": "Roma",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_6",
+    "team_name": "Lazio",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_7",
+    "team_name": "Fiorentina",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_8",
+    "team_name": "Bologna",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_9",
+    "team_name": "Torino",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_10",
+    "team_name": "Udinese",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_11",
+    "team_name": "Genoa",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_12",
+    "team_name": "Como",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_13",
+    "team_name": "Cagliari",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_14",
+    "team_name": "Verona",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_15",
+    "team_name": "Lecce",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_16",
+    "team_name": "Parma",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_17",
+    "team_name": "Empoli",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_18",
+    "team_name": "Venezia",
+    "country_code": "it",
+    "division": 1
+  },
+  {
+    "team_key": "it_19",
+    "team_name": "Monza",
+    "country_code": "it",
+    "division": 1
   },
   {
     "team_key": "pt_0",

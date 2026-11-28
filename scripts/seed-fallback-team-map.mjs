@@ -21,6 +21,8 @@ import pg from "pg";
 
 const ARQUIVO = resolve(process.cwd(), "data/fallback-team-map.json");
 const dryRun = process.argv.includes("--dry-run");
+/** Remove do banco os slots que saíram do JSON (ex.: br_16, conflito do Fortaleza). */
+const PRUNE = process.argv.includes("--prune");
 
 const mapa = JSON.parse(readFileSync(ARQUIVO, "utf8"));
 if (!Array.isArray(mapa) || !mapa.length) {
@@ -64,12 +66,18 @@ try {
   const atuais = new Map(antes.rows.map((r) => [r.team_key, r.team_name]));
   const novos = mapa.filter((t) => !atuais.has(t.team_key));
   const mudados = mapa.filter((t) => atuais.has(t.team_key) && atuais.get(t.team_key) !== t.team_name);
+  const doArquivo = new Set(mapa.map((t) => t.team_key));
+  const sobrando = antes.rows.filter((r) => !doArquivo.has(r.team_key));
 
   console.log(`\n=== seed fallback_team_map ===`);
   console.log(`arquivo: ${ARQUIVO} (${mapa.length} times)`);
   console.log(`no banco hoje: ${antes.rowCount}`);
   console.log(`novos: ${novos.length}${novos.length ? " → " + novos.map((t) => `${t.team_key}=${t.team_name}`).join(", ") : ""}`);
   console.log(`renomeados: ${mudados.length}${mudados.length ? " → " + mudados.map((t) => `${t.team_key}: ${atuais.get(t.team_key)} → ${t.team_name}`).join(", ") : ""}`);
+  if (sobrando.length) {
+    const alvo = sobrando.map((r) => `${r.team_key}=${r.team_name}`).join(", ");
+    console.log(`fora do JSON: ${sobrando.length} → ${alvo}` + (PRUNE ? "  (serão REMOVIDOS)" : "  (ficam; use --prune)"));
+  }
 
   if (dryRun) {
     console.log(`\nDRY-RUN: nada gravado.`);
@@ -101,13 +109,24 @@ try {
   );
   const inseridos = r.rows.filter((x) => x.inserido).length;
 
+  /* REMOÇÃO: só com --prune explícito. O plantel do slot continua em
+     `fallback_players` (histórico), mas sem mapa o time deixa de ser servido. */
+  let removidos = 0;
+  if (PRUNE && sobrando.length) {
+    const del = await client.query(`delete from fallback_team_map where team_key = any($1::text[])`, [
+      sobrando.map((x) => x.team_key),
+    ]);
+    removidos = del.rowCount ?? 0;
+  }
+
   const depois = await client.query(
     `select country_code, division, count(*)::int n from fallback_team_map group by 1,2 order by 1,2`,
   );
   await client.query("commit");
 
   console.log(`\n✅ ${inseridos} inserido(s), ${(r.rowCount ?? 0) - inseridos} atualizado(s)`);
-  console.log(`✅ total mapeado: ${antes.rowCount + inseridos}`);
+  if (PRUNE) console.log(`✅ ${removidos} removido(s) por --prune`);
+  console.log(`✅ total mapeado: ${antes.rowCount + inseridos - removidos}`);
   console.log(`por país/divisão: ${depois.rows.map((x) => `${x.country_code}_d${x.division}=${x.n}`).join("  ")}`);
   await client.end();
 } catch (e) {

@@ -26,7 +26,9 @@ const flag = (nome) => {
 };
 const PAIS = flag("pais") && flag("pais") !== true ? String(flag("pais")).toLowerCase() : null;
 const DIVISAO = flag("divisao") && flag("divisao") !== true ? Number(flag("divisao")) : null;
-const LIMITE = flag("limite") && flag("limite") !== true ? Number(flag("limite")) : Infinity;
+/* `--limite` e `--limit` valem o mesmo: o runbook está em pt-BR, o teclado em EN. */
+const LIMITE_BRUTO = [flag("limite"), flag("limit")].find((v) => v && v !== true);
+const LIMITE = LIMITE_BRUTO ? Number(LIMITE_BRUTO) : Infinity;
 const JSON_OUT = !!flag("json");
 
 const NOMES_PAIS = {

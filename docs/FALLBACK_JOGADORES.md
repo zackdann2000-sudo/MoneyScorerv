@@ -19,6 +19,7 @@ npm run db:migrate-fallback            # aplica drizzle/0027_fallback_players.sq
 npm run db:migrate-fallback -- --dry-run
 npm run data:seed-teammap              # mapa slot -> clube (data/fallback-team-map.json)
 npm run data:seed-teammap -- --dry-run
+npm run data:seed-teammap -- --prune   # remove do banco slots que saíram do JSON
 npm run data:import-boleiros           # import em DRY-RUN (padrão, não grava)
 npm run data:import-boleiros -- --aplicar
 
@@ -57,7 +58,8 @@ parecidos viram sugestão para conferência manual.
   Fonte única: `data/fallback-team-map.json`, aplicada por `data:seed-teammap`.
   O JSON do Boleiros não traz nomes, então este mapa é preenchido **à mão, um a
   um**, conferindo os elencos. Hoje: **Série A** (`br_0`..`br_19`) + **14 da
-  Série B** + **Portugal top-5** = 39 times, 37 com `external_team_id`.
+  Série B** + **Portugal top-5** + **Serie A italiana** (`it_0`..`it_19`) = 58
+  times, 52 com `external_team_id`.
 - `fallback_players` — 15.200 jogadores. Chave natural
   `(team_key, position, name_norm)`. `ativo=false` quando o jogador sai do
   arquivo (nunca `DELETE`).
@@ -98,12 +100,13 @@ const base = await elencoBaseDoTimeDaPartida({ teamName: "Flamengo" }); // null 
 - 735 times sem mapa (`external_team_id` nulo) — o mapa tem Série A (BR) e o
   top-5 de Portugal. Use `fallback:list-unmapped -- --pais <código>` para ver os
   elencos e identificar os clubes.
-- **Fortaleza aparece duas vezes no arquivo** (`br_16` na faixa da Série A e
-  `br_22` na da Série B) e o elenco de ambos mistura jogadores do clube. Pelo
-  vínculo da `bra.2` de 2026, `br_22` é o slot atual (`id 6272`); `br_16` ficou
-  sem id e o nome "Fortaleza" não resolve sozinho — pendente de decisão.
-- `br_25` Paysandu e `br_32` Amazonas não estão em `bra.1`/`bra.2`/`bra.3` da
-  ESPN: sem `external_team_id`, só casam por nome (e o nome deles é único).
+- **Fortaleza aparecia duas vezes no arquivo** (`br_16` na faixa da Série A e
+  `br_22` na da Série B). Resolvido: `br_22` é o slot atual (`id 6272`) e `br_16`
+  saiu do mapa (`--prune`). O plantel de `br_16` continua em `fallback_players`,
+  apenas não é servido.
+- `br_25` Paysandu, `br_32` Amazonas, `it_14` Verona e `it_17` Empoli não estão
+  nas ligas da ESPN (`bra.1`/`bra.2`/`ita.1`): sem `external_team_id`, só casam
+  por nome (e o nome deles é único no mapa).
 - A Série B está com os elencos mais misturados do arquivo (jogadores de outras
   janelas de transferência). O mapa aponta o clube; o elenco pode estar
   desatualizado — por isso a UI marca "Elenco base" e não "escalação".
