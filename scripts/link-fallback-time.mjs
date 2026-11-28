@@ -38,6 +38,7 @@ const TEAM_KEY = flag("team-key") && flag("team-key") !== true ? String(flag("te
 const EXTERNAL_ID = flag("external-id") && flag("external-id") !== true ? String(flag("external-id")).trim() : null;
 const LEAGUE = flag("league") && flag("league") !== true ? String(flag("league")) : null;
 const PAIS = flag("pais") && flag("pais") !== true ? String(flag("pais")).toLowerCase() : null;
+const DIVISAO = flag("divisao") && flag("divisao") !== true ? Number(flag("divisao")) : null;
 const DRY = !!flag("dry-run") || !args.includes("--aplicar");
 
 /* Tokens que não distinguem clube: "FC Porto" e "Porto" são o mesmo time. */
@@ -126,14 +127,26 @@ try {
   const dados = await resp.json();
   const timesApi = (dados?.sports?.[0]?.leagues?.[0]?.teams || []).map((x) => x.team || x).filter((t) => t?.id);
 
+  /* `--divisao` limita a comparação à faixa que acreditamos pertencer àquela
+     liga. Sem isso, br_16 e br_22 (os dois "Fortaleza") disputariam o mesmo id
+     da bra.2 e um deles ficaria com o vínculo errado. */
   const nosso = await client.query(
-    `select team_key, team_name, external_team_id from fallback_team_map where country_code = $1
-       order by cast(split_part(team_key,'_',2) as int)`,
-    [PAIS],
+    `select team_key, team_name, external_team_id, division from fallback_team_map
+      where country_code = $1 and ($2::int is null or division = $2)
+      order by cast(split_part(team_key,'_',2) as int)`,
+    [PAIS, DIVISAO],
   );
+
+  /* IDs já vinculados a OUTROS times: um id não pode apontar para dois slots
+     (ex.: br_16 e br_22 ambos reivindicando Fortaleza). Sem isso, o modo
+     automático criaria um id duplicado e a busca por id ficaria ambígua. */
+  const donoDoId = new Map();
+  const todos = await client.query(`select team_key, external_team_id from fallback_team_map where external_team_id is not null`);
+  for (const t of todos.rows) donoDoId.set(String(t.external_team_id), t.team_key);
 
   const exatos = [];
   const sugestoes = [];
+  const conflitos = [];
   const usados = new Set();
 
   for (const t of nosso.rows) {
@@ -141,8 +154,14 @@ try {
     const achado = timesApi.find((a) => normName(a.displayName || a.name || "") === alvo) ||
       timesApi.find((a) => normName(a.shortDisplayName || "") === alvo);
     if (achado) {
-      exatos.push({ ...t, id: String(achado.id), api: achado.displayName });
-      usados.add(String(achado.id));
+      const id = String(achado.id);
+      const dono = donoDoId.get(id) || (usados.has(id) ? `(já usado nesta rodada)` : undefined);
+      if (dono) {
+        conflitos.push({ ...t, id, api: achado.displayName, dono });
+        continue;
+      }
+      exatos.push({ ...t, id, api: achado.displayName });
+      usados.add(id);
       continue;
     }
     const assin = assinatura(t.team_name);
@@ -150,14 +169,23 @@ try {
     if (parecido) sugestoes.push({ ...t, id: String(parecido.id), api: parecido.displayName });
   }
 
-  console.log(`\n=== ${LEAGUE} (${PAIS}) · ${timesApi.length} times na fonte · ${nosso.rowCount} no mapa ===`);
+  console.log(`\n=== ${LEAGUE} (${PAIS}${DIVISAO ? ` · divisão ${DIVISAO}` : ""}) · ${timesApi.length} times na fonte · ${nosso.rowCount} no mapa ===`);
   console.log(`\ncasamento exato (${exatos.length}):`);
   for (const e of exatos) console.log(`  ${e.team_key.padEnd(7)} ${e.team_name.padEnd(24)} = ${e.api}  (id ${e.id})`);
   if (sugestoes.length) {
     console.log(`\nsugestões NÃO gravadas (${sugestoes.length}) — confirme à mão:`);
     for (const s of sugestoes) console.log(`  ${s.team_key.padEnd(7)} ${s.team_name.padEnd(24)} ~ ${s.api}  (id ${s.id})`);
   }
-  const semNada = nosso.rows.filter((t) => !exatos.some((e) => e.team_key === t.team_key) && !sugestoes.some((s) => s.team_key === t.team_key));
+  if (conflitos.length) {
+    console.log(`\nconflitos NÃO gravados (${conflitos.length}) — o id já pertence a outro slot:`);
+    for (const c of conflitos) console.log(`  ${c.team_key.padEnd(7)} ${c.team_name.padEnd(24)} ~ ${c.api} (id ${c.id}) já é de ${c.dono}`);
+  }
+  const semNada = nosso.rows.filter(
+    (t) =>
+      !exatos.some((e) => e.team_key === t.team_key) &&
+      !sugestoes.some((s) => s.team_key === t.team_key) &&
+      !conflitos.some((c) => c.team_key === t.team_key)
+  );
   if (semNada.length) console.log(`\nsem correspondência na liga (${semNada.length}): ${semNada.map((t) => t.team_key).join(", ")}`);
 
   if (DRY) {

@@ -175,8 +175,13 @@ export function resolverTimeNoMapa<T extends TimeNoMapa>(
 
   const alvo = normName(String(ids?.teamName ?? ""));
   if (alvo) {
-    const porNome = times.find((t) => normName(t.teamName) === alvo);
-    if (porNome) return porNome;
+    const porNome = times.filter((t) => normName(t.teamName) === alvo);
+    /* Nome repetido no mapa (ex.: Fortaleza em br_16 e br_22) NÃO resolve:
+       dois slots reivindicam o mesmo clube e não há como saber qual plantel é
+       o da partida. Só o `external_team_id` desempata. Melhor vazio que o
+       elenco do time errado. */
+    if (porNome.length === 1) return porNome[0];
+    return null;
   }
 
   return null;

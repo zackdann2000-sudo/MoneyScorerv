@@ -181,7 +181,27 @@ function main() {
   // Nome vazio não pode casar com o primeiro time do mapa.
   assert.strictEqual(resolverTimeNoMapa(mapa, { teamName: "" }), null);
 
-  console.log("✅ fallbackPlayers: 41 asserções OK");
+  /* Dois slots reivindicando o mesmo clube (br_16 e br_22 = Fortaleza no
+     arquivo real): o nome não pode escolher um deles no chute. */
+  const ambiguo = [
+    { teamKey: "br_16", teamName: "Fortaleza", countryCode: "br", division: 1, externalTeamId: null },
+    { teamKey: "br_22", teamName: "Fortaleza", countryCode: "br", division: 2, externalTeamId: "6272" },
+  ];
+  assert.strictEqual(
+    resolverTimeNoMapa(ambiguo, { teamName: "Fortaleza" }),
+    null,
+    "nome repetido não resolve: melhor vazio que o elenco do time errado"
+  );
+  assert.strictEqual(resolverTimeNoMapa(ambiguo, { externalTeamId: "6272" }).teamKey, "br_22", "o id desempata");
+  assert.strictEqual(
+    resolverTimeNoMapa(ambiguo, { externalTeamId: "6272", teamName: "Fortaleza" }).teamKey,
+    "br_22",
+    "id vence o nome ambíguo"
+  );
+  // Time sem id e com nome único continua resolvendo normalmente.
+  assert.strictEqual(resolverTimeNoMapa(ambiguo, { teamName: "Bahia" }), null);
+
+  console.log("✅ fallbackPlayers: 46 asserções OK");
 }
 
 main();

@@ -1,27 +1,236 @@
 [
-  { "team_key": "br_0", "team_name": "Flamengo", "country_code": "br", "division": 1 },
-  { "team_key": "br_1", "team_name": "Palmeiras", "country_code": "br", "division": 1 },
-  { "team_key": "br_2", "team_name": "Atlético Mineiro", "country_code": "br", "division": 1 },
-  { "team_key": "br_3", "team_name": "Cruzeiro", "country_code": "br", "division": 1 },
-  { "team_key": "br_4", "team_name": "São Paulo", "country_code": "br", "division": 1 },
-  { "team_key": "br_5", "team_name": "Botafogo", "country_code": "br", "division": 1 },
-  { "team_key": "br_6", "team_name": "Fluminense", "country_code": "br", "division": 1 },
-  { "team_key": "br_7", "team_name": "Internacional", "country_code": "br", "division": 1 },
-  { "team_key": "br_8", "team_name": "Grêmio", "country_code": "br", "division": 1 },
-  { "team_key": "br_9", "team_name": "Corinthians", "country_code": "br", "division": 1 },
-  { "team_key": "br_10", "team_name": "Bragantino", "country_code": "br", "division": 1 },
-  { "team_key": "br_11", "team_name": "Vasco da Gama", "country_code": "br", "division": 1 },
-  { "team_key": "br_12", "team_name": "Athletico Paranaense", "country_code": "br", "division": 1 },
-  { "team_key": "br_13", "team_name": "Bahia", "country_code": "br", "division": 1 },
-  { "team_key": "br_14", "team_name": "Santos", "country_code": "br", "division": 1 },
-  { "team_key": "br_15", "team_name": "Mirassol", "country_code": "br", "division": 1 },
-  { "team_key": "br_16", "team_name": "Fortaleza", "country_code": "br", "division": 1 },
-  { "team_key": "br_17", "team_name": "Juventude", "country_code": "br", "division": 1 },
-  { "team_key": "br_18", "team_name": "Sport Recife", "country_code": "br", "division": 1 },
-  { "team_key": "br_19", "team_name": "Vitória", "country_code": "br", "division": 1 },
-  { "team_key": "pt_0", "team_name": "Benfica", "country_code": "pt", "division": 1 },
-  { "team_key": "pt_1", "team_name": "Porto", "country_code": "pt", "division": 1 },
-  { "team_key": "pt_2", "team_name": "Sporting CP", "country_code": "pt", "division": 1 },
-  { "team_key": "pt_3", "team_name": "Braga", "country_code": "pt", "division": 1 },
-  { "team_key": "pt_4", "team_name": "Vitória de Guimarães", "country_code": "pt", "division": 1 }
+  {
+    "team_key": "br_0",
+    "team_name": "Flamengo",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_1",
+    "team_name": "Palmeiras",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_2",
+    "team_name": "Atlético Mineiro",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_3",
+    "team_name": "Cruzeiro",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_4",
+    "team_name": "São Paulo",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_5",
+    "team_name": "Botafogo",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_6",
+    "team_name": "Fluminense",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_7",
+    "team_name": "Internacional",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_8",
+    "team_name": "Grêmio",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_9",
+    "team_name": "Corinthians",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_10",
+    "team_name": "Bragantino",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_11",
+    "team_name": "Vasco da Gama",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_12",
+    "team_name": "Athletico Paranaense",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_13",
+    "team_name": "Bahia",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_14",
+    "team_name": "Santos",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_15",
+    "team_name": "Mirassol",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_16",
+    "team_name": "Fortaleza",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_17",
+    "team_name": "Juventude",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_18",
+    "team_name": "Sport Recife",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_19",
+    "team_name": "Vitória",
+    "country_code": "br",
+    "division": 1
+  },
+  {
+    "team_key": "br_21",
+    "team_name": "Ceará",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_22",
+    "team_name": "Fortaleza",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_25",
+    "team_name": "Paysandu",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_26",
+    "team_name": "Avaí",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_28",
+    "team_name": "Coritiba",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_29",
+    "team_name": "Novorizontino",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_30",
+    "team_name": "Ponte Preta",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_31",
+    "team_name": "CRB",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_32",
+    "team_name": "Amazonas",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_33",
+    "team_name": "Botafogo-SP",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_34",
+    "team_name": "Atlético-GO",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_35",
+    "team_name": "Operário-PR",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_37",
+    "team_name": "América-MG",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "br_38",
+    "team_name": "Goiás",
+    "country_code": "br",
+    "division": 2
+  },
+  {
+    "team_key": "pt_0",
+    "team_name": "Benfica",
+    "country_code": "pt",
+    "division": 1
+  },
+  {
+    "team_key": "pt_1",
+    "team_name": "Porto",
+    "country_code": "pt",
+    "division": 1
+  },
+  {
+    "team_key": "pt_2",
+    "team_name": "Sporting CP",
+    "country_code": "pt",
+    "division": 1
+  },
+  {
+    "team_key": "pt_3",
+    "team_name": "Braga",
+    "country_code": "pt",
+    "division": 1
+  },
+  {
+    "team_key": "pt_4",
+    "team_name": "Vitória de Guimarães",
+    "country_code": "pt",
+    "division": 1
+  }
 ]

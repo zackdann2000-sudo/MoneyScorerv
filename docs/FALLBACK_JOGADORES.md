@@ -26,7 +26,9 @@ npm run fallback:list-unmapped                     # cobertura por país
 npm run fallback:list-unmapped -- --pais pt        # elencos dos times sem mapa
 npm run fallback:link-team -- --list               # quem já tem external_team_id
 npm run fallback:link-team -- --league por.1 --pais pt --dry-run
+npm run fallback:link-team -- --league bra.2 --pais br --divisao 2 --aplicar
 npm run fallback:link-team -- --team-key pt_0 --external-id 1929 --aplicar
+npm run fallback:dryrun-jogo -- --league bra.2     # o que o fallback devolveria
 ```
 
 Os três primeiros scripts são idempotentes: rodar duas vezes não duplica linha,
@@ -42,7 +44,10 @@ por reseed).
 2. **nome exato normalizado** — só quando o id não está mapeado.
 3. **nada** — o fallback não serve plantel (melhor vazio que o time errado).
 
-Se o id aponta para um clube e o nome para outro, o **ID vence**.
+Se o id aponta para um clube e o nome para outro, o **ID vence**. E se **dois
+slots do mapa reivindicam o mesmo clube** (é o caso de Fortaleza: `br_16` e
+`br_22`), o nome **não resolve** — só o `external_team_id` desempata. Um id
+também nunca é gravado em dois slots (`fallback:link-team` recusa).
 O modo automático de `fallback:link-team` grava **só casamento exato**; nomes
 parecidos viram sugestão para conferência manual.
 
@@ -51,8 +56,8 @@ parecidos viram sugestão para conferência manual.
 - `fallback_team_map` — `team_key` do arquivo (`br_0`) → nome do clube real.
   Fonte única: `data/fallback-team-map.json`, aplicada por `data:seed-teammap`.
   O JSON do Boleiros não traz nomes, então este mapa é preenchido **à mão, um a
-  um**, conferindo os elencos. Hoje: **Série A completa** (`br_0`..`br_19`) +
-  **Portugal top-5** (`pt_0`..`pt_4`) = 25 times, 22 com `external_team_id`.
+  um**, conferindo os elencos. Hoje: **Série A** (`br_0`..`br_19`) + **14 da
+  Série B** + **Portugal top-5** = 39 times, 37 com `external_team_id`.
 - `fallback_players` — 15.200 jogadores. Chave natural
   `(team_key, position, name_norm)`. `ativo=false` quando o jogador sai do
   arquivo (nunca `DELETE`).
@@ -93,9 +98,15 @@ const base = await elencoBaseDoTimeDaPartida({ teamName: "Flamengo" }); // null 
 - 735 times sem mapa (`external_team_id` nulo) — o mapa tem Série A (BR) e o
   top-5 de Portugal. Use `fallback:list-unmapped -- --pais <código>` para ver os
   elencos e identificar os clubes.
-- `br_16` Fortaleza, `br_17` Juventude e `br_18` Sport Recife estão no arquivo
-  mas **não** na `bra.1` de 2026 da ESPN (caem na Série B): ficam sem
-  `external_team_id` até alguém rodar o vínculo pela `bra.2`.
+- **Fortaleza aparece duas vezes no arquivo** (`br_16` na faixa da Série A e
+  `br_22` na da Série B) e o elenco de ambos mistura jogadores do clube. Pelo
+  vínculo da `bra.2` de 2026, `br_22` é o slot atual (`id 6272`); `br_16` ficou
+  sem id e o nome "Fortaleza" não resolve sozinho — pendente de decisão.
+- `br_25` Paysandu e `br_32` Amazonas não estão em `bra.1`/`bra.2`/`bra.3` da
+  ESPN: sem `external_team_id`, só casam por nome (e o nome deles é único).
+- A Série B está com os elencos mais misturados do arquivo (jogadores de outras
+  janelas de transferência). O mapa aponta o clube; o elenco pode estar
+  desatualizado — por isso a UI marca "Elenco base" e não "escalação".
 - 952 homônimos entre times diferentes (Fofana ×9, Müller ×8). Nunca deduplicar
   por nome global: a chave sempre inclui o time.
 - 3 sobrenomes repetidos dentro do mesmo time (`sa_7`, `sa_13`) — por isso a
