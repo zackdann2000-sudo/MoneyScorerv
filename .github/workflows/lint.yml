@@ -9,12 +9,16 @@
 # Dois jobs, independentes de propósito — se o lint reclamar de um arquivo e o
 # tsc estiver limpo, você vê qual dos dois quebrou sem esperar o outro:
 #
-#   lint       -> npx eslint .   (flat config em eslint.config.mjs)
+#   lint       -> npm run lint:ci  (alvos em package.json: src, scripts, e2e,
+#                 public e os configs da raiz — mesmo alvo do `npm run lint`
+#                 local, só que com `--format json` para as anotações)
 #   typecheck  -> npx tsc --noEmit
 #
 # O `eslint.config.mjs` ignora os dumps de recon (`replica`, `apk_extracted`,
-# `reverse_engineering`, `.tmp`) e os artefatos (`.next`, `build`,
-# `drizzle/meta`): são centenas de MB que não são o app.
+# `reverse_engineering`, `.tmp`, `.recon`, `.rea_sports`, ...) e os artefatos
+# (`.next`, `build`, `drizzle/meta`): são centenas de MB que não são o app. O
+# alvo explícito do `lint:ci` já nem chega perto deles — o `globalIgnores` fica
+# como segunda barreira, para quem rodar `eslint .` à mão.
 #
 # Sem segredos: nenhum dos dois jobs abre conexão com banco, então não há
 # DATABASE_URL aqui. Se um dia um passo passar a importar `src/db/index.ts` em
@@ -70,8 +74,9 @@ jobs:
       - name: ESLint (relatório JSON)
         run: |
           set +e
-          npx eslint . --format json --output-file eslint-report.json \
-            > eslint-stdout.log 2> eslint-stderr.log
+          # `--silent` cala só o banner do npm: o stdout/stderr do ESLint
+          # continuam indo para os logs abaixo, e o exit code é o do lint.
+          npm run lint:ci --silent > eslint-stdout.log 2> eslint-stderr.log
           status=$?
           set -e
           echo "ESLint exit: $status"
