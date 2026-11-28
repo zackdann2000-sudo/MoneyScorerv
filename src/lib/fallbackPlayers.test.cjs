@@ -1,0 +1,112 @@
+/**
+ * Testes do fallback de jogadores.
+ *
+ * O que pode quebrar em produção se isto errar:
+ *  • o fallback passar por cima de um jogador que a API já trouxe (regra de ouro);
+ *  • "Léo Ortiz" e "Leo Ortiz" virarem duas pessoas na mesma escalação;
+ *  • o asterisco de "não verificado" sumir da tela.
+ */
+const assert = require("assert");
+const { normName, playerKey, isUnverified, cleanPlayerName } = require("./playerKey.js");
+const { mergeSquad, ehFallback, POSICOES } = require("./fallbackPlayers.js");
+
+function fp(name, position, teamKey = "br_0", verified = true) {
+  return {
+    teamKey,
+    countryCode: "br",
+    division: 1,
+    position,
+    name,
+    nameNorm: normName(name),
+    verified,
+  };
+}
+
+function main() {
+  /* ---------------- normalização ---------------- */
+  assert.strictEqual(normName("Léo Ortiz"), "leo ortiz");
+  assert.strictEqual(normName("LEO ORTIZ"), "leo ortiz");
+  assert.strictEqual(normName("Al-Ghamdi"), "alghamdi");
+  assert.strictEqual(normName("Paredão*"), "paredao");
+  assert.strictEqual(normName("  João   Pedro  "), "joao pedro");
+  assert.strictEqual(normName(""), "");
+  assert.strictEqual(normName("***"), "");
+  assert.strictEqual(playerKey("Léo Ortiz"), "leo-ortiz");
+
+  /* ---------------- asterisco ---------------- */
+  assert.strictEqual(isUnverified("Paredão*"), true);
+  assert.strictEqual(isUnverified("Paredão *"), true);
+  assert.strictEqual(isUnverified("Pedro"), false);
+  assert.strictEqual(isUnverified("P*edro"), false, "só no fim conta como não verificado");
+  assert.strictEqual(cleanPlayerName("  Paredão*  "), "Paredão", "exibição sem asterisco, com acento");
+  assert.strictEqual(cleanPlayerName("Al-Ghamdi*"), "Al-Ghamdi", "hífen preservado no nome de exibição");
+
+  /* ---------------- API vazia → tudo fallback ---------------- */
+  const elenco = [fp("Rossi", "GOL"), fp("Arrascaeta", "MEI"), fp("Pedro", "ATA")];
+  const soFallback = mergeSquad([], elenco);
+  assert.strictEqual(soFallback.fonte, "fallback");
+  assert.strictEqual(soFallback.apiCount, 0);
+  assert.strictEqual(soFallback.fallbackAdicionado, 3);
+  assert.strictEqual(soFallback.squad.length, 3);
+
+  /* ---------------- API manda: mesmo nome é descartado ---------------- */
+  const api = [{ name: "Pedro", place: 9 }];
+  const misto = mergeSquad(api, elenco);
+  assert.strictEqual(misto.fonte, "misto");
+  assert.strictEqual(misto.apiCount, 1);
+  assert.strictEqual(misto.fallbackDescartado, 1, "Pedro do fallback sai porque a API já tem Pedro");
+  assert.strictEqual(misto.fallbackAdicionado, 2);
+  assert.strictEqual(misto.squad.length, 3);
+  assert.strictEqual(misto.squad[0], api[0], "objeto da API volta por referência, não copiado");
+  assert.strictEqual(misto.squad[0].name, "Pedro");
+  assert.strictEqual(misto.squad[0].origem, undefined, "API não ganha carimbo de fallback");
+
+  /* ---------------- acento/caixa não duplica ---------------- */
+  const apiAcento = [{ name: "Leo Ortiz" }];
+  const dupAcento = mergeSquad(apiAcento, [fp("Léo Ortiz", "ZAG")]);
+  assert.strictEqual(dupAcento.fallbackAdicionado, 0);
+  assert.strictEqual(dupAcento.fallbackDescartado, 1);
+  assert.strictEqual(dupAcento.fonte, "api");
+
+  /* ---------------- `short` também conta como identidade ---------------- */
+  const dupShort = mergeSquad([{ name: "L. Ortiz", short: "Léo Ortiz" }], [fp("Léo Ortiz", "ZAG")]);
+  assert.strictEqual(dupShort.fallbackAdicionado, 0, "nome do fallback casado com o `short` da API");
+
+  /* ---------------- dedup interno respeita a posição ---------------- */
+  const mesmoTime = [fp("Al-Ghamdi", "ATA"), fp("Al-Ghamdi", "MEI")];
+  const duasPessoas = mergeSquad([], mesmoTime);
+  assert.strictEqual(duasPessoas.fallbackAdicionado, 2, "sa_7: mesmo sobrenome, posições diferentes, pessoas diferentes");
+  assert.strictEqual(duasPessoas.fallbackDuplicado, 0);
+
+  const repetido = mergeSquad([], [fp("Pedro", "ATA"), fp("Pedro", "ATA")]);
+  assert.strictEqual(repetido.fallbackAdicionado, 1);
+  assert.strictEqual(repetido.fallbackDuplicado, 1);
+
+  /* ---------------- asterisco sobrevive ao merge ---------------- */
+  const comAst = mergeSquad([], [fp("Paredão*", "GOL", "br_2", false)]);
+  const p = comAst.squad[0];
+  assert.ok(ehFallback(p));
+  assert.strictEqual(p.naoVerificado, true);
+  assert.strictEqual(p.name, "Paredão", "nome de exibição limpo");
+  assert.strictEqual(p.nameNorm, "paredao", "chave sem asterisco");
+  assert.strictEqual(p.verified, false, "marca de origem preservada");
+
+  /* ---------------- entradas inválidas não inventam jogador ---------------- */
+  const vazio = mergeSquad(null, null);
+  assert.deepStrictEqual(vazio.squad, []);
+  assert.strictEqual(vazio.fonte, "api");
+
+  const soLixo = mergeSquad([], [fp("***", "ATA")]);
+  assert.strictEqual(soLixo.fallbackAdicionado, 0, "nome que normaliza para vazio é descartado");
+
+  /* ---------------- ordem: API primeiro, fallback no fim ---------------- */
+  const ordem = mergeSquad([{ name: "Zico" }], [fp("Rossi", "GOL")]);
+  assert.strictEqual(ordem.squad[0].name, "Zico");
+  assert.strictEqual(ordem.squad[1].name, "Rossi");
+
+  assert.deepStrictEqual(POSICOES, ["GOL", "ZAG", "MEI", "ATA"]);
+
+  console.log("✅ fallbackPlayers: 25 asserções OK");
+}
+
+main();

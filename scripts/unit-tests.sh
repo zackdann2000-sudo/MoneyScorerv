@@ -78,6 +78,7 @@ SUITES+=(
   "searchIndex|src/lib/searchIndex.test.cjs"
   "shareImage|src/lib/shareImage.test.cjs"
   "encryption|src/lib/encryption.test.cjs"
+  "fallbackPlayers|src/lib/fallbackPlayers.test.cjs"
 )
 
 # --- 1. Seleciona as suítes -------------------------------------------------

@@ -672,5 +672,84 @@ export const syncLock = pgTable("sync_lock", {
   atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("sync_lock_expira_idx").on(t.expiraEm)]);
 
+/* =============================================================================
+   FALLBACK DE JOGADORES (migration 0027) — base auxiliar do Screener/Escalações.
+
+   Origem: `boleiros_nomes_reais_v6.json` (15.200 jogadores, 760 times). Não é
+   fonte primária: a API manda. Estas tabelas só preenchem plantel que a API não
+   trouxe, e `mergeSquad` (src/lib/fallbackPlayers.ts) garante que o dado de API
+   nunca é sobrescrito.
+   ========================================================================== */
+
+/**
+ * Vínculo entre a chave do arquivo ("br_0") e o clube real.
+ *
+ * O JSON não traz nome de time — só um índice de slot —, então este mapa só
+ * pode ser preenchido à mão. `team_key` sem linha aqui significa "não sei de
+ * que clube é este plantel": o fallback fica inativo para ele em vez de
+ * arriscar servir a escalação do time errado.
+ */
+export const fallbackTeamMap = pgTable("fallback_team_map", {
+  id: serial("id").primaryKey(),
+  /** Chave do arquivo: `br_0`, `pt_3`, `sa_19`… */
+  teamKey: text("team_key").notNull(),
+  teamName: text("team_name").notNull(),
+  /** Prefixo do arquivo (`br`, `pt`, `es`…), duas letras. */
+  countryCode: text("country_code").notNull(),
+  /** 1..3 — inferida pela faixa do índice do slot. */
+  division: integer("division").notNull(),
+  /** Id do clube numa fonte oficial (ESPN). Nulo = ainda não ligado. */
+  externalTeamId: text("external_team_id"),
+  source: text("source").notNull().default("manual"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("fallback_team_map_team_key_unique").on(t.teamKey),
+  check("fallback_team_map_country_chk", sql`length(${t.countryCode}) = 2`),
+  check("fallback_team_map_division_chk", sql`${t.division} between 1 and 3`),
+]);
+
+/**
+ * Jogador da base auxiliar.
+ *
+ * `name` guarda o nome COMO ESTÁ no arquivo, inclusive o `*` de "não
+ * verificado na fonte" (regra de ouro do projeto: 1.069 dos 15.200 têm `*`).
+ * `nameNorm` é a chave de casamento com a API e NÃO leva o asterisco.
+ *
+ * A unique é (team_key, position, name_norm) e não (team_key, name_norm)
+ * porque o arquivo tem sobrenome repetido dentro do mesmo time em posições
+ * diferentes (sa_7/sa_13: Al-Ghamdi, Al-Rashidi) — são pessoas distintas.
+ */
+export const fallbackPlayers = pgTable("fallback_players", {
+  id: serial("id").primaryKey(),
+  teamKey: text("team_key").notNull(),
+  countryCode: text("country_code").notNull(),
+  division: integer("division").notNull(),
+  /** De onde veio a divisão — no arquivo ela não existe, é inferida. */
+  divisionSource: text("division_source").notNull().default("inferida_por_faixa"),
+  position: text("position").notNull(), // GOL | ZAG | MEI | ATA
+  /** Nome de exibição, com `*` quando não verificado. */
+  name: text("name").notNull(),
+  /** Nome normalizado para join (`normName`), sem `*` e sem acento. */
+  nameNorm: text("name_norm").notNull(),
+  /** `false` = o nome terminava em `*` no arquivo original. */
+  verified: boolean("verified").notNull().default(false),
+  /** Quem gravou. Linha com source de API nunca é tocada pelo importador. */
+  source: text("source").notNull().default("boleiros_v6"),
+  sourceVersion: text("source_version").notNull().default(""),
+  /** Sumiu do arquivo → `false`; nunca DELETE. */
+  ativo: boolean("ativo").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("fallback_players_natural_unique").on(t.teamKey, t.position, t.nameNorm),
+  index("fallback_players_country_division_idx").on(t.countryCode, t.division),
+  index("fallback_players_name_norm_idx").on(t.nameNorm),
+  index("fallback_players_team_key_idx").on(t.teamKey),
+  check("fallback_players_position_chk", sql`${t.position} in ('GOL','ZAG','MEI','ATA')`),
+  check("fallback_players_country_chk", sql`length(${t.countryCode}) = 2`),
+  check("fallback_players_division_chk", sql`${t.division} between 1 and 3`),
+]);
+
 /* Módulo Hub (clone funcional DumbleScore) — esquema próprio, reexportado para o drizzle-kit. */
 export * from "./hub-schema";
