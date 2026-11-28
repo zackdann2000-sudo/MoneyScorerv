@@ -5,7 +5,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint src scripts e2e public *.ts *.mjs --no-error-on-unmatched-pattern --no-warn-ignored",
     "typecheck": "tsc --noEmit",
     "test:unit": "./scripts/unit-tests.sh",
     "test:e2e": "playwright test",
