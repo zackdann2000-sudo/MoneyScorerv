@@ -20,6 +20,7 @@ import { JANELA_H2H, mediaSimples } from "@/lib/formaRecente";
 import type { ContextoH2H } from "@/lib/blocoAnalises";
 import TeamStatsTab from "./TeamStatsTab";
 import LineupPitch from "@/components/Lineup";
+import ElencoBaseCard from "@/components/ElencoBase";
 import Last10Matrix from "@/components/Last10";
 import { PlayerStatCard, PlayerStatsEmpty, type PlayerStatRow } from "./StatBubbles";
 
@@ -737,12 +738,22 @@ export function FormacoesTab({ d, matchId, league }: { d: any; matchId: string; 
         </div>
       )}
       {!prov.h?.lineupProvavel && !prov.a?.lineupProvavel && <p className="text-xs text-mut text-center py-6">Sem jogo anterior com escalação registrada nesta liga.</p>}
+      {/* Terceiro nível de informação: elenco base (arquivo Boleiros v6). Só
+          aparece abaixo do provável e NUNCA é desenhado como campo, porque não
+          tem formação nem ordem de posição. */}
+      {(d.squadFallback?.home || d.squadFallback?.away) && (
+        <div className="space-y-2">
+          <p className="text-[10px] font-bold text-mut uppercase">✱ Elenco base — auxiliar, sem XI confirmado</p>
+          {d.squadFallback?.home && <ElencoBaseCard elenco={d.squadFallback.home} nomeTime={d.match.home.name} />}
+          {d.squadFallback?.away && <ElencoBaseCard elenco={d.squadFallback.away} nomeTime={d.match.away.name} />}
+        </div>
+      )}
     </div>
   );
 }
 
 /* ================= JOGADORES (Matriz Last 10 + Campo) ================= */
-export function JogadoresTab({ matchId, league, home, away, lineups, vip }: { matchId: string; league: string; home: Team; away: Team; lineups: any; vip: boolean }) {
+export function JogadoresTab({ matchId, league, home, away, lineups, vip, squadFallback }: { matchId: string; league: string; home: Team; away: Team; lineups: any; vip: boolean; squadFallback?: any }) {
   const [side, setSide] = useState<"home" | "away">("home");
   const [view, setView] = useState<"matriz" | "campo">("matriz");
   const [data, setData] = useState<Record<string, any>>({});
@@ -769,7 +780,14 @@ export function JogadoresTab({ matchId, league, home, away, lineups, vip }: { ma
       {view === "matriz" && (!cur ? <MatrixSkeleton /> : <Last10Matrix rows={cur.matrix || []} teamName={team.name} xiNames={xi} />)}
       {view === "campo" && (vip ? (
         lineups?.home?.xi?.length ? <div className="bg-panel border border-line rounded-2xl p-3"><LineupPitch home={lineups.home} away={lineups.away} homeName={home.name} awayName={away.name} /></div>
-          : <p className="text-xs text-mut text-center py-6">Escalação não divulgada — veja a provável na aba FORMAÇÕES.</p>
+          : (squadFallback?.home || squadFallback?.away) ? (
+            /* Sem XI da API: lista o elenco base por posição, com selo. Nada de
+               campo tático — o fallback não tem formação. */
+            <div className="space-y-2">
+              {squadFallback?.home && <ElencoBaseCard elenco={squadFallback.home} nomeTime={home.name} compact />}
+              {squadFallback?.away && <ElencoBaseCard elenco={squadFallback.away} nomeTime={away.name} compact />}
+            </div>
+          ) : <p className="text-xs text-mut text-center py-6">Escalação não divulgada — veja a provável na aba FORMAÇÕES.</p>
       ) : <VipLock label="Campo tático é VIP"><div className="h-72 pitch opacity-40 rounded-xl" /></VipLock>)}
     </div>
   );

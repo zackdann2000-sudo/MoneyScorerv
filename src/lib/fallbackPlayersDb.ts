@@ -13,7 +13,15 @@ import { db } from "@/db";
 import { fallbackPlayers, fallbackTeamMap } from "@/db/schema";
 import { cached } from "@/lib/cache";
 import { normName } from "@/lib/playerKey";
-import { mergeSquad, type FallbackPlayer, type MergeSquadResult, type Posicao, type ApiPlayerLike } from "@/lib/fallbackPlayers";
+import {
+  mergeSquad,
+  elencoBaseParaExibicao,
+  type ElencoBase,
+  type FallbackPlayer,
+  type MergeSquadResult,
+  type Posicao,
+  type ApiPlayerLike,
+} from "@/lib/fallbackPlayers";
 
 /** 10 min: a tabela só muda quando alguém roda o import. */
 const TTL = 10 * 60_000;
@@ -134,4 +142,24 @@ export async function plantelComFallback<T extends ApiPlayerLike>(
   // `fonte` precisa refletir a realidade quando a API veio vazia e não há mapa.
   if (!temApi && !resultado.fallbackAdicionado) return { ...resultado, fonte: "api" };
   return resultado;
+}
+
+/**
+ * Elenco base pronto para a tela, do time de uma partida (pelo nome ou id
+ * externo). `null` quando o time não está mapeado ou não tem plantel.
+ *
+ * Não é escalação: é lista por posição para quando a API não publicou nada.
+ */
+export async function elencoBaseDoTimeDaPartida(ids: {
+  externalTeamId?: string | null;
+  teamName?: string | null;
+}): Promise<ElencoBase | null> {
+  const mapa = await carregarMapaDeTimes();
+  const externo = String(ids.externalTeamId || "").trim();
+  let time = externo ? mapa.find((t) => t.externalTeamId === externo) : undefined;
+  if (!time && ids.teamName) time = mapa.find((t) => normName(t.teamName) === normName(ids.teamName!));
+  if (!time) return null;
+
+  const plantel = await carregarPlantelFallback(time.teamKey);
+  return elencoBaseParaExibicao(time, plantel);
 }

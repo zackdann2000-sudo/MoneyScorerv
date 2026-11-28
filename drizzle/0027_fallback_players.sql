@@ -68,18 +68,6 @@ CREATE INDEX "fallback_players_name_norm_idx" ON "fallback_players" ("name_norm"
 CREATE INDEX "fallback_players_team_key_idx" ON "fallback_players" ("team_key");
 --> statement-breakpoint
 
--- Seed inicial do mapa de times (Brasileirão Série A, br_0..br_8).
--- Deduzido pelo usuário a partir dos jogadores e conferido contra os elencos do
--- arquivo. `ON CONFLICT DO NOTHING` para rodar a migration duas vezes sem erro
--- e para nunca sobrescrever um mapa ajustado depois.
-INSERT INTO "fallback_team_map" ("team_key","team_name","country_code","division","source") VALUES
-	('br_0','Flamengo','br',1,'manual:usuario'),
-	('br_1','Palmeiras','br',1,'manual:usuario'),
-	('br_2','Atlético Mineiro','br',1,'manual:usuario'),
-	('br_3','Cruzeiro','br',1,'manual:usuario'),
-	('br_4','São Paulo','br',1,'manual:usuario'),
-	('br_5','Botafogo','br',1,'manual:usuario'),
-	('br_6','Fluminense','br',1,'manual:usuario'),
-	('br_7','Internacional','br',1,'manual:usuario'),
-	('br_8','Grêmio','br',1,'manual:usuario')
-ON CONFLICT ("team_key") DO NOTHING;
+-- O mapa de times (slot -> clube real) NÃO é semeado aqui: o JSON do Boleiros
+-- não traz nomes, então ele é preenchido à mão em `data/fallback-team-map.json`
+-- e aplicado por `npm run data:seed-teammap` (idempotente).

@@ -130,3 +130,74 @@ export function ehFallback<T extends ApiPlayerLike>(
 ): p is FallbackPlayerView {
   return (p as FallbackPlayerView).origem === "fallback";
 }
+
+/* =============================================================================
+   EXIBIÇÃO — "elenco base" quando a API não publicou a escalação.
+
+   O fallback tem 20 nomes por time (3 GOL, 6 ZAG, 6 MEI, 5 ATA), não um XI com
+   formação. Por isso ele NUNCA é desenhado no campo tático: vira uma lista por
+   posição, com selo de "elenco base" e asterisco em quem a fonte não confirmou.
+   ========================================================================== */
+
+export type JogadorExibicao = { name: string; naoVerificado: boolean };
+export type GrupoPosicao = { posicao: Posicao; jogadores: JogadorExibicao[] };
+
+export type ElencoBase = {
+  teamKey: string;
+  teamName: string;
+  countryCode: string;
+  division: number;
+  /** Sempre na ordem GOL → ZAG → MEI → ATA; grupo vazio é omitido. */
+  grupos: GrupoPosicao[];
+  total: number;
+  naoVerificados: number;
+};
+
+/**
+ * Agrupa o plantel de fallback para exibição.
+ *
+ * - ordem fixa de posição (a mesma do arquivo);
+ * - dentro do grupo, ordem alfabética (o banco já vem assim, mas não confiamos);
+ * - nome exibido sem `*` e `naoVerificado` marcando o caso;
+ * - dedup defensivo por (posição, nome normalizado) — nunca colapsa homônimos de
+ *   posições diferentes, que são pessoas distintas.
+ */
+export function elencoBaseParaExibicao(
+  time: { teamKey: string; teamName: string; countryCode?: string; division?: number },
+  jogadores: FallbackPlayer[] | null | undefined
+): ElencoBase | null {
+  const lista = (Array.isArray(jogadores) ? jogadores : []).filter(
+    (j) => j && normName(j.name) && POSICOES.includes(j.position)
+  );
+  if (!lista.length) return null;
+
+  const vistos = new Set<string>();
+  const porPosicao = new Map<Posicao, JogadorExibicao[]>();
+  let naoVerificados = 0;
+
+  for (const j of lista) {
+    const chave = `${j.position}|${normName(j.name)}`;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    const naoVerificado = j.verified === false;
+    if (naoVerificado) naoVerificados++;
+    const grupo = porPosicao.get(j.position) ?? [];
+    grupo.push({ name: cleanPlayerName(j.name), naoVerificado });
+    porPosicao.set(j.position, grupo);
+  }
+
+  const grupos: GrupoPosicao[] = POSICOES.filter((p) => porPosicao.has(p)).map((posicao) => ({
+    posicao,
+    jogadores: (porPosicao.get(posicao) ?? []).sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
+  }));
+
+  return {
+    teamKey: time.teamKey,
+    teamName: time.teamName,
+    countryCode: time.countryCode ?? "",
+    division: time.division ?? 0,
+    grupos,
+    total: vistos.size,
+    naoVerificados,
+  };
+}

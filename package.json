@@ -23,6 +23,7 @@
     "db:migrate-fallback": "node scripts/apply-fallback-players-migration.mjs",
     "data:import-boleiros": "tsx scripts/import-boleiros.ts",
     "data:audit-boleiros": "node scripts/audit-boleiros.mjs",
+    "data:seed-teammap": "node scripts/seed-fallback-team-map.mjs",
     "db:migrate-clv": "node scripts/apply-clv-migration.mjs",
     "db:migrate-motivo": "node scripts/apply-motivo-migration.mjs",
     "db:migrate-quota-analises": "node scripts/apply-quota-analises-migration.mjs",

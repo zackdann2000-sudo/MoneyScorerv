@@ -7,6 +7,7 @@ import { VipLock, StatCompareRow, SourceFoot, Modal, Toggle } from "@/components
 import { WdlDonut, CmpBars, ChatFab } from "@/components/supertips/bits";
 import { Timeline } from "@/components/match/InfoTabs";
 import LineupPitch from "@/components/Lineup";
+import ElencoBaseCard from "@/components/ElencoBase";
 import { useApp } from "@/context/AppContext";
 
 const TABS = [
@@ -161,7 +162,12 @@ function Inner() {
       {tab === "escalacoes" && (
         d.vip ? (
           d.lineups?.home?.xi?.length ? <div className="bg-[#141820] rounded-2xl p-3"><LineupPitch home={d.lineups.home} away={d.lineups.away} homeName={m.home.name} awayName={m.away.name} /><SourceFoot fonte="ESPN" /></div>
-            : <p className="text-xs text-mut text-center py-8">Escalação ainda não divulgada.</p>
+            : (d.squadFallback?.home || d.squadFallback?.away) ? (
+              <div className="space-y-2">
+                {d.squadFallback?.home && <ElencoBaseCard elenco={d.squadFallback.home} nomeTime={m.home.name} />}
+                {d.squadFallback?.away && <ElencoBaseCard elenco={d.squadFallback.away} nomeTime={m.away.name} />}
+              </div>
+            ) : <p className="text-xs text-mut text-center py-8">Escalação ainda não divulgada.</p>
         ) : <VipLock label="Escalações são VIP"><div className="h-48" /></VipLock>
       )}
       {tab === "jogadores" && (

@@ -8,7 +8,7 @@
  */
 const assert = require("assert");
 const { normName, playerKey, isUnverified, cleanPlayerName } = require("./playerKey.js");
-const { mergeSquad, ehFallback, POSICOES } = require("./fallbackPlayers.js");
+const { mergeSquad, ehFallback, POSICOES, elencoBaseParaExibicao } = require("./fallbackPlayers.js");
 
 function fp(name, position, teamKey = "br_0", verified = true) {
   return {
@@ -106,7 +106,53 @@ function main() {
 
   assert.deepStrictEqual(POSICOES, ["GOL", "ZAG", "MEI", "ATA"]);
 
-  console.log("✅ fallbackPlayers: 25 asserções OK");
+  /* ---------------- elenco base (lista por posição) ---------------- */
+  const plantel = [
+    fp("Rossi", "GOL"),
+    fp("Andrew", "GOL"),
+    fp("Varela", "ZAG"),
+    fp("Léo Ortiz", "ZAG"),
+    fp("Pulgar", "MEI"),
+    fp("Pedro", "ATA"),
+    fp("Paredão*", "GOL", "br_0", false),
+  ];
+  const base = elencoBaseParaExibicao({ teamKey: "br_0", teamName: "Flamengo", countryCode: "br", division: 1 }, plantel);
+  assert.strictEqual(base.teamName, "Flamengo");
+  assert.strictEqual(base.total, 7);
+  assert.strictEqual(base.naoVerificados, 1);
+  assert.deepStrictEqual(
+    base.grupos.map((g) => g.posicao),
+    ["GOL", "ZAG", "MEI", "ATA"],
+    "ordem fixa, grupo vazio omitido"
+  );
+  assert.deepStrictEqual(
+    base.grupos[0].jogadores.map((j) => j.name),
+    ["Andrew", "Paredão", "Rossi"],
+    "alfabético dentro do grupo, sem asterisco no nome exibido"
+  );
+  assert.strictEqual(base.grupos[0].jogadores.find((j) => j.name === "Paredão").naoVerificado, true);
+  assert.strictEqual(base.grupos[1].jogadores.length, 2);
+
+  // Homônimo em posição diferente continua sendo duas pessoas na lista.
+  const homonimos = elencoBaseParaExibicao({ teamKey: "sa_13", teamName: "Al-Hilal" }, [
+    fp("Al-Ghamdi", "ATA", "sa_13", false),
+    fp("Al-Ghamdi", "GOL", "sa_13", false),
+  ]);
+  assert.strictEqual(homonimos.total, 2);
+  assert.strictEqual(homonimos.naoVerificados, 2);
+
+  // Sem jogador, sem lista: a tela cai na mensagem de "não divulgada".
+  assert.strictEqual(elencoBaseParaExibicao({ teamKey: "br_0", teamName: "Flamengo" }, []), null);
+  assert.strictEqual(elencoBaseParaExibicao({ teamKey: "br_0", teamName: "Flamengo" }, null), null);
+
+  // Posição fora do domínio é descartada em vez de virar grupo.
+  const sujo = elencoBaseParaExibicao({ teamKey: "br_0", teamName: "Flamengo" }, [
+    { ...fp("Zico", "ATA"), position: "VOL" },
+    fp("Rossi", "GOL"),
+  ]);
+  assert.strictEqual(sujo.total, 1);
+
+  console.log("✅ fallbackPlayers: 34 asserções OK");
 }
 
 main();

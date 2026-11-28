@@ -17,18 +17,22 @@ continua sendo a fonte primária: o fallback só preenche o que ela não trouxe.
 npm run data:audit-boleiros            # auditoria do JSON (só leitura)
 npm run db:migrate-fallback            # aplica drizzle/0027_fallback_players.sql
 npm run db:migrate-fallback -- --dry-run
+npm run data:seed-teammap              # mapa slot -> clube (data/fallback-team-map.json)
+npm run data:seed-teammap -- --dry-run
 npm run data:import-boleiros           # import em DRY-RUN (padrão, não grava)
 npm run data:import-boleiros -- --aplicar
 ```
 
-Os dois scripts são idempotentes: rodar duas vezes não duplica linha, não muda
-`updated_at` e não reescreve nada que esteja igual.
+Os três scripts são idempotentes: rodar duas vezes não duplica linha, não muda
+`updated_at` e não reescreve nada que esteja igual. O seed do mapa preserva
+`fallback_team_map.external_team_id` (vínculo com a API não é zerado por reseed).
 
 ## Tabelas
 
 - `fallback_team_map` — `team_key` do arquivo (`br_0`) → nome do clube real.
-  Só 9 times estão mapeados (Brasileirão `br_0`..`br_8`). O JSON não traz nomes,
-  então este mapa é preenchido **à mão, um a um**, conferindo os jogadores.
+  Fonte única: `data/fallback-team-map.json`, aplicada por `data:seed-teammap`.
+  O JSON do Boleiros não traz nomes, então este mapa é preenchido **à mão, um a
+  um**, conferindo os elencos. Hoje: **Série A completa** (`br_0`..`br_19`).
 - `fallback_players` — 15.200 jogadores. Chave natural
   `(team_key, position, name_norm)`. `ativo=false` quando o jogador sai do
   arquivo (nunca `DELETE`).
@@ -38,27 +42,36 @@ servido**: preferimos vazio a arriscar o plantel do time errado.
 
 ## Uso no código
 
+**Escalação (rota `/api/matches/[id]`)** — quando a ESPN não publicou a
+escalação dos dois times e o usuário é VIP, a resposta traz
+`squadFallback: { home, away, source: "boleiros_v6" }` (ou `null`). Free nunca
+recebe. Falha de banco vira `null`, não 502.
+
+**Na UI** (`src/components/ElencoBase.tsx`) — o fallback nunca é desenhado no
+campo tático: não tem formação nem ordem de posição. Vira uma lista por posição
+com o selo **✱ Elenco base** e asterisco em quem a fonte não confirmou, mais o
+rodapé "não é a escalação oficial". Onde aparece:
+
+| Tela | Condição |
+|---|---|
+| `InfoTabs` → FORMAÇÕES | abaixo da escalação provável |
+| `InfoTabs` → JOGADORES → CAMPO | quando não há XI da API |
+| `/supertips/jogo/[id]` → Escalações | quando não há XI da API |
+
+**Plantel em código:**
+
 ```ts
-import { plantelComFallback } from "@/lib/fallbackPlayersDb";
+import { plantelComFallback, elencoBaseDoTimeDaPartida } from "@/lib/fallbackPlayersDb";
 
-const { squad, fonte, fallbackAdicionado } = await plantelComFallback(apiXi, {
-  teamName: "Flamengo",           // ou externalTeamId / teamKey
-});
-// squad = XI da API intacto + fallback só do que faltava
-// fonte = "api" | "misto" | "fallback"
-```
-
-Para marcar na UI o jogador que não foi verificado:
-
-```ts
-import { ehFallback } from "@/lib/fallbackPlayers";
-if (ehFallback(p) && p.naoVerificado) mostrarAsterisco(p.name);
+const { squad, fonte, fallbackAdicionado } = await plantelComFallback(apiXi, { teamName: "Flamengo" });
+const base = await elencoBaseDoTimeDaPartida({ teamName: "Flamengo" }); // null se não mapeado
+// squad = XI da API intacto + fallback só do que faltava; fonte = "api" | "misto" | "fallback"
 ```
 
 ## Pendências conhecidas
 
-- 751 times sem mapa (`external_team_id` nulo) — precisam de `fallback_team_map`
-  antes de servirem de escalação.
+- 740 times sem mapa (`external_team_id` nulo) — o mapa tem só a Série A. O
+  plantel deles está gravado e inativo para exibição até serem mapeados.
 - 952 homônimos entre times diferentes (Fofana ×9, Müller ×8). Nunca deduplicar
   por nome global: a chave sempre inclui o time.
 - 3 sobrenomes repetidos dentro do mesmo time (`sa_7`, `sa_13`) — por isso a
