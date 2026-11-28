@@ -8,6 +8,13 @@ export default defineConfig([
   // `reverse_engineering` são dumps de recon e rascunhos fora do app: lintá-los só
   // gastava tempo (centenas de MB) sem apontar nada do produto. `drizzle/meta` é
   // snapshot gerado.
+  //
+  // `.recon`, `.rea_sports`, `.chk`, `.apttest`, `.apitou-build`, `.babuild` e
+  // `.pi` entram pelo mesmo motivo e por um mais grave: juntos passam de 150 MB
+  // de recon/engenharia reversa (`.rea_sports` sozinho tem 132 MB). Como o ESLint
+  // 9 varre diretórios com ponto, `npm run lint` (= `eslint .`) morria com
+  // OOM/exit 137 no Termux antes de terminar. Nada aqui é código do produto —
+  // o lint olha `src`, `scripts`, `e2e`, `public` e os arquivos de config da raiz.
   globalIgnores([
     ".next/**",
     "out/**",
@@ -15,6 +22,13 @@ export default defineConfig([
     "next-env.d.ts",
     "replica/**",
     ".tmp/**",
+    ".recon/**",
+    ".rea_sports/**",
+    ".chk/**",
+    ".apttest/**",
+    ".apitou-build/**",
+    ".babuild/**",
+    ".pi/**",
     "apk_extracted/**",
     "reverse_engineering/**",
     "drizzle/meta/**",
