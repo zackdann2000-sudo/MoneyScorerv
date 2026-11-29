@@ -198,6 +198,246 @@
     "division": 2
   },
   {
+    "team_key": "de_0",
+    "team_name": "Bayern Munich",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_1",
+    "team_name": "Borussia Dortmund",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_2",
+    "team_name": "Bayer Leverkusen",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_3",
+    "team_name": "RB Leipzig",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_4",
+    "team_name": "VfB Stuttgart",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_5",
+    "team_name": "Eintracht Frankfurt",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_6",
+    "team_name": "SC Freiburg",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_7",
+    "team_name": "Hoffenheim",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_8",
+    "team_name": "VfL Wolfsburg",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_9",
+    "team_name": "Borussia Mönchengladbach",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_10",
+    "team_name": "Werder Bremen",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_11",
+    "team_name": "Union Berlin",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_12",
+    "team_name": "Mainz 05",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_13",
+    "team_name": "Augsburg",
+    "country_code": "de",
+    "division": 1
+  },
+  {
+    "team_key": "de_14",
+    "team_name": "FC Köln",
+    "country_code": "de",
+    "division": 2
+  },
+  {
+    "team_key": "de_15",
+    "team_name": "Bochum",
+    "country_code": "de",
+    "division": 2
+  },
+  {
+    "team_key": "de_16",
+    "team_name": "Heidenheim",
+    "country_code": "de",
+    "division": 2
+  },
+  {
+    "team_key": "de_17",
+    "team_name": "Hamburger SV",
+    "country_code": "de",
+    "division": 2
+  },
+  {
+    "team_key": "de_18",
+    "team_name": "Greuther Fürth",
+    "country_code": "de",
+    "division": 2
+  },
+  {
+    "team_key": "de_19",
+    "team_name": "Darmstadt 98",
+    "country_code": "de",
+    "division": 2
+  },
+  {
+    "team_key": "en_0",
+    "team_name": "Manchester City",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_1",
+    "team_name": "Liverpool",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_2",
+    "team_name": "Arsenal",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_3",
+    "team_name": "Chelsea",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_4",
+    "team_name": "Manchester United",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_5",
+    "team_name": "Tottenham",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_6",
+    "team_name": "Newcastle",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_7",
+    "team_name": "Aston Villa",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_8",
+    "team_name": "Brighton",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_9",
+    "team_name": "West Ham",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_10",
+    "team_name": "Crystal Palace",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_11",
+    "team_name": "Fulham",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_12",
+    "team_name": "Everton",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_13",
+    "team_name": "Brentford",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_14",
+    "team_name": "Nottingham Forest",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_15",
+    "team_name": "Bournemouth",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_16",
+    "team_name": "Wolverhampton",
+    "country_code": "en",
+    "division": 1
+  },
+  {
+    "team_key": "en_17",
+    "team_name": "Leeds United",
+    "country_code": "en",
+    "division": 2
+  },
+  {
+    "team_key": "en_18",
+    "team_name": "Burnley",
+    "country_code": "en",
+    "division": 2
+  },
+  {
+    "team_key": "en_19",
+    "team_name": "Sunderland",
+    "country_code": "en",
+    "division": 2
+  },
+  {
     "team_key": "es_0",
     "team_name": "Real Madrid",
     "country_code": "es",
