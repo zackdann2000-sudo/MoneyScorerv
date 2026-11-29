@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, CalendarDays, FlaskConical, Info, TriangleAlert } from "lucide-react";
+import { ChevronRight, CalendarDays, FlaskConical, Info, TriangleAlert, Sparkles } from "lucide-react";
 import { Crest } from "@/components/ui";
 import { hubGames, type HubGame, type HubLeagueGroup, type HubProbabilities } from "@/lib/hub/queries";
 
@@ -194,6 +194,23 @@ export default async function HubPage() {
         </Link>
         <Link href="/ev" className="text-[11px] font-bold text-acc shrink-0 self-center">
           +EV
+        </Link>
+      </div>
+
+      {/* Vitrine freemium: o visitante vê que existe pick com valor antes de
+          qualquer pedido de conta. Sem chamada ao motor aqui — o card só leva
+          para a lista, que é onde as 6 melhores abrem abertas. */}
+      <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-acc/30 bg-gradient-to-br from-acc/[0.08] to-panel px-3 py-2">
+        <Sparkles size={14} className="shrink-0 text-acc" />
+        <p className="min-w-0 flex-1 text-[11px] leading-snug text-mut">
+          <b className="text-ink">As 6 melhores oportunidades do dia estão abertas</b> — sem conta. Bankers
+          (confiança 9+) e o resto da lista ficam a um clique.
+        </p>
+        <Link href="/ev" className="shrink-0 rounded-full bg-acc px-2.5 py-1 text-[10px] font-black text-black">
+          Ver oportunidades
+        </Link>
+        <Link href="/bankers" className="shrink-0 rounded-full border border-line bg-panel px-2.5 py-1 text-[10px] font-extrabold text-ink">
+          Bankers
         </Link>
       </div>
 

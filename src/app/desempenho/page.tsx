@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { TrendingUp, Target, ArrowRight, Lock, LineChart, Activity } from "lucide-react";
+import { TrendingUp, Target, ArrowRight, Lock, LineChart, Activity, Download, FileSpreadsheet, Crown } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Donut } from "@/components/charts";
 import { SourceFoot } from "@/components/ui";
@@ -68,11 +68,52 @@ export default function Desempenho() {
           <p className="text-[10px] text-mut">Picks e modelo — só resultado real, inclusive os erros</p>
         </div>
         <Link
+          href="/bankers"
+          className="shrink-0 rounded-full bg-panel2 px-3 py-1.5 text-[10px] font-extrabold text-warn"
+        >
+          <Crown size={10} className="mr-0.5 inline" /> Bankers
+        </Link>
+        <Link
           href="/validador"
           className="ml-auto shrink-0 rounded-full bg-panel2 px-3 py-1.5 text-[10px] font-extrabold text-acc"
         >
           Validador →
         </Link>
+      </div>
+
+      {/* Downloads públicos: a prova só vale se o usuário puder refazê-la, então
+          os dois arquivos saem sem login e sem filtro escondido. */}
+      <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-panel px-3 py-2">
+        <p className="text-[10px] font-black uppercase tracking-wide text-mut">Baixar histórico</p>
+        <a
+          href="/api/track-record/export?tipo=picks&formato=csv"
+          download
+          className="inline-flex items-center gap-1 rounded-lg border border-line bg-panel2 px-2 py-1 text-[10px] font-bold text-ink transition-colors hover:border-acc hover:text-acc"
+        >
+          <Download size={11} /> Picks (CSV)
+        </a>
+        <a
+          href="/api/track-record/export?tipo=picks&formato=xlsx"
+          download
+          className="inline-flex items-center gap-1 rounded-lg border border-line bg-panel2 px-2 py-1 text-[10px] font-bold text-ink transition-colors hover:border-acc hover:text-acc"
+        >
+          <FileSpreadsheet size={11} /> Picks (Excel)
+        </a>
+        <a
+          href="/api/track-record/export?tipo=diario&formato=csv"
+          download
+          className="inline-flex items-center gap-1 rounded-lg border border-line bg-panel2 px-2 py-1 text-[10px] font-bold text-ink transition-colors hover:border-acc hover:text-acc"
+        >
+          <Download size={11} /> Por dia (CSV)
+        </a>
+        <a
+          href="/api/track-record/export?tipo=diario&formato=xlsx"
+          download
+          className="inline-flex items-center gap-1 rounded-lg border border-line bg-panel2 px-2 py-1 text-[10px] font-bold text-ink transition-colors hover:border-acc hover:text-acc"
+        >
+          <FileSpreadsheet size={11} /> Por dia (Excel)
+        </a>
+        <span className="text-[9px] text-mut">Sem cadastro · inclui greens, reds e pendentes</span>
       </div>
 
       {erro && (

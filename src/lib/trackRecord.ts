@@ -22,6 +22,7 @@ import { chaveAncora } from "./comboBuilder";
 import { clvPct as calcularClv, agruparPorFaixa, type ResumoFaixas } from "./clv";
 import { agruparCompetencia, type ResumoCompetencia } from "./competencia";
 import { montarMotivo, type MotivoPick } from "./motivoPick";
+import { trustDoMotivo, type PickConfianca } from "./bankers";
 import type { PickBacktest } from "./backtest";
 
 export type { TrackStats, SerieAcertos, ResumoCompetencia };
@@ -478,6 +479,67 @@ export async function ultimasPicksComMotivo(limite = 20): Promise<PickComMotivo[
     return rows.map((r) => ({ ...r, motivo: (r.motivo as MotivoPick | null) ?? null }));
   } catch (e) {
     console.error("[track-record] ultimasPicksComMotivo falhou:", e instanceof Error ? e.message : String(e));
+    return [];
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 3c-bis. Picks com a nota de confiança (base da tela /bankers)       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * O ledger inteiro no recorte que a régua de Banker precisa.
+ *
+ * A nota TRUST só existe congelada em `motivo`; então a coluna `motivo` vem
+ * junto e a extração é feita por `trustDoMotivo` (puro, testado). Pick anterior
+ * à coluna volta com `trust: null` — e a régua cai na probabilidade do modelo em
+ * vez de inventar nota.
+ *
+ * `limite` protege a lambda: 5.000 linhas é mais do que anos de registro diário
+ * com o ritmo atual. Falha de banco devolve lista vazia (a tela mostra estado
+ * vazio, nunca número fake) e deixa rastro no log.
+ */
+export async function picksComConfianca(limite = 5000): Promise<PickConfianca[]> {
+  try {
+    const rows = await db
+      .select({
+        id: valueBetHistory.id,
+        matchId: valueBetHistory.matchId,
+        matchDate: valueBetHistory.matchDate,
+        homeName: valueBetHistory.homeName,
+        awayName: valueBetHistory.awayName,
+        leagueName: valueBetHistory.leagueName,
+        mercado: valueBetHistory.mercado,
+        rotulo: valueBetHistory.rotulo,
+        linha: valueBetHistory.linha,
+        odd: valueBetHistory.odd,
+        probModelo: valueBetHistory.probModelo,
+        evPct: valueBetHistory.evPct,
+        stake: valueBetHistory.stake,
+        status: valueBetHistory.status,
+        clvPct: valueBetHistory.clvPct,
+        homeScore: valueBetHistory.homeScore,
+        awayScore: valueBetHistory.awayScore,
+        motivo: valueBetHistory.motivo,
+      })
+      .from(valueBetHistory)
+      .orderBy(desc(valueBetHistory.id))
+      .limit(Math.min(Math.max(1, limite), 20000));
+
+    return rows.map((r) => {
+      const nota = trustDoMotivo(r.motivo);
+      return {
+        ...r,
+        /* `odd` é `notNull default 0` no banco: zero significa "sem cotação",
+           não "odd de 0". Vira `null` para a tela e a média não mentirem. */
+        odd: r.odd != null && r.odd > 1 ? r.odd : null,
+        trust: nota.trust,
+        trustRotulo: nota.rotulo,
+        porque: nota.porque,
+      };
+    });
+  } catch (e) {
+    console.error("[track-record] picksComConfianca falhou:", e instanceof Error ? e.message : String(e));
     return [];
   }
 }

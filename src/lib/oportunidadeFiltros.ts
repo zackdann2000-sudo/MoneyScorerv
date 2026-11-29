@@ -8,6 +8,16 @@
 /** Abaixo disso a linha é ruído: fica oculta por padrão em todas as telas. */
 export const LIMIAR_PROB = 0.75;
 
+/**
+ * Quantas oportunidades o visitante vê antes do paywall.
+ *
+ * Serve para toda lista de picks do app (`/ev`, `/palpites-ia`): 6 é o que cabe
+ * numa tela de celular sem rolagem longa e já dá para julgar se a lista presta.
+ * O corte é de QUANTIDADE, não de qualidade: a ordem continua sendo EV/score,
+ * então quem fica de fora é sempre a cauda, nunca o melhor pick.
+ */
+export const OPORTUNIDADES_GRATIS = 6;
+
 /* Pesos do Score Composto, exatamente como especificado:
  *   score = probModelo(%) × 0,5 + EV(%) × 0,3 + TRUST × 2,0
  */

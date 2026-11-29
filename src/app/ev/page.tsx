@@ -1,21 +1,27 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import TipsGate from "@/components/TipsGate";
+import PaywallCard from "@/components/PaywallCard";
+import { useTipsAccess } from "@/components/TipsGate";
 import SeloFrescor from "@/components/SeloFrescor";
-import { Eye, EyeOff } from "lucide-react";
-import { LIMIAR_PROB } from "@/lib/oportunidadeFiltros";
+import { Eye, EyeOff, Lock } from "lucide-react";
+import { LIMIAR_PROB, OPORTUNIDADES_GRATIS } from "@/lib/oportunidadeFiltros";
 import { toYmd } from "@/components/DateStrip";
 
+/**
+ * Oportunidades +EV.
+ *
+ * FREEMIUM: a lista não é mais fechada para visitante. As melhores do dia
+ * aparecem abertas (6 por padrão) e o paywall vem DEPOIS delas — quem chega sem
+ * conta vê valor concreto antes de qualquer pedido de cadastro, que é o oposto
+ * de uma parede na entrada. Conta com acesso vê a lista inteira.
+ */
 export default function EvPage() {
-  return (
-    <TipsGate>
-      <EvInner />
-    </TipsGate>
-  );
+  return <EvInner />;
 }
 
 function EvInner() {
+  const access = useTipsAccess();
   const [rows, setRows] = useState<any[] | null>(null);
   const [err, setErr] = useState("");
   const [at, setAt] = useState("");
@@ -59,6 +65,12 @@ function EvInner() {
   const abaixoDoPiso = valorEv.filter((r) => !passouPiso(r)).length;
   const blocked = (rows || []).filter((r) => !valued.includes(r));
 
+  /* Corte do freemium. Só corta para quem NÃO tem acesso (visitante); conta
+     com acesso vê tudo, sem exceção. */
+  const liberado = access.ok ? Infinity : OPORTUNIDADES_GRATIS;
+  const visiveis = Number.isFinite(liberado) ? valued.slice(0, liberado) : valued;
+  const restantes = valued.length - visiveis.length;
+
   return (
     <div>
       <h1 className="font-display font-bold text-2xl uppercase">Oportunidades +EV</h1>
@@ -98,8 +110,21 @@ function EvInner() {
         </div>
       )}
       <div className="mt-3 space-y-2">
-        {valued.map((r) => <Card key={r.matchId + r.oportunidade.mercado} r={r} />)}
+        {visiveis.map((r) => <Card key={r.matchId + r.oportunidade.mercado} r={r} />)}
       </div>
+      {restantes > 0 && (
+        <div className="mt-3 space-y-2">
+          {/* Teaser borrado: mostra que existe fila atrás do corte, sem entregar o pick. */}
+          <div className="rounded-lg border border-line bg-panel2/50 p-3 blur-[3px] select-none" aria-hidden>
+            <span className="block h-2.5 w-2/5 rounded bg-line" />
+            <span className="mt-1.5 block h-2 w-3/5 rounded bg-line" />
+          </div>
+          <p className="flex items-center justify-center gap-1 text-[10px] font-bold text-mut">
+            <Lock size={11} /> As {OPORTUNIDADES_GRATIS} melhores do dia estão abertas · mais {restantes} com conta grátis
+          </p>
+          <PaywallCard reason="login" compacto />
+        </div>
+      )}
       {blocked.length > 0 && (
         <div className="mt-5">
           <p className="text-[11px] font-bold uppercase text-mut mb-2">Calculadas, mas fora do filtro +EV</p>

@@ -71,6 +71,7 @@ export const GRUPOS: NavGroup[] = [
       { href: "/supertips/palpites", label: "SuperTips IA", icon: Sparkles },
       { href: "/palpites-ia", label: "Palpites IA", icon: BrainCircuit },
       { href: "/money-tips", label: "Money Tips", icon: Gem },
+      { href: "/bankers", label: "Bankers (conf. 9+)", icon: Crown },
       { href: "/ev", label: "Oportunidades +EV", icon: CircleDollarSign },
       { href: "/screener", label: "Screener avançado", icon: BarChart3 },
       { href: "/gameread", label: "Props (GameRead)", icon: Radar },
@@ -118,7 +119,7 @@ export function rotaAtiva(path: string, href: string): boolean {
 export const ROTAS_JOGOS = ["/", "/hub", "/ao-vivo", "/ligas", "/noticias", "/times", "/jogos"];
 
 /** Trilha de rotas que pertencem à aba "IA". */
-export const ROTAS_IA = ["/supertips", "/palpites-ia", "/money-tips", "/ev", "/gameread", "/edge"];
+export const ROTAS_IA = ["/supertips", "/palpites-ia", "/money-tips", "/bankers", "/ev", "/gameread", "/edge"];
 
 export function pertence(path: string, trilha: string[]): boolean {
   return trilha.some((r) => rotaAtiva(path, r));

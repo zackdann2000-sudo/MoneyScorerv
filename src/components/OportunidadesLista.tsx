@@ -12,6 +12,7 @@ import { Download, Lock } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import PaywallCard from "@/components/PaywallCard";
 import FiltrosOportunidades, { useFiltroOportunidades } from "@/components/FiltrosOportunidades";
+import { OPORTUNIDADES_GRATIS } from "@/lib/oportunidadeFiltros";
 import { PorqueValor } from "@/components/ValorEsperado";
 import { FaixaTag, OddJustaLinha, SeloAcertos, TrustEstrelas, TrustNota, estrelasDoTrust } from "@/components/FaixaRisco";
 import { csvComBom, linhasParaCSV, nomeArquivoCSV } from "@/lib/csv";
@@ -31,12 +32,15 @@ function categoria(mercado: string): Categoria {
 
 export default function OportunidadesLista({ oportunidades }: { oportunidades: OportunidadeValor[] }) {
   const [filtro, setFiltro] = useState<Filtro>("tudo");
-  /* QUOTA DIÁRIA: a lista libera só o que o plano do dia permite. O card
-     seguinte não some — ele aparece bloqueado com o paywall, que é onde a
-     conversão acontece (o usuário vê que existe valor ali). */
-  const { user } = useApp();
+  /* FREEMIUM: as 6 melhores ficam abertas para qualquer visitante; o resto vem
+     bloqueado com o paywall, que é onde a conversão acontece (o usuário vê que
+     existe valor ali). Conta free logada mantém a quota do dia como piso, mas
+     nunca abaixo das 6 — a lista é pública, o que a quota limita é a análise
+     completa do jogo. */
+  const { user, vip } = useApp();
   const quota = user?.quota;
-  const liberado = !quota || quota.ilimitada ? Infinity : quota.restante;
+  const liberadoPorPlano = !quota || quota.ilimitada ? Infinity : Math.max(0, quota.restante);
+  const liberado = vip ? Infinity : Math.max(OPORTUNIDADES_GRATIS, Number.isFinite(liberadoPorPlano) ? liberadoPorPlano : 0);
   // Piso de 75% + chips da nata antes do filtro de mercado.
   const { filtradas, ocultasPeloPiso, contagem, mostrarAbaixoDe70, setMostrarAbaixoDe70, chips, toggleChip } =
     useFiltroOportunidades(oportunidades);
@@ -217,9 +221,12 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
             </div>
           </div>
           <p className="flex items-center justify-center gap-1 text-[10px] font-bold text-mut">
-            <Lock size={11} /> Mais {bloqueadas} análise(s) bloqueada(s) pela quota de hoje
+            <Lock size={11} />
+            {user
+              ? `Mais ${bloqueadas} análise(s) acima da quota de hoje`
+              : `As ${OPORTUNIDADES_GRATIS} melhores do dia estão abertas · mais ${bloqueadas} com conta grátis`}
           </p>
-          <PaywallCard reason="quota" compacto />
+          <PaywallCard reason={user ? "quota" : "login"} compacto />
         </div>
       )}
 
