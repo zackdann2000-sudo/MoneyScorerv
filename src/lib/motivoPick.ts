@@ -21,8 +21,21 @@
  * `null` e a tela mostra "—", nunca zero.
  */
 
-/** Versão do snapshot. Se o formato mudar, o consumidor sabe o que esperar. */
-export const MOTIVO_VERSAO = 1;
+/**
+ * Versão do snapshot. Se o formato mudar, o consumidor sabe o que esperar.
+ *
+ *  v1 — formato original. `lambdaCasa`/`lambdaFora` existiam no tipo, mas o
+ *       registro podia gravar sem eles (oportunidade sem análise caía em
+ *       contexto vazio, em silêncio).
+ *  v2 — λ e xG são GARANTIDOS no nascimento do pick: `registrarOportunidadesDoDia`
+ *       descarta a oportunidade em vez de gravar sem eles. Quem lê `v: 2` pode
+ *       contar com `lambdaCasa`/`lambdaFora` para reconstruir a grade de placares
+ *       (é o que o `scripts/rho-brier.ts` faz).
+ *
+ * Picks antigas continuam com `v: 1` e λ possivelmente `null` — o dado que não
+ * foi congelado não pode ser inventado depois.
+ */
+export const MOTIVO_VERSAO = 2;
 
 export type MotivoPick = {
   v: number;

@@ -102,6 +102,7 @@ function grade(lhRaw: number, laRaw: number, rho: number): Grade {
 /* ------------------------------------------------------------------ */
 
 type Congelado = {
+  versao: number | null;
   lambdaCasa: number | null;
   lambdaFora: number | null;
   probs: { casa: number | null; empate: number | null; fora: number | null } | null;
@@ -114,6 +115,7 @@ function lerCongelado(motivo: unknown): Congelado {
   }
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
   return {
+    versao: num(m?.v),
     lambdaCasa: num(m?.lambdaCasa),
     lambdaFora: num(m?.lambdaFora),
     probs: m?.probs ? { casa: num(m.probs.casa), empate: num(m.probs.empate), fora: num(m.probs.fora) } : null,
@@ -205,13 +207,22 @@ async function main() {
   let semLambda = 0;
   let semMercado = 0;
   let desatualizadas = 0;
+  let comV1 = 0;
+  let comV2 = 0;
+  const datasSemLambda: string[] = [];
   const amostra: Amostra[] = [];
   const divergencias: number[] = [];
 
   for (const r of rows) {
     if (desde && r.matchDate < desde) continue;
     const c = lerCongelado(r.motivo);
-    if (c.lambdaCasa == null || c.lambdaFora == null) { semLambda++; continue; }
+    if (c.versao === 2) comV2++;
+    else if (c.versao === 1) comV1++;
+    if (c.lambdaCasa == null || c.lambdaFora == null) {
+      semLambda++;
+      datasSemLambda.push(r.matchDate);
+      continue;
+    }
     const chave = chaveDaGrade(r.mercado);
     if (!chave) { semMercado++; continue; }
 
@@ -236,9 +247,26 @@ async function main() {
   }
 
   if (!amostra.length) {
-    console.log("Nenhuma pick pôde ser medida (sem λ congelado ou sem mercado de grade).");
-    console.log(`  sem λ no motivo ....... ${semLambda}`);
-    console.log(`  mercado não afetado ... ${semMercado}`);
+    console.log("Nenhuma pick pôde ser medida: nenhum pick liquidado tem λ congelado.");
+    console.log("");
+    console.log("DIAGNÓSTICO");
+    console.log(`  picks liquidados lidos ... ${rows.length}`);
+    console.log(`  motivo v1 (λ opcional) ... ${comV1}`);
+    console.log(`  motivo v2 (λ garantido) .. ${comV2}`);
+    console.log(`  sem λ ................... ${semLambda}`);
+    if (datasSemLambda.length) {
+      const ord = [...datasSemLambda].sort();
+      console.log(`  jogos dessas picks ...... ${ord[0]} → ${ord[ord.length - 1]}`);
+    }
+    console.log("");
+    console.log("O QUE FAZER");
+    console.log("  Picks antigas não podem ser recuperadas: sem o λ congelado no nascimento, a grade");
+    console.log("  de placares daquele pick não é reconstruível sem inventar dado.");
+    console.log("  A partir do motivo v2 (`registrarOportunidadesDoDia` só registra pick com análise");
+    console.log("  em mãos), todo pick novo nasce com `lambdaCasa`/`lambdaFora`.");
+    console.log("  Reexecute este script quando houver picks v2 LIQUIDADAS (green/red). Até lá,");
+    console.log("  qualquer conclusão sobre o ρ seria opinião, não medição.");
+    console.log("");
     return;
   }
 
@@ -315,7 +343,8 @@ async function main() {
 
   console.log("AMOSTRA");
   console.log(`  picks medidas ......... ${amostra.length}`);
-  console.log(`  sem λ no motivo ....... ${semLambda} (anteriores ao motivo congelado)`);
+  console.log(`  sem λ no motivo ....... ${semLambda} (motivo v1 ou contexto vazio)`);
+  console.log(`  motivo v2 .............. ${comV2} de ${rows.length} lidos`);
   console.log(`  mercado não afetado ... ${semMercado} (cartões/escanteios não passam pela grade)`);
   console.log(`  descartadas p/ divergência ... ${desatualizadas}`);
   console.log("");

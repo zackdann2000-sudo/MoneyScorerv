@@ -97,9 +97,30 @@ export async function registrarOportunidadesDoDia(opts: {
    */
   const analises = new Map(r.analisados.map((a) => [a.matchId, a]));
   const agoraIso = new Date().toISOString();
-  const rows: (typeof valueBetHistory.$inferInsert)[] = r.oportunidades.map((o) => {
+
+  /*
+   * GARANTIA DO λ: um pick só é registrado se a análise do jogo estiver em mãos.
+   *
+   * Antes, oportunidade sem análise caía em `montarMotivo(o, {})` e gravava um
+   * motivo sem `lambdaCasa`/`lambdaFora` — em silêncio. Isso quebra a auditoria:
+   * sem o λ congelado não dá para reconstruir a grade de placares daquele pick,
+   * então ele fica fora de qualquer medição posterior (foi o que aconteceu com
+   * os 18 picks antigos no `rho:brier`). Aqui a falha não é mais muda: o pick
+   * não entra no ledger e o motivo aparece em `avisos`.
+   *
+   * Em operação normal o `analises` cobre todas as oportunidades (elas nascem
+   * de `analisados` dentro de `analisarOportunidades`), então o descarte deve
+   * ser sempre ZERO — se aparecer no cron, é bug a investigar, não rotina.
+   */
+  const semAnalise: typeof r.oportunidades = [];
+  const rows: (typeof valueBetHistory.$inferInsert)[] = [];
+  for (const o of r.oportunidades) {
     const a = analises.get(o.matchId);
-    return {
+    if (!a) {
+      semAnalise.push(o);
+      continue;
+    }
+    rows.push({
       matchId: o.matchId,
       mercado: o.mercado,
       rotulo: o.rotulo,
@@ -115,24 +136,30 @@ export async function registrarOportunidadesDoDia(opts: {
       status: "pendente" as Status,
       motivo: montarMotivo(
         o,
-        a
-          ? {
-              lambdaHome: a.lambdaHome,
-              lambdaAway: a.lambdaAway,
-              xgHome: a.xgHome,
-              xgAway: a.xgAway,
-              xgFonte: a.xgFonte,
-              xgCoverage: a.xgCoverage,
-              probs: a.probs,
-            }
-          : {},
+        {
+          lambdaHome: a.lambdaHome,
+          lambdaAway: a.lambdaAway,
+          xgHome: a.xgHome,
+          xgAway: a.xgAway,
+          xgFonte: a.xgFonte,
+          xgCoverage: a.xgCoverage,
+          probs: a.probs,
+        },
         agoraIso,
       ),
-    };
-  });
+    });
+  }
   let novos = 0;
   /** Motivos visíveis para o `registrados: 0` — antes todos viravam silêncio. */
   const avisos: string[] = [];
+  if (semAnalise.length) {
+    avisos.push(
+      `${semAnalise.length} oportunidade(s) sem análise do jogo e por isso NÃO registradas (sem λ congelado): ${semAnalise
+        .slice(0, 5)
+        .map((o) => `${o.home.name}×${o.away.name} ${o.mercado}`)
+        .join(", ")}`,
+    );
+  }
 
   /**
    * Opening line: a odd da Pinnacle no instante em que o pick nasce.
@@ -169,6 +196,8 @@ export async function registrarOportunidadesDoDia(opts: {
     /** Quantos picks nasceram com odd de abertura da Pinnacle (base do CLV). */
     comOddAbertura: comAncora,
     semOddAbertura: rows.length - comAncora,
+    /** Oportunidades descartadas por falta de análise — deve ser sempre 0. */
+    semAnalise: semAnalise.length,
     avisos,
   };
 }

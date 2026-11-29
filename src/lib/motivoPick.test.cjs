@@ -64,6 +64,19 @@ t("versão e instante do congelamento", () => {
   assert.equal(m.registradoEm, AGORA);
 });
 
+t("v2 é a versão que garante λ congelado", () => {
+  /* A versão 2 existe por um motivo específico: no v1 o registro podia gravar
+     pick sem `lambdaCasa` (oportunidade sem análise caía em contexto vazio, em
+     silêncio) e esses picks ficavam fora de qualquer medição posterior. Se
+     alguém voltar para 1, o consumidor (`scripts/rho-brier.ts`) passa a aceitar
+     motivo sem λ como se fosse nova medição possível. */
+  assert.equal(MOTIVO_VERSAO, 2);
+  const m = montarMotivo(entrada, ctx, AGORA);
+  assert.equal(m.v, 2);
+  assert.notEqual(m.lambdaCasa, null, "pick com análise tem que levar o λ");
+  assert.notEqual(m.lambdaFora, null, "pick com análise tem que levar o λ");
+});
+
 t("grava o cenário completo do pick", () => {
   const m = montarMotivo(entrada, ctx, AGORA);
   assert.equal(m.mercado, "over25");
