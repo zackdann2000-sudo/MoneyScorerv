@@ -116,6 +116,48 @@ export async function smFixturesForDate(dateIso: string): Promise<RawFixture[]> 
 
 const SM_MARKET_LABEL: Record<number, string> = { 1: "1X2", 14: "BTTS", 80: "Over/Under", 2: "DoubleChance" };
 
+/**
+ * Mercados de PROP DE TIME (faltas, impedimentos, desarmes, saques de linha).
+ *
+ * O catálogo público do Sportmonks (Odds API 3.0) hoje NÃO lista esses mercados
+ * como APOSTA — eles existem como *team statistics* (ids 56/51/78/60), não como
+ * over/under de casa. Por isso NÃO inventamos ids numéricos (id errado = dado
+ * errado). Mapeamos por NOME do mercado: quando um plano/bookmaker devolver
+ * "Fouls / Team Fouls / Offsides / Tackles / Throw-ins", a ingestão já captura
+ * no formato `Over 20.5`/`Under 20.5` que o resto do app entende. Sem o mercado
+ * na resposta, nada é gravado — a UI continua no fallback histórico.
+ */
+const SM_TIME_PROP: Array<{ padrao: RegExp; base: string }> = [
+  { padrao: /\bfouls?\b/i, base: "fouls" },
+  { padrao: /\boffsides?\b/i, base: "offsides" },
+  { padrao: /\btackles?\b/i, base: "tackles" },
+  { padrao: /\bthrow[\s-]?ins?\b/i, base: "throw_ins" },
+];
+
+/** Nome do mercado → chave interna do prop de time (ou null se não for um deles). */
+export function smSelectionByName(
+  marketName: string,
+  label: string,
+  total: string | null,
+): { market: string; selection: string } | null {
+  const nome = String(marketName || "");
+  if (!nome) return null;
+  const def = SM_TIME_PROP.find((d) => d.padrao.test(nome));
+  if (!def) return null;
+  const linha = total != null && Number.isFinite(Number(total)) ? String(Number(total)) : null;
+  if (!linha) return null;
+  const l = String(label || "").trim().toLowerCase();
+  if (l !== "over" && l !== "under") return null;
+  const lado = /\bhome\b|\bmandante\b/i.test(nome) ? "home" : /\baway\b|\bvisitante\b/i.test(nome) ? "away" : "";
+  const market =
+    lado === "home"
+      ? `home_team_${def.base}`
+      : lado === "away"
+        ? `away_team_${def.base}`
+        : `${def.base}_over_under`;
+  return { market, selection: `${l === "over" ? "Over" : "Under"} ${linha}` };
+}
+
 /** Linhas de total que o motor calcula (1.5 / 2.5 / 3.5). Fora disso, ignora. */
 const LINHAS_VALIDAS = new Set(["1.5", "2.5", "3.5"]);
 
@@ -123,7 +165,13 @@ export function smSelection(
   marketId: number,
   label: string,
   total: string | null,
+  marketName?: string,
 ): { market: string; selection: string } | null {
+  // Props de time (faltas/impedimentos/desarmes/saques) — resolvidos por NOME.
+  if (marketName) {
+    const porNome = smSelectionByName(marketName, label, total);
+    if (porNome) return porNome;
+  }
   const market = SM_MARKET_LABEL[marketId];
   if (!market) return null;
   const l = label.trim().toLowerCase();
@@ -169,7 +217,8 @@ export async function smOddsForFixture(sportmonksFixtureId: string | number): Pr
   const out: OddsWrite[] = [];
 
   for (const o of rows) {
-    const mapped = smSelection(Number(o.market_id), String(o.label || o.name || ""), o.total ?? null);
+    const nomeMercado = String(o.market?.name || o.market?.developer_name || "");
+    const mapped = smSelection(Number(o.market_id), String(o.label || o.name || ""), o.total ?? null, nomeMercado);
     if (!mapped) continue;
     const odds = Number(o.value);
     if (!Number.isFinite(odds) || odds <= 1) continue;
