@@ -23,6 +23,14 @@ const ORDEM = [
   { id: "impedimentos_1_5", label: "Impedimentos do time", sufixo: "1.5" },
 ];
 
+const fmtLinha = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ","));
+
+/** Mercados de PROP DE TIME: chave do screener + chaves da linha da casa. */
+const PROPS_TIME: { screenerId: string; label: string; unidade: string; keys: { casa: string[]; fora: string[]; total: string } }[] = [
+  { screenerId: "faltas_time", label: "Faltas", unidade: "faltas", keys: { casa: ["home_team_fouls", "fouls_over_under"], fora: ["away_team_fouls", "fouls_over_under"], total: "fouls_over_under" } },
+  { screenerId: "impedimentos_1_5", label: "Impedimentos", unidade: "impedimentos", keys: { casa: ["home_team_offsides", "offsides_over_under"], fora: ["away_team_offsides", "offsides_over_under"], total: "offsides_over_under" } },
+];
+
 function Bolinhas({ serie }: { serie: (0 | 1)[] }) {
   if (!serie.length) return <span className="text-[10px] text-mut">—</span>;
   return (
@@ -101,6 +109,18 @@ export default function StatsJogoTab({
   const mercados: any[] = freq?.avaliacao?.mercados || [];
   const semDado: string[] = freq?.avaliacao?.semDado || [];
   const rotulo = (id: string) => ORDEM.find((o) => o.id === id)?.label || id;
+  const linhasTimeProp: Record<string, any> = freq?.linhasTimeProp ?? {};
+
+  /** Abre o MetricModal a partir de uma série bruta (valores/valoresCedidos/emCasa). */
+  const abrirMetrica = (opts: { titulo: string; unidade?: string; linha: number; v: any }) => {
+    const vals: number[] = opts.v?.valores ?? [];
+    if (!vals.length) return;
+    const em: boolean[] = opts.v?.emCasa ?? [];
+    const ced: (number | null)[] = opts.v?.valoresCedidos ?? [];
+    const feito: MetricPoint[] = vals.map((val, i) => ({ v: val, casa: !!em[i] }));
+    const cedido = ced.length === vals.length ? ced.map((val, i) => (val == null ? null : { v: val, casa: !!em[i] })) : undefined;
+    setMetricModal({ titulo: opts.titulo, unidade: opts.unidade, linha: opts.linha, passo: 0.5, feito, cedido, fonte: "ESPN" });
+  };
 
   return (
     <div className="space-y-4">
@@ -228,6 +248,69 @@ export default function StatsJogoTab({
           </div>
         )}
       </section>
+
+      {/* ---------- 3. Props de time (linha da casa × últimos 10) ---------- */}
+      {freq && (
+        <section>
+          <h3 className="font-display text-[10px] font-black uppercase tracking-wide text-mut mb-1.5 px-0.5">
+            Props de time — casa × últimos {freq.amostra ?? 10}
+          </h3>
+          <div className="space-y-2">
+            {PROPS_TIME.map((prop) => {
+              const m = mercados.find((x: any) => x.id === prop.screenerId);
+              if (!m) return null;
+              return (
+                <div key={prop.screenerId} className="bg-panel border border-line rounded-2xl px-3 py-2.5 space-y-1.5">
+                  <p className="text-[11px] font-extrabold">{prop.label}</p>
+                  {(["casa", "fora"] as const).map((lado) => {
+                    const v = m.lados?.[lado];
+                    const vals: number[] = Array.isArray(v?.valores) ? v.valores : [];
+                    if (!vals.length) return null;
+                    const time = lado === "casa" ? home : away;
+                    const keys = lado === "casa" ? prop.keys.casa : prop.keys.fora;
+                    const house = keys.map((k) => linhasTimeProp[k]).find((h: any) => h && Number.isFinite(h.linha)) ?? null;
+                    const media = vals.reduce((s, n) => s + n, 0) / vals.length;
+                    const linha = house?.linha ?? Math.round(media * 2) / 2;
+                    const acima = vals.filter((n) => n > linha).length;
+                    const pct = Math.round((acima / vals.length) * 100);
+                    return (
+                      <div key={lado} className="flex items-center gap-2">
+                        <Crest src={time.logo} size={16} />
+                        <span className="text-[10px] font-bold truncate w-20">{time.name}</span>
+                        <span className="text-[9px] text-mut w-24 tabular-nums">
+                          {house
+                            ? `casa ${fmtLinha(linha)}${house.over ? ` @${Number(house.over).toFixed(2)}` : ""}`
+                            : `ref. ${fmtLinha(linha)}`}
+                        </span>
+                        <span className={`text-[10px] font-bold ${pct >= 60 ? "text-acc" : "text-ink"}`}>{pct}% acima</span>
+                        <span className="ml-auto text-[10px] text-mut tabular-nums">
+                          {acima}/{vals.length}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => abrirMetrica({ titulo: `${prop.label} — ${time.name}`, unidade: prop.unidade, linha, v })}
+                          aria-label={`Ajustar linha de ${prop.label} do ${time.name}`}
+                          className="text-[12px] font-black text-mut"
+                        >
+                          ›
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+            {mercados.every((x: any) => x.id !== "faltas_time") && (
+              <p className="text-center text-[10px] text-mut py-2">Sem histórico de faltas nesta fonte.</p>
+            )}
+          </div>
+          <p className="text-[9px] text-mut px-1 mt-1">
+            Linha da casa = melhor casa que publicou o over (Pinnacle primeiro). Sem linha da casa, mostramos a
+            referência histórica (média arredondada) — nunca um número de casa inventado. Desarmes e saques de linha
+            não estão no histórico da fonte.
+          </p>
+        </section>
+      )}
 
       <SourceFoot
         fonte="ESPN"

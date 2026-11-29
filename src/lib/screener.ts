@@ -72,6 +72,7 @@ export const MERCADOS: MercadoScreener[] = [
   { id: "visitante_vence", label: "Visitante vence fora", etapa: "A", lados: ["fora"], peso: 2, linha: 0.5, criterio: "jogos fora em que o time venceu", valor: (g) => (g.res === "V" ? 1 : 0) },
   { id: "impedimentos_1_5", label: "Impedimentos 1.5+", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 1.5, criterio: "jogos em que o time teve 2+ impedimentos", valor: (g) => g.offsides, cedido: (g) => g.oppOffsides },
   { id: "cantos_time_4_5", label: "Escanteios do time 4.5+", etapa: "B", lados: ["casa", "fora"], peso: 2, linha: 4.5, criterio: "jogos em que o time teve 5+ escanteios", valor: (g) => g.corners, cedido: (g) => g.oppCorners },
+  { id: "faltas_time", label: "Faltas do time", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 11.5, criterio: "faltas cometidas pelo time", valor: (g) => g.fouls, cedido: (g) => g.oppFouls },
   { id: "cantos_jogo_9_5", label: "Escanteios do jogo 9.5+", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 9.5, criterio: "jogos com 10+ escanteios no total", valor: (g) => (g.corners == null || g.oppCorners == null ? null : g.corners + g.oppCorners) },
 ];
 

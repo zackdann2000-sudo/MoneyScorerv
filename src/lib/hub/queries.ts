@@ -514,6 +514,74 @@ export async function hubOddsPorEspnId(externalId: string): Promise<HubOddsMulti
   }
 }
 
+/* ===================== PROPS DE TIME (linha da casa) ===================== */
+
+/** Linha de casa para um prop de TIME (faltas/impedimentos/desarmes/saques). */
+export type LinhaTimeProp = { linha: number; over: number | null; under: number | null; casa: string | null };
+export type LinhasTimeProp = Record<string, LinhaTimeProp>;
+
+/** Mercados de prop de TIME que sabemos mapear (nomes da ingestão Sportmonks). */
+const MERCADOS_TIME_PROP = new Set([
+  "fouls_over_under", "home_team_fouls", "away_team_fouls",
+  "offsides_over_under", "home_team_offsides", "away_team_offsides",
+  "tackles_over_under", "home_team_tackles", "away_team_tackles",
+  "throw_ins_over_under", "home_team_throw_ins", "away_team_throw_ins",
+]);
+
+/**
+ * Lê as LINHAS da casa para os props de TIME (faltas, impedimentos, desarmes,
+ * saques de linha). Só banco (`hub_bookmaker_odd`) — nenhum fornecedor.
+ *
+ * Regra de honestidade: mercado que a casa NÃO publicou fica FORA do mapa (a UI
+ * mostra "linha da casa indisponível" e cai para a referência histórica).
+ * Pinnacle tem prioridade quando cotou; senão usa a melhor casa disponível.
+ */
+export async function hubLinhasTimePropPorEspnId(externalId: string): Promise<LinhasTimeProp> {
+  try {
+    const fixtureId = await fixtureIdPorEspnId(externalId);
+    if (fixtureId == null) return {};
+    const rows = await db
+      .select({
+        market: hubBookmakerOdd.market,
+        selection: hubBookmakerOdd.selection,
+        odds: hubBookmakerOdd.odds,
+        bookmaker: hubBookmakerOdd.bookmaker,
+        bookmakerSlug: hubBookmakerOdd.bookmakerSlug,
+      })
+      .from(hubBookmakerOdd)
+      .where(eq(hubBookmakerOdd.fixtureId, fixtureId));
+
+    const porMercado: Record<string, { linha: number; over: number | null; under: number | null; casa: string | null; prio: number }> = {};
+    for (const r of rows) {
+      if (!MERCADOS_TIME_PROP.has(r.market)) continue;
+      const m = String(r.selection || "").match(/^\s*(over|under)\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      if (!m) continue;
+      const linha = Number(m[2].replace(",", "."));
+      if (!Number.isFinite(linha) || !Number.isFinite(r.odds) || r.odds <= 1.01) continue;
+      const lado = m[1].toLowerCase();
+      const prio = (r.bookmakerSlug || "").toLowerCase() === "pinnacle" ? 2 : 1;
+      const cur = porMercado[r.market];
+      if (!cur || prio > cur.prio) {
+        // Casa mais prioritária (ou primeira): fixa a linha e guarda o lado.
+        porMercado[r.market] = {
+          linha,
+          over: lado === "over" ? r.odds : null,
+          under: lado === "under" ? r.odds : null,
+          casa: r.bookmaker,
+          prio,
+        };
+      } else if (prio === cur.prio && linha === cur.linha) {
+        // Mesma casa, mesma linha, outro lado: completa over/under.
+        if (lado === "over") cur.over = r.odds;
+        else cur.under = r.odds;
+      }
+    }
+    return porMercado;
+  } catch {
+    return {};
+  }
+}
+
 /* ================================== listas ================================== */
 
 export async function hubGames(dias = 3): Promise<HubGamesResult> {
