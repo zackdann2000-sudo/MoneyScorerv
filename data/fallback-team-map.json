@@ -1,5 +1,243 @@
 [
   {
+    "team_key": "ar_0",
+    "team_name": "River Plate",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_1",
+    "team_name": "Boca Juniors",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_2",
+    "team_name": "Racing Club",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_3",
+    "team_name": "Independiente",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_4",
+    "team_name": "San Lorenzo",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_5",
+    "team_name": "Estudiantes de La Plata",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_6",
+    "team_name": "Vélez Sarsfield",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_7",
+    "team_name": "Talleres (Córdoba)",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_8",
+    "team_name": "Lanús",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_9",
+    "team_name": "Argentinos Juniors",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_10",
+    "team_name": "Rosario Central",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_11",
+    "team_name": "Newell's Old Boys",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_12",
+    "team_name": "Huracán",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_13",
+    "team_name": "Defensa y Justicia",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_14",
+    "team_name": "Banfield",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_15",
+    "team_name": "Gimnasia La Plata",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_16",
+    "team_name": "Belgrano (Córdoba)",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_17",
+    "team_name": "Instituto (Córdoba)",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_18",
+    "team_name": "Platense",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "ar_19",
+    "team_name": "Barracas Central",
+    "country_code": "ar",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_0",
+    "team_name": "Club Brugge",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_1",
+    "team_name": "Anderlecht",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_2",
+    "team_name": "Racing Genk",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_3",
+    "team_name": "Union St.-Gilloise",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_4",
+    "team_name": "KAA Gent",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_5",
+    "team_name": "Antwerp",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_6",
+    "team_name": "Standard Liege",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_7",
+    "team_name": "Cercle Brugge KSV",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_8",
+    "team_name": "Royal Charleroi SC",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_9",
+    "team_name": "KV Mechelen",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_10",
+    "team_name": "KVC Westerlo",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_11",
+    "team_name": "Sint-Truidense",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_12",
+    "team_name": "OH Leuven",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "be_13",
+    "team_name": "KV Kortrijk",
+    "country_code": "be",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
     "team_key": "br_0",
     "team_name": "Flamengo",
     "country_code": "br",
@@ -798,6 +1036,237 @@
     "division": 1
   },
   {
+    "team_key": "mx_0",
+    "team_name": "América",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_1",
+    "team_name": "Monterrey",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_2",
+    "team_name": "Tigres UANL",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_3",
+    "team_name": "Cruz Azul",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_4",
+    "team_name": "Guadalajara",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_5",
+    "team_name": "Toluca",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_6",
+    "team_name": "Pumas UNAM",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_7",
+    "team_name": "Santos",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_8",
+    "team_name": "Pachuca",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_9",
+    "team_name": "León",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_10",
+    "team_name": "Atlas",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_11",
+    "team_name": "Tijuana",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_12",
+    "team_name": "Necaxa",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_13",
+    "team_name": "Puebla",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_15",
+    "team_name": "Querétaro",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_16",
+    "team_name": "FC Juárez",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "mx_17",
+    "team_name": "Atlético de San Luis",
+    "country_code": "mx",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_0",
+    "team_name": "PSV Eindhoven",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_1",
+    "team_name": "Ajax Amsterdam",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_2",
+    "team_name": "Feyenoord Rotterdam",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_3",
+    "team_name": "AZ Alkmaar",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_4",
+    "team_name": "FC Twente",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_5",
+    "team_name": "FC Utrecht",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_6",
+    "team_name": "Go Ahead Eagles",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_7",
+    "team_name": "Sparta Rotterdam",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_8",
+    "team_name": "Heerenveen",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_9",
+    "team_name": "NEC Nijmegen",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_10",
+    "team_name": "Fortuna Sittard",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_11",
+    "team_name": "PEC Zwolle",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_12",
+    "team_name": "FC Groningen",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_14",
+    "team_name": "Willem II",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_18",
+    "team_name": "Telstar",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "nl_19",
+    "team_name": "Excelsior",
+    "country_code": "nl",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
     "team_key": "pt_0",
     "team_name": "Benfica",
     "country_code": "pt",
@@ -826,5 +1295,320 @@
     "team_name": "Vitória de Guimarães",
     "country_code": "pt",
     "division": 1
+  },
+  {
+    "team_key": "sa_0",
+    "team_name": "Al Hilal",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_1",
+    "team_name": "Al Nassr",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_2",
+    "team_name": "Al Ittihad",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_3",
+    "team_name": "Al Ahli",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_4",
+    "team_name": "Al Qadsiah",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_5",
+    "team_name": "Al Shabab",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_6",
+    "team_name": "Al Taawoun",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_7",
+    "team_name": "Al Ettifaq",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_8",
+    "team_name": "Al Fateh",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_9",
+    "team_name": "Al Fayha",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_10",
+    "team_name": "Al Riyadh",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "sa_11",
+    "team_name": "Al Khaleej",
+    "country_code": "sa",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_0",
+    "team_name": "Galatasaray",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_1",
+    "team_name": "Fenerbahce",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_2",
+    "team_name": "Besiktas",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_3",
+    "team_name": "Trabzonspor",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_4",
+    "team_name": "Istanbul Basaksehir",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_7",
+    "team_name": "Kasimpasa",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_8",
+    "team_name": "Konyaspor",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_9",
+    "team_name": "Alanyaspor",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_11",
+    "team_name": "Caykur Rizespor",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_13",
+    "team_name": "Gaziantep FK",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_15",
+    "team_name": "Samsunspor",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_17",
+    "team_name": "Goztepe",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "tr_18",
+    "team_name": "Eyupspor",
+    "country_code": "tr",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_0",
+    "team_name": "Inter Miami CF",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_1",
+    "team_name": "LAFC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_2",
+    "team_name": "LA Galaxy",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_3",
+    "team_name": "FC Cincinnati",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_4",
+    "team_name": "Columbus Crew",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_5",
+    "team_name": "Seattle Sounders FC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_6",
+    "team_name": "Philadelphia Union",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_7",
+    "team_name": "Orlando City SC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_8",
+    "team_name": "Atlanta United FC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_9",
+    "team_name": "Red Bull New York",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_10",
+    "team_name": "New York City FC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_11",
+    "team_name": "Real Salt Lake",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_12",
+    "team_name": "Minnesota United FC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_13",
+    "team_name": "Portland Timbers",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_14",
+    "team_name": "Vancouver Whitecaps",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_15",
+    "team_name": "Nashville SC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_16",
+    "team_name": "Houston Dynamo FC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_17",
+    "team_name": "FC Dallas",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_18",
+    "team_name": "Austin FC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
+  },
+  {
+    "team_key": "us_19",
+    "team_name": "Charlotte FC",
+    "country_code": "us",
+    "division": 1,
+    "_fonte": "elenco-esportivo"
   }
 ]

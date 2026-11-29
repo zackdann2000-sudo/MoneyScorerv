@@ -18,6 +18,14 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  /**
+   * O arquivo Boleiros (259 KB) é lido com `readFileSync` em runtime pelo cron
+   * de fallback. Sem esta entrada o tracing do Next deixa o JSON fora do
+   * pacote da função e o import responde "arquivo ausente" em produção.
+   */
+  outputFileTracingIncludes: {
+    "/api/cron/fallback": ["./boleiros_nomes_reais_v6.json"],
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

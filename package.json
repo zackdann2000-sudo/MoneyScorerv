@@ -27,6 +27,7 @@
     "fallback:list-unmapped": "node scripts/list-unmapped-fallback.mjs",
     "fallback:link-team": "tsx scripts/link-fallback-time.mjs",
     "fallback:dryrun-jogo": "tsx scripts/dryrun-fallback-jogo.mjs",
+    "fallback:sugerir-elenco": "tsx scripts/sugerir-mapa-elenco.mjs",
     "test:elenco-base": "node scripts/check-elenco-base.mjs",
     "db:migrate-clv": "node scripts/apply-clv-migration.mjs",
     "db:migrate-motivo": "node scripts/apply-motivo-migration.mjs",

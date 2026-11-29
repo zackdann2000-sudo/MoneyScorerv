@@ -89,7 +89,24 @@ Convenção de migração do repo: SQL em `drizzle/00NN_*.sql` + script `scripts
 | França (`fr`) | 20 | 20 | Ligue 1 + Ligue 2 |
 | Itália (`it`) | 20 | 18 | Serie A |
 | Portugal (`pt`) | 5 | 5 | top-5 da Primeira Liga |
-| **Total** | **138** | **129 (93,5%)** | 5 ligas europeias + Brasil |
+| Argentina (`ar`) | 20 | 20 | Liga Profesional |
+| EUA (`us`) | 20 | 20 | MLS |
+| México (`mx`) | 17 | 17 | Liga MX |
+| Holanda (`nl`) | 16 | 16 | Eredivisie |
+| Bélgica (`be`) | 14 | 14 | Pro League |
+| Turquia (`tr`) | 13 | 13 | Süper Lig |
+| Arábia Saudita (`sa`) | 12 | 12 | Saudi Pro League |
+| **Total** | **250** | **241 (96,4%)** | 14 ligas |
+
+### Como os 100 clubes novos foram identificados
+
+O arquivo não traz nome de time, então `scripts/sugerir-mapa-elenco.mjs`
+(`npm run fallback:sugerir-elenco`) baixa o elenco de cada clube da liga em
+`/teams/{id}/roster` e conta quantos nomes do slot aparecem naquele elenco
+(nome completo = 2 pontos, sobrenome = 1). Só grava quando o vencedor tem
+`--min` coincidências e `--margem` de vantagem sobre o segundo; empate, clube
+já atribuído a outro slot ou pontuação baixa vira sugestão. Nada de nome de
+clube "de cabeça".
 
 ### IDs faltantes (9) — clube sem presença nas ligas de 2026 da ESPN
 

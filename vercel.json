@@ -7,6 +7,10 @@
     {
       "path": "/api/track-record/run",
       "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/fallback",
+      "schedule": "20 4 * * *"
     }
   ]
 }
