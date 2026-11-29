@@ -118,6 +118,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{var t=localStorage.getItem('gs_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}`,
           }}
         />
+        {/* CAPTURA ANTECIPADA DO `beforeinstallprompt`.
+
+            O Chrome dispara esse evento UMA vez por carregamento, e cedo —
+            muitas vezes antes de o React hidratar. Quando o componente
+            (`InstallApp`) só registrava o listener dentro de `useEffect`, o
+            evento podia passar antes dele existir e se perdia para sempre: o
+            botão "Instalar app" simplesmente não aparecia, sem erro nenhum.
+
+            Esse risco cresceu quando entraram os SDKs de Firebase Messaging e
+            OneSignal (mais script antes da hidratação), e foi exatamente aí que
+            o usuário relatou o sumiço do botão.
+
+            Este script roda inline, no `<head>`, antes de qualquer bundle:
+            guarda o evento em `window.__gsInstallPrompt` e o componente lê de
+            lá ao montar. `preventDefault()` aqui é intencional — o Chrome não
+            mostra o mini-infobar dele porque o convite é nosso. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(window.addEventListener){window.addEventListener('beforeinstallprompt',function(e){try{e.preventDefault()}catch(x){}window.__gsInstallPrompt=e;window.dispatchEvent(new Event('gs-install-available'))})}}catch(e){}`,
+          }}
+        />
         {/* Splash do iOS: evita o flash branco na abertura do app instalado.
             `apple-mobile-web-app-capable`/`statusBarStyle` já saem do
             `metadata.appleWebApp` acima — não duplicamos a meta aqui. */}

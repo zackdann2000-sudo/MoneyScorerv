@@ -28,12 +28,21 @@ import { Download, X } from "lucide-react";
  *    vez por carregamento. As duas variantes compartilham a flag de módulo
  *    `promptConsumido`, então clicar em uma esconde a outra em vez de tentar
  *    reusar um evento já gasto.
+ *  • **Evento que chegou antes do React**: o navegador dispara
+ *    `beforeinstallprompt` cedo, possivelmente antes da hidratação. O script
+ *    inline do `<head>` (`layout.tsx`) guarda o evento em
+ *    `window.__gsInstallPrompt`; ao montar, lemos de lá. Sem isso, quanto mais
+ *    script na página (Firebase Messaging, OneSignal), maior a chance de o
+ *    evento passar antes do listener existir — e o botão de instalar sumia.
  */
 
 type PromptEvento = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform?: string }>;
 };
+
+/** O evento capturado pelo script inline do `<head>` (ver `layout.tsx`). */
+type JanelaComPrompt = Window & { __gsInstallPrompt?: PromptEvento };
 
 type Variante = "banner" | "botao";
 
@@ -86,7 +95,28 @@ export default function InstallApp({ variante = "banner", className = "" }: { va
     const aoInstalar = () => {
       setVisivel(false);
       setEvento(null);
+      /* O evento guardado no <head> também morre: se a página montar de novo
+         (troca de rota, remontagem do Shell), não pode ressuscitar o botão de
+         um app que acabou de ser instalado. */
+      (window as JanelaComPrompt).__gsInstallPrompt = undefined;
     };
+
+    /* Evento que já chegou ANTES deste componente existir (o caso comum no
+       Android com Firebase/OneSignal na página): o script do `<head>` guardou.
+
+       A leitura do estado inicial vai num microtask de propósito: ler
+       `window.__gsInstallPrompt` no inicializador do `useState` divergiria entre
+       servidor (sem `window`) e cliente, e `setState` síncrono no corpo do efeito
+       dispara renders em cascata. Uma microtask resolve os dois sem piscar. */
+    let cancelado = false;
+    const capturado = (window as JanelaComPrompt).__gsInstallPrompt;
+    if (capturado && !promptConsumido) {
+      queueMicrotask(() => {
+        if (cancelado || promptConsumido) return;
+        setEvento(capturado);
+        setVisivel(true);
+      });
+    }
 
     window.addEventListener("beforeinstallprompt", aoPrompt);
     window.addEventListener("appinstalled", aoInstalar);
@@ -101,6 +131,7 @@ export default function InstallApp({ variante = "banner", className = "" }: { va
     }
 
     return () => {
+      cancelado = true;
       window.removeEventListener("beforeinstallprompt", aoPrompt);
       window.removeEventListener("appinstalled", aoInstalar);
       if (timer) clearTimeout(timer);
@@ -117,6 +148,9 @@ export default function InstallApp({ variante = "banner", className = "" }: { va
       if (escolha.outcome === "accepted") setVisivel(false);
       setEvento(null);
       setVisivel(false);
+      /* Prompt gasto: o evento guardado no <head> não serve mais para nada e
+         não pode ser reusado por uma remontagem (o Chrome rejeitaria). */
+      (window as JanelaComPrompt).__gsInstallPrompt = undefined;
     } catch {
       setVisivel(false);
     } finally {
