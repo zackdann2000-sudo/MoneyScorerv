@@ -267,8 +267,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       {/* ---------------- TABS INFERIORES (4) ---------------- */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-[70] bg-panel border-t border-line"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        /* pb-[env(safe-area-inset-bottom)]: no iPhone/Android com barra de
+           gestos o dock encostava no indicador de home e o toque caía nele em
+           vez do botão. Antes era paddingBottom inline com o mesmo env(). */
+        className="fixed bottom-0 left-0 right-0 z-[70] bg-panel border-t border-line pb-[env(safe-area-inset-bottom)]"
       >
         <div className="max-w-3xl mx-auto grid grid-cols-4">
           {TABS.map((n) => {

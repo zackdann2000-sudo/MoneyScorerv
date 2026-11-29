@@ -78,7 +78,36 @@ export const metadata: Metadata = {
   },
 };
 // #001e28 = --bg do app (globals.css). Antes estava #060f0a, que não existe no tema.
-export const viewport: Viewport = { themeColor: "#001e28", width: "device-width", initialScale: 1, maximumScale: 5, viewportFit: "cover" };
+//
+// `maximumScale: 1` + `userScalable: false` tiram o zoom acidental de pinça que
+// fazia o app parecer "site" ao rolar tabela no celular. Custo consciente: quem
+// precisa ampliar texto perde esse recurso (o Safari do iOS ignora o
+// `user-scalable=no` desde o iOS 10, então o efeito prático é só no Android).
+export const viewport: Viewport = {
+  themeColor: "#001e28",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+};
+
+/**
+ * Splash do iOS (PNG por tamanho de tela).
+ *
+ * O iOS não lê `background_color` do manifest: sem `apple-touch-startup-image`
+ * o app instalado abre com um retângulo BRANCO antes do primeiro paint. Cada
+ * arquivo aqui é o fundo do tema com o ícone centralizado (gerados por
+ * `scripts/pwa-splash.py`), então a abertura é contínua, sem flash.
+ */
+const SPLASH_IOS: { w: number; h: number; dpr: number }[] = [
+  { w: 390, h: 844, dpr: 3 }, // 1170x2532 — iPhone 12/13/14
+  { w: 428, h: 926, dpr: 3 }, // 1284x2778 — 12/13/14 Pro Max
+  { w: 375, h: 812, dpr: 3 }, // 1125x2436 — X/XS/11 Pro
+  { w: 414, h: 896, dpr: 3 }, // 1242x2688 — XS Max/11 Pro Max
+  { w: 414, h: 896, dpr: 2 }, // 828x1792  — XR/11
+  { w: 375, h: 667, dpr: 2 }, // 750x1334  — 6/7/8/SE2
+];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -89,6 +118,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{var t=localStorage.getItem('gs_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}`,
           }}
         />
+        {/* Splash do iOS: evita o flash branco na abertura do app instalado.
+            `apple-mobile-web-app-capable`/`statusBarStyle` já saem do
+            `metadata.appleWebApp` acima — não duplicamos a meta aqui. */}
+        {SPLASH_IOS.map(({ w, h, dpr }) => (
+          <link
+            key={`${w}x${h}@${dpr}`}
+            rel="apple-touch-startup-image"
+            href={`/splash/splash-${w * dpr}x${h * dpr}.png`}
+            media={`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${dpr})`}
+          />
+        ))}
       </head>
       <body className={`${barlow.variable} ${manrope.variable} antialiased`}>
         {/* SDK do OneSignal sempre pelo CDN OFICIAL (cdn.onesignal.com). O host

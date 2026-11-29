@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
 :root {
+  /* Dark é o tema padrão e o único usado no app instalado. `color-scheme`
+     pinta de escuro o que o CSS não alcança (bounce do scroll, autofill,
+     controles nativos) — sem isso o iOS/Android mostram faixa branca ao
+     arrastar a página além do fim. */
+  color-scheme: dark;
   --bg: #001e28;
   --bg2: #002833;
   --panel: #05303d;
@@ -57,7 +62,13 @@
   --font-body: var(--font-manrope), "Manrope", sans-serif;
 }
 
-html { background: var(--bg); }
+html {
+  background: var(--bg);
+  /* O fundo do body cobre a tela inteira, inclusive a área do indicador de
+     home e o overscroll: nada de branco em volta do conteúdo. */
+  min-height: 100%;
+  overscroll-behavior-y: none;
+}
 body {
   background:
     radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb, var(--acc) 7%, transparent), transparent 60%),
@@ -65,6 +76,9 @@ body {
     var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
+  /* dvh (e não vh): no celular a barra do navegador muda a altura visível e
+     `vh` deixava uma faixa do fundo antigo embaixo. */
+  min-height: 100dvh;
   -webkit-tap-highlight-color: transparent;
 }
 .font-display { font-family: var(--font-display); }

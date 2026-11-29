@@ -130,10 +130,13 @@ export default function BetSlipDock() {
 
   return (
     <>
-      {/* Carrinho flutuante */}
+      {/* Carrinho flutuante.
+          O dock (`Shell`) é fixo embaixo (z-70, ~3,5rem + safe-area): com
+          `bottom-4` este botão ficava ESCONDIDO atrás dele no celular. Sobe para
+          logo acima do dock, respeitando a área segura do iPhone. */}
       <button
         onClick={() => setAberto(true)}
-        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 pl-3 pr-4 h-12 rounded-2xl bg-acc text-bg font-extrabold shadow-lg shadow-black/30 active:scale-95 transition-transform"
+        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex items-center gap-2 pl-3 pr-4 h-12 rounded-2xl bg-acc text-bg font-extrabold shadow-lg shadow-black/30 active:scale-95 transition-transform"
         aria-label={`Abrir combinada com ${total} ${total === 1 ? "item" : "itens"}`}
       >
         <span className="relative inline-flex">
