@@ -71,6 +71,7 @@ SUITES+=(
   "competencia|src/lib/competencia.test.cjs"
   "motivoPick|src/lib/motivoPick.test.cjs"
   "bankers|src/lib/bankers.test.cjs"
+  "camadas|src/lib/camadas.test.cjs"
   "xlsx|src/lib/xlsx.test.cjs"
   "backtest|src/lib/backtest.test.cjs"
   "espnTempos|src/lib/espnTempos.test.cjs"

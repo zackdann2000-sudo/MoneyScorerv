@@ -103,6 +103,69 @@ export function faixaDaConfianca(trust: number | null | undefined): FaixaConfian
   return trust >= BANKER_TRUST_MIN ? FAIXAS_CONFIANCA[0] : semNota;
 }
 
+/* ------------------------------------------------------------------ */
+/* Faixas PÚBLICAS — a tabela de 4 níveis do Track Record             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Régua de 4 níveis publicada em `/desempenho`.
+ *
+ * Por que uma régua separada da de `FAIXAS_CONFIANCA` (6 faixas):
+ *
+ *  • a tabela do Track Record responde UMA pergunta — "nota alta acerta mais?"
+ *    — e para isso quatro degraus bastam. Seis faixas em 4 níveis de detalhe
+ *    espalham a amostra e a maioria cai em "aguardando 10 liquidações";
+ *  • `/bankers` continua com as seis faixas finas, porque lá o objetivo é
+ *    outro: mostrar o ledger pick a pick e onde o Banker começa.
+ *
+ * Os limites são os mesmos nos dois lugares (9 / 7 / 6) — nenhuma nota muda de
+ * nível dependendo da tela.
+ */
+export type FaixaPublica = {
+  key: "banker" | "alto" | "medio" | "baixo" | "sem-nota";
+  rotulo: string;
+  /** Limite inferior inclusive. `null` = faixa "sem nota". */
+  min: number | null;
+  /** Limite superior exclusivo. `null` = aberta para cima / sem nota. */
+  max: number | null;
+  banker: boolean;
+};
+
+export const FAIXAS_PUBLICAS: FaixaPublica[] = [
+  { key: "banker", rotulo: "Banker · 9,0 ou mais", min: BANKER_TRUST_MIN, max: null, banker: true },
+  { key: "alto", rotulo: "Alto · 7,0 – 8,9", min: 7, max: BANKER_TRUST_MIN, banker: false },
+  { key: "medio", rotulo: "Médio · 6,0 – 6,9", min: 6, max: 7, banker: false },
+  { key: "baixo", rotulo: "Baixo · abaixo de 6,0", min: 0, max: 6, banker: false },
+  { key: "sem-nota", rotulo: "Sem nota congelada", min: null, max: null, banker: false },
+];
+
+/** Faixa pública da nota. Nota fora da escala cai em "sem nota". */
+export function faixaPublicaDe(trust: number | null | undefined): FaixaPublica {
+  const semNota = FAIXAS_PUBLICAS[FAIXAS_PUBLICAS.length - 1];
+  if (trust == null || !Number.isFinite(trust)) return semNota;
+  for (const f of FAIXAS_PUBLICAS) {
+    if (f.min == null || f.max == null) continue;
+    if (trust >= f.min && trust < f.max) return f;
+  }
+  return trust >= BANKER_TRUST_MIN ? FAIXAS_PUBLICAS[0] : semNota;
+}
+
+/**
+ * Agrupa o ledger nos 4 níveis públicos (mais "sem nota").
+ *
+ * Reusa `contar` de propósito: acerto, ROI e a regra de amostra mínima são os
+ * mesmos de `/bankers`. Duas fórmulas de acerto no mesmo app seriam duas
+ * verdades diferentes sobre o mesmo pick.
+ */
+export function agruparPorFaixaPublica(picks: PickConfianca[]): LinhaConfianca[] {
+  const porFaixa = new Map<string, PickConfianca[]>();
+  for (const f of FAIXAS_PUBLICAS) porFaixa.set(f.key, []);
+  for (const p of picks) porFaixa.get(faixaPublicaDe(p.trust).key)!.push(p);
+  return FAIXAS_PUBLICAS.map((f) =>
+    contar(porFaixa.get(f.key) ?? [], { key: f.key, rotulo: f.rotulo, banker: f.banker }),
+  );
+}
+
 /**
  * O pick é Banker?
  *

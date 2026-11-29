@@ -176,6 +176,8 @@ export default function Desempenho() {
 
       <FaixasOdd clv={d.clv} />
 
+      <ConfiancaPorFaixa faixas={d.confianca} />
+
       <Competencia competencia={d.competencia} />
 
       <MotivoCongelado historico={d.historico} />
@@ -501,6 +503,99 @@ function BacktestLedger({ defaultLiga }: { defaultLiga?: string }) {
  * Regra de honestidade: sem as duas pontas da Pinnacle, CLV é `null` e a tela
  * mostra "—". Nunca estimamos com outra casa, nunca interpolamos.
  */
+/**
+ * CONFIANÇA POR FAIXA — a tabela que responde "nota alta acerta mais?".
+ *
+ * Quatro níveis (Banker / Alto / Médio / Baixo) + "sem nota", com o número de
+ * picks e a taxa de acerto de cada um. É a prova interna da nossa própria
+ * régua: se a faixa Banker NÃO acertar mais que a Baixa, o problema não é o
+ * marketing, é a nota — e a tela tem que mostrar isso sem maquiar.
+ *
+ * Regras herdadas de `bankers.ts` (não reimplementadas aqui):
+ *  · acerto só é publicado com pelo menos 10 liquidações — abaixo disso a linha
+ *    mostra quantas faltam, em vez de "100%" em cima de 2 acertos;
+ *  · "sem nota" fica visível e separada: pick antiga (sem `motivo` congelado)
+ *    não pode sumir da conta sem aviso;
+ *  · pendentes entram na contagem de picks, nunca na de liquidadas.
+ */
+function ConfiancaPorFaixa({ faixas }: { faixas: any }) {
+  if (!Array.isArray(faixas)) return null;
+  const visiveis = faixas.filter((f: any) => (f.picks ?? 0) > 0);
+  if (!visiveis.length) return null;
+
+  const pct = (v: number | null) => (v == null ? null : `${v.toFixed(1)}%`);
+  const totalPicks = visiveis.reduce((s: number, f: any) => s + (f.picks ?? 0), 0);
+  const totalLiq = visiveis.reduce((s: number, f: any) => s + (f.liquidadas ?? 0), 0);
+
+  return (
+    <div className="bg-panel border border-line rounded-2xl p-4 mb-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wide text-acc">
+          <Target size={12} /> Confiança por faixa
+        </p>
+        <p className="text-[9px] font-bold text-mut">
+          {totalLiq} de {totalPicks} liquidadas
+        </p>
+      </div>
+
+      <p className="mt-1 text-[10px] leading-snug text-mut">
+        A nota TRUST é congelada no momento do pick. Aqui está o que cada nível entregou de fato —
+        inclusive quando o nível mais alto não foi o melhor.
+      </p>
+
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full min-w-[320px] border-collapse text-[11px]">
+          <thead>
+            <tr className="text-[9px] uppercase tracking-wide text-mut">
+              <th className="py-1.5 text-left font-extrabold">Faixa</th>
+              <th className="py-1.5 text-right font-extrabold">Picks</th>
+              <th className="py-1.5 text-right font-extrabold">Liquidadas</th>
+              <th className="py-1.5 text-right font-extrabold">Acerto</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visiveis.map((f: any) => {
+              const taxa = pct(f.acerto);
+              return (
+                <tr key={f.key} className={`border-t border-line/50 ${f.banker ? "bg-acc/[0.07]" : ""}`}>
+                  <td className="py-1.5">
+                    <span className="flex items-center gap-1">
+                      {f.banker && <Crown size={11} className="shrink-0 text-warn" />}
+                      <span className={f.banker ? "font-bold text-ink" : ""}>{f.rotulo}</span>
+                    </span>
+                  </td>
+                  <td className="py-1.5 text-right tabular-nums">{f.picks}</td>
+                  <td className="py-1.5 text-right tabular-nums">{f.liquidadas}</td>
+                  <td
+                    className={`py-1.5 text-right font-bold tabular-nums ${
+                      taxa == null ? "text-mut" : f.acerto >= 55 ? "text-acc" : f.acerto >= 45 ? "text-warn" : "text-danger"
+                    }`}
+                  >
+                    {taxa ?? (
+                      <span className="font-normal text-mut">
+                        faltam {f.faltamParaPublicar}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-2 text-[9px] leading-snug text-mut">
+        Acerto publicado a partir de 10 liquidações por faixa. Linha sem nada a mostrar fica de fora — e
+        “sem nota” nunca é misturada com as faixas medidas. O recorte fino (6 faixas, com ROI e lucro) está em{" "}
+        <Link href="/bankers" className="font-bold text-acc underline-offset-2 hover:underline">
+          Bankers
+        </Link>
+        .
+      </p>
+    </div>
+  );
+}
+
 function FaixasOdd({ clv }: { clv: any }) {
   if (!clv || !Array.isArray(clv.faixas)) return null;
 

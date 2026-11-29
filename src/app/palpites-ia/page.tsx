@@ -9,6 +9,7 @@ import {
 import { PorqueValor } from "@/components/ValorEsperado";
 import OportunidadesLista from "@/components/OportunidadesLista";
 import DestaquesDia from "@/components/DestaquesDia";
+import PainelCamadas from "@/components/PainelCamadas";
 import { montarDestaques, agoraTimestamp } from "@/lib/destaques";
 import { anotarAcertosRecentes } from "@/lib/trackRecord";
 
@@ -119,6 +120,14 @@ export default async function PalpitesIaPage() {
 
       {/* Destaques do dia — feed "os dois times sustentam a linha" (VIP) */}
       {destaques.length > 0 && <DestaquesDia destaques={destaques} />}
+
+      {/* Painel de camadas do jogo mais forte do dia: cinco leituras
+          independentes do mesmo jogo e o consenso da média delas. Mostramos
+          UM painel (o do palpite mais forte) porque cinco painéis na mesma
+          tela viram ruído — a comparação que importa é dentro do jogo. */}
+      {cupom.length > 0 && cupom[0].a.camadas?.consenso.status === "ok" && (
+        <PainelCamadas painel={cupom[0].a.camadas} nomes={{ home: cupom[0].a.home.name, away: cupom[0].a.away.name }} />
+      )}
 
       {/* Oportunidades de valor — com filtro de mercado (Tudo/Gols/Cartões/Escanteios) */}
       {oportunidades.length > 0 && <OportunidadesLista oportunidades={oportunidades} />}

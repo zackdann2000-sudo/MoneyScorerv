@@ -22,7 +22,7 @@ import { chaveAncora } from "./comboBuilder";
 import { clvPct as calcularClv, agruparPorFaixa, type ResumoFaixas } from "./clv";
 import { agruparCompetencia, type ResumoCompetencia } from "./competencia";
 import { montarMotivo, type MotivoPick } from "./motivoPick";
-import { trustDoMotivo, type PickConfianca } from "./bankers";
+import { trustDoMotivo, agruparPorFaixaPublica, type PickConfianca, type LinhaConfianca } from "./bankers";
 import type { PickBacktest } from "./backtest";
 
 export type { TrackStats, SerieAcertos, ResumoCompetencia };
@@ -386,6 +386,30 @@ export async function faixasDeOdd(): Promise<ResumoFaixas> {
   } catch (e) {
     console.error("[track-record] faixasDeOdd falhou:", e instanceof Error ? e.message : String(e));
     return agruparPorFaixa([]);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 3c. Faixas públicas de confiança (tabela do /desempenho)           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Acerto por faixa de TRUST nos 4 níveis públicos (`FAIXAS_PUBLICAS`).
+ *
+ * Lê o ledger inteiro com a nota congelada no `motivo` — a mesma fonte do
+ * `/bankers` — e agrupa na régua de 4 níveis. A conta é de `bankers.ts`
+ * (puro, testado): aqui só há I/O.
+ *
+ * Falha de banco devolve lista vazia: a tela mostra o estado vazio em vez de
+ * taxa inventada, do mesmo jeito que `faixasDeOdd`.
+ */
+export async function faixasDeConfianca(): Promise<LinhaConfianca[]> {
+  try {
+    const picks = await picksComConfianca();
+    return agruparPorFaixaPublica(picks);
+  } catch (e) {
+    console.error("[track-record] faixasDeConfianca falhou:", e instanceof Error ? e.message : String(e));
+    return agruparPorFaixaPublica([]);
   }
 }
 

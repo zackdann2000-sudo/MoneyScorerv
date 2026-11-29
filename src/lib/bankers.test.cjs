@@ -141,6 +141,39 @@ check("motivo null", B.trustDoMotivo(null), { trust: null, rotulo: null, porque:
 check("motivo sem trust", B.trustDoMotivo({ prob: 0.8 }), { trust: null, rotulo: null, porque: null });
 check("trust string não vira nota", B.trustDoMotivo({ trust: "9" }), { trust: null, rotulo: null, porque: null });
 
+/* ---------- 6. Régua PÚBLICA de 4 faixas (tabela do /desempenho) ---------- */
+const pub = (t) => B.faixaPublicaDe(t).key;
+check("público: 9.0 → banker", pub(9), "banker");
+check("público: 10 → banker", pub(10), "banker");
+check("público: 8.99 → alto", pub(8.99), "alto");
+check("público: 7.0 → alto", pub(7), "alto");
+check("público: 6.99 → medio", pub(6.99), "medio");
+check("público: 6.0 → medio", pub(6), "medio");
+check("público: 5.99 → baixo", pub(5.99), "baixo");
+check("público: null → sem-nota", pub(null), "sem-nota");
+check("público: nota corrompida 12 → banker", pub(12), "banker");
+
+// Os 4 níveis cobrem a escala inteira: nenhuma nota pode ficar órfã.
+const cobertura = Array.from({ length: 101 }, (_, i) => pub(i / 10));
+check("público: nenhuma nota da escala cai em sem-nota", cobertura.includes("sem-nota"), false);
+
+// Agregação: 4 níveis + sem nota, sempre na ordem declarada.
+const publicas = B.agruparPorFaixaPublica([
+  pick({ id: 1, trust: 9.2, status: "green" }),
+  pick({ id: 2, trust: 8.1, status: "red" }),
+  pick({ id: 3, trust: 8.5, status: "green" }),
+  pick({ id: 4, trust: 6.4, status: "green" }),
+  pick({ id: 5, trust: 4.0, status: "red" }),
+  pick({ id: 6, trust: null, status: "green" }),
+]);
+check("público: ordem das faixas", publicas.map((f) => f.key), ["banker", "alto", "medio", "baixo", "sem-nota"]);
+check("público: soma dos picks bate com a entrada", publicas.reduce((s, f) => s + f.picks, 0), 6);
+check("público: alto agrega duas notas (uma green, uma red)", publicas[1].picks, 2);
+check("público: alto fica com as 2 liquidações", publicas[1].liquidadas, 2);
+check("público: amostra curta não publica acerto", publicas[1].acerto, null);
+check("público: diz quantas liquidações faltam", publicas[1].faltamParaPublicar, B.AMOSTRA_MINIMA_FAIXA - 2);
+check("público: sem nota é faixa separada, não misturada", publicas[4].picks, 1);
+
 console.log("");
 if (falhas === 0) {
   console.log("✅ bankers: todas as verificações passaram");

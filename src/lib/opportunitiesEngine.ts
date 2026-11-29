@@ -21,6 +21,7 @@ import {
 import { runModel, type Analysis } from "@/lib/model";
 import { vereditar, type Veredito } from "@/lib/vereditoEngine";
 import { ancorasPinnaclePorEspnId, oddsDoValueBet, type AncoraMapa } from "@/lib/oddsPinnacle";
+import { montarPainelCamadas, type PainelCamadas } from "@/lib/camadas";
 import { filtroLigasPrincipais } from "@/lib/mainLeagues";
 import { getXgOficial, getXgOficialCache } from "@/lib/xgOfficial";
 import {
@@ -65,6 +66,14 @@ export type AnaliseJogo = MetaJogo & {
   h2h: { golsCasa: number; golsFora: number; data?: string }[];
   /** Veredito estatístico (forma 70% × H2H 30%) — null sem base. */
   veredito: Veredito | null;
+  /**
+   * As cinco camadas independentes (Poisson base, Dixon-Coles, só-xG, só-forma,
+   * mercado) e o consenso da média entre as disponíveis. Calculado aqui porque
+   * este é o único ponto que tem, ao mesmo tempo, o histórico cru dos dois
+   * times, as odds da Pinnacle e o resultado do motor oficial. Puro: a conta
+   * toda mora em `lib/camadas.ts`.
+   */
+  camadas: PainelCamadas;
   odds: OddsMercado | null;
   fonteOdd: string;
   oportunidades: OportunidadeValor[];
@@ -182,6 +191,23 @@ async function analisarJogo(
     oddMax: opts.oddMax,
   });
 
+  /* PAINEL DE CAMADAS: as cinco leituras independentes do mesmo jogo.
+     A camada Dixon-Coles recebe as probabilidades do motor oficial (e não uma
+     recontagem) para que o painel nunca contradiga a análise publicada. */
+  const camadas = montarPainelCamadas(
+    {
+      homeGames: hh.games,
+      awayGames: ah.games,
+      odds,
+      motor: {
+        probs: { home: model.probs.home, draw: model.probs.draw, away: model.probs.away },
+        lambdaHome: model.lambdaHome,
+        lambdaAway: model.lambdaAway,
+      },
+    },
+    { home: m.home.name, away: m.away.name },
+  );
+
   return {
     ...meta,
     probs: model.probs,
@@ -198,6 +224,7 @@ async function analisarJogo(
     h2hAjuste: model.h2hAjuste,
     h2h: h2hPlacares,
     veredito,
+    camadas,
     odds,
     fonteOdd,
     oportunidades,
