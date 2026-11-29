@@ -85,6 +85,15 @@ rodapé "não é a escalação oficial". Onde aparece:
 | `InfoTabs` → JOGADORES → CAMPO | quando não há XI da API |
 | `/supertips/jogo/[id]` → Escalações | quando não há XI da API |
 
+O selo e o asterisco só aparecem quando o payload é fallback **e** o usuário é
+VIP: a rota calcula `squadFallback` dentro de `if (vip && !lineups.official)` e
+as três telas renderizam o card dentro do ramo `vip`. Free recebe `null`
+(verificado na rota real) e cai no `VipLock`.
+
+`npm run test:elenco-base` renderiza o componente com `react-dom/server` e
+confere o HTML: 1 selo "Elenco base", asterisco **apenas** nos não verificados,
+rodapé "não é a escalação oficial".
+
 **Plantel em código:**
 
 ```ts
