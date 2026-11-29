@@ -36,6 +36,8 @@ export type MercadoScreener = {
   peso: number;
   /** Valor 0/1 do jogo (ou número bruto, comparado com `linha`). */
   valor: (g: HistGame) => number | null;
+  /** Valor CEDIDO (adversário) por jogo, quando o mercado define — "feito vs cedido". */
+  cedido?: (g: HistGame) => number | null;
   linha: number;
   /** Texto curto do que está sendo contado. */
   criterio: string;
@@ -49,6 +51,12 @@ const cartoesDoTime = (g: HistGame): number | null => {
   return (g.yellow ?? 0) + (g.red ?? 0);
 };
 
+/** Cartões do ADVERSÁRIO no jogo (para o "cedido"). Mesma regra de null. */
+const cartoesDoAdversario = (g: HistGame): number | null => {
+  if (g.oppYellow == null && g.oppRed == null) return null;
+  return (g.oppYellow ?? 0) + (g.oppRed ?? 0);
+};
+
 const gols1T = (g: HistGame): number | null =>
   g.htGf == null || g.htGa == null ? null : g.htGf + g.htGa;
 
@@ -56,14 +64,14 @@ export const MERCADOS: MercadoScreener[] = [
   { id: "btts", label: "Ambas marcam", etapa: "A", lados: ["casa", "fora"], peso: 3, linha: 0.5, criterio: "jogos em que os dois times marcaram", valor: (g) => (g.gf > 0 && g.ga > 0 ? 1 : 0) },
   { id: "over_1_5", label: "Over 1.5 gols", etapa: "A", lados: ["casa", "fora"], peso: 3, linha: 1.5, criterio: "jogos com 2 ou mais gols", valor: (g) => g.gf + g.ga },
   { id: "over_2_5", label: "Over 2.5 gols", etapa: "A", lados: ["casa", "fora"], peso: 2, linha: 2.5, criterio: "jogos com 3 ou mais gols", valor: (g) => g.gf + g.ga },
-  { id: "cards_ambos_1_5", label: "Ambas 1.5+ cartões", etapa: "B", lados: ["casa", "fora"], peso: 2, linha: 1.5, criterio: "jogos em que o time levou 2+ cartões", valor: cartoesDoTime },
+  { id: "cards_ambos_1_5", label: "Ambas 1.5+ cartões", etapa: "B", lados: ["casa", "fora"], peso: 2, linha: 1.5, criterio: "jogos em que o time levou 2+ cartões", valor: cartoesDoTime, cedido: cartoesDoAdversario },
   { id: "ht_over_0_5", label: "1º tempo 0.5+ gols", etapa: "A", lados: ["casa", "fora"], peso: 2, linha: 0.5, criterio: "jogos com gol no 1º tempo", valor: gols1T },
   { id: "visitante_ht_0_5", label: "Visitante 0.5+ gols no 1ºT", etapa: "A", lados: ["fora"], peso: 2, linha: 0.5, criterio: "jogos em que o visitante marcou no 1º tempo", valor: (g) => g.htGf },
   { id: "visitante_1_5", label: "Visitante 1.5+ gols", etapa: "A", lados: ["fora"], peso: 2, linha: 1.5, criterio: "jogos em que o visitante marcou 2+", valor: (g) => g.gf },
   { id: "casa_vence", label: "Mandante vence em casa", etapa: "A", lados: ["casa"], peso: 2, linha: 0.5, criterio: "jogos em casa em que o time venceu", valor: (g) => (g.res === "V" ? 1 : 0) },
   { id: "visitante_vence", label: "Visitante vence fora", etapa: "A", lados: ["fora"], peso: 2, linha: 0.5, criterio: "jogos fora em que o time venceu", valor: (g) => (g.res === "V" ? 1 : 0) },
-  { id: "impedimentos_1_5", label: "Impedimentos 1.5+", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 1.5, criterio: "jogos em que o time teve 2+ impedimentos", valor: (g) => g.offsides },
-  { id: "cantos_time_4_5", label: "Escanteios do time 4.5+", etapa: "B", lados: ["casa", "fora"], peso: 2, linha: 4.5, criterio: "jogos em que o time teve 5+ escanteios", valor: (g) => g.corners },
+  { id: "impedimentos_1_5", label: "Impedimentos 1.5+", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 1.5, criterio: "jogos em que o time teve 2+ impedimentos", valor: (g) => g.offsides, cedido: (g) => g.oppOffsides },
+  { id: "cantos_time_4_5", label: "Escanteios do time 4.5+", etapa: "B", lados: ["casa", "fora"], peso: 2, linha: 4.5, criterio: "jogos em que o time teve 5+ escanteios", valor: (g) => g.corners, cedido: (g) => g.oppCorners },
   { id: "cantos_jogo_9_5", label: "Escanteios do jogo 9.5+", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 9.5, criterio: "jogos com 10+ escanteios no total", valor: (g) => (g.corners == null || g.oppCorners == null ? null : g.corners + g.oppCorners) },
 ];
 
@@ -79,6 +87,12 @@ export type LadoAvaliado = {
   cobertura: number;
   /** A amostra caiu para "todos os jogos" porque o mando tinha < MIN_COBERTURA. */
   semMando?: boolean;
+  /** Valores brutos por jogo (ordem cronológica, alinhados a `serie`). Base do MetricModal. */
+  valores: number[];
+  /** Valor cedido (adversário) por jogo; null quando o mercado/jogo não define. */
+  valoresCedidos: (number | null)[];
+  /** O jogo foi em casa para o time avaliado. */
+  emCasa: boolean[];
 };
 
 export type MercadoAvaliado = {
@@ -125,12 +139,21 @@ export function avaliarLado(
   const semMando = querMando && doMando.length < MIN_COBERTURA;
   const usados = semMando ? base : doMando;
   const linhas: (0 | 1)[] = [];
+  /** Valores brutos por jogo, alinhados com `serie` (mesmos jogos com dado). */
+  const valores: number[] = [];
+  /** Valor cedido (adversário) por jogo; null quando o mercado/jogo não tem. */
+  const valoresCedidos: (number | null)[] = [];
+  /** O jogo foi em casa para o time avaliado — base do filtro Casa/Fora do modal. */
+  const emCasa: boolean[] = [];
   let cobertura = 0;
   for (const g of usados) {
     const v = def.valor(g);
     if (v == null) continue;
     cobertura++;
     linhas.push(v > def.linha ? 1 : 0);
+    valores.push(v);
+    valoresCedidos.push(def.cedido ? def.cedido(g) : null);
+    emCasa.push(g.home);
   }
   const acertos = linhas.reduce<number>((s, v) => s + v, 0);
   return {
@@ -139,6 +162,9 @@ export function avaliarLado(
     pct: cobertura >= MIN_COBERTURA ? Math.round((acertos / linhas.length) * 100) : null,
     serie: linhas,
     cobertura,
+    valores,
+    valoresCedidos,
+    emCasa,
     ...(semMando ? { semMando: true } : {}),
   };
 }

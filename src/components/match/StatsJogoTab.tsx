@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Crest, SourceFoot } from "@/components/ui";
+import MetricModal, { type MetricModalData, type MetricPoint } from "@/components/match/MetricModal";
 
 type Team = { id: string; name: string; logo: string };
 
@@ -52,6 +53,7 @@ export default function StatsJogoTab({
 }) {
   const [jogo, setJogo] = useState<any>(null);
   const [amostra, setAmostra] = useState<5 | 10>(10);
+  const [metricModal, setMetricModal] = useState<MetricModalData | null>(null);
 
   /* A resposta da frequência guarda a chave do pedido (jogo|liga|amostra): ao
      trocar a amostra, o resultado antigo deixa de valer por DERIVAÇÃO (volta ao
@@ -169,13 +171,48 @@ export default function StatsJogoTab({
                     const v = m.lados[lado];
                     if (!v) return null;
                     const time = lado === "casa" ? home : away;
+                    const temSerie = Array.isArray(v.valores) && v.valores.length > 0;
+                    const abrir = () => {
+                      if (!temSerie) return;
+                      const vals: number[] = v.valores;
+                      const em: boolean[] = v.emCasa ?? [];
+                      const ced: (number | null)[] = v.valoresCedidos ?? [];
+                      const feito: MetricPoint[] = vals.map((val, i) => ({ v: val, casa: !!em[i] }));
+                      const cedido =
+                        ced.length === vals.length
+                          ? ced.map((val, i) => (val == null ? null : { v: val, casa: !!em[i] }))
+                          : undefined;
+                      setMetricModal({
+                        titulo: `${o.label} — ${time.name}`,
+                        unidade: o.id.startsWith("cantos")
+                          ? "escanteios"
+                          : o.id.startsWith("cards")
+                            ? "cartões"
+                            : o.id.startsWith("imped")
+                              ? "impedimentos"
+                              : undefined,
+                        linha: typeof m.linha === "number" ? m.linha : Number(o.sufixo),
+                        passo: 0.5,
+                        feito,
+                        cedido,
+                        fonte: "ESPN",
+                      });
+                    };
                     return (
-                      <div key={lado} className="flex items-center gap-2">
+                      <button
+                        key={lado}
+                        type="button"
+                        onClick={abrir}
+                        disabled={!temSerie}
+                        aria-label={`Ver últimos jogos de ${o.label} do ${time.name}`}
+                        className="flex w-full items-center gap-2 rounded-lg px-1 py-0.5 text-left transition-colors hover:bg-panel2/70 disabled:opacity-70"
+                      >
                         <Crest src={time.logo} size={16} />
                         <span className="text-[10px] font-bold truncate w-20">{time.name}</span>
                         <span className="text-[10px] text-mut w-14">{v.pct == null ? "sem dado" : `${v.acertos}/${v.total}`}</span>
                         <Bolinhas serie={v.serie} />
-                      </div>
+                        {temSerie && <span className="ml-auto text-[11px] font-black text-mut">›</span>}
+                      </button>
                     );
                   })}
                   <p className="text-[9px] text-mut">{m.criterio}{freq.amostra ? ` · últimos ${freq.amostra}` : ""}</p>
@@ -201,6 +238,8 @@ export default function StatsJogoTab({
       <Link href={`/times/${home.id}?league=${encodeURIComponent(league)}`} className="block text-center text-[11px] font-bold text-acc">
         Ver página do {home.name} →
       </Link>
+
+      <MetricModal key={metricModal ? metricModal.titulo : "closed"} data={metricModal} onClose={() => setMetricModal(null)} />
     </div>
   );
 }
