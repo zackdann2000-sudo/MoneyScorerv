@@ -358,6 +358,10 @@ export type HistGame = {
   oppOffsides: number | null;
   /** xG estimado pelo adversário (mesma fórmula, chutes do adversário). */
   oppXgEst: number | null;
+  /** Desarmes (tackles) do time e do adversário — null quando a fonte não publica. */
+  tackles?: number | null; oppTackles?: number | null;
+  /** Saques de linha (throw-ins) do time e do adversário — null quando a fonte não publica. */
+  throwIns?: number | null; oppThrowIns?: number | null;
   /** xG OFICIAL do time (API-Football) — preenchido fora da ESPN, quando disponível. */
   xgF?: number | null;
   /** xG OFICIAL sofrido (API-Football). */
@@ -509,6 +513,8 @@ async function histDoTime(league: string, teamId: string, n: number): Promise<{ 
       oppXgEst: oppSot != null ? +(oppSot * 0.3 + Math.max(0, (oppShots ?? 0) - oppSot) * 0.06).toFixed(2) : null,
       oppCorners: sv("wonCorners", opSide), oppSot: sv("shotsOnTarget", opSide), oppFouls: sv("foulsCommitted", opSide),
       oppYellow: sv("yellowCards", opSide), oppRed: sv("redCards", opSide), oppOffsides: sv("offsides", opSide),
+      tackles: sv("totalTackles", mySide), oppTackles: sv("totalTackles", opSide),
+      throwIns: null, oppThrowIns: null,
       events: evs.filter((e) => ["goal", "pen", "own", "yellow", "red"].includes(e.type)).map((e) => ({ type: e.type, player: e.player, assist: e.assist, period: e.period, side: e.side, minute: parseInt(String(e.minute).replace(/\D/g, ""), 10) || 0 })),
     });
   }));

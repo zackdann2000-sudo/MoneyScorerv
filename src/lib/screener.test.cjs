@@ -42,7 +42,7 @@ const jogo = (o = {}) => ({
 /* ---------- catálogo ---------- */
 assert.ok(MERCADOS.length >= 11, "catálogo do screener precisa cobrir os 11 mercados");
 // Etapa A vive só de placar: nenhum mercado da A pode depender de cantos/cartões
-const usaStats = (m) => m.id.includes("cantos") || m.id.includes("cards") || m.id.includes("impedimentos") || m.id.includes("faltas");
+const usaStats = (m) => m.id.includes("cantos") || m.id.includes("cards") || m.id.includes("impedimentos") || m.id.includes("faltas") || m.id.includes("desarmes") || m.id.includes("saques");
 for (const m of mercadosPorEtapa("A")) assert.ok(!usaStats(m), `mercado ${m.id} deveria exigir summary`);
 for (const m of mercadosPorEtapa("B")) assert.ok(usaStats(m), `mercado ${m.id} deveria ser de summary`);
 

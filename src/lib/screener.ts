@@ -73,6 +73,8 @@ export const MERCADOS: MercadoScreener[] = [
   { id: "impedimentos_1_5", label: "Impedimentos 1.5+", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 1.5, criterio: "jogos em que o time teve 2+ impedimentos", valor: (g) => g.offsides, cedido: (g) => g.oppOffsides },
   { id: "cantos_time_4_5", label: "Escanteios do time 4.5+", etapa: "B", lados: ["casa", "fora"], peso: 2, linha: 4.5, criterio: "jogos em que o time teve 5+ escanteios", valor: (g) => g.corners, cedido: (g) => g.oppCorners },
   { id: "faltas_time", label: "Faltas do time", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 11.5, criterio: "faltas cometidas pelo time", valor: (g) => g.fouls, cedido: (g) => g.oppFouls },
+  { id: "desarmes_time", label: "Desarmes do time", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 9.5, criterio: "desarmes do time", valor: (g) => g.tackles ?? null, cedido: (g) => g.oppTackles ?? null },
+  { id: "saques_time", label: "Saques de linha do time", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 19.5, criterio: "saques de linha do time", valor: (g) => g.throwIns ?? null, cedido: (g) => g.oppThrowIns ?? null },
   { id: "cantos_jogo_9_5", label: "Escanteios do jogo 9.5+", etapa: "B", lados: ["casa", "fora"], peso: 1, linha: 9.5, criterio: "jogos com 10+ escanteios no total", valor: (g) => (g.corners == null || g.oppCorners == null ? null : g.corners + g.oppCorners) },
 ];
 

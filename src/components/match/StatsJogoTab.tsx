@@ -29,6 +29,8 @@ const fmtLinha = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1).
 const PROPS_TIME: { screenerId: string; label: string; unidade: string; keys: { casa: string[]; fora: string[]; total: string } }[] = [
   { screenerId: "faltas_time", label: "Faltas", unidade: "faltas", keys: { casa: ["home_team_fouls", "fouls_over_under"], fora: ["away_team_fouls", "fouls_over_under"], total: "fouls_over_under" } },
   { screenerId: "impedimentos_1_5", label: "Impedimentos", unidade: "impedimentos", keys: { casa: ["home_team_offsides", "offsides_over_under"], fora: ["away_team_offsides", "offsides_over_under"], total: "offsides_over_under" } },
+  { screenerId: "desarmes_time", label: "Desarmes", unidade: "desarmes", keys: { casa: ["home_team_tackles", "tackles_over_under"], fora: ["away_team_tackles", "tackles_over_under"], total: "tackles_over_under" } },
+  { screenerId: "saques_time", label: "Saques de linha", unidade: "saques", keys: { casa: ["home_team_throw_ins", "throw_ins_over_under"], fora: ["away_team_throw_ins", "throw_ins_over_under"], total: "throw_ins_over_under" } },
 ];
 
 function Bolinhas({ serie }: { serie: (0 | 1)[] }) {
@@ -306,8 +308,8 @@ export default function StatsJogoTab({
           </div>
           <p className="text-[9px] text-mut px-1 mt-1">
             Linha da casa = melhor casa que publicou o over (Pinnacle primeiro). Sem linha da casa, mostramos a
-            referência histórica (média arredondada) — nunca um número de casa inventado. Desarmes e saques de linha
-            não estão no histórico da fonte.
+            referência histórica (média arredondada) — nunca um número de casa inventado. Desarmes aparecem quando a fonte
+            publica; saques de linha dependem do provedor (mapeamento Sportmonks pronto).
           </p>
         </section>
       )}
