@@ -558,6 +558,126 @@
     "division": 1
   },
   {
+    "team_key": "fr_0",
+    "team_name": "PSG",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_1",
+    "team_name": "Marseille",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_2",
+    "team_name": "Monaco",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_3",
+    "team_name": "Lille",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_4",
+    "team_name": "Lyon",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_5",
+    "team_name": "Nice",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_6",
+    "team_name": "Lens",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_7",
+    "team_name": "Rennes",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_8",
+    "team_name": "Strasbourg",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_9",
+    "team_name": "Brest",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_10",
+    "team_name": "Toulouse",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_11",
+    "team_name": "Nantes",
+    "country_code": "fr",
+    "division": 2
+  },
+  {
+    "team_key": "fr_12",
+    "team_name": "Montpellier",
+    "country_code": "fr",
+    "division": 2
+  },
+  {
+    "team_key": "fr_13",
+    "team_name": "Reims",
+    "country_code": "fr",
+    "division": 2
+  },
+  {
+    "team_key": "fr_14",
+    "team_name": "Le Havre",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_15",
+    "team_name": "Auxerre",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_16",
+    "team_name": "Angers",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
+    "team_key": "fr_17",
+    "team_name": "Saint-Étienne",
+    "country_code": "fr",
+    "division": 2
+  },
+  {
+    "team_key": "fr_18",
+    "team_name": "Metz",
+    "country_code": "fr",
+    "division": 2
+  },
+  {
+    "team_key": "fr_19",
+    "team_name": "Lorient",
+    "country_code": "fr",
+    "division": 1
+  },
+  {
     "team_key": "it_0",
     "team_name": "Inter de Milão",
     "country_code": "it",

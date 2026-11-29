@@ -57,9 +57,9 @@ parecidos viram sugestão para conferência manual.
 - `fallback_team_map` — `team_key` do arquivo (`br_0`) → nome do clube real.
   Fonte única: `data/fallback-team-map.json`, aplicada por `data:seed-teammap`.
   O JSON do Boleiros não traz nomes, então este mapa é preenchido **à mão, um a
-  um**, conferindo os elencos. Hoje: **Série A** (`br_0`..`br_19`) + **14 da
-  Série B** + **Portugal top-5** + **Serie A italiana** (`it_0`..`it_19`) = 58
-  times, 52 com `external_team_id`.
+  um**, conferindo os elencos. Hoje: **138 times** (5 ligas europeias + Brasil),
+  **129 com `external_team_id`** — estado detalhado em
+  `docs/AUDITORIA_BOLEIROS_V6.md` §6.
 - `fallback_players` — 15.200 jogadores. Chave natural
   `(team_key, position, name_norm)`. `ativo=false` quando o jogador sai do
   arquivo (nunca `DELETE`).

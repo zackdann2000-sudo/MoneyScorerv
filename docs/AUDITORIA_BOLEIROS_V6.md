@@ -62,3 +62,60 @@ O `*` vem sempre **no fim** do nome (`"Paredão*"`), nunca no meio, e é o marca
 **Não existe tabela de jogadores.** Criação de `fallback_players` é necessária.
 
 Convenção de migração do repo: SQL em `drizzle/00NN_*.sql` + script `scripts/apply-*-migration.mjs` idempotente (não `drizzle-kit migrate`, porque o bookkeeping `__drizzle_migrations` está dessincronizado — ver comentário em `scripts/apply-referees-migration.mjs`).
+
+---
+
+## 6. Estado final da base (pós-implementação)
+
+> Números conferidos direto no banco (`fallback_team_map` / `fallback_players`).
+> Runbook operacional: `docs/FALLBACK_JOGADORES.md`.
+
+### Jogadores
+
+| Métrica | Valor |
+|---|---|
+| Jogadores importados | **15.200** (todos `ativo`) |
+| Com `*` (não verificados na fonte) | **1.069** (7,03%) |
+| Times do arquivo | **760** |
+
+### Times mapeados por país
+
+| País | Mapeados | Com `external_team_id` | Cobertura |
+|---|---|---|---|
+| Brasil (`br`) | 33 | 31 | Série A (19) + 14 da Série B |
+| Alemanha (`de`) | 20 | 20 | Bundesliga + 2. Bundesliga |
+| Inglaterra (`en`) | 20 | 20 | Premier League + Championship |
+| Espanha (`es`) | 20 | 15 | La Liga |
+| França (`fr`) | 20 | 20 | Ligue 1 + Ligue 2 |
+| Itália (`it`) | 20 | 18 | Serie A |
+| Portugal (`pt`) | 5 | 5 | top-5 da Primeira Liga |
+| **Total** | **138** | **129 (93,5%)** | 5 ligas europeias + Brasil |
+
+### IDs faltantes (9) — clube sem presença nas ligas de 2026 da ESPN
+
+`br_25` Paysandu · `br_32` Amazonas · `es_9` Girona · `es_13` Mallorca ·
+`es_17` Granada · `es_18` Las Palmas · `es_19` Valladolid · `it_14` Verona ·
+`it_17` Empoli
+
+Esses nove continuam servindo plantel por **nome exato** (o nome é único no
+mapa). Todos os outros resolvem **por ID**, que é o caminho seguro.
+
+### Divisões corrigidas pela fonte (não pelo arquivo)
+
+O recorte de índice do arquivo (`0-19` D1, `20-39` D2) nem sempre bate com a
+temporada 2026. Onde a lista de times da ESPN contradisse o arquivo, vale a
+fonte:
+
+- Nantes, Montpellier, Reims, Saint-Étienne e Metz → **Ligue 2**.
+- Leeds United e Sunderland → `eng.1`; West Ham e Wolverhampton → `eng.2`.
+- FC Köln, Hamburger SV e Wolfsburg → conforme a ESPN (`ger.1`/`ger.2`).
+
+O `external_team_id` não muda por isso — é o mesmo clube; só o rótulo de
+divisão no mapa é informativo.
+
+### Decisão de produto
+
+O `ElencoBase` aparece para **elite e segunda divisão** (Championship e
+2. Bundesliga incluídas), porque o mercado de apostas nelas é relevante. O selo
+"Elenco base" e o `*` por jogador não verificado valem em qualquer uma.
+
