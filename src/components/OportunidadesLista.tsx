@@ -8,12 +8,13 @@
  * cliente — nenhuma requisição extra. Os rótulos vêm prontos do motor.
  */
 import { useMemo, useState } from "react";
-import { Lock } from "lucide-react";
+import { Download, Lock } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import PaywallCard from "@/components/PaywallCard";
 import FiltrosOportunidades, { useFiltroOportunidades } from "@/components/FiltrosOportunidades";
 import { PorqueValor } from "@/components/ValorEsperado";
-import { FaixaTag, OddJustaLinha, SeloAcertos, TrustNota } from "@/components/FaixaRisco";
+import { FaixaTag, OddJustaLinha, SeloAcertos, TrustEstrelas, TrustNota, estrelasDoTrust } from "@/components/FaixaRisco";
+import { csvComBom, linhasParaCSV, nomeArquivoCSV } from "@/lib/csv";
 import type { OportunidadeValor } from "@/lib/opportunitiesEngine";
 
 type Filtro = "tudo" | "gols" | "cartoes" | "escanteios";
@@ -50,6 +51,54 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
   const lista = Number.isFinite(liberado) ? listaCompleta.slice(0, liberado) : listaCompleta;
   const bloqueadas = Number.isFinite(liberado) ? listaCompleta.length - lista.length : 0;
 
+  /* Exporta em CSV exatamente o que o usuário vê (respeita filtros e quota).
+     Formatação pura em `@/lib/csv`; aqui só disparamos o download no navegador. */
+  const baixarPicks = () => {
+    if (!lista.length) return;
+    const cabecalho = [
+      "Jogo",
+      "Liga",
+      "Início",
+      "Mercado",
+      "Linha",
+      "Prob. modelo %",
+      "Odd",
+      "Odd justa",
+      "Valor %",
+      "EV %",
+      "TRUST /10",
+      "Estrelas",
+      "Amostra",
+      "Fonte odd",
+      "Por quê",
+    ];
+    const linhas = lista.map((o) => [
+      `${o.home.name} x ${o.away.name}`,
+      o.leagueName,
+      o.kickoff,
+      o.rotulo,
+      o.linha ?? "",
+      Math.round(o.probModelo * 100),
+      o.odd.toFixed(2),
+      o.oddJusta != null ? o.oddJusta.toFixed(2) : "",
+      (o.valor * 100).toFixed(1),
+      o.evPct.toFixed(1),
+      o.trust.toFixed(1),
+      estrelasDoTrust(o.trust) ?? "",
+      o.amostra ?? "",
+      o.fonteOdd,
+      o.porque,
+    ]);
+    const csv = csvComBom(linhasParaCSV(cabecalho, linhas));
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nomeArquivoCSV("oportunidades");
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const chipsMercado: [Filtro, string, number][] = [
     ["tudo", "Tudo", filtradas.length],
     ["gols", "Gols", conta("gols")],
@@ -61,7 +110,18 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
     <section className="rounded-2xl border border-acc/40 bg-gradient-to-br from-acc/10 via-panel to-panel p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-acc">Oportunidades de valor</h2>
-        <span className="text-[9px] text-mut shrink-0">modelo ≥ 75% · odd 1.45–2.50</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[9px] text-mut">modelo ≥ 75% · odd 1.45–2.50</span>
+          <button
+            type="button"
+            onClick={baixarPicks}
+            disabled={lista.length === 0}
+            title="Baixar as oportunidades visíveis em CSV (abre no Excel)"
+            className="inline-flex items-center gap-1 rounded-md border border-line bg-panel px-2 py-1 text-[9px] font-bold text-ink transition-colors hover:border-acc hover:text-acc disabled:opacity-40"
+          >
+            <Download size={11} /> Baixar planilha
+          </button>
+        </div>
       </div>
 
       <FiltrosOportunidades
@@ -116,6 +176,7 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-1.5">
                 <TrustNota nota={o.trust} rotulo={o.trustRotulo} amostra={o.amostra} />
+                <TrustEstrelas nota={o.trust} />
                 <FaixaTag faixa={o.faixa} />
                 <OddJustaLinha odd={o.odd} oddJusta={o.oddJusta} margem={o.margemMercado} />
               </div>

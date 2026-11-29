@@ -42,6 +42,70 @@ export function trustCor(nota: number): string {
 }
 
 /**
+ * Converte a nota TRUST (0–10) em estrelas de 1 a 5 para leitura rápida.
+ * Cortes: ≥8 → 5 · 7–7,9 → 4 · 6–6,9 → 3 · 4–5,9 → 2 · <4 → 1.
+ * Sem nota (null/undefined) devolve `null` — a UI nunca inventa confiança.
+ */
+export function estrelasDoTrust(nota: number | null | undefined): number | null {
+  if (nota == null || !Number.isFinite(nota)) return null;
+  if (nota >= 8) return 5;
+  if (nota >= 7) return 4;
+  if (nota >= 6) return 3;
+  if (nota >= 4) return 2;
+  return 1;
+}
+
+const ESTRELA_DICA: Record<number, string> = {
+  5: "TRUST 8,0+ — confiança máxima",
+  4: "TRUST 7,0–7,9 — confiança alta",
+  3: "TRUST 6,0–6,9 — confiança boa",
+  2: "TRUST 4,0–5,9 — confiança moderada",
+  1: "TRUST abaixo de 4,0 — confiança baixa",
+};
+
+function EstrelaSVG({ cheia }: { cheia: boolean }) {
+  return (
+    <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z"
+        fill={cheia ? "currentColor" : "none"}
+        stroke={cheia ? "none" : "currentColor"}
+        strokeWidth={cheia ? 0 : 1.6}
+        strokeLinejoin="round"
+        opacity={cheia ? 1 : 0.35}
+      />
+    </svg>
+  );
+}
+
+/**
+ * Nota TRUST como 1–5 estrelas (complementa o número `TRUST x/10`).
+ * Verde (≥4★), amarelo (3★), cinza (≤2★). Sem nota → não renderiza nada.
+ */
+export function TrustEstrelas({
+  nota,
+  compacto = false,
+}: {
+  nota: number | null | undefined;
+  compacto?: boolean;
+}) {
+  const n = estrelasDoTrust(nota);
+  if (n == null) return null;
+  const cor = n >= 4 ? "text-acc" : n === 3 ? "text-warn" : "text-mut";
+  return (
+    <span
+      title={`${ESTRELA_DICA[n]} (${nota!.toFixed(1)}/10)`}
+      aria-label={`Confiança ${n} de 5 estrelas`}
+      className={`inline-flex items-center gap-0.5 cursor-help ${cor} ${compacto ? "text-[9px]" : "text-[10px]"}`}
+    >
+      {[1, 2, 3, 4, 5].map((i) => (
+        <EstrelaSVG key={i} cheia={i <= n} />
+      ))}
+    </span>
+  );
+}
+
+/**
  * Nota de confiança `TRUST x/10` com cor dinâmica.
  * Sem nota (undefined/null) não renderiza nada — a UI nunca inventa confiança.
  */
