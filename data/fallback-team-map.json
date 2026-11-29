@@ -198,6 +198,126 @@
     "division": 2
   },
   {
+    "team_key": "es_0",
+    "team_name": "Real Madrid",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_1",
+    "team_name": "Barcelona",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_2",
+    "team_name": "Atlético de Madrid",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_3",
+    "team_name": "Athletic Bilbao",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_4",
+    "team_name": "Real Sociedad",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_5",
+    "team_name": "Villarreal",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_6",
+    "team_name": "Real Betis",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_7",
+    "team_name": "Sevilla",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_8",
+    "team_name": "Valencia",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_9",
+    "team_name": "Girona",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_10",
+    "team_name": "Osasuna",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_11",
+    "team_name": "Celta de Vigo",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_12",
+    "team_name": "Rayo Vallecano",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_13",
+    "team_name": "Mallorca",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_14",
+    "team_name": "Getafe",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_15",
+    "team_name": "Espanyol",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_16",
+    "team_name": "Alavés",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_17",
+    "team_name": "Granada",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_18",
+    "team_name": "Las Palmas",
+    "country_code": "es",
+    "division": 1
+  },
+  {
+    "team_key": "es_19",
+    "team_name": "Valladolid",
+    "country_code": "es",
+    "division": 1
+  },
+  {
     "team_key": "it_0",
     "team_name": "Inter de Milão",
     "country_code": "it",
