@@ -52,18 +52,52 @@
  * o delta em pontos percentuais, e um resumo do efeito agregado.
  */
 import "dotenv/config";
-import { runModel, type HistGame } from "../src/lib/model";
+import { runModel, dcTau, GRADE_MAX, RHO, type HistGame } from "../src/lib/model";
 import { distribuicao1X2, type Distribuicao1X2 } from "../src/lib/camadas";
 
 /**
- * Valor em uso hoje no motor. Se `model.ts` mudar, a conferência da réplica
- * (`Δ réplica`) estoura e o script avisa — de propósito: comparar dois cenários
- * com uma grade que não é a do motor produziria número bonito e errado.
+ * Valor em uso hoje no motor — LIDO do motor, não redigitado.
+ *
+ * A primeira versão deste script fixava `-0,06` à mão e truncava a grade em 7
+ * enquanto o motor truncava em 8. Em jogo de λ alto isso dava 0,82 p.p. de
+ * divergência silenciosa. Agora `RHO`, `dcTau` e `GRADE_MAX` vêm do
+ * `model.ts`: réplica de fórmula é dívida técnica, e ela venceu.
  */
-const RHO_ATUAL = -0.06;
+const RHO_ATUAL = RHO;
 
 /** O mesmo valor com o sinal trocado — o cenário "corrigido" a avaliar. */
 const RHO_INVERTIDO = +0.06;
+
+/**
+ * Grade 1X2 usando as primitivas do motor (`dcTau` + `GRADE_MAX`).
+ *
+ * Sem reimplementação de τ, sem teto próprio: a única diferença possível em
+ * relação ao `runModel` passa a ser a ordem das operações de ponto flutuante.
+ */
+export function grade1X2(lambdaHome: number, lambdaAway: number, rho: number | null): Distribuicao1X2 {
+  if (rho == null) return distribuicao1X2(lambdaHome, lambdaAway, null);
+  const lh = Math.min(Math.max(lambdaHome, 0.01), 8);
+  const la = Math.min(Math.max(lambdaAway, 0.01), 8);
+  const fatorial = (n: number): number => (n <= 1 ? 1 : n * fatorial(n - 1));
+  const poisson = (k: number, l: number) => (Math.pow(l, k) * Math.exp(-l)) / fatorial(k);
+  let home = 0;
+  let draw = 0;
+  let away = 0;
+  let total = 0;
+  for (let x = 0; x <= GRADE_MAX; x++) {
+    for (let y = 0; y <= GRADE_MAX; y++) {
+      let p = poisson(x, lh) * poisson(y, la);
+      p *= dcTau(x, y, lh, la, rho);
+      p = Math.max(0, p);
+      total += p;
+      if (x > y) home += p;
+      else if (x === y) draw += p;
+      else away += p;
+    }
+  }
+  if (!(total > 0)) return { home: 1 / 3, draw: 1 / 3, away: 1 / 3 };
+  return { home: home / total, draw: draw / total, away: away / total };
+}
 
 const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
 const pp = (v: number) => `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}`;
@@ -169,6 +203,8 @@ type Linha = {
   invertido: Distribuicao1X2;
   /** Diferença entre a réplica da grade e o que o `runModel` publica. */
   replicaMax: number;
+  /** Amostra mínima dos dois lados — abaixo de 5 o motor NÃO aplica DC. */
+  amostraMin: number;
 };
 
 const pickDo = (p: Distribuicao1X2): "casa" | "empate" | "fora" =>
@@ -180,9 +216,10 @@ function medir(j: JogoAmostra): Linha | null {
 
   const lh = a.lambdaHome;
   const la = a.lambdaAway;
+  const amostraMin = Math.min(j.hg.length, j.ag.length);
 
   /* Cenário ATUAL: grade replicada com o ρ do motor, só para conferência. */
-  const replica = distribuicao1X2(lh, la, RHO_ATUAL);
+  const replica = grade1X2(lh, la, RHO_ATUAL);
   const atual: Distribuicao1X2 = { home: a.probs.home, draw: a.probs.draw, away: a.probs.away };
 
   const replicaMax = Math.max(
@@ -195,8 +232,9 @@ function medir(j: JogoAmostra): Linha | null {
     jogo: `${j.home} × ${j.away}`,
     lambda: { home: lh, away: la },
     atual,
-    invertido: distribuicao1X2(lh, la, RHO_INVERTIDO),
+    invertido: grade1X2(lh, la, RHO_INVERTIDO),
     replicaMax,
+    amostraMin,
   };
 }
 
@@ -240,12 +278,21 @@ function imprimir(linhas: Linha[]) {
   /* Conferência da réplica: sem isso a comparação não vale nada. */
   const piorReplica = Math.max(...linhas.map((l) => l.replicaMax));
   console.log("");
-  if (piorReplica <= 0.001) {
-    console.log(`  ✅ réplica fiel: a grade com ρ = ${RHO_ATUAL} reproduz o runModel (maior desvio ${(piorReplica * 100).toFixed(2)} p.p.).`);
-  } else if (piorReplica <= 0.004) {
-    console.log(`  ⚠️  réplica aproximada: maior desvio ${(piorReplica * 100).toFixed(2)} p.p. — esperado se a grade do motor truncar em placar diferente (MAX_GOLS).`);
+  /* O resíduo esperado NÃO é zero: `runModel` publica `lambdaHome` com 2 casas
+     (`+lh.toFixed(2)`), então a réplica parte de um λ levemente diferente do
+     que gerou as probs originais. Isso vale 0,02–0,10 p.p., não 0,8 p.p. — o
+     bug de truncamento (grade 7 contra 8) falha este teste por 8×. */
+  if (piorReplica <= 1e-3) {
+    console.log(`  ✅ réplica fiel: ${(piorReplica * 100).toFixed(3)} p.p. de desvio (só o arredondamento do λ a 2 casas).`);
+  } else if (piorReplica <= 4e-3) {
+    console.log(`  ⚠️  réplica aproximada: ${(piorReplica * 100).toFixed(2)} p.p. — acima do arredondamento de λ; confira GRADE_MAX/dcTau.`);
   } else {
-    console.log(`  ❌ réplica DIVERGE do runModel em ${(piorReplica * 100).toFixed(2)} p.p. — NÃO use estes números para decidir; o ρ do motor mudou.`);
+    console.log(`  ❌ réplica DIVERGE do runModel em ${(piorReplica * 100).toFixed(2)} p.p. — NÃO use estes números para decidir.`);
+    const curtas = linhas.filter((l) => l.amostraMin < 5);
+    if (curtas.length) {
+      console.log(`     ${curtas.length} jogo(s) com amostra < 5: nesse caso o motor usa o fallback e NÃO aplica Dixon-Coles (${curtas.map((c) => c.jogo).join(" | ")}).`);
+    }
+    console.log("     Sem jogo de amostra curta acima, a divergência é de fórmula: alinhe a grade com o model.ts.");
   }
 
   if (Math.abs(deltaEmpate) < 0.2) {

@@ -15,6 +15,7 @@
 const assert = require("node:assert/strict");
 
 const build = require("./camadas.js");
+const buildMotor = require("./model.js");
 
 let ok = 0;
 const t = (nome, fn) => {
@@ -236,6 +237,45 @@ t("Dixon-Coles move a massa de placar baixo e a grade segue somando 1", () => {
   assert.ok(Math.abs(semDc.draw - comDc.draw) < 0.02, "o ajuste é fino, não reescreve a leitura");
   const soma = comDc.home + comDc.draw + comDc.away;
   assert.ok(Math.abs(soma - 1) < 1e-9);
+});
+
+/* ---------------------------------------------------------------- */
+/* 9. Paridade com o motor — o bug que este teste existe para pegar   */
+/* ---------------------------------------------------------------- */
+
+t("réplica da grade bate com o runModel em λ baixo E em λ alto", () => {
+  /* O script `rho:impacto` truncava a grade em 7 enquanto o motor truncava em
+     8. Em λ baixo a diferença era invisível; em λ alto chegava a 0,8 p.p. — e
+     passou despercebida até um jogo de muitos gols aparecer na amostra.
+
+     Tolerância de 0,1 p.p. por DOIS arredondamentos do próprio motor:
+       · `lambdaHome: +lh.toFixed(2)` — o λ que sai do `runModel` tem 2 casas,
+         então a réplica parte de um λ ligeiramente diferente do usado na grade
+         original (≈0,02–0,06 p.p. de efeito);
+       · `probs: +pH.toFixed(4)` — 4 casas nas probabilidades publicadas.
+
+     A folga é apertada o bastante para o bug de truncamento (0,8 p.p.) falhar
+     por 8× — que é o que este teste existe para impedir. */
+  const TOL = 1e-3; // 0,1 p.p.
+  const casos = [
+    { nome: "λ baixo", hg: historico("lb", 1, 1, 0.9, 1.0), ag: historico("la", 1, 1, 1.0, 0.9) },
+    { nome: "λ alto", hg: historico("ab", 4, 2, 3.2, 2.2), ag: historico("aa", 3, 2, 2.9, 2.4) },
+  ];
+
+  for (const caso of casos) {
+    const a = buildMotor.runModel(caso.nome, caso.nome, caso.hg, caso.ag, 2.65);
+    assert.equal(a.status, "ok");
+    const d = build.distribuicao1X2(a.lambdaHome, a.lambdaAway, buildMotor.RHO);
+    const maior = Math.max(
+      Math.abs(d.home - a.probs.home),
+      Math.abs(d.draw - a.probs.draw),
+      Math.abs(d.away - a.probs.away),
+    );
+    assert.ok(
+      maior < TOL,
+      `${caso.nome}: réplica divergiu ${(maior * 100).toFixed(3)} p.p. do runModel (λ ${a.lambdaHome.toFixed(2)}/${a.lambdaAway.toFixed(2)})`,
+    );
+  }
 });
 
 console.log(`\n✅ camadas: ${ok} verificações passaram`);

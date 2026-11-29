@@ -43,6 +43,8 @@
 import {
   HOME_ADV,
   AWAY_ADJ,
+  dcTau,
+  GRADE_MAX,
   shrink,
   teamRates,
   type HistGame,
@@ -129,7 +131,7 @@ export const JANELA_FORMA_CURTA = 5;
 /* Álgebra                                                            */
 /* ------------------------------------------------------------------ */
 
-const MAX_GOLS = 7;
+const MAX_GOLS = GRADE_MAX;
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 const fatorial = (n: number): number => (n <= 1 ? 1 : n * fatorial(n - 1));
@@ -140,8 +142,12 @@ const poisson = (k: number, lambda: number) => (Math.pow(lambda, k) * Math.exp(-
  *
  * `rho` (Dixon-Coles) é aplicado quando fornecido. O modo independente é o da
  * camada `poisson`: sem a correção de placar baixo, o empate 0-0 e o 1-1 saem
- * ligeiramente superestimados — o que é justamente a diferença que a camada
+ * ligeiramente subestimados — o que é justamente a diferença que a camada
  * `dixon` captura.
+ *
+ * A `dcTau` e o teto da grade vêm do `model.ts`: réplica de fórmula é dívida
+ * técnica silenciosa. Este módulo já divergiu do motor uma vez (grade truncada
+ * em 7 contra 8) e o erro só aparecia em jogo de λ alto.
  */
 export function distribuicao1X2(lambdaHome: number, lambdaAway: number, rho: number | null = null): Distribuicao1X2 {
   const lh = clamp(lambdaHome, 0.01, 8);
@@ -153,12 +159,7 @@ export function distribuicao1X2(lambdaHome: number, lambdaAway: number, rho: num
   for (let x = 0; x <= MAX_GOLS; x++) {
     for (let y = 0; y <= MAX_GOLS; y++) {
       let p = poisson(x, lh) * poisson(y, la);
-      if (rho != null) {
-        if (x === 0 && y === 0) p *= 1 - lh * la * rho;
-        else if (x === 0 && y === 1) p *= 1 + lh * rho;
-        else if (x === 1 && y === 0) p *= 1 + la * rho;
-        else if (x === 1 && y === 1) p *= 1 - rho;
-      }
+      if (rho != null) p *= dcTau(x, y, lh, la, rho);
       p = Math.max(0, p);
       total += p;
       if (x > y) home += p;

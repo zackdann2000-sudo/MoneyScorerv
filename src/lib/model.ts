@@ -175,12 +175,36 @@ function extrasDosTimes(rh: TeamRates, ra: TeamRates): Analysis["extras"] {
     },
   };
 }
-const RHO = -0.06; // ajuste Dixon-Coles para placares baixos
-function dcTau(x: number, y: number, lh: number, la: number) {
-  if (x === 0 && y === 0) return 1 - lh * la * RHO;
-  if (x === 0 && y === 1) return 1 + lh * RHO;
-  if (x === 1 && y === 0) return 1 + la * RHO;
-  if (x === 1 && y === 1) return 1 - RHO;
+/**
+ * Correção Dixon-Coles em uso no motor.
+ * Exportado para que simulações comparem o valor publicado com o alternativo
+ * sem repetir o número à mão (foi assim que a réplica se descolou do motor).
+ */
+export const RHO = -0.06; // ajuste Dixon-Coles para placares baixos
+
+/**
+ * Teto da grade de placares (0..GRADE_MAX em cada lado).
+ *
+ * Exportado porque qualquer réplica da grade — como `lib/camadas.ts` e os
+ * scripts de simulação — precisa truncar no MESMO ponto. Quando um lado usava 7
+ * e o motor usava 8, a réplica divergia até 0,8 p.p. em jogos de λ alto: erro
+ * silencioso que só aparece em jogo de muitos gols.
+ */
+export const GRADE_MAX = 8;
+
+/**
+ * Correção Dixon-Coles da célula (x, y) do placar.
+ *
+ * `rho` é parâmetro para que simulações possam comparar cenários de sinal sem
+ * duplicar a fórmula. O motor chama sem o argumento e usa `RHO` — o valor
+ * publicado. ATENÇÃO À CONVENÇÃO: com ρ negativo, este formato AUMENTA 0-0 e
+ * 1-1 e reduz 1-0/0-1 (empurra o empate para cima).
+ */
+export function dcTau(x: number, y: number, lh: number, la: number, rho: number = RHO) {
+  if (x === 0 && y === 0) return 1 - lh * la * rho;
+  if (x === 0 && y === 1) return 1 + lh * rho;
+  if (x === 1 && y === 0) return 1 + la * rho;
+  if (x === 1 && y === 1) return 1 - rho;
   return 1;
 }
 
@@ -241,7 +265,7 @@ export function runModel(homeName: string, awayName: string, homeGames: HistGame
     la = Math.max(0.1, la * h2hAjuste.fator);
   }
 
-  const MAX = 8;
+  const MAX = GRADE_MAX;
   let pH = 0, pD = 0, pA = 0, total = 0;
   const grid: { score: string; p: number; x: number; y: number }[] = [];
   for (let x = 0; x <= MAX; x++) for (let y = 0; y <= MAX; y++) {

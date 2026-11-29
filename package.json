@@ -14,6 +14,7 @@
     "check:tz": "node scripts/check-timestamptz.mjs",
     "seo:check": "tsx scripts/seo-check.ts",
     "rho:impacto": "tsx scripts/rho-impacto.ts",
+    "rho:brier": "tsx scripts/rho-brier.ts",
     "hub:status": "tsx scripts/hub-status.ts",
     "debug:team-stats": "tsx scripts/debug-team-stats.ts",
     "db:precheck-tz": "node scripts/precheck-tz.mjs",
