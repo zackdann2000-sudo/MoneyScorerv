@@ -77,7 +77,7 @@ export default function VereditoCard({ veredito }: { veredito: Veredito }) {
             <TriangleAlert size={13} className="mt-0.5 shrink-0 text-warn" />
             <p className="text-[10px] font-bold leading-snug text-warn">
               {semBase
-                ? "Raio-X sem placares: nenhum veredito é publicado sem histórico."
+                ? "Aguardando dados: o histórico deste confronto ainda está chegando. Nenhum veredito é publicado sem base real — volte mais perto do jogo."
                 : `Base parcial (${amostra} jogos): veredito puxado para perto de 50%.`}
             </p>
           </div>

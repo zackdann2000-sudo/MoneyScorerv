@@ -8,15 +8,16 @@ import {
   Bell,
   Check,
   ChevronLeft,
-  Clock,
   Sparkles,
+  Star,
   Target,
+  TrendingUp,
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
 /**
- * Onboarding pós-cadastro — 3 telas, uma vez por navegador.
+ * Onboarding pós-cadastro — 4 telas, uma vez por navegador.
  *
  * Por que modal e não rota:
  * o cadastro termina em `router.push("/")`, que redireciona para /jogos. Uma
@@ -24,19 +25,17 @@ import { useApp } from "@/context/AppContext";
  * direto. O modal aparece em qualquer entrada (primeiro login, retorno no mesmo
  * aparelho com conta nova) sem mudar o fluxo de navegação.
  *
- * FLAG: `gs_onboarding_v3` no localStorage. Gravamos em "Começar a usar" E em
+ * FLAG: `gs_onboarding_v4` no localStorage. Gravamos em "Começar a usar" E em
  * "Pular" — quem pulou também não quer ver de novo. A chave é versionada
  * quando o conteúdo muda de propósito, para reexibir uma vez:
- *   v1 → telas originais (value bet, props, cron)
- *   v2 → regra de acesso virou trial de 24h + 1 análise/dia
- *   v3 → monetização pausada: as telas passam a explicar 24h/dia 2, o EV da
- *        Pinnacle e onde ficam Combo IA e alertas
+ *   v3 → acesso 24h, EV da Pinnacle, Combo IA e alertas
+ *   v4 → como LER os números: TRUST (0–10), Estrelas (1–5) e EV (casa vs justa)
  *
  * Não renderiza nada até saber o resultado do localStorage: evita flash do
  * overlay para quem já viu.
  */
 
-export const ONBOARDING_KEY = "gs_onboarding_v3";
+export const ONBOARDING_KEY = "gs_onboarding_v4";
 
 /** Rotas onde o tutorial nunca deve cobrir a tela. */
 const ROTAS_IGNORADAS = ["/login", "/cadastro"];
@@ -54,44 +53,59 @@ type Tela = {
 
 const TELAS: Tela[] = [
   {
-    icone: Clock,
-    etiqueta: "Tela 1 de 3",
-    titulo: "Suas 24 horas — e o que muda no dia 2",
+    icone: Sparkles,
+    etiqueta: "Tela 1 de 4",
+    titulo: "Bem-vindo — como ler os números",
     texto:
-      "O cadastro libera o app inteiro por 24 horas: análises sem contador, props, mercados, combos, alertas. Não é uma tela de degustação — é o produto completo, para você medir se o número presta antes de decidir qualquer coisa.",
+      "Cada jogo traz a probabilidade do nosso modelo (Poisson + forma recente + H2H). Em cima dela existem três leituras que ajudam a decidir rápido: o TRUST, as Estrelas e o EV. Este guia leva 40 segundos.",
     pontos: [
-      "O contador das 24h fica no topo do app; as horas começam no cadastro.",
-      "No dia 2 o acesso não fecha: você passa a ter 1 análise grátis por dia, com o contador zerando à meia-noite (Brasília).",
-      "Placares, ligas, classificação e estatísticas de partida continuam abertos sempre, sem limite.",
-      "Não há assinatura nesta fase: nenhum cartão é pedido em nenhum momento.",
+      "Probabilidade é a chance calculada do evento — 62% significa 62 em 100 na média, não 'garantido'.",
+      "TRUST resume a qualidade do pick em uma nota de 0 a 10.",
+      "Estrelas traduzem o TRUST em 1 a 5 estrelas para bater o olho.",
+      "EV mostra onde a odd da casa paga mais do que o modelo acha justo.",
     ],
-    acao: { label: "Ver os jogos de hoje", href: "/jogos" },
+    acao: { label: "Ver as oportunidades de hoje", href: "/palpites-ia" },
   },
   {
     icone: Target,
-    etiqueta: "Tela 2 de 3",
-    titulo: "O EV só existe com a odd da Pinnacle",
+    etiqueta: "Tela 2 de 4",
+    titulo: "TRUST: a nota de confiança (0 a 10)",
     texto:
-      "EV é a diferença entre o que o modelo calcula e o que a odd paga. Sem uma cotação de referência confiável esse número seria inventado — por isso ele simplesmente não aparece quando a referência falta.",
+      "O TRUST combina três coisas do próprio pick: a probabilidade do modelo (peso 45%), o EV (35%) e o tamanho da amostra (20%). Não é um número novo — é a leitura rápida do que já foi calculado.",
     pontos: [
-      "O EV é calculado só sobre a cotação da Pinnacle. Casa pequena paga odd inflada e produziria EV falso.",
-      "Sem odd da Pinnacle para a linha, o card mostra a probabilidade do modelo e esconde o EV — em vez de estimar.",
-      "Em combinada com pernas correlacionadas (BTTS + over 2.5 no mesmo jogo) o EV também sai da tela: probabilidades dependentes não se multiplicam.",
+      "Excelente (≥ 8): modelo e valor alinhados, com amostra decente.",
+      "Boa (6 a 8): número sólido, com alguma ressalva.",
+      "Cautela (< 6): pick frágil — EV baixo, probabilidade morna ou poucos jogos.",
+      "Amostra abaixo de 5 jogos derruba a nota de propósito: pouco histórico é palpite, não estatística.",
     ],
-    acao: { label: "Ver oportunidades +EV", href: "/ev" },
+    acao: { label: "Ver o TRUST em ação", href: "/ev" },
   },
   {
-    icone: Sparkles,
-    etiqueta: "Tela 3 de 3",
-    titulo: "Combo IA e alertas de gol",
+    icone: Star,
+    etiqueta: "Tela 3 de 4",
+    titulo: "Estrelas: o TRUST em 1 olhada",
     texto:
-      "Os dois recursos que economizam mais tempo no dia a dia: montar a combinada sem fazer conta e ser avisado do gol sem ficar olhando o placar.",
+      "As estrelas são a mesma nota do TRUST, só que em escala visual de 1 a 5. Servem para comparar picks de relance, sem ler número por número.",
     pontos: [
-      "Combo IA: com 2+ seleções no bilhete, toque em “Gerar Combo IA” e receba três perfis (Seguro, Equilibrado, Ousado) com odd, probabilidade e EV; “Usar” aplica no bilhete.",
-      "Alertas: em Configurações ligue “⚽ Gols” e “🟢 Início de jogo”. O aviso chega no gol com o placar já atualizado e 15 minutos antes do apito inicial.",
-      "O push só chega com o app instalado na tela de início — e nunca é enviado para quem não ligou aquele alerta.",
+      "★★★★★ = TRUST 8,0 ou mais — confiança máxima.",
+      "★★★★ = TRUST 7,0 a 7,9 — confiança alta.",
+      "★★★ = TRUST 6,0 a 6,9 — confiança boa.",
+      "★★ (4,0–5,9) e ★ (< 4,0) pedem cautela: reveja antes de apostar.",
     ],
-    acao: { label: "Abrir o bilhete", href: "/apitou" },
+    acao: { label: "Ver os destaques do dia", href: "/palpites-ia" },
+  },
+  {
+    icone: TrendingUp,
+    etiqueta: "Tela 4 de 4",
+    titulo: "EV: onde a odd paga mais que o justo",
+    texto:
+      "EV (valor esperado) é a diferença entre o que o modelo calcula e o que a odd paga. Quando a casa paga acima da 'odd justa' (sem a comissão dela), há valor — mas valor positivo não é garantia de acerto.",
+    pontos: [
+      "Compara a odd da casa com a odd justa (de-vig): +% verde = a casa paga mais do que o preço justo.",
+      "EV só aparece quando há odd de referência real. Sem cotação, mostramos só a probabilidade — nunca um EV inventado.",
+      "Edite contextos e filtre por mercado, Casa/Fora e linha para achar o seu cenário.",
+    ],
+    acao: { label: "Abrir o validador de banca", href: "/validador" },
   },
 ];
 

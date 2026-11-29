@@ -292,7 +292,7 @@ export default async function LigaSeoPage({ params }: Props) {
   const destaque = destaques[0] ?? null;
 
   const outras = SEO_LIGAS.filter((x) => x.slug !== l.slug);
-  const base = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://greenscore.app").replace(/\/$/, "");
+  const base = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://money-scorerv.ut9e.vercel.app").replace(/\/$/, "");
 
   const breadcrumb = {
     "@context": "https://schema.org",

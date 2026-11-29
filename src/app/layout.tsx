@@ -15,9 +15,9 @@ const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700
 /** Base canônica para canonical/OG. Cai no domínio do produto se o env faltar. */
 const SITE_URL = (() => {
   try {
-    return new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://greenscore.app");
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://money-scorerv.ut9e.vercel.app");
   } catch {
-    return new URL("https://greenscore.app");
+    return new URL("https://money-scorerv.ut9e.vercel.app");
   }
 })();
 

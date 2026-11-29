@@ -75,7 +75,7 @@ export async function pushOneSignal(opts: { title: string; body: string; url?: s
 export function siteUrl() {
   // Fallback = domínio do produto. Antes era uma URL de preview do ambiente de
   // desenvolvimento, que vazava para os links de push se a env faltasse.
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://greenscore.app").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://money-scorerv.ut9e.vercel.app").replace(/\/$/, "");
 }
 
 /* ============ Web Push nativo (VAPID) ============ */

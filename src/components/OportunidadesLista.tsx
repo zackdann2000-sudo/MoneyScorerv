@@ -151,11 +151,21 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
       </div>
 
       {lista.length === 0 ? (
-        <p className="text-[10px] text-mut py-2">
-          {oportunidades.length > 0 && filtradas.length === 0
-            ? `${oportunidades.length} linha(s) ficaram abaixo de 75% ou fora dos chips. Nenhuma oportunidade de elite (75%+) encontrada para este dia/filtro. Use 'Mostrar abaixo de 75%' para ver as linhas de valor.`
-            : "Nenhuma oportunidade de elite (75%+) encontrada para este dia/filtro. Use 'Mostrar abaixo de 75%' para ver as linhas de valor."}
-        </p>
+        <div className="rounded-xl border border-line bg-panel2/50 px-3 py-2.5 text-[11px] leading-snug text-mut">
+          {oportunidades.length > 0 && filtradas.length === 0 ? (
+            <>
+              <b className="text-ink">Nada de elite com esse filtro.</b> As {oportunidades.length} linha(s) do dia
+              ficaram abaixo de 75% ou fora dos chips escolhidos — o mercado hoje está mais apertado. Toque em
+              <b className="text-ink"> Mostrar abaixo de 75%</b> para ver as linhas de valor que existem.
+            </>
+          ) : (
+            <>
+              <b className="text-ink">Ainda não há oportunidade de valor hoje.</b> O modelo só publica quando a
+              probabilidade passa de 75% e a odd da casa bate o preço justo — dias sem jogo grande ficam vazios de
+              propósito. Volte mais perto dos jogos (ou amanhã cedo) para ver os destaques.
+            </>
+          )}
+        </div>
       ) : (
         <ul className="space-y-1.5">
           {lista.map((o) => (

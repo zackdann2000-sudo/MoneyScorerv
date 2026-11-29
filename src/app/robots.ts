@@ -11,7 +11,7 @@ import type { MetadataRoute } from "next";
  *
  * O resto é aberto: o conteúdo público é o que traz tráfego orgânico.
  */
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://greenscore.app").replace(/\/$/, "");
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://money-scorerv.ut9e.vercel.app").replace(/\/$/, "");
 
 export default function robots(): MetadataRoute.Robots {
   return {

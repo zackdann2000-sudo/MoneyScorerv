@@ -227,10 +227,10 @@ export default function StatsJogoTab({
                         onClick={abrir}
                         disabled={!temSerie}
                         aria-label={`Ver últimos jogos de ${o.label} do ${time.name}`}
-                        className="flex w-full items-center gap-2 rounded-lg px-1 py-0.5 text-left transition-colors hover:bg-panel2/70 disabled:opacity-70"
+                        className="flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-1 py-0.5 text-left transition-colors hover:bg-panel2/70 disabled:opacity-70"
                       >
                         <Crest src={time.logo} size={16} />
-                        <span className="text-[10px] font-bold truncate w-20">{time.name}</span>
+                        <span className="text-[10px] font-bold truncate w-20 min-w-0">{time.name}</span>
                         <span className="text-[10px] text-mut w-14">{v.pct == null ? "sem dado" : `${v.acertos}/${v.total}`}</span>
                         <Bolinhas serie={v.serie} />
                         {temSerie && <span className="ml-auto text-[11px] font-black text-mut">›</span>}
@@ -276,16 +276,16 @@ export default function StatsJogoTab({
                     const acima = vals.filter((n) => n > linha).length;
                     const pct = Math.round((acima / vals.length) * 100);
                     return (
-                      <div key={lado} className="flex items-center gap-2">
+                      <div key={lado} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <Crest src={time.logo} size={16} />
-                        <span className="text-[10px] font-bold truncate w-20">{time.name}</span>
-                        <span className="text-[9px] text-mut w-24 tabular-nums">
+                        <span className="text-[10px] font-bold truncate w-16 min-w-0">{time.name}</span>
+                        <span className="text-[9px] text-mut w-20 shrink-0 tabular-nums">
                           {house
                             ? `casa ${fmtLinha(linha)}${house.over ? ` @${Number(house.over).toFixed(2)}` : ""}`
                             : `ref. ${fmtLinha(linha)}`}
                         </span>
-                        <span className={`text-[10px] font-bold ${pct >= 60 ? "text-acc" : "text-ink"}`}>{pct}% acima</span>
-                        <span className="ml-auto text-[10px] text-mut tabular-nums">
+                        <span className={`text-[10px] font-bold shrink-0 ${pct >= 60 ? "text-acc" : "text-ink"}`}>{pct}% acima</span>
+                        <span className="ml-auto text-[10px] text-mut tabular-nums shrink-0">
                           {acima}/{vals.length}
                         </span>
                         <button

@@ -16,7 +16,7 @@ import { ultimaAtualizacaoPorLiga } from "@/lib/seoLigaDados";
  * desconfiar do arquivo inteiro.
  */
 export const revalidate = 3600;
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://greenscore.app").replace(/\/$/, "");
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://money-scorerv.ut9e.vercel.app").replace(/\/$/, "");
 
 type Rota = {
   caminho: string;
