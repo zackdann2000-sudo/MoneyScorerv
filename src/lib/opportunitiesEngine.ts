@@ -57,6 +57,9 @@ export type AnaliseJogo = MetaJogo & {
   extras: Analysis["extras"];
   topScores: Analysis["topScores"];
   confianca: Confianca;
+  /** Estatísticas por time (médias de gols/cartões/escanteios) — base do filtro
+   *  "os dois times sustentam a linha" usado em `lib/destaques`. */
+  rates: Analysis["rates"];
   h2hAjuste: Analysis["h2hAjuste"];
   /** Confrontos diretos reais (placar) usados pelo motor H2H. */
   h2h: { golsCasa: number; golsFora: number; data?: string }[];
@@ -191,6 +194,7 @@ async function analisarJogo(
     extras: model.extras,
     topScores: model.topScores,
     confianca: model.confidence,
+    rates: model.rates,
     h2hAjuste: model.h2hAjuste,
     h2h: h2hPlacares,
     veredito,

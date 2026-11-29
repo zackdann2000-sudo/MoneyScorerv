@@ -8,6 +8,8 @@ import {
 } from "@/lib/opportunitiesEngine";
 import { PorqueValor } from "@/components/ValorEsperado";
 import OportunidadesLista from "@/components/OportunidadesLista";
+import DestaquesDia from "@/components/DestaquesDia";
+import { montarDestaques, agoraTimestamp } from "@/lib/destaques";
 import { anotarAcertosRecentes } from "@/lib/trackRecord";
 
 /* Palpites IA (MVP inspirado no core loop do Gol Sinyali — recon em
@@ -53,6 +55,9 @@ export default async function PalpitesIaPage() {
   } catch (e: any) {
     erro = e?.message || "Não foi possível carregar os jogos agora.";
   }
+
+  // Destaques do dia: chance ≥80% · próximas 48h · os dois times sustentam a linha.
+  const destaques = montarDestaques(analisados, agoraTimestamp());
 
   // Melhor oportunidade de valor por jogo (para o "porquê" no card).
   const opPorJogo = new Map<string, OportunidadeValor>();
@@ -111,6 +116,9 @@ export default async function PalpitesIaPage() {
           <p className="text-[9px] text-mut uppercase">oportunidades</p>
         </div>
       </div>
+
+      {/* Destaques do dia — feed "os dois times sustentam a linha" (VIP) */}
+      {destaques.length > 0 && <DestaquesDia destaques={destaques} />}
 
       {/* Oportunidades de valor — com filtro de mercado (Tudo/Gols/Cartões/Escanteios) */}
       {oportunidades.length > 0 && <OportunidadesLista oportunidades={oportunidades} />}
