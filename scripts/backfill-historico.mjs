@@ -58,6 +58,18 @@ const PAUSA_MS = Math.max(0, Math.floor(num("pausa", 5000)));
  * o piso conservador.
  */
 const MIN_DIA = Math.max(0, Math.floor(num("min-jogos-dia", 8)));
+/**
+ * Prazo de UM dia, em segundos.
+ *
+ * Existe por causa de um travamento real: em 2026-11-17 a cadeia de fixtures
+ * ficou 40 min parada numa requisição sem timeout, com o processo vivo e o log
+ * mudo. Um dia pendurado não pode segurar a passada inteira — estourado o
+ * prazo, o dia é marcado como erro e a fila segue.
+ *
+ * O `Promise.race` não cancela o socket (JS não cancela fetch), mas libera a
+ * fila; o processo termina com `process.exit`, então não fica pendurado.
+ */
+const PRAZO_DIA_MS = Math.max(15, Math.floor(num("prazo-dia", 150))) * 1000;
 const REFAZER = tem("refazer");
 const JSON_OUT = tem("json");
 
@@ -71,10 +83,35 @@ if (!url) {
   console.error("❌ DATABASE_URL não definida");
   process.exit(2);
 }
-const client = new pg.Client({
-  connectionString: url,
-  ssl: /localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: false },
-});
+/**
+ * CONEXÃO POR CONSULTA, NUNCA UMA SÓ PARA A PASSADA INTEIRA.
+ *
+ * Um sync de dia cheio leva 60-80s com a conexão parada. O pooler do banco
+ * derruba socket ocioso e o `Client` emite `error` sem listener, o que mata o
+ * processo no meio da passada (ECONNRESET observado em 2026-11-30, logo após o
+ * primeiro dia). Abrir e fechar por consulta custa milissegundos, não há socket
+ * parado para o servidor fechar, e falha de rede vira erro tratável.
+ */
+async function consultar(sql, params = []) {
+  const c = new pg.Client({
+    connectionString: url,
+    keepAlive: true,
+    ssl: /localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: false },
+  });
+  c.on("error", () => {
+    /* Socket morto não pode derrubar o processo: a consulta em curso falha abaixo. */
+  });
+  await c.connect();
+  try {
+    return await c.query(sql, params);
+  } finally {
+    try {
+      await c.end();
+    } catch {
+      /* já morto */
+    }
+  }
+}
 
 const isoDate = (offset) => {
   const d = new Date();
@@ -82,6 +119,11 @@ const isoDate = (offset) => {
   return d.toISOString().slice(0, 10);
 };
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+const comPrazo = (promessa, ms, rotulo) =>
+  Promise.race([
+    promessa,
+    new Promise((_, rej) => setTimeout(() => rej(new Error(`${rotulo}: prazo de ${Math.round(ms / 1000)}s estourado`)), ms)),
+  ]);
 
 /* ============================== RELATÓRIO =============================== */
 
@@ -94,7 +136,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
  *  - `todos`: base inteira, mostra se o backfill está repovoando o geral.
  */
 async function coberturaTimes() {
-  const { rows } = await client.query(`
+  const { rows } = await consultar(`
     with futuros as (
       select home_team_id as t from hub_fixture where match_date >= now() and match_date < now() + interval '5 days'
       union
@@ -122,13 +164,11 @@ async function coberturaTimes() {
 /* ================================ MAIN ================================== */
 
 async function main() {
-  await client.connect();
-
   /* Um mapa dia -> quantos jogos já existem: repetir passada fica barato e
      dia mal sincronizado não é congelado. */
   const jaTem = new Map();
   if (!REFAZER) {
-    const { rows } = await client.query(
+    const { rows } = await consultar(
       `select to_char((match_date at time zone 'America/Sao_Paulo')::date, 'YYYY-MM-DD') as dia,
               count(*)::int as n
          from hub_fixture
@@ -148,7 +188,7 @@ async function main() {
   const offsets = [];
   for (let o = -DE; o <= -ATE; o += 1) offsets.push(o);
 
-  console.log(`\n▶ backfill histórico: ${offsets.length} dia(s) — ${isoDate(-DE)} … ${isoDate(-ATE)} · pausa ${PAUSA_MS}ms\n`);
+  console.log(`\n▶ backfill histórico: ${offsets.length} dia(s) — ${isoDate(-DE)} … ${isoDate(-ATE)} · pausa ${PAUSA_MS}ms · prazo/dia ${PRAZO_DIA_MS / 1000}s\n`);
 
   let i = 0;
   for (const offset of offsets) {
@@ -163,7 +203,7 @@ async function main() {
 
     const t0 = Date.now();
     try {
-      const r = await syncFixturesCascade(dia);
+      const r = await comPrazo(syncFixturesCascade(dia), PRAZO_DIA_MS, dia);
       criados += r.created ?? 0;
       descartados += r.discarded ?? 0;
       porDia.push({ dia, source: r.source, created: r.created ?? 0, discarded: r.discarded ?? 0, ms: Date.now() - t0 });
@@ -221,16 +261,10 @@ async function main() {
     console.log(promissor ? "✅ promissor — vale seguir para a próxima passada" : "⚠ ainda magro — avalie seguir para 60/90");
   }
 
-  await client.end();
   process.exit(0);
 }
 
-main().catch(async (e) => {
+main().catch((e) => {
   console.error("❌ backfill histórico falhou:", e instanceof Error ? e.message : e);
-  try {
-    await client.end();
-  } catch {
-    /* já fechado */
-  }
   process.exit(2);
 });
