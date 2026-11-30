@@ -37,6 +37,26 @@
  * recusa. É a doutrina do produto: melhor a página não existir do que existir
  * com dado errado.
  *
+ * COBERTURA DE ODDS — O QUE CADA FONTE ENTREGA (medido em 30/11, 17 jogos)
+ *
+ *   Premier League   Sportmonks   113-117 linhas · 17 casas · com Pinnacle
+ *   LaLiga, Serie A,
+ *   MLS              Bzzoiro      11 linhas      · 1 casa (consenso)
+ *   Brasileirão A    Bzzoiro       3 linhas      · 1 casa · SÓ 1X2
+ *
+ * O Sportmonks só resolve fixture que conhece (na prática, a Premier League;
+ * as outras dependem de sync de identidade time+data). Onde ele não entra, o
+ * Bzzoiro cobre com preço consensual e sem Pinnacle.
+ *
+ * CONSEQUÊNCIA, E POR QUE NÃO GERA ANÁLISE ERRADA
+ * O motor calcula Over 2.5, BTTS e dupla chance a partir do xG, não da odd —
+ * então probabilidade existe em qualquer liga. O que muda é o MENU de picks:
+ * `pickOpportunity` exige odd para a seleção, então no Brasileirão (só 1X2) a
+ * dica sai de resultado e nunca de over/under. Seleção sem preço é descartada
+ * em silêncio, não estimada. Resultado: menos candidatos, nenhum inventado.
+ * Se um dia aparecer odd de Over 2.5 num jogo sem O/U no fornecedor, isso é
+ * dado velho no banco, não conta nova — e cai no mesmo portão de amostra.
+ *
  * E ela precisa PASSAR pelo portão da amostra (`resumoDeGenerado`). Análise
  * sem marcador de amostra, ou com 0/0, é média da liga pura: o xG é o mesmo
  * para todos os jogos da competição. Cruzar isso com odd real produz EV de
