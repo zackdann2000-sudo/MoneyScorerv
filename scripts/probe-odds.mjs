@@ -37,6 +37,17 @@ const SO = (flag("fixtures") || "")
   .map((s) => Number(s.trim()))
   .filter((n) => Number.isInteger(n) && n > 0);
 const DRY = args.includes("--dry");
+/** Uma fixture por liga — a única amostra que responde "cada liga tem odd?". */
+const UM_POR_LIGA = args.includes("--um-por-liga");
+/**
+ * Um dia específico (`--dia 2026-12-01`), no fuso do produto.
+ *
+ * Sem isto a janela padrão começa em "agora" e os jogos de hoje consomem o
+ * `--limit` antes de chegar em amanhã. O dia é contado em Brasília, a mesma
+ * régua de `limitesDoDia` no SEO — não em UTC, senão o jogo das 22h cai no dia
+ * seguinte.
+ */
+const DIA = /^\d{4}-\d{2}-\d{2}$/.test(String(flag("dia") ?? "")) ? flag("dia") : null;
 
 const client = new pg.Client({
   connectionString: process.env.DATABASE_URL,
@@ -58,21 +69,42 @@ async function main() {
            join hub_team ta on ta.id = f.away_team_id
           where f.id = any($1::int[])
           order by f.match_date asc`
-      : `select f.id, f.match_date, f.live_state, l.name as liga,
-                th.name as casa, ta.name as fora
-           from hub_fixture f
-           join hub_league l on l.id = f.league_id
-           join hub_team th on th.id = f.home_team_id
-           join hub_team ta on ta.id = f.away_team_id
-          where f.match_date >= now() - interval '2 hours'
-            and f.match_date < now() + interval '3 days'
-          order by f.match_date asc
-          limit $1`,
-    [SO.length ? SO : LIMITE],
+      : UM_POR_LIGA
+        ? `select distinct on (f.league_id)
+                  f.id, f.match_date, f.live_state, l.name as liga,
+                  th.name as casa, ta.name as fora
+             from hub_fixture f
+             join hub_league l on l.id = f.league_id
+             join hub_team th on th.id = f.home_team_id
+             join hub_team ta on ta.id = f.away_team_id
+            where f.match_date >= now() - interval '2 hours'
+              and f.match_date < now() + interval '5 days'
+            order by f.league_id, f.match_date asc`
+        : DIA
+        ? `select f.id, f.match_date, f.live_state, l.name as liga,
+                  th.name as casa, ta.name as fora
+             from hub_fixture f
+             join hub_league l on l.id = f.league_id
+             join hub_team th on th.id = f.home_team_id
+             join hub_team ta on ta.id = f.away_team_id
+            where (f.match_date at time zone 'America/Sao_Paulo')::date = $1::date
+            order by f.match_date asc
+            limit $2`
+        : `select f.id, f.match_date, f.live_state, l.name as liga,
+                  th.name as casa, ta.name as fora
+             from hub_fixture f
+             join hub_league l on l.id = f.league_id
+             join hub_team th on th.id = f.home_team_id
+             join hub_team ta on ta.id = f.away_team_id
+            where f.match_date >= now() - interval '2 hours'
+              and f.match_date < now() + interval '3 days'
+            order by f.match_date asc
+            limit $1`,
+    SO.length ? [SO] : UM_POR_LIGA ? [] : DIA ? [DIA, LIMITE] : [LIMITE],
   );
 
   if (!rows.length) {
-    console.log("nenhum jogo futuro na janela — nada para sondar");
+    console.log(DIA ? `nenhum jogo em ${DIA}` : "nenhum jogo futuro na janela — nada para sondar");
     await client.end();
     return;
   }
@@ -93,10 +125,10 @@ async function main() {
       for (const a of rep.attempts ?? []) {
         console.log(`    · ${a.provider}: ${a.ok ? `ok ${a.count ?? ""}` : `falhou — ${a.reason}`}`);
       }
-      veredito.push({ fixture: r.id, fonte: rep.source, linhas: rep.written, ms });
+      veredito.push({ fixture: r.id, liga: r.liga, fonte: rep.source, linhas: rep.written, casas: rep.bookmakers ?? [], ms });
     } catch (e) {
       console.log(`\n▸ ${rotulo}\n  ❌ erro: ${String(e?.message ?? e).slice(0, 160)}`);
-      veredito.push({ fixture: r.id, fonte: "erro", linhas: 0, ms: Date.now() - t0 });
+      veredito.push({ fixture: r.id, liga: r.liga, fonte: "erro", linhas: 0, casas: [], ms: Date.now() - t0 });
     }
   }
 
@@ -105,6 +137,36 @@ async function main() {
     for (const v of veredito) porFonte[v.fonte] = (porFonte[v.fonte] ?? 0) + v.linhas;
     console.log("\n══ veredito ══");
     for (const [f, n] of Object.entries(porFonte)) console.log(`  ${f}: ${n} linha(s) de odd`);
+
+    /* Cobertura por liga: é isso que diz se vale investir no histórico. Uma
+       liga "coberta" precisa de odd em TODOS os jogos sondados — odd em metade
+       deles não sustenta página. */
+    const porLiga = new Map();
+    for (const v of veredito) {
+      const atual = porLiga.get(v.liga) ?? { jogos: 0, cobertos: 0, linhas: 0, fontes: new Set(), casas: new Set() };
+      atual.jogos += 1;
+      atual.linhas += v.linhas;
+      if (v.linhas > 0) {
+        atual.cobertos += 1;
+        atual.fontes.add(v.fonte);
+        for (const c of v.casas) atual.casas.add(c);
+      }
+      porLiga.set(v.liga, atual);
+    }
+    console.log("\n══ cobertura por liga ══");
+    const col = (s, n) => String(s).padEnd(n).slice(0, n);
+    console.log(`  ${col("liga", 26)}${col("jogos", 7)}${col("c/odd", 7)}${col("linhas", 8)}${col("fonte", 22)}casas`);
+    for (const [liga, d] of [...porLiga].sort((a, b) => b[1].jogos - a[1].jogos)) {
+      console.log(
+        "  " +
+          col(liga, 26) +
+          col(d.jogos, 7) +
+          col(d.cobertos, 7) +
+          col(d.linhas, 8) +
+          col([...d.fontes].join("+") || "—", 22) +
+          d.casas.size,
+      );
+    }
   }
 
   await client.end();
