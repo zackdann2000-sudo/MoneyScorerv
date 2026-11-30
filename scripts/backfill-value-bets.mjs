@@ -24,6 +24,19 @@
  * A análise escolhida por jogo segue a MESMA régua da tela e do job
  * (`preferirAnalise`): maior versão ganha; empate fica com a `Final`.
  *
+ * TRÊS PORTÕES ANTES DE GRAVAR
+ *  1. `resumoDeGenerado` — análise sem marcador de amostra, ou com 0/0, é
+ *     média da liga pura: mesmo xG para todo jogo da competição. Cruzar isso
+ *     com odd real produz EV de 300%-500%. Aritmética certa, dica sem sentido.
+ *  2. amostra mínima por lado (`--min-amostra`, padrão 6) — o piso de
+ *     `amostraUtilizavel` (>0) só evita a média da liga; com 1-2 jogos o xG é
+ *     ruído e também vira EV de 40-100%.
+ *  3. teto de EV (`--max-ev`, padrão 50%) — EV absurdo é sintoma de modelo
+ *     contra mercado, não de vantagem.
+ * Os três recusam em vez de publicar, e o relatório mostra o motivo de cada
+ * recusa. É a doutrina do produto: melhor a página não existir do que existir
+ * com dado errado.
+ *
  * E ela precisa PASSAR pelo portão da amostra (`resumoDeGenerado`). Análise
  * sem marcador de amostra, ou com 0/0, é média da liga pura: o xG é o mesmo
  * para todos os jogos da competição. Cruzar isso com odd real produz EV de
@@ -43,6 +56,9 @@
  *   npm run hub:backfill-value                  # grava (idempotente)
  *   npm run hub:backfill-value -- --json        # saída para monitor
  *   npm run hub:backfill-value -- --limit 10    # só os 10 jogos mais recentes
+ *
+ * Escape hatches (depurar a conta, nunca publicar):
+ *   --incluir-degeneradas · --min-amostra 0 · --max-ev 2
  *
  * Idempotente: `on conflict (analysis_id) do update` — rodar de novo recalcula
  * e sobrescreve com o preço atual, sem duplicar linha.
@@ -73,6 +89,33 @@ const LIMITE = Number(valorFlag("limit")) > 0 ? Math.floor(Number(valorFlag("lim
 /** Mesmos limiares do motor — lidos uma vez para o relatório não divergir. */
 const MIN_VALUE = 0.03;
 const MIN_PROB = 0.3;
+
+/**
+ * Teto de EV aceitável.
+ *
+ * EV de 3% é valor; EV de 100% raramente é valor — é quase sempre o modelo
+ * discordando do mercado por um fator de 2, o que acontece quando o xG sai de
+ * uma amostra de 0-2 jogos e cai na média da liga. Publicar isso sob "melhores
+ * dicas" seria vender erro de dado como vantagem. Recusar é a regra; quem
+ * souber o que está fazendo sobe o teto com `--max-ev 2`.
+ *
+ * Lido com `!== null` porque `Number(null)` é 0 e o teto viraria zero em
+ * silêncio — o mesmo tropeço já documentado em `api/cron/diario/route.ts`.
+ */
+const brutoMaxEv = valorFlag("max-ev");
+const MAX_EV = brutoMaxEv !== null && Number.isFinite(Number(brutoMaxEv)) ? Number(brutoMaxEv) : 0.5;
+
+/**
+ * Amostra mínima por lado para a dica valer.
+ *
+ * `amostraUtilizavel` (src/lib/hub/amostra.ts) aceita >0 — o suficiente para
+ * não ser média da liga pura. Não é o suficiente para PUBLICAR pick: com 1
+ * jogo de cada lado o xG é ruído, e ruído contra preço real sai como EV de
+ * 40-100%. Aqui o piso é o mesmo da média da liga (`MIN_JOGOS_MEDIA_LIGA`): 6
+ * jogos é onde o histórico começa a dizer algo.
+ */
+const brutoAmostra = valorFlag("min-amostra");
+const MIN_AMOSTRA = brutoAmostra !== null && Number.isFinite(Number(brutoAmostra)) ? Number(brutoAmostra) : 6;
 
 /* ================================ BANCO ================================= */
 
@@ -241,8 +284,10 @@ async function main() {
   /* ------------------------------ por jogo ------------------------------ */
 
   const candidatos = [];
+  const suspeitos = [];
+  const amostraCurta = [];
   const problemas = [];
-  const motivos = { sem_predicao: 0, sem_odd: 0, sem_valor: 0, degenerada: 0 };
+  const motivos = { sem_predicao: 0, sem_odd: 0, sem_valor: 0, degenerada: 0, amostra_curta: 0, ev_implausivel: 0 };
   let soma1x2Ruim = 0;
 
   for (const a of alvo) {
@@ -251,6 +296,16 @@ async function main() {
        "dica", é o mesmo número repetido — e contra odd real vira EV de 500%. */
     if (!INCLUIR_DEGENERADAS && resumoDeGenerado(a.summary)) {
       motivos.degenerada += 1;
+      continue;
+    }
+
+    /* Segundo portão: amostra curta. Passar em `amostraUtilizavel` (>0) só
+       garante que NÃO é a média da liga — não garante que dá para dica. */
+    const amCasa = Number(a.summary?.sampleHome ?? 0);
+    const amFora = Number(a.summary?.sampleAway ?? 0);
+    if (!INCLUIR_DEGENERADAS && (amCasa < MIN_AMOSTRA || amFora < MIN_AMOSTRA)) {
+      motivos.amostra_curta += 1;
+      amostraCurta.push({ analysisId: a.analysis_id, fixtureId: a.fixture_id, amostra: `${amCasa}/${amFora}` });
       continue;
     }
 
@@ -286,6 +341,25 @@ async function main() {
     const falhas = conferir(cand, predicoes, odds);
     if (falhas.length) {
       problemas.push(`analysis ${a.analysis_id} (fixture ${a.fixture_id}): ${falhas.join("; ")}`);
+      continue;
+    }
+
+    /* Barreira de plausibilidade: EV absurdo é sintoma de modelo xG errado. */
+    if (cand.value > MAX_EV) {
+      const implicita = 1 / cand.odds;
+      motivos.ev_implausivel += 1;
+      suspeitos.push({
+        analysisId: a.analysis_id,
+        fixtureId: a.fixture_id,
+        pick: `${cand.market}:${cand.selection}`,
+        probabilidade: cand.probability,
+        odd: cand.odds,
+        value: cand.value,
+        prob_mercado: implicita,
+        razao: cand.probability / implicita,
+        xg_total: a.summary?.expectedTotalGoals ?? null,
+        amostra: `${a.summary?.sampleHome ?? "?"}/${a.summary?.sampleAway ?? "?"}`,
+      });
       continue;
     }
 
@@ -341,6 +415,9 @@ async function main() {
     analises_avaliadas: alvo.length,
     candidatos: candidatos.length,
     hot_picks: candidatos.filter((c) => c.isHotPick).length,
+    ev_implausivel: suspeitos.length,
+    amostra_curta_amostra: amostraCurta.slice(0, 20),
+    recusadas: suspeitos,
     ev_medio: Number(reserva.toFixed(4)),
     ev_maximo: ordenados[0] ? Number(ordenados[0].value.toFixed(4)) : null,
     inseridas,
@@ -364,10 +441,13 @@ async function main() {
     console.log(`EV máximo .................. ${relatorio.ev_maximo == null ? "—" : (relatorio.ev_maximo * 100).toFixed(2) + "%"}`);
     if (!DRY_RUN) console.log(`gravadas ................... ${inseridas} inseridas, ${atualizadas} atualizadas`);
     console.log(
-      `fora: sem análise ${semAnalise[0].n} · degenerada ${motivos.degenerada} · sem predição ${motivos.sem_predicao} · sem odd ${motivos.sem_odd} · sem valor ${motivos.sem_valor}`,
+      `fora: sem análise ${semAnalise[0].n} · degenerada ${motivos.degenerada} · amostra curta ${motivos.amostra_curta} · sem predição ${motivos.sem_predicao} · sem odd ${motivos.sem_odd} · sem valor ${motivos.sem_valor}`,
     );
     if (motivos.degenerada && !INCLUIR_DEGENERADAS) {
       console.log("   (degenerada = xG é a média da liga para todos os jogos; ver src/lib/hub/amostra.ts)");
+    }
+    if (motivos.amostra_curta) {
+      console.log(`   (amostra curta = menos de ${MIN_AMOSTRA} jogos recentes de um dos lados)`);
     }
     console.log(`soma do 1X2 fora de 100% ... ${soma1x2Ruim}`);
     if (semDono) console.log(`⚠ value bets órfãs .......... ${semDono} (análise não existe mais)`);
@@ -388,6 +468,25 @@ async function main() {
         );
       }
       if (ordenados.length > top.length) console.log(`… +${ordenados.length - top.length} value bets`);
+    }
+
+    if (suspeitos.length) {
+      console.log(`\n⚠ ${suspeitos.length} recusada(s) por EV acima de ${(MAX_EV * 100).toFixed(0)}% (modelo x mercado):`);      const col = (s, n) => String(s).padEnd(n).slice(0, n);
+      console.log(`  ${col("análise", 9)}${col("pick", 22)}${col("prob mod", 10)}${col("prob mkt", 10)}${col("razão", 8)}${col("xG", 6)}amostra`);
+      for (const s of suspeitos.slice(0, 10)) {
+        console.log(
+          "  " +
+            col(s.analysisId, 9) +
+            col(s.pick, 22) +
+            col(`${(s.probabilidade * 100).toFixed(1)}%`, 10) +
+            col(`${(s.prob_mercado * 100).toFixed(1)}%`, 10) +
+            col(s.razao.toFixed(2), 8) +
+            col(s.xg_total ?? "—", 6) +
+            s.amostra,
+        );
+      }
+      console.log("  razão 2.0 = modelo diz o dobro do mercado. Amostra 0/2 em liga de 2.5 gols");
+      console.log("  por jogo e xG de 4.8 não é vantagem: é modelo sem histórico do time.");
     }
 
     if (problemas.length) {

@@ -44,6 +44,7 @@
     "props:precompute": "tsx scripts/props-precompute.ts",
     "hub:sync": "tsx scripts/hub-sync.ts",
     "hub:backfill-value": "tsx scripts/backfill-value-bets.mjs",
+    "hub:odds-probe": "tsx scripts/probe-odds.mjs",
     "push:value": "tsx scripts/push-value-alerts.ts"
   },
   "dependencies": {
