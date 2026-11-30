@@ -336,7 +336,7 @@ const indice = montarIndice(
   }),
   hoje,
 );
-assert.strictEqual(indice.itens.length, 7, "um card por mercado da fase 1");
+assert.strictEqual(indice.itens.length, 6, "um card por mercado ATIVO (melhores-dicas fica fora até ter value bet)");
 assert.strictEqual(indice.totalJogos, 6);
 assert.strictEqual(indice.data, "2026-11-30");
 const cardBtts = indice.itens.find((i) => i.mercado.slug === "ambas-marcam");

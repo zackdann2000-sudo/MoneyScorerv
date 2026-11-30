@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { caminhoDaLiga, ligasParaListagem } from "@/lib/seoLigas";
 import { ultimaAtualizacaoPorLiga } from "@/lib/seoLigaDados";
+import { JANELAS_SEO, caminhoIndice, caminhoMercado, mercadosAtivos } from "@/lib/seoMercados";
+import { atualizacoesPorMercado } from "@/lib/seoMercadoDados";
 
 /**
  * sitemap.xml (gerado pelo Next em /sitemap.xml).
@@ -17,6 +19,15 @@ import { ultimaAtualizacaoPorLiga } from "@/lib/seoLigaDados";
  */
 export const revalidate = 3600;
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://money-scorerv.ut9e.vercel.app").replace(/\/$/, "");
+
+/** Data mais recente entre os mercados daquela janela (ou `null`). */
+function ultimaDosItens(itens: Array<{ atualizadoEm: string | null }>): Date | null {
+  const datas = itens
+    .map((i) => i.atualizadoEm)
+    .filter((v): v is string => !!v)
+    .sort();
+  return datas.length ? new Date(datas[datas.length - 1]) : null;
+}
 
 type Rota = {
   caminho: string;
@@ -73,5 +84,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...fixas, ...ligas];
+  /* Mercados por data (`/palpite-futebol-{data}/{mercado}`).
+
+     Entram no sitemap mesmo quando a página sai `noindex`: é a mesma doutrina
+     documentada acima para as ligas — o sitemap serve para DESCOBRIR a URL, o
+     `noindex` é que decide se ela entra no índice. Com 3 datas × 6 mercados são
+     18 URLs; deixá-las de fora é o que faria a primeira página com dado real
+     esperar semanas para ser rastreada.
+
+     O `lastModified` é o da análise (data real), não o do build. */
+  const mercados: MetadataRoute.Sitemap = [];
+  for (const janela of JANELAS_SEO) {
+    const leitura = await atualizacoesPorMercado(janela).catch(() => []);
+    const itens = leitura.length ? leitura : mercadosAtivos().map((mercado) => ({ mercado, atualizadoEm: null }));
+
+    mercados.push({
+      url: `${SITE}${caminhoIndice(janela)}`,
+      lastModified: ultimaDosItens(itens) ?? data,
+      changeFrequency: janela.slug === "ontem" ? ("weekly" as const) : ("daily" as const),
+      priority: janela.slug === "hoje" ? 0.8 : 0.6,
+    });
+
+    for (const item of itens) {
+      mercados.push({
+        url: `${SITE}${caminhoMercado(janela, item.mercado)}`,
+        lastModified: item.atualizadoEm ? new Date(item.atualizadoEm) : data,
+        changeFrequency: janela.slug === "ontem" ? ("weekly" as const) : ("daily" as const),
+        priority: janela.slug === "hoje" ? 0.7 : 0.5,
+      });
+    }
+  }
+
+  return [...fixas, ...ligas, ...mercados];
 }

@@ -12,7 +12,7 @@
  */
 import { resolveSelection, resultadoPublico, type ResultadoPublico } from "./hub/resolver";
 import {
-  MERCADOS_SEO,
+  mercadosAtivos,
   passaPorta,
   rotuloSelecao,
   selecaoOposta,
@@ -35,6 +35,8 @@ export type FixtureSnap = {
   awayScoreFt: number;
   ligaId: number;
   liga: string;
+  /** `hub_league.slug` — ponte para `/palpites/{liga}` quando existe. */
+  ligaSlug: string | null;
   pais: string | null;
   casa: string;
   fora: string;
@@ -80,6 +82,8 @@ export type JogoMercado = {
   fixtureId: number;
   inicio: string;
   liga: string;
+  /** Slug da liga no hub; o componente só linka se houver página em `/palpites`. */
+  ligaSlug: string | null;
   pais: string | null;
   casa: string;
   fora: string;
@@ -113,7 +117,7 @@ export type MercadoDados = {
   /** ISO da análise mais recente usada. Alimenta o `lastModified` do sitemap. */
   atualizadoEm: string | null;
   /** Ligas presentes, para o bloco de links internos. */
-  ligas: Array<{ id: number; nome: string }>;
+  ligas: Array<{ nome: string; slug: string | null }>;
 };
 
 export type ItemIndice = {
@@ -122,6 +126,8 @@ export type ItemIndice = {
   ligas: number;
   indexavel: boolean;
   motivos: string[];
+  /** ISO da análise mais recente do mercado — vira `lastModified` no sitemap. */
+  atualizadoEm: string | null;
 };
 
 export type IndiceDados = {
@@ -194,6 +200,7 @@ function linhaDe(
     fixtureId: fx.id,
     inicio: fx.inicio.toISOString(),
     liga: fx.liga,
+    ligaSlug: fx.ligaSlug,
     pais: fx.pais,
     casa: fx.casa,
     fora: fx.fora,
@@ -321,7 +328,7 @@ export function montarMercado(
   };
 
   const ligas = [...new Map(jogos.map((j) => [j.liga, j])).entries()]
-    .map(([nome, j]) => ({ id: j.fixtureId, nome }))
+    .map(([nome, j]) => ({ nome, slug: j.ligaSlug }))
     .sort((a, b) => a.nome.localeCompare(b.nome));
 
   const atualizadoEm = analisesUsadas.length
@@ -342,13 +349,16 @@ export function montarMercado(
 
 /** Índice de mercados de uma janela (cards com cobertura e porta). */
 export function montarIndice(dia: DiaSnapshot, janela: JanelaSeo): IndiceDados {
-  const completos = MERCADOS_SEO.map((mercado) => montarMercado(dia, janela, mercado));
+  /* Só mercado publicado: catálogo tem 7, rotas têm 6 enquanto
+     `melhores-dicas` não tiver value bet gravada. */
+  const completos = mercadosAtivos().map((mercado) => montarMercado(dia, janela, mercado));
   const itens: ItemIndice[] = completos.map((d) => ({
     mercado: d.mercado,
     jogos: d.cobertura.jogos,
     ligas: d.cobertura.ligas,
     indexavel: d.porta.indexavel,
     motivos: d.porta.motivos,
+    atualizadoEm: d.atualizadoEm,
   }));
 
   const atualizados = completos.map((d) => d.atualizadoEm).filter((v): v is string => !!v);

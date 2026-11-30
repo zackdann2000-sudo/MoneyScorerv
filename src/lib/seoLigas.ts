@@ -179,6 +179,19 @@ export function ligaPorSlug(slug: string | undefined | null): SeoLiga | undefine
   return SEO_LIGAS.find((l) => l.slug === alvo);
 }
 
+/**
+ * Liga de SEO a partir do `hub_league.slug` do jogo.
+ *
+ * Serve para o link interno das páginas de mercado: a linha do jogo aponta para
+ * `/palpites/{liga}` só quando aquela liga do hub tem página própria — senão o
+ * leitor cairia em link que não existe.
+ */
+export function ligaPorHubSlug(slug: string | undefined | null): SeoLiga | undefined {
+  if (!slug) return undefined;
+  const alvo = String(slug).trim().toLowerCase();
+  return SEO_LIGAS.find((l) => hubSlugsDa(l).some((h) => h.toLowerCase() === alvo));
+}
+
 /** Todos os `hub_league.slug` que a página precisa consultar. */
 export function hubSlugsDa(liga: SeoLiga): string[] {
   return liga.hubSlugs;

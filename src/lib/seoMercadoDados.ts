@@ -95,6 +95,7 @@ export async function carregarDia(janela: JanelaSeo, agora: Date = new Date()): 
         awayScoreFt: hubFixture.awayScoreFt,
         ligaId: hubLeague.id,
         liga: hubLeague.name,
+        ligaSlug: hubLeague.slug,
         pais: hubLeague.countryName,
         casa: homeT.name,
         fora: awayT.name,
@@ -118,6 +119,7 @@ export async function carregarDia(janela: JanelaSeo, agora: Date = new Date()): 
       awayScoreFt: r.awayScoreFt,
       ligaId: r.ligaId,
       liga: r.liga,
+      ligaSlug: r.ligaSlug,
       pais: r.pais,
       casa: r.casa,
       fora: r.fora,
@@ -222,21 +224,20 @@ export async function carregarIndice(
 }
 
 /**
- * `lastModified` por mercado, para o sitemap.
+ * Um `lastModified` real por mercado, para o sitemap.
  *
- * Devolve só as páginas que passariam a porta — sitemap não deve listar página
- * que nasce com `noindex`. Uma passada por janela (3 no total).
+ * O sitemap precisa de TODAS as páginas publicadas (o `noindex` decide
+ * indexação, não rastreamento — a mesma doutrina da rota de liga). Devolve a
+ * data da análise mais recente de cada mercado; `null` quando não há análise,
+ * e aí o sitemap usa a data do build.
  */
-export async function mercadosIndexaveis(
+export async function atualizacoesPorMercado(
   janela: JanelaSeo,
   agora: Date = new Date(),
 ): Promise<Array<{ mercado: MercadoSeo; atualizadoEm: string | null }>> {
   const { dia } = await carregarDia(janela, agora);
-  const indice = montarIndice(dia, janela);
-  return indice.itens
-    .filter((i) => i.indexavel)
-    .map((i) => ({
-      mercado: i.mercado,
-      atualizadoEm: montarMercado(dia, janela, i.mercado).atualizadoEm,
-    }));
+  return montarIndice(dia, janela).itens.map((i) => ({
+    mercado: i.mercado,
+    atualizadoEm: i.atualizadoEm,
+  }));
 }

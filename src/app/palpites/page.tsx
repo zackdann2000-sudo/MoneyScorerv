@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { caminhoDaLiga, ligasParaListagem } from "@/lib/seoLigas";
+import { mercadosAtivos } from "@/lib/seoMercados";
 import { carregarTodas } from "@/lib/seoLigaDados";
+
+/** Mercados com página própria hoje (catálogo completo vive em `seoMercados`). */
+const MERCADOS_ATIVOS = mercadosAtivos();
 
 /**
  * Hub `/palpites` — porta de entrada das páginas de liga.
@@ -73,6 +77,25 @@ export default async function Palpites() {
           </p>
         </section>
       ) : null}
+
+      <section>
+        <h2 className="font-display font-bold text-base uppercase text-ink">Por mercado</h2>
+        <p className="mt-1 text-[11px] leading-relaxed text-mut">
+          Quem quer um mercado específico (ambas marcam, linha de gols, dupla chance) tem lista própria, com a
+          probabilidade de cada jogo do dia.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {MERCADOS_ATIVOS.map((m) => (
+            <Link
+              key={m.slug}
+              href={`/palpite-futebol-hoje/${m.slug}`}
+              className="rounded-full border border-line bg-panel px-2.5 py-1 text-[11px] font-bold text-ink hover:border-acc/60 hover:text-acc"
+            >
+              {m.rotulo}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section>
         <h2 className="font-display font-bold text-base uppercase text-ink">Todas as ligas cobertas</h2>

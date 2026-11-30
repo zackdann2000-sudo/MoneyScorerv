@@ -16,6 +16,12 @@ const {
   descricaoMercado,
   h1Mercado,
   ancoraMercado,
+  mercadoAtivo,
+  mercadosAtivos,
+  mercadoPublicadoPorSlug,
+  limitesDoDia,
+  rotuloSelecao,
+  selecaoOposta,
 } = require("./seoMercados.js");
 
 /* ============================================================
@@ -234,5 +240,34 @@ for (const m of MERCADOS_SEO) {
 }
 const semCobertura = descricaoMercado(mercadoBtts, janelaPorSlug("hoje"));
 assert.ok(!/\d+ jogos/.test(semCobertura), "sem cobertura não inventa número de jogos");
+
+/* ============================================================
+   Mercados publicados (ativo) — a rota só existe para quem tem dado
+   ============================================================ */
+
+assert.strictEqual(mercadosAtivos().length, 6, "6 mercados ativos na fase 1");
+assert.strictEqual(mercadoAtivo(mercadoPorSlug("melhores-dicas")), false, "dicas desligada até o backfill de odds");
+assert.strictEqual(mercadoPublicadoPorSlug("melhores-dicas"), undefined, "slug desligado não gera rota");
+assert.ok(mercadoPublicadoPorSlug("1x2"), "mercado com dado continua publicado");
+assert.ok(mercadosAtivos().every((m) => m.slug !== "melhores-dicas"));
+
+/* ============================================================
+   Fuso do dia e rótulos públicos
+   ============================================================ */
+
+const lim = limitesDoDia("2026-11-30");
+assert.ok(lim, "data válida gera limites");
+assert.strictEqual(lim.de.toISOString(), "2026-11-30T03:00:00.000Z", "00:00 BRT = 03:00 UTC");
+assert.strictEqual(lim.ate.getTime() - lim.de.getTime(), 86400000, "janela de exatamente 24h");
+assert.strictEqual(limitesDoDia("30/11/2026"), null, "formato errado não vira consulta aberta");
+
+assert.strictEqual(rotuloSelecao("Home"), "Casa");
+assert.strictEqual(rotuloSelecao("Over 2.5"), "Mais de 2.5");
+assert.strictEqual(rotuloSelecao("Under 3.5"), "Menos de 3.5");
+assert.strictEqual(rotuloSelecao("Yes"), "Ambas marcam");
+assert.strictEqual(rotuloSelecao("HomeOrDraw"), "Casa ou Empate");
+assert.strictEqual(selecaoOposta("Over 2.5"), "Under 2.5", "complemento mantém a linha");
+assert.strictEqual(selecaoOposta("Yes"), "No");
+assert.strictEqual(selecaoOposta("Home"), null, "1X2 não tem contrário único");
 
 console.log("seoMercados: ok — 7 mercados, 3 janelas, porta e textos validados");

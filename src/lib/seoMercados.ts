@@ -57,6 +57,17 @@ export type MercadoSeo = {
   /** O que a página não promete (honestidade explícita, como no resto do app). */
   limite: string;
   faq: FaqMercado[];
+  /**
+   * `false` = mercado catalogado mas ainda sem dado para publicar.
+   *
+   * Hoje só `melhores-dicas` está desligado: a page depende de `hub_value_bet`,
+   * e o sync do hub roda com `oddsEnabled: false` (as odds existem em
+   * `hub_bookmaker_odd`, mas não entram na análise). Enquanto não houver
+   * backfill lendo essas odds, a página nasceria vazia — então ela fica fora do
+   * `generateStaticParams`, do índice e do sitemap. O catálogo não é apagado:
+   * é só virar `ativo: true` quando houver dado.
+   */
+  ativo?: boolean;
 };
 
 /* ============================================================
@@ -70,6 +81,9 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     rotuloCurto: "Dica",
     familia: "valor",
     seletor: { tipo: "valor" },
+    /* Sem value bet gravada não há dica: fica fora das rotas até o backfill
+       das odds de `hub_bookmaker_odd`. Catálogo pronto, página desligada. */
+    ativo: false,
     /* EV já é o filtro: quem não tem odd não entra, então o piso de
        probabilidade é o mesmo mínimo que o motor usa para sugerir (`minProbability`). */
     piso: 30,
@@ -318,6 +332,22 @@ export function mercadoPorSlug(slug: string | undefined | null): MercadoSeo | un
   if (!slug) return undefined;
   const alvo = String(slug).trim().toLowerCase();
   return MERCADOS_SEO.find((m) => m.slug === alvo);
+}
+
+/** Mercado publicado (o que entra em rota, índice e sitemap). */
+export function mercadoAtivo(mercado: MercadoSeo): boolean {
+  return mercado.ativo !== false;
+}
+
+/** Os mercados com dado para publicar — hoje 6 dos 7 catalogados. */
+export function mercadosAtivos(): MercadoSeo[] {
+  return MERCADOS_SEO.filter(mercadoAtivo);
+}
+
+/** Busca já filtrando: slug de mercado inativo responde `undefined`. */
+export function mercadoPublicadoPorSlug(slug: string | undefined | null): MercadoSeo | undefined {
+  const m = mercadoPorSlug(slug);
+  return m && mercadoAtivo(m) ? m : undefined;
 }
 
 export function caminhoIndice(janela: JanelaSeo): string {
