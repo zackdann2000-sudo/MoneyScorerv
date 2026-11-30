@@ -5,6 +5,10 @@
       "schedule": "0 3 * * *"
     },
     {
+      "path": "/api/cron/diario?acao=hub&fase=analyze",
+      "schedule": "0 7 * * *"
+    },
+    {
       "path": "/api/track-record/run",
       "schedule": "0 13 * * *"
     },
