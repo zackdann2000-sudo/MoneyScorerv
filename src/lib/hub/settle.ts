@@ -12,51 +12,16 @@ import { hubAnalysis, hubFixture, hubOpportunity, hubValueBet, hubXgEvaluation }
  *    final, uma única vez (o `where outcome = 'pending'` garante isso).
  *  - A avaliação de xG é gravada junto, porque é ela que sustenta a promessa
  *    "nosso modelo erra e mostramos onde errou".
+ *
+ * A regra de resolução em si mora em `./resolver` (módulo puro), porque a
+ * página `/palpite-futebol-ontem` também precisa dela no render — e duas
+ * cópias da mesma regra divergiriam no primeiro mercado novo.
  */
 
-export type SettleOutcome = "won" | "lost" | "void";
+import { resolveSelection, profitOf, goalsFromXg } from "./resolver";
 
-export function resolveSelection(market: string, selection: string, homeScore: number, awayScore: number): SettleOutcome {
-  const total = homeScore + awayScore;
-  switch (market) {
-    case "1X2":
-      if (selection === "Home") return homeScore > awayScore ? "won" : "lost";
-      if (selection === "Draw") return homeScore === awayScore ? "won" : "lost";
-      if (selection === "Away") return awayScore > homeScore ? "won" : "lost";
-      return "void";
-    case "BTTS":
-      if (selection === "Yes") return homeScore > 0 && awayScore > 0 ? "won" : "lost";
-      if (selection === "No") return homeScore === 0 || awayScore === 0 ? "won" : "lost";
-      return "void";
-    case "Over/Under": {
-      const m = selection.match(/^(Over|Under)\s+(\d+(?:\.\d+)?)$/);
-      if (!m) return "void";
-      const line = Number(m[2]);
-      if (total === line) return "void";
-      const over = total > line;
-      return (m[1] === "Over") === over ? "won" : "lost";
-    }
-    case "DoubleChance":
-      if (selection === "HomeOrDraw") return homeScore >= awayScore ? "won" : "lost";
-      if (selection === "AwayOrDraw") return awayScore >= homeScore ? "won" : "lost";
-      if (selection === "HomeOrAway") return homeScore !== awayScore ? "won" : "lost";
-      return "void";
-    default:
-      return "void";
-  }
-}
-
-export function profitOf(outcome: SettleOutcome, odds: number): number {
-  if (outcome === "won") return Number((odds - 1).toFixed(4));
-  if (outcome === "lost") return -1;
-  return 0;
-}
-
-/** Arredondamento do xG para placar: para baixo, e para cima a partir de ,9. */
-export function goalsFromXg(xg: number): number {
-  const frac = xg - Math.floor(xg);
-  return frac >= 0.9 ? Math.ceil(xg) : Math.floor(xg);
-}
+export { resolveSelection, profitOf, goalsFromXg };
+export type { SettleOutcome } from "./resolver";
 
 export type XgEvalInput = {
   homeXg: number | null;

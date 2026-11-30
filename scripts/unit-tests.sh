@@ -79,6 +79,8 @@ SUITES+=(
   "screener|src/lib/screener.test.cjs"
   "screenerProps|src/lib/screenerProps.test.cjs"
   "homeDashboard|src/lib/homeDashboard.test.cjs"
+  "seoMercados|src/lib/seoMercados.test.cjs"
+  "seoMercadoMontagem|src/lib/seoMercadoMontagem.test.cjs"
   "searchIndex|src/lib/searchIndex.test.cjs"
   "shareImage|src/lib/shareImage.test.cjs"
   "encryption|src/lib/encryption.test.cjs"
