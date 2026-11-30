@@ -10,6 +10,10 @@
  * de `fetch`, banco ou `Date.now()` escondido — a data do jogo vem da linha.
  */
 import type { HubGame, HubGamesResult } from "@/lib/hub/queries";
+/* Import RELATIVO de propósito: `src/lib` é transpilado pelo esbuild no
+   `unit-tests.sh`, que não resolve o alias `@/`. Um import de VALOR com alias
+   aqui quebra a suíte (import de tipo não, porque é apagado). */
+import { rotuloPick } from "./hub/rotulos";
 
 export type TopJogo = {
   id: number;
@@ -51,35 +55,6 @@ export type TopJogosResumo = {
   demo: boolean;
   aviso: string | null;
 };
-
-const MERCADO: Record<string, string> = {
-  "1X2": "1X2",
-  BTTS: "Ambas",
-  "Over/Under": "Gols",
-  DoubleChance: "Dupla",
-  Corners: "Escanteios",
-  Cards: "Cartões",
-  HT: "1º tempo",
-  "HT/FT": "HT/FT",
-};
-
-const SELECAO: Record<string, string> = {
-  Home: "Casa",
-  Draw: "Empate",
-  Away: "Fora",
-  Yes: "Sim",
-  No: "Não",
-  HomeOrDraw: "Casa/Empate",
-  AwayOrDraw: "Fora/Empate",
-  HomeOrAway: "Casa/Fora",
-};
-
-/** "Over/Under" + "Over 2.5" → "Gols · Mais de 2.5". */
-function rotuloPick(market: string, selection: string): string {
-  const m = MERCADO[market] ?? market;
-  const s = SELECAO[selection] ?? selection.replace(/^Over /, "Mais de ").replace(/^Under /, "Menos de ");
-  return `${m} · ${s}`;
-}
 
 const pct = (v: number): number => Math.round(v * 1000) / 10;
 

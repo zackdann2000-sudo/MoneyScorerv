@@ -1,6 +1,6 @@
 "use client";
 import ImgRemoto from "@/components/ImgRemoto";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Star, RefreshCw, ChevronDown, Loader2, Search } from "lucide-react";
@@ -10,20 +10,132 @@ import { hojeYmd } from "@/lib/semana";
 import { isMainLeague, isMainLeagueCode } from "@/lib/mainLeagues";
 import LeagueFilterPill, { usePrincipaisLigas } from "@/components/LeagueFilter";
 
+/* =============================================================================
+   GRADE DE JOGOS — lista do dia.
+
+   Três mudanças estruturantes em relação à versão anterior:
+
+   1. MOTOR ÚNICO. Os números (probabilidade, melhor odd, casa, EV) vêm de
+      `/api/matches` → `hubLinhasPorEspnIds`, isto é, das mesmas linhas gravadas
+      que a home (`hubGames`) e o detalhe leem. Antes o card mostrava um "TRUST"
+      calculado pela tabela da liga, o que dava uma segunda verdade para o mesmo
+      jogo. Nada de heurístico local: a lista só formata o que o hub mandou.
+
+   2. URL COMO ESTADO. `?data= &liga= &esporte= &status= &q=` — voltar do jogo
+      detalhe (ou colar um link) devolve a tela exatamente como estava. Antes o
+      filtro vivia em `useState` e o "voltar" resetava para "Todos / hoje".
+
+   3. CACHE DE LISTA. `CACHE` (módulo) guarda a última resposta por dia+esporte:
+      voltar do detalhe pinta a lista na hora, sem skeleton e sem refetch — e a
+      posição de scroll é restaurada. Enquanto a chave nova carrega, os dados da
+      chave anterior continuam na tela (`keepPreviousData`), marcados como
+      "atualizando", em vez de sumir em 8 skeletons.
+   ========================================================================== */
+
+type Equipe = { id: string; name: string; logo: string; score: number | null; form?: string };
+
+type HubLinha = {
+  probabilidades: { home: number; draw: number; away: number } | null;
+  expectedGoals: number | null;
+  xg: { home: number; away: number } | null;
+  pick: {
+    rotulo: string;
+    mercado: string;
+    selecao: string;
+    /** 0..1 */
+    prob: number;
+    odd: number | null;
+    casa: string | null;
+    /** fração: prob × odd − 1 */
+    ev: number | null;
+    origem: "valor" | "1x2";
+  } | null;
+};
+
 type Row = {
   id: string; league: string; leagueName: string; country: string; flag: string; date: string;
   state: string; clock: string; live: boolean; finished: boolean; status: string;
-  home: { id: string; name: string; logo: string; score: number | null };
-  away: { id: string; name: string; logo: string; score: number | null };
-  prices?: { home: number | null; draw: number | null; away: number | null } | null;
-  strategy?: { code: string; label: string; pct: number; confidence: number; fairOdd: number | null; result: "green" | "red" | null; source: string } | null;
+  home: Equipe;
+  away: Equipe;
+  hub?: HubLinha | null;
 };
 
-const CODE: Record<string, string> = {
+type StatusFiltro = "all" | "live" | "post" | "pre";
+type Esporte = "football" | "nba" | "tennis";
+
+const ESPORTES: Array<{ id: Esporte; label: string }> = [
+  { id: "football", label: "Futebol" },
+  { id: "nba", label: "NBA" },
+  { id: "tennis", label: "Tênis" },
+];
+
+const STATUS: Array<{ id: StatusFiltro; label: string }> = [
+  { id: "all", label: "Todos" },
+  { id: "live", label: "Ao vivo" },
+  { id: "pre", label: "Agenda" },
+  { id: "post", label: "Encerrados" },
+];
+
+/* ------------------------------------------------------------------ helpers */
+
+const pct = (v: number): string => {
+  const n = Math.round(v * 1000) / 10;
+  return `${n.toFixed(n % 1 === 0 ? 0 : 1).replace(".", ",")}%`;
+};
+const odd2 = (v: number): string => v.toFixed(2).replace(".", ",");
+
+function horaSP(iso: string): string {
+  try {
+    return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+  } catch {
+    return "--:--";
+  }
+}
+
+/** "LLDLL" (ESPN) → "d d e d d" para as bolinhas de forma. */
+function formaDez(form?: string): Array<"v" | "e" | "d"> {
+  if (!form) return [];
+  return form
+    .replace(/[^WDLVEDI]/gi, "")
+    .slice(-5)
+    .split("")
+    .map((c) => {
+      const u = c.toUpperCase();
+      if (u === "W" || u === "V") return "v" as const;
+      if (u === "D" || u === "E") return "e" as const;
+      return "d" as const;
+    });
+}
+
+const CONTA_PAIS: Record<string, string> = {
   Brasil: "BR", Inglaterra: "GB", Espanha: "ES", Itália: "IT", Alemanha: "DE", França: "FR",
   Portugal: "PT", Holanda: "NL", Argentina: "AR", México: "MX", Mexico: "MX", EUA: "US", Europa: "EU",
   "América do Sul": "SA", Bélgica: "BE", "Arábia Saudita": "SA", Chile: "CL", Colômbia: "CO", Bolívia: "BO",
 };
+
+/* -------------------------------------------------------------------- cache */
+
+type Entrada = { chave: string; rows: Row[]; updated: number; degradado: boolean; err: string };
+
+/** Última resposta por dia+esporte. Sobrevive à remontagem do componente. */
+const CACHE = new Map<string, Entrada>();
+const CHAVE_SCROLL = "gs_jogos_scroll";
+const chaveDe = (esporte: string, data: string) => `${esporte}:${data}`;
+const ymdValido = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+function mapear(j: { matches?: Row[]; cards?: Array<Record<string, unknown>> } | null, esporte: Esporte): Row[] {
+  if (esporte === "football") return (j?.matches || []) as Row[];
+  return (j?.cards || []).map((c) => {
+    const card = c as unknown as Row;
+    return {
+      id: String(card.id), league: card.league, leagueName: card.leagueName, country: card.country,
+      flag: card.flag, date: card.date, state: card.state, clock: card.clock, live: card.live,
+      finished: card.finished, status: card.status, home: card.home, away: card.away, hub: null,
+    };
+  });
+}
+
+/* ========================================================================== */
 
 export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "favorites" }) {
   const { favorites, isFavorite, toggleFavorite } = useApp();
@@ -31,121 +143,160 @@ export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  /* ---------------------------------------------------------------------
-   * A URL é a fonte de verdade da navegação:  ?data=YYYY-MM-DD&liga=CODIGO
-   * Sem isso, escolher "amanhã", abrir uma liga e voltar resetava para hoje
-   * (o estado vivia só em useState e o voltar do browser remontava tudo).
-   * ------------------------------------------------------------------- */
+  /* ---- a URL manda: data, liga, esporte, status e busca ---- */
   const urlData = searchParams.get("data");
-  const urlLiga = searchParams.get("liga");
-  const dataValida = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const date = ymdValido(urlData) ? urlData : hojeYmd();
+  const liga = searchParams.get("liga") || null;
+  const urlEsporte = searchParams.get("esporte");
+  const sport: Esporte = urlEsporte === "nba" || urlEsporte === "tennis" ? urlEsporte : "football";
+  const urlStatus = searchParams.get("status");
+  const status: StatusFiltro =
+    urlStatus === "live" || urlStatus === "post" || urlStatus === "pre" || urlStatus === "all"
+      ? urlStatus
+      : mode === "live"
+        ? "live"
+        : "all";
+  const q = searchParams.get("q") || "";
 
-  /* A URL é a fonte de verdade (?data=&liga=): o estado é DERIVADO dela, então
-     voltar/avançar do browser e link colado já vêm certos — sem efeito de
-     sincronização e sem `setState` no corpo do efeito. */
-  const date = dataValida(urlData) ? urlData : hojeYmd();
-  const liga = urlLiga || null;
-  const [sport, setSport] = useState("football");
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [err, setErr] = useState("");
-  /** A fonte respondeu parcialmente (uma das chamadas caiu): avisa sem bloquear. */
-  const [degradado, setDegradado] = useState(false);
-  const [updated, setUpdated] = useState<number>(0);
-  const [filter, setFilter] = useState<"all" | "live" | "post" | "pre" | "tip">(mode === "live" ? "live" : "all");
   const [soPrincipais, setSoPrincipais] = usePrincipaisLigas();
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [favLeagues, setFavLeagues] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
     try { return JSON.parse(localStorage.getItem("gs_fav_leagues") || "[]"); } catch { return []; }
   });
-  const [q, setQ] = useState("");
-  const [showSearch, setShowSearch] = useState(false);
-  const [boxes, setBoxes] = useState<Record<string, any>>({});
+  const [showSearch, setShowSearch] = useState(Boolean(q));
+  const [qDraft, setQDraft] = useState(q);
+  const [boxes, setBoxes] = useState<Record<string, unknown>>({});
+  const [nowTs, setNowTs] = useState(0);
 
-  const load = useCallback(async (silent = false) => {
-    if (!silent) setErr("");
-    try {
-      const url = sport === "football" ? `/api/matches?date=${date}` : `/api/supertips/cards?sport=${sport}&date=${date.replace(/-/g, "")}`;
-      const r = await fetch(url);
-      const j = await r.json();
-      const list: Row[] = sport === "football" ? (j.matches || []) : (j.cards || []).map((c: any) => ({
-        id: c.id, league: c.league, leagueName: c.leagueName, country: c.country, flag: c.flag, date: c.date,
-        state: c.state, clock: c.clock, live: c.live, finished: c.finished, status: c.status,
-        home: c.home, away: c.away, prices: null, strategy: null,
-      }));
-      setRows(list);
-      setUpdated(Date.now());
-      setDegradado(Boolean(j.degradado));
-      if (j.error && !list.length) setErr(j.error);
-    } catch {
-      setErr("Falha ao carregar os jogos. Tente de novo.");
-      setRows([]);
-    }
-  }, [date, sport]);
+  const chave = chaveDe(sport, date);
+  const emCache = CACHE.get(chave) ?? null;
+  const [remoto, setRemoto] = useState<Entrada | null>(() => CACHE.get(chaveDe(sport, date)) ?? null);
 
-  useEffect(() => {
-    // primeira carga (o setState acontece após o await, nunca no corpo síncrono do efeito)
-    let cancelled = false;
-    (async () => {
-      try {
-        const url = sport === "football" ? `/api/matches?date=${date}` : `/api/supertips/cards?sport=${sport}&date=${date.replace(/-/g, "")}`;
-        const j = await fetch(url).then((r) => r.json());
-        if (cancelled) return;
-        setRows(sport === "football" ? (j.matches || []) : (j.cards || []).map((c: any) => ({
-          id: c.id, league: c.league, leagueName: c.leagueName, country: c.country, flag: c.flag, date: c.date,
-          state: c.state, clock: c.clock, live: c.live, finished: c.finished, status: c.status,
-          home: c.home, away: c.away, prices: null, strategy: null,
-        })));
-        setUpdated(Date.now());
-        if (j.error) setErr(String(j.error));
-        if (j.degradado) setDegradado(true);
-      } catch {
-        if (!cancelled) { setErr("Falha ao carregar os jogos. Tente de novo."); setRows([]); }
+  /* keepPreviousData: a chave em cache vence; sem ela, seguimos mostrando a
+     entrada anterior (de outro dia) até a nova chegar. */
+  const dados = emCache ?? remoto;
+  const atualizando = !!dados && dados.chave !== chave;
+  const rows = dados?.rows ?? null;
+  const err = !atualizando ? dados?.err ?? "" : "";
+  const degradado = !atualizando && !!dados?.degradado;
+  const updated = atualizando ? 0 : dados?.updated ?? 0;
+
+  /** Escreve na URL sem empilhar histórico. */
+  const setParams = useCallback(
+    (patch: Record<string, string | null>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [k, v] of Object.entries(patch)) {
+        if (v == null || v === "") next.delete(k);
+        else next.set(k, v);
       }
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
+  const buscar = useCallback(async (esporte: Esporte, data: string) => {
+    const k = chaveDe(esporte, data);
+    const anterior = CACHE.get(k) ?? null;
+    try {
+      const url = esporte === "football"
+        ? `/api/matches?date=${data}`
+        : `/api/supertips/cards?sport=${esporte}&date=${data.replace(/-/g, "")}`;
+      const j = await fetch(url, { cache: "no-store" }).then((r) => r.json());
+      const lista = mapear(j, esporte);
+      const entrada: Entrada = {
+        chave: k,
+        /* Resposta vazia com base anterior: mantém a lista viva em vez de
+           apagar a tela por um blip da fonte. */
+        rows: lista.length ? lista : anterior?.rows?.length ? anterior.rows : lista,
+        updated: Date.now(),
+        degradado: Boolean(j?.degradado),
+        err: j?.error && !lista.length ? String(j.error) : "",
+      };
+      CACHE.set(k, entrada);
+      setRemoto(entrada);
+    } catch {
+      const entrada: Entrada = {
+        chave: k,
+        rows: anterior?.rows ?? [],
+        updated: anterior?.updated ?? Date.now(),
+        degradado: false,
+        err: anterior?.rows?.length ? "" : "Falha ao carregar os jogos. Tente de novo.",
+      };
+      CACHE.set(k, entrada);
+      setRemoto(entrada);
+    }
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      await buscar(sport, date);
     })();
-    return () => { cancelled = true; };
-  }, [date, sport]);
+  }, [buscar, sport, date]);
+
+  /* Polling de 30s: a chave atual, sempre. */
   useEffect(() => {
-    const t = setInterval(() => load(true), 30000);
+    const t = setInterval(() => { void buscar(sport, date); }, 30000);
     return () => clearInterval(t);
-  }, [load]);
+  }, [buscar, sport, date]);
+
+  /* Micro-stats do ao vivo (escanteios, cartões, faltas) — só dos jogos na tela. */
   useEffect(() => {
-    const live = (rows || []).filter((m) => m.live).slice(0, 12);
-    if (!live.length) return; // mantém o último snapshot; nada a buscar
-    const ids = live.map((m) => `${m.id}:${m.league}`).join(",");
-    fetch(`/api/live-box?q=${encodeURIComponent(ids)}`).then((r) => r.json()).then((j) => setBoxes(j.boxes || {})).catch(() => {});
+    const aoVivo = (rows || []).filter((m) => m.live).slice(0, 12);
+    if (!aoVivo.length) return;
+    const ids = aoVivo.map((m) => `${m.id}:${m.league}`).join(",");
+    let vivo = true;
+    fetch(`/api/live-box?q=${encodeURIComponent(ids)}`)
+      .then((r) => r.json())
+      .then((j) => { if (vivo) setBoxes(j.boxes || {}); })
+      .catch(() => {});
+    return () => { vivo = false; };
   }, [rows]);
 
-  /** Escreve data/liga na URL sem empilhar histórico (replace). */
-  const sincronizarUrl = useCallback(
-    (params: { data?: string; liga?: string | null }) => {
-      const q = new URLSearchParams();
-      q.set("data", params.data ?? date);
-      const l = params.liga === undefined ? liga : params.liga;
-      if (l) q.set("liga", l);
-      router.replace(`${pathname}?${q.toString()}`, { scroll: false });
-    },
-    [router, pathname, date, liga],
-  );
+  /* Relógio para o "há Xs" (fora do render, para não instabilizar). */
+  useEffect(() => {
+    const t = setInterval(() => setNowTs(Date.now()), 5000);
+    return () => clearInterval(t);
+  }, []);
 
-  const mudarDia = useCallback(
-    (ymd: string) => {
-      sincronizarUrl({ data: ymd });
-    },
-    [sincronizarUrl],
-  );
+  /* Scroll: guarda ao sair para o detalhe, devolve ao voltar.
 
-  const abrirLiga = useCallback(
-    (code: string) => {
-      sincronizarUrl({ liga: code });
-    },
-    [sincronizarUrl],
-  );
+     A posição viaja junto com a query string do momento. Sem isso, trocar de dia
+     (ou de filtro) remontava o componente e jogava a página para o meio de uma
+     lista que o usuário nem viu — o remédio virava bug. */
+  const qsAtual = searchParams.toString();
+  const qsRef = useRef(qsAtual);
+  useEffect(() => { qsRef.current = qsAtual; }, [qsAtual]);
 
-  /** Volta para a lista de ligas MANTENDO o dia escolhido. */
-  const voltarParaLigas = useCallback(() => {
-    sincronizarUrl({ liga: null });
-  }, [sincronizarUrl]);
+  useEffect(() => {
+    let salvo: { y: number; qs: string } | null = null;
+    try { salvo = JSON.parse(sessionStorage.getItem(CHAVE_SCROLL) || "null"); } catch { salvo = null; }
+    let raf = 0;
+    if (salvo && salvo.qs === qsAtual && salvo.y > 4) {
+      raf = requestAnimationFrame(() => window.scrollTo({ top: salvo!.y }));
+    }
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      try { sessionStorage.setItem(CHAVE_SCROLL, JSON.stringify({ y: window.scrollY, qs: qsRef.current })); } catch { /* modo privado */ }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só na montagem: o qs vivo vem do ref
+  }, []);
+
+  /* Busca: digitação local + debounce para a URL. */
+  useEffect(() => {
+    if (qDraft.trim() === q) return;
+    const t = setTimeout(() => setParams({ q: qDraft.trim() || null }), 350);
+    return () => clearTimeout(t);
+  }, [qDraft, q, setParams]);
+
+  const mudarDia = useCallback((ymd: string) => setParams({ data: ymd }), [setParams]);
+  const mudarStatus = useCallback((s: StatusFiltro) => setParams({ status: s }), [setParams]);
+  const mudarEsporte = useCallback((e: Esporte) => setParams({ esporte: e }), [setParams]);
+  const abrirLiga = useCallback((code: string) => setParams({ liga: code }), [setParams]);
+  const voltarParaLigas = useCallback(() => setParams({ liga: null }), [setParams]);
+
+  /* ------------------------------------------------------------ derivados */
 
   const base = useMemo(() => {
     let list = rows || [];
@@ -153,21 +304,31 @@ export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "
       const ids = new Set(favorites.map((f) => f.id));
       list = list.filter((m) => ids.has(m.home.id) || ids.has(m.away.id));
     }
-    // Padrão: só as ligas de elite. O casamento tenta PRIMEIRO o código ESPN
-    // ("eng.1"): nome genérico como "Premier League" ou "Serie A" sozinho é
-    // rejeitado pelo filtro (precisa do país), e era exatamente por isso que o
-    // cliente escondia Premier League, Serie A e Ligue 1 mesmo com a API já as
-    // entregando. Filtro no cliente — o cache da API não muda.
     if (soPrincipais)
       list = list.filter((m) => isMainLeagueCode("espn", m.league) || isMainLeague(m.leagueName, m.country));
     if (q.trim()) {
-      const s = q.toLowerCase();
+      const s = q.trim().toLowerCase();
       list = list.filter((m) => `${m.home.name} ${m.away.name} ${m.leagueName} ${m.country}`.toLowerCase().includes(s));
     }
     return list;
   }, [rows, mode, favorites, q, soPrincipais]);
 
-  /** Liga aberta (drill-down): o nome vem do primeiro jogo dela. */
+  const passaStatus = useCallback(
+    (m: Row) => (status === "all" ? true : status === "live" ? m.live : status === "post" ? m.finished : m.state === "pre"),
+    [status],
+  );
+
+  const aoVivo = useMemo(() => base.filter((m) => m.live), [base]);
+
+  /* Bloco do topo = "o que está rolando agora". Quando ele existe, esses jogos
+     saem da lista por liga para não aparecerem duas vezes na mesma tela. */
+  const blocoAoVivo = aoVivo.length > 0 && (status === "all" || status === "live") && (mode === "all" || mode === "live");
+
+  const lista = useMemo(
+    () => base.filter(passaStatus).filter((m) => (blocoAoVivo ? !m.live : true)),
+    [base, passaStatus, blocoAoVivo],
+  );
+
   const ligaAberta = useMemo(() => {
     if (!liga) return null;
     const doDia = (rows || []).filter((m) => m.league === liga);
@@ -176,91 +337,156 @@ export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "
       code: liga,
       nome: head?.leagueName || liga,
       pais: head?.country || "",
-      jogos: base.filter((m) => m.league === liga),
       totalNoDia: doDia.length,
     };
-  }, [liga, rows, base]);
+  }, [liga, rows]);
 
-  const counts = useMemo(() => ({
-    all: base.length,
-    live: base.filter((m) => m.live).length,
-    post: base.filter((m) => m.finished).length,
-    pre: base.filter((m) => m.state === "pre").length,
-  }), [base]);
-
-  const shown = base.filter((m) => filter === "all" || filter === "tip" ? (filter === "tip" ? false : true) : filter === "live" ? m.live : filter === "post" ? m.finished : m.state === "pre");
-
-  /** Com uma liga aberta, a lista mostra só ela (o dia continua o mesmo). */
   const visiveis = useMemo(
-    () => (liga ? shown.filter((m) => m.league === liga) : shown),
-    [shown, liga],
+    () => (liga ? lista.filter((m) => m.league === liga) : lista),
+    [lista, liga],
   );
 
   const groups = useMemo(() => {
     const map = new Map<string, Row[]>();
     visiveis.forEach((m) => map.set(m.league, [...(map.get(m.league) || []), m]));
-    return [...map.entries()].sort((a, b) => Number(favLeagues.includes(b[0])) - Number(favLeagues.includes(a[0])) || (a[1][0]?.leagueName || "").localeCompare(b[1][0]?.leagueName || ""));
+    return [...map.entries()].sort(
+      (a, b) =>
+        Number(favLeagues.includes(b[0])) - Number(favLeagues.includes(a[0])) ||
+        (a[1][0]?.leagueName || "").localeCompare(b[1][0]?.leagueName || ""),
+    );
   }, [visiveis, favLeagues]);
+
+  const counts = useMemo(
+    () => ({
+      all: base.length,
+      live: aoVivo.length,
+      post: base.filter((m) => m.finished).length,
+      pre: base.filter((m) => m.state === "pre").length,
+      comEv: base.filter((m) => (m.hub?.pick?.ev ?? -1) > 0).length,
+    }),
+    [base, aoVivo],
+  );
 
   const toggleLeague = (code: string) => {
     const next = favLeagues.includes(code) ? favLeagues.filter((x) => x !== code) : [...favLeagues, code];
     setFavLeagues(next);
     localStorage.setItem("gs_fav_leagues", JSON.stringify(next));
   };
-  // "há Xs" calculado de forma estável (sem chamar Date.now() durante o render)
-  const [nowTs, setNowTs] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setNowTs(Date.now()), 5000);
-    return () => clearInterval(t);
-  }, []);
+
   const ago = updated && nowTs ? Math.max(0, Math.round((nowTs - updated) / 1000)) : 0;
+  const selo = atualizando ? "atualizando…" : ago < 5 ? "agora" : ago < 60 ? `há ${ago}s` : `há ${Math.floor(ago / 60)} min`;
+  const titulo = mode === "favorites" ? "Favoritos" : mode === "live" ? "Ao vivo" : "Futebol";
+  const vazio = lista.length === 0 && !(blocoAoVivo && status === "live") && rows !== null && (rows?.length ?? 0) > 0;
 
   return (
     <div>
-      <div className="flex items-center gap-2 mb-2">
-        <h1 className="font-display font-bold text-[22px] leading-none">{mode === "favorites" ? "Favoritos" : mode === "live" ? "Ao vivo" : "Futebol"}</h1>
-        <span className="ml-auto text-[10px] text-mut">{ago < 5 ? "agora" : ago < 60 ? `há ${ago}s` : `há ${Math.floor(ago / 60)} min`}</span>
-        <button onClick={() => setShowSearch((v) => !v)} aria-label="Buscar" className="w-11 h-11 flex items-center justify-center text-ink"><Search size={18} /></button>
-        <button onClick={() => load()} aria-label="Atualizar" className="w-11 h-11 flex items-center justify-center text-ink"><RefreshCw size={16} /></button>
+      {/* ---------------- cabeçalho ---------------- */}
+      <div className="mb-2 flex items-center gap-2">
+        <h1 className="font-display text-[22px] font-bold leading-none">{titulo}</h1>
+        {atualizando && <Loader2 size={12} className="animate-spin text-mut" aria-label="Atualizando" />}
+        <span className="ml-auto text-[11px] text-mut">{selo}</span>
+        <button
+          onClick={() => setShowSearch((v) => !v)}
+          aria-label="Buscar time ou liga"
+          aria-expanded={showSearch}
+          className="flex h-11 w-11 items-center justify-center text-ink"
+        >
+          <Search size={18} />
+        </button>
+        <button
+          onClick={() => void buscar(sport, date)}
+          aria-label="Atualizar lista"
+          className="flex h-11 w-11 items-center justify-center text-ink"
+        >
+          <RefreshCw size={16} />
+        </button>
       </div>
-      {showSearch && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar time ou liga" className="w-full mb-2 bg-panel border border-line rounded-lg px-3 py-2 text-sm text-ink" />}
 
+      {showSearch && (
+        <input
+          value={qDraft}
+          onChange={(e) => setQDraft(e.target.value)}
+          placeholder="Buscar time ou liga"
+          className="mb-2 w-full rounded-lg border border-line bg-panel px-3 py-2 text-[13px] text-ink"
+        />
+      )}
+
+      {/* ---------------- esporte (URL) ---------------- */}
       {mode === "all" && (
-        <div className="flex gap-2 mb-2">
-          {[["football", "Futebol"], ["nba", "NBA"], ["tennis", "Tênis"]].map(([id, l]) => (
-            <button key={id} onClick={() => setSport(id)} className={`px-3 py-1.5 rounded-full text-[12px] font-bold border ${sport === id ? "border-live text-live" : "border-line text-mut"}`}>{l}</button>
+        <div className="mb-2 flex gap-2">
+          {ESPORTES.map((e) => (
+            <button
+              key={e.id}
+              onClick={() => mudarEsporte(e.id)}
+              aria-pressed={sport === e.id}
+              className={`rounded-full border px-3 py-1.5 text-[12px] font-bold ${sport === e.id ? "border-live text-live" : "border-line text-mut"}`}
+            >
+              {e.label}
+            </button>
           ))}
         </div>
       )}
 
       <DateStrip7 value={date} onChange={mudarDia} />
 
-      <div className="flex flex-wrap items-center gap-2 mb-3">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
         <LeagueFilterPill principais={soPrincipais} onChange={setSoPrincipais} />
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar mb-3">
-        {([
-          ["all", `Todos ${counts.all}`],
-          ["live", `Ao vivo ${counts.live}`],
-          ["post", `Encerrados ${counts.post}`],
-          ["pre", `Agenda ${counts.pre}`],
-        ] as const).map(([id, label]) => (
-          <button key={id} onClick={() => setFilter(id)} className={`shrink-0 h-9 px-3 rounded-full text-[12px] font-bold ${filter === id ? "bg-live text-white" : "bg-panel text-ink border border-line"}`}>{label}</button>
+      {/* ---------------- status (URL) ---------------- */}
+      <div className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto">
+        {STATUS.map((s) => (
+          <button
+            key={s.id}
+            onClick={() => mudarStatus(s.id)}
+            aria-pressed={status === s.id}
+            className={`h-9 shrink-0 rounded-full px-3 text-[12px] font-bold ${status === s.id ? "bg-live text-white" : "border border-line bg-panel text-ink"}`}
+          >
+            {s.label} <span className={`tabular-nums ${status === s.id ? "text-white/80" : "text-mut"}`}>{counts[s.id]}</span>
+          </button>
         ))}
       </div>
 
-      {rows === null && <div className="space-y-2">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton h-14" />)}</div>}
-      {err && rows?.length === 0 && (
-        <div className="text-center py-10">
-          <p className="font-bold">Não foi possível carregar</p>
-          <p className="text-sm text-mut mt-1">{err}</p>
-          <button onClick={() => load()} className="mt-3 h-11 px-4 rounded-full bg-live text-white text-sm font-bold">Tentar de novo</button>
+      {/* ---------------- faixa de contexto ---------------- */}
+      {rows && rows.length > 0 && (
+        <div className="mb-2 grid grid-cols-3 overflow-hidden rounded-xl border border-line bg-panel">
+          <div className="border-r border-line px-2 py-2 text-center">
+            <b className="block text-[15px] font-black tabular-nums">{counts.all}</b>
+            <small className="block text-[10px] font-bold uppercase tracking-wide text-mut">jogos</small>
+          </div>
+          <div className="border-r border-line px-2 py-2 text-center">
+            <b className={`block text-[15px] font-black tabular-nums ${counts.live ? "text-live" : ""}`}>{counts.live}</b>
+            <small className="block text-[10px] font-bold uppercase tracking-wide text-mut">ao vivo</small>
+          </div>
+          <div className="px-2 py-2 text-center">
+            <b className={`block text-[15px] font-black tabular-nums ${counts.comEv ? "text-acc" : ""}`}>{counts.comEv}</b>
+            <small className="block text-[10px] font-bold uppercase tracking-wide text-mut">com EV+</small>
+          </div>
         </div>
       )}
-      {/* Base VAZIA (nada para o dia, sem erro): não é "nenhum jogo neste
-          filtro" — é a fonte/base ainda sem dados. Mantém a tela viva com
-          spinner, explicação honesta e o polling de 30s que já existe. */}
+
+      {/* ---------------- carregando ---------------- */}
+      {rows === null && (
+        <div className="space-y-2">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton h-14" />)}</div>
+      )}
+
+      {degradado && (rows?.length ?? 0) > 0 && (
+        <p className="mb-2 text-[11px] font-semibold text-warn">
+          Fonte instável: a lista pode estar incompleta e se corrige na próxima atualização.
+        </p>
+      )}
+
+      {err && (rows?.length ?? 0) === 0 && (
+        <div className="py-10 text-center">
+          <p className="font-bold">Não foi possível carregar</p>
+          <p className="mt-1 text-[12px] text-mut">{err}</p>
+          <button onClick={() => void buscar(sport, date)} className="mt-3 h-11 rounded-full bg-live px-4 text-[13px] font-bold text-white">
+            Tentar de novo
+          </button>
+        </div>
+      )}
+
+      {/* ---------------- base vazia (fonte ainda não publicou) ---------------- */}
       {rows?.length === 0 && !err && (
         <div className="rounded-2xl border border-line bg-panel px-4 py-8 text-center">
           <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-acc/30 bg-acc/10 text-acc">
@@ -268,59 +494,46 @@ export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "
           </span>
           <p className="mt-3 font-bold text-ink">Buscando jogos do dia…</p>
           <p className="mx-auto mt-1 max-w-xs break-words text-[12px] leading-relaxed text-mut">
-            A fonte ainda não devolveu partidas para esta data. A lista se atualiza sozinha a cada
-            30 segundos — não precisa recarregar a página.
+            A fonte ainda não devolveu partidas para esta data. A lista se atualiza sozinha a cada 30 segundos — não precisa recarregar.
           </p>
           <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-            <button
-              onClick={() => load()}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-acc px-4 text-[12px] font-black text-black"
-            >
+            <button onClick={() => void buscar(sport, date)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-acc px-4 text-[12px] font-black text-black">
               <RefreshCw size={13} /> Tentar agora
             </button>
-            <Link
-              href="/ao-vivo"
-              className="inline-flex h-10 items-center justify-center rounded-full border border-line bg-panel2 px-4 text-[12px] font-bold text-ink"
-            >
+            <Link href="/ao-vivo" className="inline-flex h-10 items-center justify-center rounded-full border border-line bg-panel2 px-4 text-[12px] font-bold text-ink">
               Ver placares ao vivo
             </Link>
           </div>
-          <p className="mt-3 text-[10px] leading-relaxed text-mut">
-            Se persistir por muito tempo, a fonte pública pode estar fora —{" "}
-            <Link href="/fontes" className="font-bold text-acc hover:underline">
-              ver saúde das fontes
-            </Link>
-            .
-          </p>
-        </div>
-      )}
-      {degradado && (rows?.length ?? 0) > 0 && (
-        <p className="mb-2 text-[10px] font-semibold text-warn">
-          Fonte instável: a lista pode estar incompleta e se corrige na próxima atualização.
-        </p>
-      )}
-      {rows && rows.length > 0 && visiveis.length === 0 && !err && (
-        <div className="text-center py-12 px-4">
-          {mode === "favorites" ? (
-            <>
-              <Star size={48} className="mx-auto text-mut" />
-              <p className="font-bold mt-3">Comece a adicionar suas equipes</p>
-              <p className="text-sm text-mut mt-1">Tenha as partidas das equipes favoritas em um só lugar.</p>
-              <Link href="/ligas" className="inline-flex items-center h-11 px-5 mt-4 rounded-lg bg-panel2 text-ink text-sm font-bold">BUSCAR EQUIPES</Link>
-            </>
-          ) : (
-            <>
-              <p className="font-bold">Nenhum jogo neste filtro</p>
-              <p className="text-sm text-mut mt-1">
-                {soPrincipais && (rows?.length ?? 0) > 0
-                  ? "Nenhum jogo das Principais Ligas nesta data. A grade só publica as ligas do catálogo."
-                  : "A fonte não publicou partidas para esta data e este recorte. O contador usa a mesma lista."}
-              </p>
-            </>
-          )}
         </div>
       )}
 
+      {/* ---------------- bloco AO VIVO ---------------- */}
+      {blocoAoVivo && (
+        <section className="mb-2 overflow-hidden rounded-2xl border border-live/35 bg-gradient-to-b from-live/10 to-transparent">
+          <div className="flex items-center gap-2 border-b border-live/25 px-3 py-2">
+            <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-live motion-reduce:animate-none" />
+            <b className="text-[11px] font-black uppercase tracking-[0.09em] text-live">Ao vivo agora</b>
+            <span className="ml-auto text-[11px] font-bold text-mut">
+              {aoVivo.length} {aoVivo.length === 1 ? "partida" : "partidas"}
+            </span>
+          </div>
+          {aoVivo.map((m) => (
+            <LinhaJogo
+              key={m.id}
+              m={m}
+              sport={sport}
+              box={boxes[m.id]}
+              starredHome={isFavorite(m.home.id)}
+              starredAway={isFavorite(m.away.id)}
+              onStarHome={() => toggleFavorite({ id: m.home.id, name: m.home.name, league: m.league, logo: m.home.logo })}
+              onStarAway={() => toggleFavorite({ id: m.away.id, name: m.away.name, league: m.league, logo: m.away.logo })}
+              comMicro
+            />
+          ))}
+        </section>
+      )}
+
+      {/* ---------------- liga aberta (drill-down) ---------------- */}
       {ligaAberta && (
         <div className="mb-2 flex items-center gap-2 rounded-xl border border-acc/40 bg-acc/10 px-2 py-1.5">
           <button
@@ -331,117 +544,304 @@ export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "
           </button>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[12px] font-extrabold text-ink">{ligaAberta.nome}</span>
-            <span className="block text-[9px] text-mut">
+            <span className="block text-[11px] text-mut">
               {ligaAberta.pais ? `${ligaAberta.pais} · ` : ""}
-              {ligaAberta.jogos.length} de {ligaAberta.totalNoDia} no dia
+              {visiveis.length} de {ligaAberta.totalNoDia} no dia
             </span>
           </span>
         </div>
       )}
 
+      {/* ---------------- lista por liga ---------------- */}
       {groups.map(([code, list]) => {
         const collapsed = open[code] === false;
         const head = list[0];
         const fav = favLeagues.includes(code);
         return (
-          <section key={code} className="mb-2">
-            <div className="flex w-full items-center gap-2 px-1 py-2">
-              {/* Nome da liga abre os jogos dela NAQUELE dia (vai para a URL). */}
-              <button onClick={() => abrirLiga(code)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                <span className="w-6 text-[10px] font-bold text-mut">{CODE[head.country] || "—"}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[10px] uppercase tracking-wide text-mut">{head.country}</span>
-                  <span className="block text-[13px] font-bold truncate">{head.leagueName}</span>
-                </span>
-                <span className="text-[12px] font-bold tabular-nums text-mut">{list.length}</span>
+          <section key={code} className="mb-1">
+            <div className="flex items-center gap-1 px-1">
+              <button onClick={() => abrirLiga(code)} className="flex min-w-0 flex-1 items-center gap-2 py-2.5 text-left">
+                <span className="shrink-0 text-[13px] leading-none">{head.flag || "🏳️"}</span>
+                <span className="truncate text-[12px] font-extrabold text-ink">{head.leagueName}</span>
+                <span className="truncate text-[11px] font-semibold text-mut">{head.country}</span>
+                <span className="ml-auto shrink-0 text-[11px] font-extrabold tabular-nums text-mut">{list.length}</span>
               </button>
-              <span role="checkbox" aria-checked={fav} aria-label="Competição favorita" onClick={(e) => { e.stopPropagation(); toggleLeague(code); }} className="w-11 h-11 flex items-center justify-center">
-                <Star size={16} className={fav ? "text-warn fill-warn" : "text-mut"} />
-              </span>
-              <button onClick={() => setOpen((p) => ({ ...p, [code]: collapsed }))} aria-label={collapsed ? "Expandir liga" : "Recolher liga"} className="flex h-11 w-8 items-center justify-center">
-                <ChevronDown size={14} className={`text-mut ${collapsed ? "-rotate-90" : ""}`} />
+              <button
+                onClick={() => toggleLeague(code)}
+                role="checkbox"
+                aria-checked={fav}
+                aria-label={`Competição favorita: ${head.leagueName}`}
+                className="flex h-11 w-8 shrink-0 items-center justify-center"
+              >
+                <Star size={14} className={fav ? "fill-warn text-warn" : "text-mut/70"} />
+              </button>
+              <button
+                onClick={() => setOpen((p) => ({ ...p, [code]: collapsed }))}
+                aria-label={collapsed ? `Expandir ${head.leagueName}` : `Recolher ${head.leagueName}`}
+                className="flex h-11 w-7 shrink-0 items-center justify-center"
+              >
+                <ChevronDown size={14} className={`text-mut transition-transform ${collapsed ? "-rotate-90" : ""}`} />
               </button>
             </div>
-            {!collapsed && list.map((m) => <MatchRow key={m.id} m={m} sport={sport} box={boxes[m.id]} starred={isFavorite(m.home.id) || isFavorite(m.away.id)} onStar={() => {
-              toggleFavorite({ id: m.home.id, name: m.home.name, league: m.league, logo: m.home.logo });
-            }} />)}
+
+            {!collapsed && (
+              <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+                {list.map((m) => (
+                  <LinhaJogo
+                    key={m.id}
+                    m={m}
+                    sport={sport}
+                    box={boxes[m.id]}
+                    starredHome={isFavorite(m.home.id)}
+                    starredAway={isFavorite(m.away.id)}
+                    onStarHome={() => toggleFavorite({ id: m.home.id, name: m.home.name, league: m.league, logo: m.home.logo })}
+                    onStarAway={() => toggleFavorite({ id: m.away.id, name: m.away.name, league: m.league, logo: m.away.logo })}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         );
       })}
+
+      {/* ---------------- vazio por filtro ---------------- */}
+      {vazio && !err && (
+        <div className="px-4 py-12 text-center">
+          {mode === "favorites" ? (
+            <>
+              <Star size={44} className="mx-auto text-mut" />
+              <p className="mt-3 font-bold">Comece a adicionar suas equipes</p>
+              <p className="mt-1 text-[12px] text-mut">Tenha as partidas das equipes favoritas em um só lugar.</p>
+              <Link href="/ligas" className="mt-4 inline-flex h-11 items-center rounded-lg bg-panel2 px-5 text-[13px] font-bold text-ink">
+                BUSCAR EQUIPES
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="font-bold">Nenhum jogo neste filtro</p>
+              <p className="mt-1 text-[12px] text-mut">
+                {soPrincipais
+                  ? "Nenhum jogo das Principais Ligas nesta data. A grade só publica as ligas do catálogo."
+                  : "A fonte não publicou partidas para esta data e este recorte. O contador usa a mesma lista."}
+              </p>
+              {status !== "all" && (
+                <button onClick={() => mudarStatus("all")} className="mt-3 h-10 rounded-full border border-line bg-panel px-4 text-[12px] font-bold text-ink">
+                  Ver todos os jogos
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-function MatchRow({ m, sport, starred, onStar, box }: { m: Row; sport: string; starred: boolean; onStar: () => void; box?: any }) {
-  const time = new Date(m.date).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-  const href = sport === "football" ? `/jogos/${m.id}?league=${m.league}` : `/supertips/jogo/${m.id}?league=${m.league}&sport=${sport}`;
-  const score = (t: Row["home"], win: boolean) => (
-    <span className={`w-5 text-right tabular-nums text-[14px] ${m.live ? "text-live font-bold" : win ? "font-bold text-ink" : "text-ink"}`}>{m.state === "pre" ? "" : t.score ?? 0}</span>
-  );
+/* =============================================================================
+   LINHA DO JOGO
+
+   Quatro colunas e uma linha de modelo — o layout aprovado no protótipo:
+     [status] [time A + forma] [placar] [EV · odd · casa]
+     [modelo: prob · rótulo · odd justa]
+
+   Um único `<Link>` cobre a linha inteira (`absolute inset-0`), então o teclado
+   para UMA vez por jogo — antes eram três links para o mesmo destino. As
+   estrelas ficam acima dele (`relative z-10`) para continuarem clicáveis.
+   ========================================================================== */
+
+function LinhaJogo({
+  m, sport, box, starredHome, starredAway, onStarHome, onStarAway, comMicro,
+}: {
+  m: Row;
+  sport: Esporte;
+  box?: unknown;
+  starredHome: boolean;
+  starredAway: boolean;
+  onStarHome: () => void;
+  onStarAway: () => void;
+  comMicro?: boolean;
+}) {
+  const href = sport === "football"
+    ? `/jogos/${m.id}?league=${m.league}`
+    : `/supertips/jogo/${m.id}?league=${m.league}&sport=${sport}`;
+
+  const pick = m.hub?.pick ?? null;
+  const ev = pick?.ev ?? null;
+  const odd = pick?.odd ?? null;
+  const evPositivo = ev != null && ev > 0;
   const homeWin = m.finished && (m.home.score ?? 0) > (m.away.score ?? 0);
   const awayWin = m.finished && (m.away.score ?? 0) > (m.home.score ?? 0);
-  const chip = (label: string, value: number | null) => value == null ? null : <span className="px-1.5 py-0.5 rounded bg-panel2 text-[10px] text-ink tabular-nums">{label} {value}</span>;
+  const micro = box && typeof box === "object" ? (box as Record<string, number | null>) : null;
+  const gols = m.home.score != null && m.away.score != null ? m.home.score + m.away.score : null;
+  const cartoes = micro && (micro.yellow != null || micro.red != null) ? (micro.yellow ?? 0) + (micro.red ?? 0) : null;
+
   return (
-    <div className="border-t border-line">
-    <div className="flex items-stretch min-h-14">
-      <button onClick={onStar} aria-label="Favoritar equipe da casa" className="w-11 flex items-center justify-center shrink-0">
-        <Star size={16} className={starred ? "text-warn fill-warn" : "text-mut"} />
-      </button>
-      <Link href={href} className="w-12 shrink-0 flex items-center justify-center text-[11px] font-bold">
-        {m.live ? <span className="text-live">{m.clock || "AO VIVO"}</span> : m.finished ? <span className="text-mut">Enc.</span> : <span className="text-ink">{time}</span>}
-      </Link>
-      <Link href={href} className="flex-1 min-w-0 py-1.5">
-        <TeamLine name={m.home.name} logo={m.home.logo} bold={homeWin || m.live} />
-        <TeamLine name={m.away.name} logo={m.away.logo} bold={awayWin} />
-      </Link>
-      <Link href={href} className="w-8 flex flex-col justify-center items-end pr-1">
-        {score(m.home, homeWin)}
-        {score(m.away, awayWin)}
-      </Link>
-      <div className="w-[74px] shrink-0 flex flex-col items-end justify-center pr-2 gap-0.5">
-        {/* Tag de mercado + TRUST sem clique: o card responde "o que apostar" e
-            "quanta confiança" antes de abrir a análise (padrão que converte). */}
-        {m.strategy ? (
-          <>
-            <span
-              title={`Mercado sugerido pela tabela da liga · acerto histórico ${m.strategy.pct}%`}
-              className="inline-flex items-center rounded-md border border-acc/40 bg-acc/10 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-acc"
-            >
-              {m.strategy.label}
+    <div className="relative border-t border-line first:border-t-0">
+      <Link href={href} className="absolute inset-0 z-0" aria-label={`${m.home.name} x ${m.away.name} — abrir análise`} />
+
+      <div className="pointer-events-none flex items-stretch">
+        {/* status: minuto / hora / encerrado */}
+        <div className="flex w-[46px] shrink-0 items-center justify-center">
+          {m.live ? (
+            <span className="animate-pulse text-[12px] font-black tabular-nums text-live motion-reduce:animate-none">
+              {m.clock || "LIVE"}
             </span>
-            <span
-              title={`TRUST ${m.strategy.confidence.toFixed(1)}/10 — probabilidade do modelo para este mercado`}
-              className="inline-flex items-center gap-1 text-[9px] font-bold text-mut"
-            >
-              TRUST <span className="text-ink tabular-nums">{m.strategy.confidence.toFixed(1)}</span>
-              {m.strategy.result === "green" && <span className="text-acc" aria-label="Acertou">✓</span>}
-              {m.strategy.result === "red" && <span className="text-danger" aria-label="Errou">✗</span>}
+          ) : m.finished ? (
+            <span className="flex flex-col items-center gap-1 text-[11px] font-bold text-mut">
+              <span className="h-1.5 w-1.5 rounded-[1px] bg-line" /> Enc.
             </span>
-          </>
-        ) : <span className="text-[9px] text-mut">sem amostra</span>}
-        {m.prices?.home != null && <span className="text-[9px] text-mut tabular-nums">{m.prices.home}</span>}
+          ) : (
+            <span className="text-[12px] font-bold tabular-nums text-ink">{horaSP(m.date)}</span>
+          )}
+        </div>
+
+        {/* times + forma + favoritar */}
+        <div className="min-w-0 flex-1 py-[7px]">
+          <EquipeLinha
+            nome={m.home.name}
+            logo={m.home.logo}
+            forma={m.home.form}
+            forte={homeWin || m.live}
+            starred={starredHome}
+            onStar={onStarHome}
+          />
+          <EquipeLinha
+            nome={m.away.name}
+            logo={m.away.logo}
+            forma={m.away.form}
+            forte={awayWin}
+            starred={starredAway}
+            onStar={onStarAway}
+          />
+        </div>
+
+        {/* placar */}
+        <div className="flex w-[22px] shrink-0 flex-col justify-center gap-[3px] py-[7px] text-right tabular-nums">
+          <span className={`text-[14px] leading-[17px] ${m.live ? "font-black text-live" : homeWin ? "font-extrabold text-ink" : "font-bold text-mut"}`}>
+            {m.state === "pre" ? "–" : m.home.score ?? 0}
+          </span>
+          <span className={`text-[14px] leading-[17px] ${m.live ? "font-black text-live" : awayWin ? "font-extrabold text-ink" : "font-bold text-mut"}`}>
+            {m.state === "pre" ? "–" : m.away.score ?? 0}
+          </span>
+        </div>
+
+        {/* valor: EV · odd · casa */}
+        <div className="flex w-[82px] shrink-0 flex-col items-end justify-center gap-[2px] py-[7px] pr-2 text-right">
+          {ev != null ? (
+            <span 
+              className={`text-[12px] font-black tabular-nums ${evPositivo ? "text-acc" : "text-mut"}`}
+              title={`EV ${evPositivo ? "+" : ""}${(ev * 100).toFixed(1)}% — probabilidade do modelo × melhor odd − 1`}
+            >
+              EV {evPositivo ? "+" : ""}{pct(ev)}
+            </span>
+          ) : (
+            <span className="text-[11px] font-bold text-mut">{pick ? "sem odd" : "sem análise"}</span>
+          )}
+          {odd != null ? (
+            <span className="whitespace-nowrap text-[11px] text-mut">
+              <b className="font-black text-ink">{odd2(odd)}</b>
+              {pick?.casa ? ` ${pick.casa}` : ""}
+            </span>
+          ) : (
+            <span className="whitespace-nowrap text-[11px] text-mut">
+              {pick ? "casa não cotou" : "hub sem dados"}
+            </span>
+          )}
+        </div>
       </div>
-    </div>
-    {m.live && box && (
-      <div className="flex flex-wrap gap-1 px-3 pb-2">
-        {chip("Gols", m.home.score != null && m.away.score != null ? (m.home.score + m.away.score) : null)}
-        {chip("Escanteios", box.corners)}
-        {chip("Cartões", box.yellow != null || box.red != null ? (box.yellow || 0) + (box.red || 0) : null)}
-        {chip("Faltas", box.fouls)}
-        {chip("Impedimentos", box.offsides)}
-        <span className="text-[9px] text-mut self-center">Fonte: ESPN</span>
-      </div>
-    )}
+
+      {/* linha do modelo — substitui o "TRUST" cru */}
+      {pick ? (
+        <div className="pointer-events-none flex min-h-[20px] items-center gap-1.5 pb-[7px] pl-[46px] pr-2 text-[11px] text-mut">
+          <span className="font-extrabold text-[#B9C9C0]">Modelo</span>
+          <span className="font-black tabular-nums text-ink">{pct(pick.prob)}</span>
+          <span className="truncate">{pick.rotulo}</span>
+          <span className="whitespace-nowrap">· justa {pick.prob > 0 ? odd2(1 / pick.prob) : "—"}</span>
+          {pick.origem === "valor" && (
+            <span className="ml-auto shrink-0 rounded border border-acc/30 bg-acc/10 px-1 text-[10px] font-extrabold text-acc">
+              VALOR
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="pointer-events-none min-h-[20px] pb-[7px] pl-[46px] pr-2 text-[11px] text-mut">
+          Sem análise do modelo para este jogo.
+        </div>
+      )}
+
+      {/* micro-stats do ao vivo (só no bloco do topo) */}
+      {comMicro && m.live && micro && (
+        <div className="pointer-events-none flex flex-wrap gap-1 pb-2 pl-[46px] pr-2">
+          {gols != null && <Chip rotulo="GOLS" valor={gols} />}
+          {micro.corners != null && <Chip rotulo="ESC" valor={micro.corners} />}
+          {cartoes != null && <Chip rotulo="CART" valor={cartoes} />}
+          {micro.fouls != null && <Chip rotulo="FALTAS" valor={micro.fouls} />}
+          {m.hub?.xg && (
+            <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[11px] tabular-nums text-ink">
+              <b className="text-[10px] font-extrabold text-mut">xG</b> {m.hub.xg.home.toFixed(1)} · {m.hub.xg.away.toFixed(1)}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-function TeamLine({ name, logo, bold }: { name: string; logo: string; bold?: boolean }) {
-  const [bad, setBad] = useState(false);
+function Chip({ rotulo, valor }: { rotulo: string; valor: number }) {
   return (
-    <span className="flex items-center gap-2 h-6 min-w-0">
-      {!bad && logo ? <ImgRemoto src={logo} alt="" width={20} height={20} loading="lazy" className="w-5 h-5 object-contain" onError={() => setBad(true)} /> : <span className="w-5 h-5 rounded-full bg-panel2 text-[8px] flex items-center justify-center">{name.slice(0, 2).toUpperCase()}</span>}
-      <span className={`truncate text-[13px] ${bold ? "font-bold text-ink" : "text-ink"}`}>{name}</span>
+    <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[11px] tabular-nums text-ink">
+      <b className="text-[10px] font-extrabold text-mut">{rotulo}</b> {valor}
+    </span>
+  );
+}
+
+/**
+ * Uma linha de time: escudo, nome, forma (5 bolinhas) e estrela.
+ *
+ * As bolinhas usam `home.form` — o dado já vinha da ESPN e era descartado.
+ * A estrela é por time (antes só o mandante podia ser favoritado).
+ */
+function EquipeLinha({
+  nome, logo, forma, forte, starred, onStar,
+}: {
+  nome: string;
+  logo?: string;
+  forma?: string;
+  forte?: boolean;
+  starred: boolean;
+  onStar: () => void;
+}) {
+  const pontos = formaDez(forma);
+  return (
+    <span className="flex h-[22px] items-center gap-1.5">
+      <span className="relative grid h-[17px] w-[17px] shrink-0 place-items-center overflow-hidden rounded-full bg-panel2 text-[7px] font-black text-mut">
+        {nome.slice(0, 2).toUpperCase()}
+        {logo ? (
+          <ImgRemoto src={logo} alt="" width={17} height={17} loading="lazy" className="absolute inset-0 h-[17px] w-[17px] object-contain" />
+        ) : null}
+      </span>
+      <span className={`truncate text-[13px] ${forte ? "font-extrabold text-ink" : "font-semibold text-ink"}`}>{nome}</span>
+      {pontos.length > 0 && (
+        <span
+          className="ml-auto flex shrink-0 items-center gap-[2.5px]"
+          title={`Últimos ${pontos.length}: ${pontos.map((p) => (p === "v" ? "V" : p === "e" ? "E" : "D")).join(" ")}`}
+        >
+          {pontos.map((p, i) => (
+            <span
+              key={i}
+              className={`block h-[3.5px] w-[3.5px] rounded-full ${p === "v" ? "bg-acc" : p === "e" ? "bg-mut/60" : "bg-danger"}`}
+            />
+          ))}
+        </span>
+      )}
+      <button
+        onClick={onStar}
+        aria-label={`Favoritar ${nome}`}
+        aria-pressed={starred}
+        className="pointer-events-auto relative z-10 -mr-1 flex h-7 w-6 shrink-0 items-center justify-center"
+      >
+        <Star size={12} className={starred ? "fill-warn text-warn" : "text-mut/40"} />
+      </button>
     </span>
   );
 }

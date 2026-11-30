@@ -20,6 +20,7 @@ import {
 } from "@/db/hub-schema";
 import type { TopScore } from "./model";
 import { compararCasas, SELECOES_COMPARATIVO, type ComparativoSelecao, type OddsIndex } from "./model";
+import { rotuloCurto } from "./rotulos";
 import { preferirAnalise } from "./amostra";
 import { gerarRelatorio, type RelatorioIA } from "./aiReport";
 import { DEMO_GAMES, demoProbabilities, demoValue, type DemoGame } from "./demo";
@@ -684,6 +685,191 @@ export async function hubGames(dias = 3): Promise<HubGamesResult> {
       notice: `Banco indisponível (${String((e as Error)?.message || e).slice(0, 120)}). Exibindo massa de demonstração.`,
     };
   }
+}
+
+/* ===================== LISTA: snapshot por id da ESPN ====================== */
+
+/**
+ * O que a LISTA de jogos precisa de cada partida, já pronto para a tela.
+ *
+ * A tela não faz conta nem traduz mercado: ela recebe `pick.rotulo` ("Fora
+ * vence") e os números em fração. Isso existe para acabar com a "duas
+ * verdades": a lista `/jogos` mostra exatamente a mesma análise gravada que a
+ * home (`hubGames` → `montarTopJogos`) e o detalhe leem.
+ */
+export type HubLinhaLista = {
+  probabilidades: HubProbabilities | null;
+  expectedGoals: number | null;
+  xg: { home: number; away: number } | null;
+  pick: {
+    rotulo: string;
+    mercado: string;
+    selecao: string;
+    /** 0..1 — probabilidade do modelo para ESTA seleção. */
+    prob: number;
+    /** Melhor odd entre as casas cadastradas; `null` se ninguém cotou. */
+    odd: number | null;
+    /** Casa que publicou a melhor odd. */
+    casa: string | null;
+    /** EV em fração (prob × odd − 1). `null` sem odd. */
+    ev: number | null;
+    origem: "valor" | "1x2";
+  } | null;
+};
+
+/**
+ * Lê, em lote, o snapshot do hub para uma lista de ids da ESPN.
+ *
+ * Somente banco: nenhuma chamada de fornecedor. Um jogo que não passou pelo
+ * `hub:sync` simplesmente não aparece no mapa — e a UI diz “sem análise” em vez
+ * de inventar número (a regra de honestidade que já vale no detalhe).
+ *
+ * A identidade segue a mesma ordem de `fixtureIdPorEspnId`: primeiro a tabela
+ * de vínculo (`hub_fixture_source`), depois o `external_ref` da fixture.
+ */
+export async function hubLinhasPorEspnIds(espnIds: string[]): Promise<Map<string, HubLinhaLista>> {
+  const mapa = new Map<string, HubLinhaLista>();
+  const ids = [...new Set(espnIds.map((x) => String(x ?? "").trim()).filter(Boolean))];
+  if (!ids.length) return mapa;
+
+  try {
+    /* 1) id da ESPN → fixture interna (tabela de vínculo). */
+    const espnPorFixture = new Map<number, string>();
+    const vinculos = await db
+      .select({ fixtureId: hubFixtureSource.fixtureId, externalId: hubFixtureSource.externalId })
+      .from(hubFixtureSource)
+      .where(and(eq(hubFixtureSource.provider, "espn"), inArray(hubFixtureSource.externalId, ids)));
+    for (const v of vinculos) {
+      if (!espnPorFixture.has(v.fixtureId)) espnPorFixture.set(v.fixtureId, v.externalId);
+    }
+
+    /* 2) Fallback: fixture criada pela própria ESPN (`source` + `external_ref`). */
+    const conhecidos = new Set(espnPorFixture.values());
+    const faltando = ids.filter((id) => !conhecidos.has(id));
+    if (faltando.length) {
+      const diretos = await db
+        .select({ id: hubFixture.id, externalRef: hubFixture.externalRef })
+        .from(hubFixture)
+        .where(and(eq(hubFixture.source, "espn"), inArray(hubFixture.externalRef, faltando)));
+      for (const d of diretos) {
+        if (d.externalRef && !espnPorFixture.has(d.id)) espnPorFixture.set(d.id, d.externalRef);
+      }
+    }
+    if (!espnPorFixture.size) return mapa;
+
+    const fixtureIds = [...espnPorFixture.keys()];
+    const analises = await latestAnalysesFor(fixtureIds);
+    const analiseIds = [...analises.values()].map((a) => a.id);
+
+    const [predicoes, valores, oddsCasas] = await Promise.all([
+      analiseIds.length
+        ? db
+            .select({
+              analysisId: hubPredictionRow.analysisId,
+              selection: hubPredictionRow.selection,
+              probability: hubPredictionRow.probability,
+            })
+            .from(hubPredictionRow)
+            .where(and(inArray(hubPredictionRow.analysisId, analiseIds), eq(hubPredictionRow.market, "1X2")))
+        : Promise.resolve([] as Array<{ analysisId: number; selection: string; probability: number }>),
+      analiseIds.length
+        ? db
+            .select({
+              analysisId: hubValueBet.analysisId,
+              market: hubValueBet.market,
+              selection: hubValueBet.selection,
+              probability: hubValueBet.probability,
+              odds: hubValueBet.odds,
+              value: hubValueBet.value,
+            })
+            .from(hubValueBet)
+            .where(inArray(hubValueBet.analysisId, analiseIds))
+        : Promise.resolve(
+            [] as Array<{ analysisId: number; market: string; selection: string; probability: number; odds: number; value: number }>,
+          ),
+      db
+        .select({
+          fixtureId: hubBookmakerOdd.fixtureId,
+          market: hubBookmakerOdd.market,
+          selection: hubBookmakerOdd.selection,
+          odds: hubBookmakerOdd.odds,
+          bookmaker: hubBookmakerOdd.bookmaker,
+        })
+        .from(hubBookmakerOdd)
+        .where(and(inArray(hubBookmakerOdd.fixtureId, fixtureIds), gt(hubBookmakerOdd.odds, 1.01))),
+    ]);
+
+    const probsPorAnalise = new Map<number, Array<{ selection: string; probability: number }>>();
+    for (const p of predicoes) {
+      const atual = probsPorAnalise.get(p.analysisId);
+      if (atual) atual.push({ selection: p.selection, probability: p.probability });
+      else probsPorAnalise.set(p.analysisId, [{ selection: p.selection, probability: p.probability }]);
+    }
+    const valorPorAnalise = new Map(valores.map((v) => [v.analysisId, v]));
+
+    /* Melhor preço por (jogo, mercado, seleção): é o que o apostador consegue
+       de fato — não a odd de uma casa fixa. */
+    const melhorPreco = new Map<string, { odds: number; bookmaker: string }>();
+    for (const o of oddsCasas) {
+      if (!Number.isFinite(o.odds)) continue;
+      const k = `${o.fixtureId}|${o.market}|${o.selection}`;
+      const atual = melhorPreco.get(k);
+      if (!atual || o.odds > atual.odds) melhorPreco.set(k, { odds: o.odds, bookmaker: o.bookmaker });
+    }
+
+    for (const [fixtureId, espnId] of espnPorFixture) {
+      const analise = analises.get(fixtureId) ?? null;
+      const summary = analise?.summary ?? null;
+      const probabilidades = analise ? probabilidades1x2(probsPorAnalise.get(analise.id) ?? []) : null;
+      const valor = analise ? valorPorAnalise.get(analise.id) ?? null : null;
+
+      let pick: HubLinhaLista["pick"] = null;
+      if (valor) {
+        const preco = melhorPreco.get(`${fixtureId}|${valor.market}|${valor.selection}`) ?? null;
+        const odd = preco?.odds ?? (Number.isFinite(valor.odds) && valor.odds > 1.01 ? valor.odds : null);
+        pick = {
+          rotulo: rotuloCurto(valor.market, valor.selection),
+          mercado: valor.market,
+          selecao: valor.selection,
+          prob: valor.probability,
+          odd,
+          casa: preco?.bookmaker ?? null,
+          ev: odd ? valor.probability * odd - 1 : null,
+          origem: "valor",
+        };
+      } else if (probabilidades) {
+        const candidatos = [
+          { sel: "Home", p: probabilidades.home },
+          { sel: "Draw", p: probabilidades.draw },
+          { sel: "Away", p: probabilidades.away },
+        ];
+        const melhor = candidatos.reduce((a, b) => (b.p > a.p ? b : a));
+        const preco = melhorPreco.get(`${fixtureId}|1X2|${melhor.sel}`) ?? null;
+        pick = {
+          rotulo: rotuloCurto("1X2", melhor.sel),
+          mercado: "1X2",
+          selecao: melhor.sel,
+          prob: melhor.p,
+          odd: preco?.odds ?? null,
+          casa: preco?.bookmaker ?? null,
+          ev: preco ? melhor.p * preco.odds - 1 : null,
+          origem: "1x2",
+        };
+      }
+
+      mapa.set(espnId, {
+        probabilidades,
+        expectedGoals: summary ? summary.expectedTotalGoals : null,
+        xg: summary ? { home: summary.xgHome, away: summary.xgAway } : null,
+        pick,
+      });
+    }
+  } catch {
+    /* Banco fora ou tabela hub vazia: a lista continua com o dado da ESPN. */
+    return mapa;
+  }
+
+  return mapa;
 }
 
 /* ================================== detalhe ================================= */

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAllMatches, todayYmd, type Match } from "@/lib/espn";
 import { isMainLeague, isMainLeagueCode } from "@/lib/mainLeagues";
 import { scanLiveAlertaSafe } from "@/lib/alertScan";
-import { attachStrategies } from "@/lib/listStrategy";
+import { hubLinhasPorEspnIds, type HubLinhaLista } from "@/lib/hub/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,9 @@ function diaSP(iso: string): string {
   }
 }
 
+/** Partida da grade + o snapshot do hub (probabilidade, melhor odd, EV). */
+export type PartidaDaLista = Match & { hub: HubLinhaLista | null };
+
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const dia = (sp.get("date") || todayYmd()).replace(/\D/g, "").slice(0, 8);
@@ -34,7 +37,7 @@ export async function GET(req: NextRequest) {
      é por data — nunca por hora — então o jogo encerrado fica na lista com o
      placar final até a virada do dia. */
   const pedido = `${dia.slice(0, 4)}-${dia.slice(4, 6)}-${dia.slice(6, 8)}`;
-  /* Falha de fonte x dia sem jogos: antes as duas virávam lista vazia e a tela
+  /* Falha de fonte x dia sem jogos: antes as duas viram lista vazia e a tela
      dizia "nenhum jogo" mesmo quando a ESPN estava fora (403/blip). Agora a
      falha é contada e sobe como `error`/`degradado` para o empty state poder
      dizer a verdade. */
@@ -59,24 +62,43 @@ export async function GET(req: NextRequest) {
   );
 
   /* LISTA FECHADA no catálogo (`mainLeagues`). A ESPN devolve 24 ligas — Bolívia, México, Chile,
-     Colômbia, 2. Bundesliga, Liga Portugal... Nenhuma pode chegar à tela de
-     Ligas nem ao feed de jogos. O casamento é por código ESPN ("eng.1") e, se
-     o código for desconhecido, pelo nome + país (fonte que só dá nome). */
+     Colômbia, 2. Bundesliga, Liga Portugal... Nenhuma pode chegar à tela de Ligas nem ao feed de
+     jogos. O casamento é por código ESPN ("eng.1") e, se o código for desconhecido, pelo nome +
+     país (fonte que só dá nome). */
   const principais = raw.filter(
     (m) => isMainLeagueCode("espn", m.league) || isMainLeague(m.leagueName, m.country),
   );
 
-  const withTips = await attachStrategies(principais).catch(() => principais.map((m) => ({ ...m, strategy: null })));
-  if (liveOnly || withTips.some((m) => m.live)) scanLiveAlertaSafe();
-  const matches = liveOnly ? withTips.filter((m) => m.live) : withTips;
+  /* ---------------------------------------------------------------
+   * MOTOR ÚNICO: a grade continua vindo da ESPN (é ela que dá id, escudo,
+     estado e minuto), mas os NÚMEROS vêm do hub — as mesmas linhas de
+     `hub_prediction` / `hub_value_bet` / `hub_bookmaker_odd` que a home
+     (`hubGames`) e o detalhe leem.
+     Antes daqui saía `attachStrategies` (pick da tabela da liga), o que criava
+     a "duas verdades": a home dizia 61% e a lista dizia TRUST 5,4 para o mesmo
+     jogo. O heurístico de tabela não alimenta mais a lista.
+   * ------------------------------------------------------------- */
+  const linhas = await hubLinhasPorEspnIds(principais.map((m) => m.id)).catch(
+    () => new Map<string, HubLinhaLista>(),
+  );
+  const comHub: PartidaDaLista[] = principais.map((m) => ({ ...m, hub: linhas.get(m.id) ?? null }));
+
+  if (liveOnly || comHub.some((m) => m.live)) scanLiveAlertaSafe();
+  const matches = liveOnly ? comHub.filter((m) => m.live) : comHub;
+
   /* `error` só quando NADA veio e ao menos uma chamada falhou: assim o cliente
      não acusa erro num dia legitimamente sem jogos. */
   const semDados = matches.length === 0 && falhas.length > 0;
+  const comAnalise = comHub.filter((m) => m.hub?.pick).length;
+  const comOdd = comHub.filter((m) => m.hub?.pick?.odd != null).length;
 
   return NextResponse.json({
     date: dia, now: Date.now(), count: matches.length, live: matches.filter((m) => m.live).length,
     finished: matches.filter((m) => m.finished).length,
-    matches, source: "ESPN",
+    matches, source: "ESPN + hub",
+    /* Cobertura do motor: permite ver no devtools (e num painel) se o jogo do
+       dia passou pelo `hub:sync` — sem isso, "sem análise" na tela é adivinhação. */
+    hubCobertura: { jogos: comHub.length, comAnalise, comOdd },
     ...(falhas.length ? { degradado: true, falhas: falhas.slice(0, 2) } : {}),
     ...(semDados ? { error: "A fonte de dados (ESPN) não respondeu agora." } : {}),
   });
