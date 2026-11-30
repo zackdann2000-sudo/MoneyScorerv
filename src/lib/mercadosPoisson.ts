@@ -126,6 +126,70 @@ function peloMenosUm(lambda: number | null): number | null {
 }
 
 /**
+ * λ do jogo a partir do histórico dos dois times — mesma conta de `mercadosDoJogo`.
+ *
+ * Extraída para o Screener poder chamar o 1X2 do modelo (`prob1x2`) sem duplicar
+ * a fórmula: se um dia o λ mudar, muda aqui e vale para os dois lugares.
+ * Nada é estimado: λ volta `null` quando falta um dos lados da conta.
+ */
+export type LambdasJogo = {
+  /** Gols esperados do mandante. */
+  casa: number | null;
+  /** Gols esperados do visitante. */
+  fora: number | null;
+  /** Gols esperados do jogo (casa + fora). */
+  jogo: number | null;
+  /** Menor amostra entre as quatro séries usadas na conta. */
+  amostra: number;
+};
+
+export function lambdasDoJogo(
+  casa: JogoMercados[] | null | undefined,
+  fora: JogoMercados[] | null | undefined,
+): LambdasJogo {
+  const b = lambdasBrutos(casa, fora);
+  return {
+    casa: b.casa == null ? null : arred(b.casa),
+    fora: b.fora == null ? null : arred(b.fora),
+    jogo: b.jogo == null ? null : arred(b.jogo),
+    amostra: b.amostra,
+  };
+}
+
+/**
+ * A conta crua do λ, sem arredondar.
+ *
+ * Interna de propósito: quem publica número usa `lambdasDoJogo` (4 casas); quem
+ * calcula Poisson precisa do valor cheio para não perder precisão.
+ */
+function lambdasBrutos(
+  casa: JogoMercados[] | null | undefined,
+  fora: JogoMercados[] | null | undefined,
+): { casa: number | null; fora: number | null; jogo: number | null; amostra: number } {
+  const c = casa ?? [];
+  const f = fora ?? [];
+  const gfCasa = media(c, (g) => num(g.gf));
+  const gaCasa = media(c, (g) => num(g.ga));
+  const gfFora = media(f, (g) => num(g.gf));
+  const gaFora = media(f, (g) => num(g.ga));
+
+  const lambdaCasa = gfCasa != null && gaFora != null ? (gfCasa + gaFora) / 2 : null;
+  const lambdaFora = gfFora != null && gaCasa != null ? (gfFora + gaCasa) / 2 : null;
+
+  return {
+    casa: lambdaCasa,
+    fora: lambdaFora,
+    jogo: lambdaCasa != null && lambdaFora != null ? lambdaCasa + lambdaFora : null,
+    amostra: Math.min(
+      amostra(c, (g) => num(g.gf)),
+      amostra(c, (g) => num(g.ga)),
+      amostra(f, (g) => num(g.gf)),
+      amostra(f, (g) => num(g.ga)),
+    ),
+  };
+}
+
+/**
  * Todos os mercados pedidos, na ordem de exibição.
  *
  * Devolve também os que ficaram sem dado (`semDados: true`), para a UI poder
@@ -138,24 +202,14 @@ export function mercadosDoJogo(
   const c = casa ?? [];
   const f = fora ?? [];
 
-  const gfCasa = media(c, (g) => num(g.gf));
-  const gaCasa = media(c, (g) => num(g.ga));
-  const gfFora = media(f, (g) => num(g.gf));
-  const gaFora = media(f, (g) => num(g.ga));
-
-  const lambdaCasa =
-    gfCasa != null && gaFora != null ? (gfCasa + gaFora) / 2 : null;
-  const lambdaFora =
-    gfFora != null && gaCasa != null ? (gfFora + gaCasa) / 2 : null;
-  const lambdaJogo =
-    lambdaCasa != null && lambdaFora != null ? lambdaCasa + lambdaFora : null;
-
-  const nGols = Math.min(
-    amostra(c, (g) => num(g.gf)),
-    amostra(c, (g) => num(g.ga)),
-    amostra(f, (g) => num(g.gf)),
-    amostra(f, (g) => num(g.ga)),
-  );
+  /* Uma conta de λ só: a mesma que `lambdasDoJogo` publica (sem arredondar
+     aqui, para não perder precisão nas contas de Poisson logo abaixo). */
+  const {
+    casa: lambdaCasa,
+    fora: lambdaFora,
+    jogo: lambdaJogo,
+    amostra: nGols,
+  } = lambdasBrutos(c, f);
 
   // ---------------------------------------------------------------- gols
   const btts =

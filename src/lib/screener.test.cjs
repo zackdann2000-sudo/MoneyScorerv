@@ -6,6 +6,8 @@ const {
   mercadosPorEtapa,
   MIN_COBERTURA,
   LIMIAR_PADRAO,
+  recorteLiga,
+  recorteH2H,
 } = require("./screener.js");
 
 /* ---------- fábrica de HistGame mínimo ---------- */
@@ -142,4 +144,47 @@ const impedSemDado = [jogo({ offsides: null }), jogo({ offsides: null }), jogo({
 const jImp = avaliarJogo([comDado, comDado, comDado], impedSemDado, { etapa: "B" });
 assert.ok(jImp.semDado.includes("impedimentos_1_5"));
 
+/* ---------- recortes: campeonato e confronto direto ---------- */
+// 3 jogos do mandante EM CASA na liga do jogo, todos com over 1.5
+const casaLiga = [1, 2, 3].map(() => jogo({ gf: 2, ga: 1, home: true }));
+// 3 jogos do visitante FORA na liga, dois com over 1.5
+const foraLiga = [
+  jogo({ gf: 2, ga: 1, home: false }),
+  jogo({ gf: 2, ga: 1, home: false }),
+  jogo({ gf: 1, ga: 0, home: false }),
+];
+const defOver15 = MERCADOS.find((m) => m.id === "over_1_5");
+const rLiga = recorteLiga(casaLiga, foraLiga, defOver15, "bra.1");
+assert.strictEqual(rLiga.total, 3, "3 jogos com dado no recorte de liga");
+assert.strictEqual(rLiga.pct, 67, "o pior lado manda: visitante 2/3 = 67%");
+// liga diferente não entra na conta
+assert.strictEqual(recorteLiga(casaLiga, foraLiga, defOver15, "eng.1"), null);
+// base curta demais não publica percentual
+const curto = [jogo({ gf: 2, ga: 1, home: true })];
+assert.strictEqual(recorteLiga(curto, foraLiga, defOver15, "bra.1"), null);
+
+// H2H: 4 confrontos diretos com over 1.5 (mandante) e 3 no lado do visitante
+const contra = (g, id) => ({ ...g, opp: { ...g.opp, id } });
+const h2hCasa = [1, 2, 3, 4].map(() => contra(jogo({ gf: 3, ga: 1 }), "fora-1"));
+h2hCasa.push(contra(jogo({ gf: 0, ga: 0 }), "outro"));
+const h2hFora = [1, 2, 3].map(() => contra(jogo({ gf: 2, ga: 2, home: false }), "casa-1"));
+const rH2H = recorteH2H(h2hCasa, h2hFora, defOver15, "casa-1", "fora-1");
+assert.strictEqual(rH2H.total, 3, "só os 3 últimos confrontos do lado com menos base");
+assert.strictEqual(rH2H.pct, 100, "todos os 3 confrontos passaram de 1.5");
+// sem confronto direto, o recorte fica sem número em vez de zero
+const semH2H = recorteH2H(h2hCasa, h2hFora, defOver15, "casa-1", "inexistente");
+assert.strictEqual(semH2H, null);
+
+// dentro de avaliarJogo os recortes aparecem só quando pedidos
+const comRecorte = avaliarJogo(casaLiga, foraLiga, {
+  mercados: ["over_1_5"],
+  recortes: { liga: "bra.1", casaId: "casa-1", foraId: "fora-1" },
+});
+const mercadoRecorte = comRecorte.mercados.find((m) => m.id === "over_1_5");
+assert.ok(mercadoRecorte && mercadoRecorte.liga, "recorte de liga anexado ao mercado");
+assert.ok(mercadoRecorte.h2h === undefined, "sem histórico de H2H o campo não existe");
+const semRecorte = avaliarJogo(casaLiga, foraLiga, { mercados: ["over_1_5"] });
+assert.strictEqual(semRecorte.mercados[0].liga, undefined, "sem pedir, nenhum recorte é calculado");
+
 console.log("screener: ok");
+

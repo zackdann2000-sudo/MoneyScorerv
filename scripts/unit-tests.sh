@@ -78,6 +78,7 @@ SUITES+=(
   "tendencias|src/lib/tendencias.test.cjs"
   "screener|src/lib/screener.test.cjs"
   "screenerProps|src/lib/screenerProps.test.cjs"
+  "homeDashboard|src/lib/homeDashboard.test.cjs"
   "searchIndex|src/lib/searchIndex.test.cjs"
   "shareImage|src/lib/shareImage.test.cjs"
   "encryption|src/lib/encryption.test.cjs"

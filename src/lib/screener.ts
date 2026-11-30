@@ -110,6 +110,37 @@ export type MercadoAvaliado = {
   pct: number | null;
   /** Passou do limiar em TODOS os lados exigidos. */
   aprovado: boolean;
+  /**
+   * Recorte "no campeonato": mandante jogando em casa × visitante fora.
+   * `null`/ausente = base insuficiente ou recorte não pedido.
+   */
+  liga?: Recorte;
+  /** Recorte "confronto direto": últimos N jogos entre os dois times. */
+  h2h?: Recorte;
+};
+
+/** Contagem de um recorte: "em X de N jogos desta base o evento aconteceu". */
+export type Recorte = {
+  acertos: number;
+  total: number;
+  /** 0..100 — `null` quando a base tem menos de `MIN_COBERTURA` jogos com dado. */
+  pct: number | null;
+};
+
+/**
+ * Bases extras que a tela pede junto do número principal.
+ *
+ * Todas são contadas com o MESMO `valor` do mercado — nenhuma métrica nova é
+ * inventada aqui: só muda a fatia de histórico (campeonato ou confronto direto).
+ */
+export type RecortesOpts = {
+  /** Código da liga do jogo (ESPN) — liga `all` não tem recorte de campeonato. */
+  liga?: string | null;
+  /** Ids dos dois times, para achar os jogos entre eles dentro do histórico. */
+  casaId?: string | null;
+  foraId?: string | null;
+  /** Quantos confrontos diretos olhar (padrão 5, a janela que o mercado usa). */
+  h2hJogos?: number;
 };
 
 export type JogoAvaliado = {
@@ -173,13 +204,109 @@ export function avaliarLado(
 }
 
 /**
+ * Conta o evento numa base já filtrada, do jogo mais recente para trás.
+ *
+ * `max` limita quantos jogos COM DADO entram na conta — jogo sem o dado na
+ * fonte não consome a janela nem vira zero.
+ */
+function contar(base: HistGame[], def: MercadoScreener, max: number): Recorte {
+  const ordenada = cronologico(base);
+  let acertos = 0;
+  let total = 0;
+  for (let i = ordenada.length - 1; i >= 0 && total < max; i--) {
+    const v = def.valor(ordenada[i]);
+    if (v == null) continue;
+    total++;
+    if (v > def.linha) acertos++;
+  }
+  return {
+    acertos,
+    total,
+    pct: total >= MIN_COBERTURA ? Math.round((acertos / total) * 100) : null,
+  };
+}
+
+/**
+ * Pior recorte entre os lados exigidos — o mesmo critério do `pct` principal.
+ * Se algum lado não tem base, o recorte inteiro fica `null` (não esconde nada
+ * com média: publicar metade do confronto seria número enganoso).
+ */
+function piorRecorte(partes: Recorte[]): Recorte | null {
+  if (!partes.length) return null;
+  if (partes.some((r) => r.pct == null)) return null;
+  return partes.reduce((a, b) => {
+    const pa = a.pct ?? 0;
+    const pb = b.pct ?? 0;
+    if (pb !== pa) return pb < pa ? b : a;
+    /* Empate no pct: publica a base menor — a frase "X de N" fica mais
+       conservadora e não sugere uma amostra que não existe. */
+    return b.total < a.total ? b : a;
+  });
+}
+
+/**
+ * Recorte "no campeonato": mandante só em casa e visitante só fora, na liga do
+ * jogo. É o mesmo recorte que o filtro de liga da casa costuma publicar.
+ */
+export function recorteLiga(
+  casa: HistGame[],
+  fora: HistGame[],
+  def: MercadoScreener,
+  liga: string,
+  amostra: number = 10,
+): Recorte | null {
+  const partes: Recorte[] = def.lados.map((lado) => {
+    const doLado = (lado === "casa" ? casa : fora).filter(
+      (g) => g.league === liga && (lado === "casa" ? g.home : !g.home),
+    );
+    return contar(doLado, def, amostra);
+  });
+  return piorRecorte(partes);
+}
+
+/**
+ * Recorte "confronto direto": últimos `max` jogos entre os dois times, em
+ * qualquer competição e qualquer mando (o `valor` do mercado já cuida do lado).
+ *
+ * A base vem do histórico dos dois times: cada um carrega os jogos contra o
+ * outro, e o resultado é o pior dos lados exigidos.
+ */
+export function recorteH2H(
+  casa: HistGame[],
+  fora: HistGame[],
+  def: MercadoScreener,
+  casaId: string,
+  foraId: string,
+  max: number = 5,
+): Recorte | null {
+  const partes: Recorte[] = def.lados.map((lado) => {
+    const games = lado === "casa" ? casa : fora;
+    const oppId = lado === "casa" ? foraId : casaId;
+    return contar(
+      games.filter((g) => g.opp?.id === oppId),
+      def,
+      max,
+    );
+  });
+  return piorRecorte(partes);
+}
+
+/**
  * Avalia um confronto nos mercados pedidos.
  * `casa`/`fora` são os históricos do mandante e do visitante (qualquer ordem).
  */
 export function avaliarJogo(
   casa: HistGame[],
   fora: HistGame[],
-  opts: { mercados?: string[]; etapa?: Etapa; limiar?: number; mando?: "contexto" | "todos"; amostra?: number } = {}
+  opts: {
+    mercados?: string[];
+    etapa?: Etapa;
+    limiar?: number;
+    mando?: "contexto" | "todos";
+    amostra?: number;
+    /** Bases extras (campeonato e confronto direto) que a tela mostra na tabela. */
+    recortes?: RecortesOpts;
+  } = {},
 ): JogoAvaliado {
   const limiar = opts.limiar ?? LIMIAR_PADRAO;
   const quer = opts.mercados?.length ? MERCADOS.filter((m) => opts.mercados!.includes(m.id)) : mercadosPorEtapa(opts.etapa ?? "A");
@@ -199,6 +326,18 @@ export function avaliarJogo(
       continue;
     }
     const pct = Math.min(...pcts);
+
+    /* Recortes de apoio: campeonato (casa em casa × fora fora) e confronto
+       direto. Só são calculados quando o chamador diz qual é a liga e quais
+       são os times — sem isso, o campo simplesmente não existe. */
+    const rec = opts.recortes;
+    const liga =
+      rec?.liga && rec.liga !== "all" ? recorteLiga(casa, fora, def, rec.liga, opts.amostra ?? 10) : null;
+    const h2h =
+      rec?.casaId && rec?.foraId
+        ? recorteH2H(casa, fora, def, rec.casaId, rec.foraId, rec.h2hJogos ?? 5)
+        : null;
+
     mercados.push({
       id: def.id,
       label: def.label,
@@ -208,6 +347,8 @@ export function avaliarJogo(
       lados,
       pct,
       aprovado: pct >= limiar,
+      ...(liga ? { liga } : {}),
+      ...(h2h ? { h2h } : {}),
     });
   }
 

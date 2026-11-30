@@ -64,6 +64,7 @@ replica/sports_alert/extracted/
 
 # artefatos de recon/APK (não versionar)
 .rea_sports/
+.rea_betmines/
 apk_extracted/
 
 # Gonzo Tips: só o recon.md é versionado, binários ficam locais

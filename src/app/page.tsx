@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getUser } from "@/lib/auth";
+import { hubGames } from "@/lib/hub/queries";
+import { montarTopJogos } from "@/lib/homeDashboard";
+import DashboardDia from "@/components/home/DashboardDia";
 import {
   Sparkles,
   Radar,
@@ -114,9 +116,20 @@ export const metadata: Metadata = {
 };
 
 export default async function LandingPage() {
-  /* A landing é só para visitante. Quem já tem sessão cai direto na aba Jogos. */
+  /*
+   * Duas home no mesmo endereço:
+   *  • quem já tem sessão vê os jogos do dia (probabilidade, pick, odd, EV);
+   *  • visitante vê a landing de vendas.
+   *
+   * O painel lê SÓ do Postgres (`hubGames` → `montarTopJogos`), então o render
+   * não gasta cota de fornecedor nem depende da ESPN. Se o banco ainda não tem
+   * jogo, a tela diz isso — não cai em massa de demonstração para quem pagou.
+   */
   const user = await getUser().catch(() => null);
-  if (user) redirect("/jogos");
+  if (user) {
+    const dados = await hubGames(1).catch(() => null);
+    return <DashboardDia user={user} resumo={montarTopJogos(dados, 8)} />;
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-12">
