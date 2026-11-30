@@ -43,6 +43,7 @@
     "db:dryrun-m4": "node scripts/m4-dryrun.cjs",
     "props:precompute": "tsx scripts/props-precompute.ts",
     "hub:sync": "tsx scripts/hub-sync.ts",
+    "hub:backfill-value": "tsx scripts/backfill-value-bets.mjs",
     "push:value": "tsx scripts/push-value-alerts.ts"
   },
   "dependencies": {

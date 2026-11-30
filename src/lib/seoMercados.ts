@@ -60,12 +60,22 @@ export type MercadoSeo = {
   /**
    * `false` = mercado catalogado mas ainda sem dado para publicar.
    *
-   * Hoje só `melhores-dicas` está desligado: a page depende de `hub_value_bet`,
-   * e o sync do hub roda com `oddsEnabled: false` (as odds existem em
-   * `hub_bookmaker_odd`, mas não entram na análise). Enquanto não houver
-   * backfill lendo essas odds, a página nasceria vazia — então ela fica fora do
-   * `generateStaticParams`, do índice e do sitemap. O catálogo não é apagado:
-   * é só virar `ativo: true` quando houver dado.
+   * `melhores-dicas` depende de `hub_value_bet` e está desligado por DOIS
+   * motivos, ambos medidos em 30/11:
+   *
+   *  1. o sync do hub roda com `oddsEnabled: false` (a Sportmonks free bloqueia
+   *     odds), então análise nova não calcula valor esperado;
+   *  2. as odds que EXISTEM em `hub_bookmaker_odd` (1.291 linhas) pertencem a
+   *     jogos de 22-23/11 e vêm de análises legadas DEGENERADAS — sem marcador
+   *     de amostra e com o mesmo xG de média da liga em todos os jogos da
+   *     competição (`resumoDeGenerado`). Cruzá-las com preço real produz EV de
+   *     300%-500%: conta certa, dica sem sentido.
+   *
+   * Por isso o backfill (`npm run hub:backfill-value`) já existe e é a peça que
+   * faltava — mas ele se recusa a publicar análise degenerada, e nenhum jogo da
+   * janela do SEO (hoje/amanhã/ontem) tem odd. Virar `ativo: true` hoje
+   * publicaria página vazia. Vira `true` quando houver, na mesma fixture,
+   * análise com amostra real E odd real.
    */
   ativo?: boolean;
 };
@@ -81,8 +91,11 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     rotuloCurto: "Dica",
     familia: "valor",
     seletor: { tipo: "valor" },
-    /* Sem value bet gravada não há dica: fica fora das rotas até o backfill
-       das odds de `hub_bookmaker_odd`. Catálogo pronto, página desligada. */
+    /* Sem value bet gravada não há dica: fica fora das rotas até existir
+       fixture com análise de amostra real E odd de verdade. O backfill já roda
+       (`npm run hub:backfill-value`), mas hoje só encontra análise degenerada —
+       e publicar EV de 500% em cima da média da liga seria pior que página
+       nenhuma. Catálogo pronto, página desligada. */
     ativo: false,
     /* EV já é o filtro: quem não tem odd não entra, então o piso de
        probabilidade é o mesmo mínimo que o motor usa para sugerir (`minProbability`). */

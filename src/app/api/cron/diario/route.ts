@@ -15,7 +15,7 @@
  * invocação, com `maxDuration = 300` e orçamento de 120s para o Hub.
  *
  *   Na Vercel (vercel.json):
- *     05:00 UTC  ?acao=tudo            → apitou + rankings + hub + liquidação
+ *     05:00 UTC  ?acao=tudo            → apitou + rankings + hub + liquidação + fallback
  *     13:00 UTC  /api/track-record/run → ledger de picks de valor
  *
  *   O agendador externo (cron-job.org) deixa de ser obrigatório, mas continua
@@ -28,8 +28,11 @@
  *     seg 02:00  ?acao=hub&fase=historico → backfill de 7 dias passados (semanal)
  *     a cada 1 min  /api/cron/live       → alertas de gol e kickoff
  *
- *   ⚠ `/api/cron/fallback` (import + vínculo de jogadores) perdeu o agendamento
- *   ao voltar para 2 crons: enquanto não entrar no `?acao=tudo`, rode à mão ou
+ *   ⚠ `/api/cron/fallback` (import + vínculo de jogadores) não tem job
+ *   próprio: a base de fallback roda DENTRO do `?acao=tudo`, depois do Hub
+ *   (ver bloco "FALLBACK DE JOGADORES"). A rota continua existindo para
+ *   rodar à mão (`?acao=import` / `?acao=link`); o agendador externo só é
+ *   necessário para quem quiser mais de uma passada por dia.
  *   pelo agendador externo.
  *
  * STATUS HTTP (é o que faz o alarme existir):
@@ -61,8 +64,8 @@
  * então a ORDEM vem da distância de 1h entre os horários, não do minuto. Como
  * cada etapa é idempotente, uma ordem trocada não corrompe nada — só atrasa.
  *
- * `?acao=tudo` é o que o cron da Vercel chama hoje: as três etapas em sequência,
- * na mesma invocação.
+ * `?acao=tudo` é o que o cron da Vercel chama hoje: apitou + rankings + Hub na
+ * mesma invocação, nesta ordem, e o fallback de jogadores por último.
  *
  * Sobre o Hub: função serverless NÃO continua rodando depois de responder, então
  * "background" aqui é um orçamento de tempo (`budgetMs`) dentro do maxDuration —
@@ -96,6 +99,7 @@ import { aquecerRankings } from "@/lib/rankingsWarm";
 import { lerResumo, sincronizarEGravar } from "@/lib/apitou/store";
 import { sincronizarArbitros } from "@/lib/arbitrosFonte";
 import { runHubSync } from "@/lib/hub/sync-runner";
+import { importarJogadoresBoleiros, preencherIdsFaltantes } from "@/lib/fallbackSync";
 import { diagnosticarPipeline } from "@/lib/pipelineHealth";
 import { limparRateLimitsExpirados } from "@/lib/rateLimit";
 
@@ -124,6 +128,9 @@ export async function GET(req: NextRequest) {
        200      → tudo que foi pedido rodou */
   const falhas: string[] = [];
   const parciais: string[] = [];
+  /* Relógio da invocação inteira: o fallback (última etapa) só roda se ainda
+     houver folga, para não ser morto no meio de uma escrita. */
+  const inicioInvocacao = Date.now();
 
   if (acao === "estado") {
     out.apitou = await lerResumo().catch(() => null);
@@ -325,6 +332,64 @@ export async function GET(req: NextRequest) {
   const rankings = out.rankings as { falhas?: number; puladas?: string[] } | undefined;
   if (rankings && typeof rankings.falhas === "number" && rankings.falhas > 0) {
     parciais.push(`rankings:${rankings.falhas}`);
+  }
+
+  /* FALLBACK DE JOGADORES — import do arquivo Boleiros + preenchimento de
+     `external_team_id` que ficou NULL.
+
+     Entrou AQUI porque o plano Hobby limita o número de crons e, sem job, a
+     base envelhecia calada: clube novo no mapa ficava sem plantel até alguém
+     lembrar de rodar o script à mão — exatamente o tipo de etapa que ninguém
+     percebe que parou.
+
+     Ordem: por último, depois do Hub. O Hub é o que enche a tela; a base de
+     fallback alimenta o plantel auxiliar do modelo. Invertido, o import
+     (~15 mil upserts) comeria segundos do orçamento que é do Hub.
+
+     Idempotente e conservador: `importarJogadoresBoleiros` não reescreve
+     linha idêntica e `preencherIdsFaltantes` só toca `external_team_id` NULL
+     — vínculo confirmado à mão nunca é desfeito.
+
+     STATUS: módulo auxiliar, então falha aqui vira 207 (degradação), não 500.
+     O Hub do dia já rodou e não é culpa dele. Pular por tempo também vira
+     207 — etapa pulada em silêncio foi o que escondeu 41h de sync parado.
+     Desligue com `?fallback=0`. */
+  if (acao === "tudo" && req.nextUrl.searchParams.get("fallback") !== "0") {
+    const orcamentoFallbackMs = 60_000;
+    const decorrido = Date.now() - inicioInvocacao;
+    if (decorrido > orcamentoFallbackMs) {
+      out.fallback = { skipped: true, motivo: `orçamento de tempo esgotado (${Math.round(decorrido / 1000)}s)` };
+      parciais.push("fallback:pulado");
+    } else {
+      const relatorio: Record<string, unknown> = {};
+      let degradou = false;
+
+      const tImport = Date.now();
+      try {
+        const r = await importarJogadoresBoleiros();
+        relatorio.import = { ...r, duracaoMs: Date.now() - tImport };
+        if (!r.ok) degradou = true;
+      } catch (e) {
+        relatorio.import = { ok: false, erro: erro(e), duracaoMs: Date.now() - tImport };
+        degradou = true;
+      }
+
+      const tLink = Date.now();
+      try {
+        const r = await preencherIdsFaltantes();
+        relatorio.link = { ...r, duracaoMs: Date.now() - tLink };
+        /* Só é degradação quando NENHUMA liga respondeu: fonte fora. Não achar
+           time é o normal (o mapa tem clube que a ESPN não lista). */
+        if (r.ligas.length > 0 && r.ligas.every((l) => l.erro)) degradou = true;
+      } catch (e) {
+        relatorio.link = { erro: erro(e), duracaoMs: Date.now() - tLink };
+        degradou = true;
+      }
+
+      relatorio.ms = Date.now() - inicioInvocacao;
+      out.fallback = relatorio;
+      if (degradou) parciais.push("fallback:parcial");
+    }
   }
 
   /* HOUSEKEEPING: poda de `rate_limits` vencidos.
