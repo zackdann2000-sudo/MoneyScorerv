@@ -1,20 +1,12 @@
 {
   "crons": [
     {
-      "path": "/api/cron/diario?acao=apitou",
-      "schedule": "0 3 * * *"
-    },
-    {
-      "path": "/api/cron/diario?acao=hub&fase=analyze",
-      "schedule": "0 7 * * *"
+      "path": "/api/cron/diario?acao=tudo",
+      "schedule": "0 5 * * *"
     },
     {
       "path": "/api/track-record/run",
       "schedule": "0 13 * * *"
-    },
-    {
-      "path": "/api/cron/fallback",
-      "schedule": "20 4 * * *"
     }
   ]
 }

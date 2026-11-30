@@ -9,22 +9,28 @@
  * porque etapa pulada não é erro.
  *
  * DESENHO ATUAL — a rota sabe fazer cada etapa sozinha, mas quem chama é que
- * decide. A Vercel fica com 2 crons (o limite do Hobby que adotamos como teto),
- * e o resto vai de agendador externo gratuito (cron-job.org), que não tem esse
- * limite. Passo a passo: `docs/DEPLOY_CHECKLIST.md` §5.1.
+ * decide. A Vercel fica com 2 crons (o limite do Hobby que adotamos como teto).
+ * Como o Hobby não deixa somar jobs, o Hub inteiro roda DENTRO do `?acao=tudo`:
+ * apitou → rankings → hub (fixtures, contexto, análise e liquidação) numa única
+ * invocação, com `maxDuration = 300` e orçamento de 120s para o Hub.
  *
  *   Na Vercel (vercel.json):
- *     03:00 UTC  ?acao=apitou        → fontes do apitou (`sincronizarEGravar`)
+ *     05:00 UTC  ?acao=tudo            → apitou + rankings + hub + liquidação
  *     13:00 UTC  /api/track-record/run → ledger de picks de valor
  *
- *   No cron-job.org (ou qualquer agendador externo):
+ *   O agendador externo (cron-job.org) deixa de ser obrigatório, mas continua
+ *   valendo para quem quiser o Hub em VÁRIAS passadas no dia — as fases
+ *   separadas existem para isso e seguem funcionando (`docs/DEPLOY_CHECKLIST.md` §5.1):
  *     04:00 UTC  ?acao=hub&fase=fixtures   → Hub: hoje-4 … hoje+2
- *     05:00 UTC  ?acao=rankings           → rankings das 6 ligas no Neon
  *     06:00 UTC  ?acao=hub&fase=context   → stats, H2H e contexto do dia
  *     07:00 UTC  ?acao=hub&fase=analyze   → análise + liquidação
  *     09:00 UTC  ?acao=pipeline           → sonda: "o app vai abrir vazio?"
  *     seg 02:00  ?acao=hub&fase=historico → backfill de 7 dias passados (semanal)
  *     a cada 1 min  /api/cron/live       → alertas de gol e kickoff
+ *
+ *   ⚠ `/api/cron/fallback` (import + vínculo de jogadores) perdeu o agendamento
+ *   ao voltar para 2 crons: enquanto não entrar no `?acao=tudo`, rode à mão ou
+ *   pelo agendador externo.
  *
  * STATUS HTTP (é o que faz o alarme existir):
  *   200 tudo rodou · 207 rodou parcial (etapa pulada por tempo) · 500 falhou.
@@ -55,7 +61,8 @@
  * então a ORDEM vem da distância de 1h entre os horários, não do minuto. Como
  * cada etapa é idempotente, uma ordem trocada não corrompe nada — só atrasa.
  *
- * `?acao=tudo` continua funcionando para rodar as três de uma vez na mão.
+ * `?acao=tudo` é o que o cron da Vercel chama hoje: as três etapas em sequência,
+ * na mesma invocação.
  *
  * Sobre o Hub: função serverless NÃO continua rodando depois de responder, então
  * "background" aqui é um orçamento de tempo (`budgetMs`) dentro do maxDuration —
