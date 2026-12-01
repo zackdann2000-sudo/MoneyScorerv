@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Eye, EyeOff, Plus, Check, TrendingUp } from "lucide-react";
 import { PISO_PROB_MERCADO, evPct, type MercadoProb } from "@/lib/mercadosPoisson";
 import { useBetSlip, type Selecao } from "@/context/BetSlipContext";
+import BestLineCard from "./BestLineCard";
 
 type Team = { id: string; name: string };
 
@@ -217,6 +218,8 @@ export default function MercadosTab({
           </button>
         </div>
       </div>
+
+      <BestLineCard matchId={matchId} league={league} home={home} away={away} />
 
       {lista.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line bg-panel p-6 text-center">

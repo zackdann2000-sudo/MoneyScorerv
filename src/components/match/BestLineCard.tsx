@@ -1,0 +1,222 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { Sparkles, RefreshCw } from "lucide-react";
+import { MERCADOS_BEST_LINE, type BestLine } from "@/lib/bestLine";
+
+type Team = { id: string; name: string; logo?: string };
+type Lado = "casa" | "fora";
+
+type Resposta = {
+  bestLine?: BestLine;
+  amostra?: { historico: number; comDado: number; h2h: number };
+  mercado?: string;
+  escopo?: Lado;
+  error?: string;
+  locked?: boolean;
+};
+
+const pct = (t: number | null) => (t == null ? "—" : `${Math.round(t * 100)}%`);
+
+/** Valor da métrica do mercado (para o rótulo "3.5 Escanteios"). */
+const unidadeDe = (id: string) => MERCADOS_BEST_LINE.find((m) => m.id === id)?.unidade ?? "";
+
+/**
+ * Card "Melhor Linha" (inspirado no PropsBR).
+ *
+ * Header com Time x Time, Mercado, Projeção, Bateu (x/10), Score e Matchup;
+ * gráfico de barras em Tailwind puro (sem libs) com linha tracejada na linha
+ * escolhida; rodapé com as taxas H2H · L5 · L10 · L20. Amostra curta aparece
+ * como "Indisponível" — nunca vira número.
+ */
+export default function BestLineCard({
+  matchId,
+  league,
+  home,
+  away,
+}: {
+  matchId: string;
+  league: string;
+  home: Team;
+  away: Team;
+}) {
+  const [mercadoId, setMercadoId] = useState("corners");
+  const [escopo, setEscopo] = useState<Lado>("casa");
+  const [data, setData] = useState<Resposta | null>(null);
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(true);
+
+  const carregar = useCallback(async () => {
+    setCarregando(true);
+    setErro("");
+    try {
+      const qs = new URLSearchParams({ league, home: home.id, away: away.id, mercado: mercadoId, escopo });
+      const r = await fetch(`/api/matches/${matchId}/best-line?${qs}`, { cache: "no-store" });
+      const j: Resposta = await r.json();
+      if (j.error) { setErro(j.error); setData(null); }
+      else setData(j);
+    } catch {
+      setErro("Não foi possível carregar a melhor linha agora.");
+      setData(null);
+    }
+    setCarregando(false);
+  }, [matchId, league, home.id, away.id, mercadoId, escopo]);
+
+  useEffect(() => { carregar(); }, [carregar]);
+
+  const bl = data?.bestLine ?? null;
+  const unidade = unidadeDe(mercadoId);
+  const timeAnalisado = escopo === "fora" ? away : home;
+  const adversario = escopo === "fora" ? home : away;
+
+  return (
+    <div className="rounded-2xl border border-line bg-gradient-to-br from-acc/10 via-panel to-panel overflow-hidden">
+      {/* Seletores */}
+      <div className="flex items-center gap-1.5 flex-wrap px-3 pt-3">
+        {MERCADOS_BEST_LINE.map((m) => (
+          <button key={m.id} onClick={() => setMercadoId(m.id)}
+            className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition-colors ${mercadoId === m.id ? "bg-acc text-black border-acc" : "bg-panel2 border-line text-mut"}`}>
+            {m.rotulo}
+          </button>
+        ))}
+        <div className="ml-auto flex rounded-full border border-line overflow-hidden">
+          {(["casa", "fora"] as Lado[]).map((l) => (
+            <button key={l} onClick={() => setEscopo(l)}
+              className={`px-2.5 py-1 text-[10px] font-extrabold ${escopo === l ? "bg-acc2/20 text-acc2" : "bg-panel2 text-mut"}`}>
+              {l === "casa" ? "Casa" : "Fora"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Cabeçalho */}
+      <div className="px-3 pt-2.5 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[9px] font-extrabold uppercase tracking-wide text-acc flex items-center gap-1">
+            <Sparkles size={11} /> Melhor Linha
+          </p>
+          <p className="text-[12px] font-bold text-ink truncate">{home.name} <span className="text-mut">x</span> {away.name}</p>
+          <p className="text-[10px] text-mut truncate">
+            {bl?.linha != null ? `${String(bl.linha).replace(".", ",")} ${unidade}` : unidade}
+            <span className="text-mut/70"> · {timeAnalisado.name} ({escopo === "fora" ? "fora" : "casa"})</span>
+          </p>
+        </div>
+        <button onClick={carregar} disabled={carregando} title="Atualizar" className="shrink-0 p-1.5 rounded-lg bg-panel2 border border-line text-mut disabled:opacity-50">
+          <RefreshCw size={13} className={carregando ? "animate-spin" : ""} />
+        </button>
+      </div>
+
+      {erro && <div className="mx-3 mt-2 rounded-xl border border-danger/40 bg-danger/10 p-2 text-[10px] text-danger">{erro}</div>}
+
+      {carregando && !bl && (
+        <div className="px-3 py-4 space-y-2">
+          <div className="skeleton h-6 w-2/3" />
+          <div className="skeleton h-24" />
+        </div>
+      )}
+
+      {!carregando && !erro && bl?.indisponivel && (
+        <div className="mx-3 my-3 rounded-xl border border-dashed border-line bg-panel p-4 text-center">
+          <p className="text-[12px] font-bold text-ink">Indisponível</p>
+          <p className="text-[10px] text-mut mt-1">{bl.motivo || "Sem histórico desta métrica para o time."}</p>
+        </div>
+      )}
+
+      {!erro && bl && !bl.indisponivel && bl.linha != null && (
+        <>
+          {/* Métricas do cabeçalho */}
+          <div className="grid grid-cols-4 gap-1.5 px-3 mt-2.5">
+            <Metric label="Projeção" value={bl.projecao != null ? String(bl.projecao).replace(".", ",") : "—"} />
+            <Metric label="Bateu" value={`${bl.acertos}/${bl.total}`} destaque />
+            <Metric label="Score" value={bl.score != null ? String(bl.score) : "—"} />
+            <Metric label="Matchup" value={escopo === "fora" ? "fora" : "casa"} sub={adversario.name} />
+          </div>
+
+          {/* Gráfico de barras (Tailwind puro) */}
+          <GraficoBarras serie={bl.serie} linha={bl.linha} />
+
+          {/* Rodapé: H2H · L5 · L10 · L20 */}
+          <div className="grid grid-cols-4 gap-1.5 px-3 pb-3">
+            <Chip titulo="H2H" t={bl.taxas.h2h} />
+            <Chip titulo="L5" t={bl.taxas.l5} />
+            <Chip titulo="L10" t={bl.taxas.l10} />
+            <Chip titulo="L20" t={bl.taxas.l20} />
+          </div>
+
+          <p className="px-3 pb-3 text-[8px] text-mut/80 leading-snug">
+            Projeção = média dos últimos {bl.total} jogos com dado. A linha é a maior que mantém o máximo de
+            acertos da amostra. Fonte: ESPN. Não é promessa de acerto.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Metric({ label, value, sub, destaque }: { label: string; value: string; sub?: string; destaque?: boolean }) {
+  return (
+    <div className="rounded-lg bg-panel2 border border-line px-1.5 py-1.5 text-center min-w-0">
+      <p className="text-[8px] font-extrabold uppercase tracking-wide text-mut truncate">{label}</p>
+      <p className={`text-[13px] font-extrabold tabular-nums leading-tight ${destaque ? "text-acc" : "text-ink"}`}>{value}</p>
+      {sub && <p className="text-[7px] text-mut truncate leading-none mt-0.5">{sub}</p>}
+    </div>
+  );
+}
+
+function Chip({ titulo, t }: { titulo: string; t: { acertos: number; total: number; taxa: number | null; indisponivel: boolean; nota?: string } }) {
+  return (
+    <div className="rounded-lg bg-panel2 border border-line px-1.5 py-1.5 text-center min-w-0">
+      <p className="text-[8px] font-extrabold uppercase tracking-wide text-mut">{titulo}</p>
+      {t.indisponivel ? (
+        <p className="text-[8px] font-bold text-warn leading-tight mt-0.5" title={t.nota}>{t.nota || "Indisponível"}</p>
+      ) : (
+        <>
+          <p className={`text-[13px] font-extrabold tabular-nums leading-tight ${t.taxa != null && t.taxa >= 0.7 ? "text-acc" : "text-ink"}`}>{pct(t.taxa)}</p>
+          <p className="text-[7px] text-mut tabular-nums leading-none">{t.acertos}/{t.total}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Gráfico de 10 barras em Tailwind puro. A barra acerta (verde neon) quando o
+ * valor supera a linha; a linha tracejada marca a linha escolhida na altura
+ * relativa ao maior valor da escala.
+ */
+function GraficoBarras({ serie, linha }: { serie: { valor: number; hit: boolean }[]; linha: number }) {
+  if (!serie.length) return null;
+  const maxValor = Math.max(...serie.map((b) => b.valor), linha) || 1;
+  const escala = maxValor + 1; // folga no topo para a linha/barras não colarem
+  const linhaPct = (linha / escala) * 100;
+
+  return (
+    <div className="px-3 mt-3 mb-1">
+      <div className="relative h-28 rounded-lg bg-panel2/60 border border-line/60">
+        {/* linha tracejada */}
+        <div className="absolute left-1 right-1 flex items-center" style={{ bottom: `${linhaPct}%` }}>
+          <div className="flex-1 border-t border-dashed border-acc2/80" />
+          <span className="ml-1 text-[8px] font-extrabold text-acc2 tabular-nums">Over {String(linha).replace(".", ",")}</span>
+        </div>
+        {/* barras */}
+        <div className="absolute inset-0 flex items-end gap-1 px-1 pb-0">
+          {serie.map((b, i) => {
+            const h = Math.max(4, (b.valor / escala) * 100);
+            return (
+              <div key={i} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
+                <div
+                  className={`w-full rounded-t ${b.hit ? "bg-acc" : "bg-line"}`}
+                  style={{ height: `${h}%`, boxShadow: b.hit ? "0 0 8px rgba(31,191,117,0.55)" : undefined }}
+                  title={`${b.valor} ${b.hit ? "(bateu)" : "(não bateu)"}`}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="flex justify-between text-[8px] text-mut mt-1">
+        <span>mais antigo</span>
+        <span>mais recente</span>
+      </div>
+    </div>
+  );
+}
