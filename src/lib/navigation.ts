@@ -97,7 +97,7 @@ export const GRUPOS: NavGroup[] = [
       { href: "/times", label: "Times", icon: Shield },
       { href: "/jogadores", label: "Jogadores", icon: Users },
       { href: "/edge/duelos", label: "Duelos", icon: Swords },
-      { href: "/detector", label: "Detector", icon: Activity },
+      { href: "/tips-radar", label: "Tips Radar", icon: Activity },
       { href: "/rankings", label: "Rankings por métrica", icon: BarChart3 },
       { href: "/forebet", label: "Forebet (tabela)", icon: Trophy },
       { href: "/apitou", label: "Apitou (props)", icon: Whistle },

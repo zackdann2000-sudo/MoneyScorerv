@@ -80,6 +80,7 @@ SUITES+=(
   "tendencias|src/lib/tendencias.test.cjs"
   "screener|src/lib/screener.test.cjs"
   "screenerProps|src/lib/screenerProps.test.cjs"
+  "tipsRadar|src/lib/tipsRadar.test.cjs"
   "homeDashboard|src/lib/homeDashboard.test.cjs"
   "seoMercados|src/lib/seoMercados.test.cjs"
   "seoMercadoMontagem|src/lib/seoMercadoMontagem.test.cjs"

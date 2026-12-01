@@ -351,6 +351,10 @@ export type HistGame = {
   gf: number; ga: number; res: "V" | "E" | "D"; htGf: number | null; htGa: number | null;
   corners: number | null; fouls: number | null; yellow: number | null; red: number | null; offsides: number | null;
   sot: number | null; shots: number | null; poss: number | null; xgEst: number | null;
+  /** Finalizações do adversário — base do "total de finalizações do jogo" (Tips Radar 25.5+). */
+  oppShots?: number | null;
+  /** Defesas do goleiro do time e do adversário — null quando a fonte não publica. */
+  saves?: number | null; oppSaves?: number | null;
   oppCorners: number | null; oppSot: number | null; oppFouls: number | null; oppYellow: number | null;
   /** Cartões vermelhos do adversário — "total de cartões do jogo" (Screener/Estatísticas). */
   oppRed: number | null;
@@ -509,6 +513,7 @@ async function histDoTime(league: string, teamId: string, n: number): Promise<{ 
       gf, ga, res: gf > ga ? "V" : gf === ga ? "E" : "D", htGf, htGa,
       corners: sv("wonCorners", mySide), fouls: sv("foulsCommitted", mySide), yellow: sv("yellowCards", mySide), red: sv("redCards", mySide),
       offsides: sv("offsides", mySide), sot, shots, poss: sv("possessionPct", mySide),
+      oppShots, saves: sv("saves", mySide), oppSaves: sv("saves", opSide),
       xgEst: sot != null ? +(sot * 0.3 + Math.max(0, (shots ?? 0) - sot) * 0.06).toFixed(2) : null,
       oppXgEst: oppSot != null ? +(oppSot * 0.3 + Math.max(0, (oppShots ?? 0) - oppSot) * 0.06).toFixed(2) : null,
       oppCorners: sv("wonCorners", opSide), oppSot: sv("shotsOnTarget", opSide), oppFouls: sv("foulsCommitted", opSide),
