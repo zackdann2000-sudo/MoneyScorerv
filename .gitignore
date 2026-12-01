@@ -87,3 +87,7 @@ artifacts/
 eslint-report.json
 .eslintcache
 replica/
+
+# KB do recon (skill reverse-engineering-saas) — inteligência competitiva interna.
+# Não é código do produto: fica fora do versionamento, como o replica/.
+re-apitou/
