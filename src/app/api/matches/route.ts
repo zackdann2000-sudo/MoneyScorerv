@@ -3,6 +3,7 @@ import { getAllMatches, todayYmd, type Match } from "@/lib/espn";
 import { isMainLeague, isMainLeagueCode } from "@/lib/mainLeagues";
 import { scanLiveAlertaSafe } from "@/lib/alertScan";
 import { hubLinhasPorEspnIds, type HubLinhaLista } from "@/lib/hub/queries";
+import { resolveSelection, resultadoPublico } from "@/lib/hub/resolver";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,25 @@ function diaSP(iso: string): string {
 
 /** Partida da grade + o snapshot do hub (probabilidade, melhor odd, EV). */
 export type PartidaDaLista = Match & { hub: HubLinhaLista | null };
+
+/**
+ * Completa o desfecho de um jogo ENCERRADO que o cron ainda não liquidou.
+ *
+ * O selo GREN/RED da lista não pode depender de o `settle` ter rodado: se há
+ * pick e placar final, o mesmo regulamento puro do `settle.ts`
+ * (`hub/resolver`, um só lugar) decide. Regra de honestidade: `void` explícito
+ * do hub NUNCA é reescrito (anulada não é acerto nem erro), e jogo em aberto
+ * não recebe selo de resultado.
+ */
+function completarResultado(m: Match, hub: HubLinhaLista): HubLinhaLista["resultado"] {
+  if (!hub.pick || hub.resultado !== null) return hub.resultado;
+  if (!m.finished) return null;
+  const casa = m.home.score;
+  const fora = m.away.score;
+  if (casa == null || fora == null) return null;
+  const out = resultadoPublico(resolveSelection(hub.pick.mercado, hub.pick.selecao, casa, fora));
+  return out === "void" ? null : out;
+}
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
@@ -81,7 +101,10 @@ export async function GET(req: NextRequest) {
   const linhas = await hubLinhasPorEspnIds(principais.map((m) => m.id)).catch(
     () => new Map<string, HubLinhaLista>(),
   );
-  const comHub: PartidaDaLista[] = principais.map((m) => ({ ...m, hub: linhas.get(m.id) ?? null }));
+  const comHub: PartidaDaLista[] = principais.map((m) => {
+    const hub = linhas.get(m.id) ?? null;
+    return { ...m, hub: hub ? { ...hub, resultado: completarResultado(m, hub) } : null };
+  });
 
   if (liveOnly || comHub.some((m) => m.live)) scanLiveAlertaSafe();
   const matches = liveOnly ? comHub.filter((m) => m.live) : comHub;
@@ -91,6 +114,7 @@ export async function GET(req: NextRequest) {
   const semDados = matches.length === 0 && falhas.length > 0;
   const comAnalise = comHub.filter((m) => m.hub?.pick).length;
   const comOdd = comHub.filter((m) => m.hub?.pick?.odd != null).length;
+  const liquidados = comHub.filter((m) => m.hub?.resultado === "green" || m.hub?.resultado === "red");
 
   return NextResponse.json({
     date: dia, now: Date.now(), count: matches.length, live: matches.filter((m) => m.live).length,
@@ -98,7 +122,13 @@ export async function GET(req: NextRequest) {
     matches, source: "ESPN + hub",
     /* Cobertura do motor: permite ver no devtools (e num painel) se o jogo do
        dia passou pelo `hub:sync` — sem isso, "sem análise" na tela é adivinhação. */
-    hubCobertura: { jogos: comHub.length, comAnalise, comOdd },
+    hubCobertura: {
+      jogos: comHub.length,
+      comAnalise,
+      comOdd,
+      green: liquidados.filter((m) => m.hub?.resultado === "green").length,
+      red: liquidados.filter((m) => m.hub?.resultado === "red").length,
+    },
     ...(falhas.length ? { degradado: true, falhas: falhas.slice(0, 2) } : {}),
     ...(semDados ? { error: "A fonte de dados (ESPN) não respondeu agora." } : {}),
   });

@@ -7,6 +7,7 @@ import {
   hubFixture,
   hubFixtureContext,
   hubLeague,
+  hubOpportunity,
   hubPredictionRow,
   hubTeam,
   hubTopScore,
@@ -21,6 +22,7 @@ import {
 import type { TopScore } from "./model";
 import { compararCasas, SELECOES_COMPARATIVO, type ComparativoSelecao, type OddsIndex } from "./model";
 import { rotuloCurto } from "./rotulos";
+import { resultadoPublico } from "./resolver";
 import { preferirAnalise } from "./amostra";
 import { gerarRelatorio, type RelatorioIA } from "./aiReport";
 import { DEMO_GAMES, demoProbabilities, demoValue, type DemoGame } from "./demo";
@@ -715,6 +717,16 @@ export type HubLinhaLista = {
     ev: number | null;
     origem: "valor" | "1x2";
   } | null;
+  /**
+   * Resultado do pick exibido (selo GREN/RED da lista).
+   *
+   * `green`/`red` vêm de `hub_opportunity.outcome`, já liquidado pelo cron.
+   * `void` = anulada (adiado, mercado não cotado): NÃO conta — e é diferente de
+   * `null` de propósito, senão a tela "completaria" uma anulada pelo placar.
+   * `null` = sem registro ainda; a rota aplica o regulamento puro de
+   * `hub/resolver` ao placar final, sem depender do cron ter rodado.
+   */
+  resultado: "green" | "red" | "void" | null;
 };
 
 /**
@@ -761,7 +773,7 @@ export async function hubLinhasPorEspnIds(espnIds: string[]): Promise<Map<string
     const analises = await latestAnalysesFor(fixtureIds);
     const analiseIds = [...analises.values()].map((a) => a.id);
 
-    const [predicoes, valores, oddsCasas] = await Promise.all([
+    const [predicoes, valores, oddsCasas, oportunidades] = await Promise.all([
       analiseIds.length
         ? db
             .select({
@@ -797,6 +809,15 @@ export async function hubLinhasPorEspnIds(espnIds: string[]): Promise<Map<string
         })
         .from(hubBookmakerOdd)
         .where(and(inArray(hubBookmakerOdd.fixtureId, fixtureIds), gt(hubBookmakerOdd.odds, 1.01))),
+      db
+        .select({
+          analysisId: hubOpportunity.analysisId,
+          market: hubOpportunity.market,
+          selection: hubOpportunity.selection,
+          outcome: hubOpportunity.outcome,
+        })
+        .from(hubOpportunity)
+        .where(inArray(hubOpportunity.fixtureId, fixtureIds)),
     ]);
 
     const probsPorAnalise = new Map<number, Array<{ selection: string; probability: number }>>();
@@ -806,6 +827,15 @@ export async function hubLinhasPorEspnIds(espnIds: string[]): Promise<Map<string
       else probsPorAnalise.set(p.analysisId, [{ selection: p.selection, probability: p.probability }]);
     }
     const valorPorAnalise = new Map(valores.map((v) => [v.analysisId, v]));
+
+    /* Resultado liquidado por (análise, mercado, seleção). A chave inclui o id
+       da análise porque uma fixture acumula versões: só vale o desfecho da
+       análise que está sendo exibida, nunca o de uma versão antiga. */
+    const resultadoPorChave = new Map<string, "green" | "red" | "void">();
+    for (const o of oportunidades) {
+      const k = `${o.analysisId}|${o.market}|${o.selection}`;
+      if (!resultadoPorChave.has(k)) resultadoPorChave.set(k, resultadoPublico(o.outcome as "won" | "lost" | "void"));
+    }
 
     /* Melhor preço por (jogo, mercado, seleção): é o que o apostador consegue
        de fato — não a odd de uma casa fixa. */
@@ -862,6 +892,8 @@ export async function hubLinhasPorEspnIds(espnIds: string[]): Promise<Map<string
         expectedGoals: summary ? summary.expectedTotalGoals : null,
         xg: summary ? { home: summary.xgHome, away: summary.xgAway } : null,
         pick,
+        /* Só o desfecho da análise exibida conta. Sem análise, sem selo. */
+        resultado: analise && pick ? resultadoPorChave.get(`${analise.id}|${pick.mercado}|${pick.selecao}`) ?? null : null,
       });
     }
   } catch {

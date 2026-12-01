@@ -38,6 +38,8 @@ type HubLinha = {
   probabilidades: { home: number; draw: number; away: number } | null;
   expectedGoals: number | null;
   xg: { home: number; away: number } | null;
+  /** green/red = liquidado; void = anulada (não conta); null = em aberto. */
+  resultado?: "green" | "red" | "void" | null;
   pick: {
     rotulo: string;
     mercado: string;
@@ -757,11 +759,7 @@ function LinhaJogo({
           <span className="font-black tabular-nums text-ink">{pct(pick.prob)}</span>
           <span className="truncate">{pick.rotulo}</span>
           <span className="whitespace-nowrap">· justa {pick.prob > 0 ? odd2(1 / pick.prob) : "—"}</span>
-          {pick.origem === "valor" && (
-            <span className="ml-auto shrink-0 rounded border border-acc/30 bg-acc/10 px-1 text-[10px] font-extrabold text-acc">
-              VALOR
-            </span>
-          )}
+          <Selo resultado={m.hub?.resultado ?? null} prob={pick.prob} ev={ev} />
         </div>
       ) : (
         <div className="pointer-events-none min-h-[20px] pb-[7px] pl-[46px] pr-2 text-[11px] text-mut">
@@ -787,8 +785,44 @@ function LinhaJogo({
   );
 }
 
-function Chip({ rotulo, valor }: { rotulo: string; valor: number }) {
-  return (
+/**
+ * Selo do pick — a "prova visual" que o protótipo previu.
+ *
+ * Ordem das regras (a primeira que casa vence):
+ *   1. Liquidado: GREN (acertou) ou RED (errou). Anulada não recebe selo.
+ *   2. Em aberto, EV positivo e probabilidade alta: VALOR — a melhor odd paga
+ *      acima da probabilidade do modelo. Isso é preço, não promessa de acerto.
+ *   3. Nada. O selo nunca é inventado.
+ */
+function Selo({ resultado, prob, ev }: { resultado: "green" | "red" | "void" | null; prob: number | null; ev: number | null }) {
+  const base = "ml-auto shrink-0 rounded px-1 text-[10px] font-black leading-4 tracking-wide";
+  if (resultado === "green") {
+    return (
+      <span className={`${base} bg-acc text-black`} title="O modelo acertou este mercado (resultado liquidado)." aria-label="GREN: o modelo acertou">
+        GREN
+      </span>
+    );
+  }
+  if (resultado === "red") {
+    return (
+      <span className={`${base} border border-danger/40 bg-danger/10 text-danger`} title="O modelo errou este mercado — publicamos os erros também." aria-label="RED: o modelo errou">
+        RED
+      </span>
+    );
+  }
+  /* Anulada: não é acerto nem erro, então não vira selo. */
+  if (resultado === "void") return null;
+  if (ev != null && ev > 0 && (prob ?? 0) >= 0.5) {
+    return (
+      <span className={`${base} border border-acc/30 bg-acc/10 text-acc`} title="VALOR: a melhor odd paga acima da probabilidade do modelo (EV positivo)." aria-label="VALOR: EV positivo no mercado do modelo">
+        VALOR
+      </span>
+    );
+  }
+  return null;
+}
+
+function Chip({ rotulo, valor }: { rotulo: string; valor: number }) {  return (
     <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[11px] tabular-nums text-ink">
       <b className="text-[10px] font-extrabold text-mut">{rotulo}</b> {valor}
     </span>
