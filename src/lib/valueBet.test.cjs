@@ -9,6 +9,7 @@ const {
   VALOR_ODD_MIN,
   VALOR_ODD_MAX,
   BOMBA_PROB_MIN,
+  ODD_MAX,
 } = require("./valueBet.js");
 
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -60,6 +61,7 @@ assert.strictEqual(FAVORITO_PROB_MIN, 0.55);
 assert.strictEqual(VALOR_ODD_MIN, 1.75);
 assert.strictEqual(VALOR_ODD_MAX, 2.9);
 assert.strictEqual(BOMBA_PROB_MIN, 0.25);
+assert.strictEqual(ODD_MAX, 3.0); // teto global unificado com a faixa bomba
 
 assert.strictEqual(faixaRisco(1.4, 0.7), "favorito"); // odd baixa + prob alta
 assert.strictEqual(faixaRisco(1.25, 0.6), "favorito"); // borda
@@ -126,6 +128,30 @@ assert.strictEqual(btts.faixa, "favorito"); // odd 1.70 ≥ 1.25 e prob 60% > 55
 
 // sem odds → nada
 assert.deepStrictEqual(avaliarOportunidades({ meta, probs: { home: 0.5, draw: 0.2, away: 0.3, over25: 0.5, under25: 0.5, btts: 0.5 }, odds: null, confianca: "baixa", fonteOdd: "x" }), []);
+
+// P2-15: a faixa "bomba" é alcançável pelo motor (odd 2.95 > VALOR_ODD_MAX 2.9
+// mas ≤ ODD_MAX 3.0). Sem o teto unificado, este candidato seria cortado.
+const opBomba = avaliarOportunidades({
+  meta,
+  probs: { home: 0.66, draw: 0.19, away: 0.15, over25: 0.6, under25: 0.4, btts: 0.6 },
+  odds: { home: 2.95 },
+  confianca: "media",
+  fonteOdd: "teste",
+});
+const bomba = opBomba.find((o) => o.mercado === "home");
+assert.ok(bomba, "odd 2.95 deve entrar no motor (teto 3.0)");
+assert.strictEqual(bomba.faixa, "bomba");
+assert.ok(bomba.odd > VALOR_ODD_MAX && bomba.odd <= ODD_MAX);
+
+// acima do teto continua cortado (3.01 > ODD_MAX)
+const opCortada = avaliarOportunidades({
+  meta,
+  probs: { home: 0.66, draw: 0.19, away: 0.15, over25: 0.6, under25: 0.4, btts: 0.6 },
+  odds: { home: 3.01 },
+  confianca: "media",
+  fonteOdd: "teste",
+});
+assert.strictEqual(opCortada.find((o) => o.mercado === "home"), undefined);
 
 console.log(
   `✅ valueBet ok — 1X2 margem ${(casa.margemMercado * 100).toFixed(1)}% · casa ${casa.odd.toFixed(2)}→justa ${casa.oddJusta.toFixed(2)} · faixas ${casa.faixa}/${over.faixa}/bomba`,

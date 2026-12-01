@@ -204,7 +204,15 @@ export type OportunidadeValor = MetaJogo & {
 
 export const MIN_PROB = 0.65;
 export const ODD_MIN = 1.45;
-export const ODD_MAX = 2.5;
+/**
+ * Teto GLOBAL de odd aceito pelo Value Bet.
+ *
+ * Fica em 3.0 (e não 2.5) para ser COERENTE com `VALOR_ODD_MAX = 2.9`: com o
+ * teto antigo de 2.5 o filtro do motor cortava toda odd > 2.5, então
+ * `faixaRisco` nunca recebia odd > 2.9 e a faixa "bomba" era código morto.
+ * Agora a janela de "bomba" (2.9 < odd ≤ 3.0) é alcançável de verdade.
+ */
+export const ODD_MAX = 3.0;
 /** Teto de segurança de Kelly: nunca sugerir mais que 5% da banca por aposta. */
 export const KELLY_CAP = 0.05;
 /** Fração de Kelly usada: meio-Kelly (metade da fração ótima) reduz risco de ruína. */
@@ -324,6 +332,9 @@ export function oddJustaDe(
  *   Valor    → odd entre 1.75 e 2.90
  *   Bomba    → odd > 2.90 e prob > 25%
  * `null` = não merece etiqueta (ex.: odd 1.50 com 40% de probabilidade).
+ *
+ * O motor (`avaliarOportunidades`) aceita odd até `ODD_MAX` (3.0), então a faixa
+ * "bomba" vive na janela 2.90 < odd ≤ 3.0 — alcançável, não mais código morto.
  */
 export function faixaRisco(odd: number, probModelo: number): FaixaRisco | null {
   if (!Number.isFinite(odd) || !Number.isFinite(probModelo)) return null;

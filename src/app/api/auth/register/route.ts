@@ -3,7 +3,8 @@ import { db } from "@/db";
 import { users, trialIps } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { hashPass, createSession, getUser } from "@/lib/auth";
-import { decidirAcesso, motivoBloqueio, TRIAL_HORAS } from "@/lib/trialPolicy";
+import { decidirAcesso, motivoBloqueio, horasDeTrial } from "@/lib/trialPolicy";
+import { parseTrialHoras } from "@/lib/trialIntent";
 import { isOwnerEmail } from "@/lib/appConfig";
 import { str } from "@/lib/validate";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
@@ -69,7 +70,11 @@ export async function POST(req: NextRequest) {
     ]);
 
     const isOwner = isOwnerEmail(em);
-    const acesso = decidirAcesso({ isOwner, reusado: devUsado, contasNoIp });
+    /* Growth hack `?trial=72`: a intenção vem do cliente (lida do localStorage),
+       mas é REVALIDADA aqui com o mesmo parser da URL. Valor inválido → 24h
+       padrão. A URL nunca estica o trial além do teto. */
+    const trialHoras = parseTrialHoras(body.trialHoras) ?? undefined;
+    const acesso = decidirAcesso({ isOwner, reusado: devUsado, contasNoIp, trialHoras });
     const bloqueio = motivoBloqueio({ isOwner, reusado: devUsado, contasNoIp });
     const rows = await db.insert(users).values({
       name, email: em, passHash: hashPass(pass),
@@ -88,11 +93,12 @@ export async function POST(req: NextRequest) {
       }
     }
     const user = await getUser();
+    const horas = horasDeTrial(trialHoras);
     const bonus = isOwner
       ? null
       : bloqueio
         ? null
-        : `Conta criada. Você tem ${TRIAL_HORAS}h de acesso completo; depois disso, 1 análise grátis por dia.`;
+        : `Conta criada. Você tem ${horas}h de acesso completo; depois disso, 1 análise grátis por dia.`;
     return NextResponse.json({ user, bonus, trialReusado: bloqueio !== null, motivo: bloqueio });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || "Falha no cadastro." }, { status: 500 });

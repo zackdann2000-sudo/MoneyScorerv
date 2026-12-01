@@ -2,7 +2,9 @@ const assert = require("assert");
 const {
   decidirAcesso,
   motivoBloqueio,
+  horasDeTrial,
   TRIAL_HORAS,
+  TRIAL_HORAS_MAX,
   MAX_CONTAS_POR_IP,
   EXPIRA_VITALICIO,
 } = require("./trialPolicy.js");
@@ -44,5 +46,31 @@ assert.strictEqual(motivoBloqueio({ isOwner: false, reusado: true, contasNoIp: 5
 
 assert.strictEqual(TRIAL_HORAS, 24);
 assert.strictEqual(MAX_CONTAS_POR_IP, 1);
+
+/* ---------------- growth hack ?trial=72 ---------------- */
+
+assert.strictEqual(horasDeTrial(undefined), 24); // sem intenção = 24h
+assert.strictEqual(horasDeTrial(72), 72);
+assert.strictEqual(horasDeTrial(0), 24); // inválido cai no padrão
+assert.strictEqual(horasDeTrial(-5), 24);
+assert.strictEqual(horasDeTrial(NaN), 24);
+assert.strictEqual(horasDeTrial(TRIAL_HORAS_MAX + 999), TRIAL_HORAS_MAX); // teto de 30 dias
+
+{
+  const com72 = decidirAcesso({ isOwner: false, reusado: false, contasNoIp: 0, trialHoras: 72, agora });
+  assert.strictEqual(com72.plan, "vip");
+  assert.strictEqual(com72.expiresAt.toISOString(), "2025-01-04T00:00:00.000Z", "72h = 3 dias exatos");
+}
+{
+  // intenção inválida não estica o trial
+  const invalida = decidirAcesso({ isOwner: false, reusado: false, contasNoIp: 0, trialHoras: NaN, agora });
+  assert.strictEqual(invalida.expiresAt.toISOString(), "2025-01-02T00:00:00.000Z");
+}
+{
+  // teto: nunca além de TRIAL_HORAS_MAX
+  const teto = decidirAcesso({ isOwner: false, reusado: false, contasNoIp: 0, trialHoras: 999999, agora });
+  const esperado = new Date(agora.getTime() + TRIAL_HORAS_MAX * 3600 * 1000).toISOString();
+  assert.strictEqual(teto.expiresAt.toISOString(), esperado);
+}
 
 console.log("trialPolicy ok");

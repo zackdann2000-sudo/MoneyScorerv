@@ -1,12 +1,13 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, ShieldAlert } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { lerOuCriarDeviceId } from "@/lib/deviceId";
 import { track } from "@/lib/analytics";
+import { captureTrialIntent, getTrialHoras, clearTrialIntent } from "@/lib/trialIntent";
 
 export default function Cadastro() {
   const [name, setName] = useState("");
@@ -17,14 +18,18 @@ export default function Cadastro() {
   const [bloqueio, setBloqueio] = useState<null | "device" | "ip">(null);
   const { refreshUser, addToast, deviceId } = useApp();
   const router = useRouter();
+  // Growth hack `?trial=72`: captura a intenção da URL assim que a página monta.
+  useEffect(() => { captureTrialIntent(); }, []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true); setErr("");
     try {
-      const r = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, pass, deviceId: deviceId || lerOuCriarDeviceId() }) });
+      const trialHoras = getTrialHoras() ?? captureTrialIntent();
+      const r = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, pass, deviceId: deviceId || lerOuCriarDeviceId(), trialHoras }) });
       const j = await r.json();
       if (j.error) { setErr(j.error); setLoading(false); return; }
       await refreshUser();
+      clearTrialIntent();
       track("sign_up", { method: "email" });
       if (j.bonus) addToast({ title: "🎁 Bônus ativado!", body: j.bonus });
       /* Sem bônus de 24h: o device ou o IP já usou o teste. A conta é criada (não

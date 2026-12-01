@@ -14,6 +14,8 @@
  */
 
 export const TRIAL_HORAS = 24;
+/** Teto de horas para um trial estendido vindo de uma intenção (ex.: ?trial=72). */
+export const TRIAL_HORAS_MAX = 24 * 30;
 /**
  * Contas já criadas no mesmo IP a partir das quais o bônus é negado.
  * 1 = "um trial por IP": a primeira conta do IP ganha, a segunda em diante não.
@@ -28,6 +30,20 @@ export type Acesso = {
   expiresAt: Date | null;
 };
 
+/**
+ * Duração do trial em horas.
+ *
+ * Sem intenção → `TRIAL_HORAS` (24h). Com intenção (`?trial=72` no cadastro) →
+ * usa o valor pedido, limitado a `TRIAL_HORAS_MAX` (30 dias). Valor inválido/zero
+ * cai no padrão — a URL nunca estica o trial além do teto.
+ */
+export function horasDeTrial(trialHoras?: number): number {
+  if (trialHoras == null || !Number.isFinite(trialHoras)) return TRIAL_HORAS;
+  const h = Math.round(trialHoras);
+  if (h < 1) return TRIAL_HORAS;
+  return Math.min(h, TRIAL_HORAS_MAX);
+}
+
 /** Motivo do bloqueio do bônus (útil para log/telemetria). */
 export type MotivoBloqueio = "device" | "ip" | null;
 
@@ -37,6 +53,8 @@ export function decidirAcesso(opts: {
   reusado: boolean;
   /** Quantas contas já foram criadas com este IP (antes desta). */
   contasNoIp?: number;
+  /** Intenção de trial (`?trial=72`), revalidada por `horasDeTrial`. */
+  trialHoras?: number;
   /** Injetável para teste. */
   agora?: Date;
 }): Acesso {
@@ -46,7 +64,8 @@ export function decidirAcesso(opts: {
     return { role: "user", plan: "free", expiresAt: null };
   }
   const agora = opts.agora ?? new Date();
-  return { role: "user", plan: "vip", expiresAt: new Date(agora.getTime() + TRIAL_HORAS * 3600 * 1000) };
+  const horas = horasDeTrial(opts.trialHoras);
+  return { role: "user", plan: "vip", expiresAt: new Date(agora.getTime() + horas * 3600 * 1000) };
 }
 
 /** Explica por que o bônus foi negado (null = bônus concedido). */
