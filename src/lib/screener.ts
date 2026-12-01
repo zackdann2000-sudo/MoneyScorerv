@@ -1,4 +1,5 @@
 import type { HistGame, Match } from "./espn";
+import { calcularFrequencia, cronologico } from "./frequencia";
 
 /* =============================================================================
    SCREENER — motor puro de "frequência por mercado" (contexto, NÃO previsão).
@@ -152,7 +153,6 @@ export type JogoAvaliado = {
 };
 
 /** Ordena do mais antigo para o mais recente (a série de forma lê nessa ordem). */
-const cronologico = (games: HistGame[]) => [...games].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
 /**
  * Avalia UM lado do confronto.
@@ -172,7 +172,6 @@ export function avaliarLado(
      melhor publicar com o aviso do que esconder um time que só jogou 2 em casa. */
   const semMando = querMando && doMando.length < MIN_COBERTURA;
   const usados = semMando ? base : doMando;
-  const linhas: (0 | 1)[] = [];
   /** Valores brutos por jogo, alinhados com `serie` (mesmos jogos com dado). */
   const valores: number[] = [];
   /** Valor cedido (adversário) por jogo; null quando o mercado/jogo não tem. */
@@ -184,17 +183,19 @@ export function avaliarLado(
     const v = def.valor(g);
     if (v == null) continue;
     cobertura++;
-    linhas.push(v > def.linha ? 1 : 0);
     valores.push(v);
     valoresCedidos.push(def.cedido ? def.cedido(g) : null);
     emCasa.push(g.home);
   }
-  const acertos = linhas.reduce<number>((s, v) => s + v, 0);
+  /* A conta de "quantos passaram" vive em `./frequencia` — não é reimplementada
+     aqui. `linhas` (a série 0/1) sai da MESMA função que produz `acertos` e
+     `pct`, então as bolinhas nunca discordam do número. */
+  const freq = calcularFrequencia(valores, def.linha, "over", { minAmostra: MIN_COBERTURA });
   return {
-    acertos,
-    total: linhas.length,
-    pct: cobertura >= MIN_COBERTURA ? Math.round((acertos / linhas.length) * 100) : null,
-    serie: linhas,
+    acertos: freq.hit,
+    total: freq.n,
+    pct: freq.pct,
+    serie: freq.serie,
     cobertura,
     valores,
     valoresCedidos,
@@ -210,20 +211,17 @@ export function avaliarLado(
  * fonte não consome a janela nem vira zero.
  */
 function contar(base: HistGame[], def: MercadoScreener, max: number): Recorte {
+  /* Coleta os `max` jogos COM dado (jogo sem o dado não consome a janela nem
+     vira zero) e entrega a conta para `./frequencia`. */
   const ordenada = cronologico(base);
-  let acertos = 0;
-  let total = 0;
-  for (let i = ordenada.length - 1; i >= 0 && total < max; i--) {
+  const valores: number[] = [];
+  for (let i = ordenada.length - 1; i >= 0 && valores.length < max; i--) {
     const v = def.valor(ordenada[i]);
     if (v == null) continue;
-    total++;
-    if (v > def.linha) acertos++;
+    valores.push(v);
   }
-  return {
-    acertos,
-    total,
-    pct: total >= MIN_COBERTURA ? Math.round((acertos / total) * 100) : null,
-  };
+  const freq = calcularFrequencia(valores, def.linha, "over", { minAmostra: MIN_COBERTURA });
+  return { acertos: freq.hit, total: freq.n, pct: freq.pct };
 }
 
 /**

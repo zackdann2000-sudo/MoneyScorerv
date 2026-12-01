@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { picks, predictions } from "@/db/schema";
 import { wilson, evOf, attachMarket } from "@/lib/credibility";
 import { eq } from "drizzle-orm";
+import { calcularFrequencia } from "./frequencia";
 import { runModel } from "./model";
 import { vereditar } from "./vereditoEngine";
 
@@ -42,13 +43,17 @@ export function calcularOportunidades(games: HistGame[], apenasMando?: "home" | 
   for (const m of MARKETS) {
     const vals = sample.map(m.value).filter((v): v is number => v != null);
     if (vals.length < 3) continue;
-    const acertos = vals.filter((v) => v > m.line).length;
-    const rate = acertos / vals.length;
+    /* Conta compartilhada com tendências e screener (`./frequencia`). Aqui o
+       piso é 1 porque quem decide publicar é o `rate < 0.7` abaixo, e o aviso
+       de base curta é a flag `baseParcial`. */
+    const freq = calcularFrequencia(vals, m.line, "over", { minAmostra: 1 });
+    const acertos = freq.hit;
+    const rate = freq.hit / freq.n;
     if (rate < 0.7) continue;
     out.push({
       mercado: m.mercado, periodo: m.periodo, linha: m.linha,
       media: +(vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(2),
-      acertos, totalJogos: vals.length, oddEstimada: oddFromHit(rate),
+      acertos, totalJogos: freq.n, oddEstimada: oddFromHit(rate),
       hist: [...vals].reverse(), baseParcial: vals.length < 5,
     });
   }
@@ -63,8 +68,9 @@ export function calcularDesapito(games: HistGame[], getValue: (g: HistGame) => n
   const media = vals.reduce((s, v) => s + v, 0) / vals.length;
   const diff = media - linha;
   const direcao = diff >= 0 ? "ACIMA" : "ABAIXO";
-  const acertos = vals.filter((v) => (direcao === "ACIMA" ? v > linha : v < linha)).length;
-  return { mercado, linha, media: +media.toFixed(2), diff: +diff.toFixed(2), direcao, pct: Math.round((acertos / vals.length) * 100), acertos, total: vals.length, hist: [...vals].reverse(), baseParcial: vals.length < 5 };
+  const freq = calcularFrequencia(vals, linha, direcao === "ACIMA" ? "over" : "under", { minAmostra: 1 });
+  const pct = freq.n ? Math.round((freq.hit / freq.n) * 100) : 0;
+  return { mercado, linha, media: +media.toFixed(2), diff: +diff.toFixed(2), direcao, pct, acertos: freq.hit, total: freq.n, hist: [...vals].reverse(), baseParcial: vals.length < 5 };
 }
 const DESAPITO_MARKETS: { mercado: string; linha: number; get: (g: HistGame) => number | null }[] = [
   { mercado: "Chutes no gol", linha: 4.5, get: (g) => g.sot },

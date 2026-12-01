@@ -40,6 +40,8 @@ type HubLinha = {
   xg: { home: number; away: number } | null;
   /** green/red = liquidado; void = anulada (não conta); null = em aberto. */
   resultado?: "green" | "red" | "void" | null;
+  /** Selo "9/10 vence": frequência do pick no histórico do time (cache do hub). */
+  frequencia?: { hit: number; n: number; rotulo: string; lado: "casa" | "fora" } | null;
   pick: {
     rotulo: string;
     mercado: string;
@@ -708,6 +710,8 @@ function LinhaJogo({
     : `/supertips/jogo/${m.id}?league=${m.league}&sport=${sport}`;
 
   const pick = m.hub?.pick ?? null;
+  /* Selo "9/10": frequência do pick no histórico do time, calculada no servidor. */
+  const freq = m.hub?.frequencia ?? null;
   const ev = pick?.ev ?? null;
   const odd = pick?.odd ?? null;
   const evPositivo = ev != null && ev > 0;
@@ -787,6 +791,19 @@ function LinhaJogo({
           )}
           {pick?.casa ? (
             <span className="max-w-full truncate text-[10px] font-bold leading-none text-mut">{pick.casa}</span>
+          ) : null}
+          {/* Prova antes do clique: quantos dos últimos jogos do time passaram
+              esta linha. Some quando não há amostra (nunca inventamos prova). */}
+          {freq ? (
+            <span
+              className="inline-flex max-w-full items-center gap-1 rounded border border-acc/25 bg-acc/[0.07] px-1 py-[1px] text-[10px] font-extrabold leading-none text-acc"
+              title={`Frequência histórica do ${freq.lado === "fora" ? "visitante" : "mandante"}: ${freq.hit} de ${freq.n} jogos com "${freq.rotulo}"`}
+            >
+              <b className="tabular-nums">
+                {freq.hit}/{freq.n}
+              </b>
+              <span className="truncate font-bold text-mut">{freq.rotulo}</span>
+            </span>
           ) : null}
         </div>
       </div>

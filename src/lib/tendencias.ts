@@ -22,6 +22,7 @@
  * rede e sem Next. Quem busca histórico é `tendenciasFonte.ts`.
  */
 
+import { calcularFrequencia, cronologico } from "./frequencia";
 import { MIN_COBERTURA } from "./screener";
 
 /** Amostra mínima para publicar qualquer porcentagem (espelha o screener). */
@@ -124,15 +125,9 @@ export type Pontos = {
  * `n` é 6, não 10. Mostrar "6 de 10" quando só 6 têm dado seria mentira.
  */
 export function tendPontos(vals: readonly (number | null)[], linha: number, dir: Direcao = "over"): Pontos {
-  const serie: (0 | 1)[] = [];
-  for (const v of vals) {
-    if (v == null || !Number.isFinite(v)) continue;
-    const passou = dir === "under" ? v < linha : v > linha;
-    serie.push(passou ? 1 : 0);
-  }
-  const n = serie.length;
-  const hit = serie.reduce<number>((s, v) => s + v, 0);
-  return { hit, n, serie, pct: n >= MIN_AMOSTRA ? Math.round((hit / n) * 100) : null };
+  /* A conta vive em `./frequencia` (o screener e o motor de oportunidades usam
+     a MESMA função). Aqui só fixamos o piso de amostra deste motor. */
+  return calcularFrequencia(vals, linha, dir, { minAmostra: MIN_AMOSTRA });
 }
 
 /* ------------------------------------------------------------------ */
@@ -318,10 +313,9 @@ export type OpcoesGerar = {
   linhasPorMetrica?: number;
 };
 
-/** Ordena do mais antigo para o mais recente — a série lê nessa ordem. */
-export function cronologico<T extends { date: string }>(jogos: readonly T[]): T[] {
-  return [...jogos].sort((a, b) => String(a.date).localeCompare(String(b.date)));
-}
+/* `cronologico` é reexportado de `./frequencia` — havia uma cópia aqui e outra
+   no screener. */
+export { cronologico };
 
 /** Últimos N jogos, já em ordem cronológica. */
 function janela<T extends { date: string }>(jogos: readonly T[], amostra: number): T[] {

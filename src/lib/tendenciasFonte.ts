@@ -20,7 +20,7 @@
  * nada, a resposta vem vazia e a UI diz "sem histórico suficiente".
  */
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { teamHistoryCache } from "@/db/schema";
 import { getTeamHistory, type HistGame } from "./espn";
@@ -157,6 +157,36 @@ export async function lerHistorico(
   } catch {
     return null;
   }
+}
+
+/**
+ * Lê o histórico de VÁRIOS times em UMA query — o caminho da lista de jogos.
+ *
+ * `lerHistorico` faz uma query por time; numa grade com 20 jogos isso seriam 40
+ * round-trips só para desenhar o selo "9/10" do card. Aqui é uma query por liga.
+ * Cache puro: nunca chama fornecedor. Time sem linha no cache simplesmente não
+ * aparece no mapa — e o card fica sem selo (honesto, não inventado).
+ */
+export async function lerHistoricosEmLote(
+  league: string,
+  teamIds: readonly string[],
+): Promise<Map<string, HistGame[]>> {
+  const mapa = new Map<string, HistGame[]>();
+  const ids = [...new Set(teamIds.map((t) => String(t ?? "").trim()).filter(Boolean))];
+  if (!ids.length) return mapa;
+  try {
+    const rows = await db
+      .select({ teamId: teamHistoryCache.teamId, payload: teamHistoryCache.payload })
+      .from(teamHistoryCache)
+      .where(and(eq(teamHistoryCache.league, league), inArray(teamHistoryCache.teamId, ids)));
+    for (const r of rows) {
+      const jogos = Array.isArray(r.payload) ? (r.payload as unknown as HistGame[]) : [];
+      if (jogos.length) mapa.set(r.teamId, jogos);
+    }
+  } catch {
+    /* Cache é otimização: sem ele a lista continua, só sem selo. */
+  }
+  return mapa;
 }
 
 /** Grava (upsert). Falha de cache nunca derruba a resposta. */

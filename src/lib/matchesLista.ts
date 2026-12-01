@@ -1,8 +1,10 @@
-import { getAllMatches, type Match } from "@/lib/espn";
+import { getAllMatches, type HistGame, type Match } from "@/lib/espn";
 import { isMainLeague, isMainLeagueCode } from "@/lib/mainLeagues";
 import { scanLiveAlertaSafe } from "@/lib/alertScan";
 import { hubLinhasPorEspnIds, type HubLinhaLista } from "@/lib/hub/queries";
 import { resolveSelection, resultadoPublico } from "@/lib/hub/resolver";
+import { frequenciaDoPick, type FrequenciaSelo } from "@/lib/frequencia";
+import { lerHistoricosEmLote } from "@/lib/tendenciasFonte";
 
 /* =============================================================================
    UM DIA DA GRADE — fonte única da lista de jogos.
@@ -15,9 +17,19 @@ import { resolveSelection, resultadoPublico } from "@/lib/hub/resolver";
    ========================================================================== */
 
 /** Partida da grade + o snapshot do hub (probabilidade, melhor odd, EV). */
-export type PartidaDaLista = Match & { hub: HubLinhaLista | null };
+export type PartidaDaLista = Match & {
+  hub: (HubLinhaLista & { frequencia?: FrequenciaSelo | null }) | null;
+};
 
-export type CoberturaHub = { jogos: number; comAnalise: number; comOdd: number; green: number; red: number };
+export type CoberturaHub = {
+  jogos: number;
+  comAnalise: number;
+  comOdd: number;
+  /** Quantos jogos saíram com selo de frequência histórica ("9/10 vence"). */
+  comFrequencia: number;
+  green: number;
+  red: number;
+};
 
 export type DiaDaLista = {
   date: string;
@@ -65,6 +77,44 @@ function completarResultado(m: Match, hub: HubLinhaLista): HubLinhaLista["result
   if (casa == null || fora == null) return null;
   const out = resultadoPublico(resolveSelection(hub.pick.mercado, hub.pick.selecao, casa, fora));
   return out === "void" ? null : out;
+}
+
+/**
+ * Anexa o selo de frequência histórica ("9/10 vence") ao pick de cada jogo.
+ *
+ * Custo: UMA query de cache por LIGA presente no dia (`lerHistoricosEmLote`),
+ * nunca uma por jogo e nunca uma chamada a fornecedor. Time sem histórico no
+ * cache fica sem selo — o card continua exatamente como é hoje.
+ *
+ * De quem é o histórico: do visitante quando o pick é dele (`Away`); do
+ * mandante em todo o resto (totais do jogo, ambas marcam, dupla chance, empate).
+ */
+async function anexarFrequencias(matches: PartidaDaLista[]): Promise<PartidaDaLista[]> {
+  const porLiga = new Map<string, string[]>();
+  for (const m of matches) {
+    if (!m.hub?.pick) continue;
+    const lista = porLiga.get(m.league) ?? [];
+    lista.push(m.home.id, m.away.id);
+    porLiga.set(m.league, lista);
+  }
+  if (!porLiga.size) return matches;
+
+  const cache = new Map<string, Map<string, HistGame[]>>();
+  await Promise.all(
+    [...porLiga].map(async ([liga, ids]) => {
+      cache.set(liga, await lerHistoricosEmLote(liga, ids));
+    }),
+  );
+
+  return matches.map((m) => {
+    const pick = m.hub?.pick;
+    if (!pick || !m.hub) return m;
+    const lado: "casa" | "fora" = pick.selecao === "Away" ? "fora" : "casa";
+    const timeId = lado === "fora" ? m.away.id : m.home.id;
+    const jogos = cache.get(m.league)?.get(timeId) ?? [];
+    const selo = frequenciaDoPick(jogos, pick.mercado, pick.selecao);
+    return selo ? { ...m, hub: { ...m.hub, frequencia: { ...selo, lado } } } : m;
+  });
 }
 
 /**
@@ -125,13 +175,17 @@ export async function carregarDia(
     return { ...m, hub: hub ? { ...hub, resultado: completarResultado(m, hub) } : null };
   });
 
-  if (opts.alertar && (liveOnly || comHub.some((m) => m.live))) scanLiveAlertaSafe();
-  const matches = liveOnly ? comHub.filter((m) => m.live) : comHub;
+  /* Selo "9/10" do card: cache do histórico, uma query por liga. Falha de cache
+     nunca derruba a lista — os jogos seguem sem selo. */
+  const comSelo = await anexarFrequencias(comHub).catch(() => comHub);
+
+  if (opts.alertar && (liveOnly || comSelo.some((m) => m.live))) scanLiveAlertaSafe();
+  const matches = liveOnly ? comSelo.filter((m) => m.live) : comSelo;
 
   /* `error` só quando NADA veio e ao menos uma chamada falhou: assim o cliente
      não acusa erro num dia legitimamente sem jogos. */
   const semDados = matches.length === 0 && falhas.length > 0;
-  const liquidados = comHub.filter((m) => m.hub?.resultado === "green" || m.hub?.resultado === "red");
+  const liquidados = comSelo.filter((m) => m.hub?.resultado === "green" || m.hub?.resultado === "red");
 
   return {
     date: dia,
@@ -144,9 +198,10 @@ export async function carregarDia(
     /* Cobertura do motor: permite ver no devtools (e num painel) se o jogo do dia
        passou pelo `hub:sync` — sem isso, "sem análise" na tela é adivinhação. */
     hubCobertura: {
-      jogos: comHub.length,
-      comAnalise: comHub.filter((m) => m.hub?.pick).length,
-      comOdd: comHub.filter((m) => m.hub?.pick?.odd != null).length,
+      jogos: comSelo.length,
+      comAnalise: comSelo.filter((m) => m.hub?.pick).length,
+      comOdd: comSelo.filter((m) => m.hub?.pick?.odd != null).length,
+      comFrequencia: comSelo.filter((m) => m.hub?.frequencia).length,
       green: liquidados.filter((m) => m.hub?.resultado === "green").length,
       red: liquidados.filter((m) => m.hub?.resultado === "red").length,
     },

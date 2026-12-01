@@ -76,6 +76,7 @@ SUITES+=(
   "xlsx|src/lib/xlsx.test.cjs"
   "backtest|src/lib/backtest.test.cjs"
   "espnTempos|src/lib/espnTempos.test.cjs"
+  "frequencia|src/lib/frequencia.test.cjs"
   "tendencias|src/lib/tendencias.test.cjs"
   "screener|src/lib/screener.test.cjs"
   "screenerProps|src/lib/screenerProps.test.cjs"
