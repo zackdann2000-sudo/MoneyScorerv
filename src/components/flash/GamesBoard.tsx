@@ -62,6 +62,18 @@ type Row = {
   hub?: HubLinha | null;
 };
 
+/** Lista já resolvida no SERVIDOR (SSR) — semeia o cache e mata o skeleton. */
+export type ListaInicial = {
+  esporte: Esporte;
+  /** YYYY-MM-DD, o mesmo formato que a URL usa. */
+  data: string;
+  rows: Row[];
+  /** `Date.now()` do servidor no momento do render. */
+  updated: number;
+  degradado: boolean;
+  err: string;
+};
+
 type StatusFiltro = "all" | "live" | "post" | "pre";
 type Esporte = "football" | "nba" | "tennis";
 
@@ -139,7 +151,7 @@ function mapear(j: { matches?: Row[]; cards?: Array<Record<string, unknown>> } |
 
 /* ========================================================================== */
 
-export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "favorites" }) {
+export default function GamesBoard({ mode = "all", initial = null }: { mode?: "all" | "live" | "favorites"; initial?: ListaInicial | null }) {
   const { favorites, isFavorite, toggleFavorite } = useApp();
   const router = useRouter();
   const pathname = usePathname();
@@ -172,6 +184,30 @@ export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "
   const [nowTs, setNowTs] = useState(0);
 
   const chave = chaveDe(sport, date);
+
+  /* SSR/RSC: adota a lista que o SERVIDOR mandou para esta chave, se ela for
+     mais nova que a do cache. É escrita idempotente no cache do módulo — feita
+     no render, sem `setState` e sem efeito — porque o render logo abaixo já lê o
+     valor atualizado.
+
+     Isso evita trabalho dobrado: trocar de dia refaz o render do servidor
+     (página dinâmica) e, sem esta adoção, o cliente ainda dispararia o próprio
+     `fetch` para o mesmo dia. Com ela, o efeito de busca encontra o cache fresco
+     e sai pelo guarda de 20s. */
+  const chaveDoServidor = initial ? chaveDe(initial.esporte, initial.data) : null;
+  if (initial && chaveDoServidor === chave) {
+    const atual = CACHE.get(chave);
+    if (!atual || atual.updated < initial.updated) {
+      CACHE.set(chave, {
+        chave,
+        rows: initial.rows,
+        updated: initial.updated,
+        degradado: initial.degradado,
+        err: initial.err,
+      });
+    }
+  }
+
   const emCache = CACHE.get(chave) ?? null;
   const [remoto, setRemoto] = useState<Entrada | null>(() => CACHE.get(chaveDe(sport, date)) ?? null);
 
@@ -232,10 +268,14 @@ export default function GamesBoard({ mode = "all" }: { mode?: "all" | "live" | "
   }, []);
 
   useEffect(() => {
+    const emCache = CACHE.get(chave);
+    /* Se o SSR acabou de entregar (ou o cliente já buscou há segundos), não
+       gastamos uma chamada em cima do mesmo dado. */
+    if (emCache && Date.now() - emCache.updated < 20_000) return;
     (async () => {
       await buscar(sport, date);
     })();
-  }, [buscar, sport, date]);
+  }, [buscar, sport, date, chave]);
 
   /* Polling de 30s: a chave atual, sempre. */
   useEffect(() => {
