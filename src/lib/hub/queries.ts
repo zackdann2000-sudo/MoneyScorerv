@@ -22,6 +22,7 @@ import {
 import type { TopScore } from "./model";
 import { compararCasas, SELECOES_COMPARATIVO, type ComparativoSelecao, type OddsIndex } from "./model";
 import { rotuloCurto } from "./rotulos";
+import { prioridadeCasa, casaVisivel } from "./casas";
 import { resultadoPublico } from "./resolver";
 import { preferirAnalise } from "./amostra";
 import { gerarRelatorio, type RelatorioIA } from "./aiReport";
@@ -502,6 +503,10 @@ export async function hubOddsPorEspnId(externalId: string): Promise<HubOddsMulti
     const casas = new Set<string>();
     for (const o of rows) {
       if (!Number.isFinite(o.odds) || o.odds <= 1.01) continue;
+      /* Agregação ("Consenso (Bzzoiro)") não é casa: usar a odd dela como preço
+         é aceitável, listá-la ao lado de Pinnacle/Bet365 não é. Regra única em
+         `./casas`, a mesma da lista de jogos. */
+      if (casaVisivel(o.bookmaker) == null) continue;
       casas.add(o.bookmakerSlug || o.bookmaker);
       (indice[`${o.market}|${o.selection}`] ??= []).push({
         bookmaker: o.bookmaker,
@@ -570,7 +575,7 @@ export async function hubLinhasTimePropPorEspnId(externalId: string): Promise<Li
           linha,
           over: lado === "over" ? r.odds : null,
           under: lado === "under" ? r.odds : null,
-          casa: r.bookmaker,
+          casa: casaVisivel(r.bookmaker),
           prio,
         };
       } else if (prio === cur.prio && linha === cur.linha) {
@@ -837,14 +842,26 @@ export async function hubLinhasPorEspnIds(espnIds: string[]): Promise<Map<string
       if (!resultadoPorChave.has(k)) resultadoPorChave.set(k, resultadoPublico(o.outcome as "won" | "lost" | "void"));
     }
 
-    /* Melhor preço por (jogo, mercado, seleção): é o que o apostador consegue
-       de fato — não a odd de uma casa fixa. */
-    const melhorPreco = new Map<string, { odds: number; bookmaker: string }>();
+    /* Melhor preço por (jogo, mercado, seleção) — com CASA DE VERDADE.
+
+       Duas regras ao mesmo tempo:
+       • entre casas reais, vence a maior odd (é o preço que o usuário pega);
+       • agregação (`Consenso (Bzzoiro)`, média/market) nunca é exibida como
+         casa. Se só houver agregação, a odd serve e o nome fica nulo — a lista
+         mostra só o número, sem batizar o dado de "casa".
+       A ordem de prioridade mora em `./casas`, para detalhe e lista usarem a
+       mesma regra. */
+    const melhorPreco = new Map<string, { odds: number; bookmaker: string; prioridade: number }>();
     for (const o of oddsCasas) {
       if (!Number.isFinite(o.odds)) continue;
       const k = `${o.fixtureId}|${o.market}|${o.selection}`;
+      const prioridade = prioridadeCasa(o.bookmaker);
       const atual = melhorPreco.get(k);
-      if (!atual || o.odds > atual.odds) melhorPreco.set(k, { odds: o.odds, bookmaker: o.bookmaker });
+      const vence =
+        !atual ||
+        prioridade < atual.prioridade ||
+        (prioridade === atual.prioridade && o.odds > atual.odds);
+      if (vence) melhorPreco.set(k, { odds: o.odds, bookmaker: o.bookmaker, prioridade });
     }
 
     for (const [fixtureId, espnId] of espnPorFixture) {
@@ -863,7 +880,7 @@ export async function hubLinhasPorEspnIds(espnIds: string[]): Promise<Map<string
           selecao: valor.selection,
           prob: valor.probability,
           odd,
-          casa: preco?.bookmaker ?? null,
+          casa: casaVisivel(preco?.bookmaker),
           ev: odd ? valor.probability * odd - 1 : null,
           origem: "valor",
         };
@@ -881,7 +898,7 @@ export async function hubLinhasPorEspnIds(espnIds: string[]): Promise<Map<string
           selecao: melhor.sel,
           prob: melhor.p,
           odd: preco?.odds ?? null,
-          casa: preco?.bookmaker ?? null,
+          casa: casaVisivel(preco?.bookmaker),
           ev: preco ? melhor.p * preco.odds - 1 : null,
           origem: "1x2",
         };
@@ -1093,10 +1110,13 @@ export async function hubGameDetail(id: number): Promise<HubDetail | null> {
         .orderBy(desc(hubBookmakerOdd.odds)),
     ]);
 
-    /* Índice "mercado|seleção" -> todas as casas que cotaram, como o motor lê. */
+    /* Índice "mercado|seleção" -> todas as casas que cotaram, como o motor lê.
+       Agregação fica de fora (regra em `./casas`): o comparativo é sobre casas
+       reais, e "Consenso (Bzzoiro)" no meio delas destrói a credibilidade. */
     const indiceOdds: OddsIndex = {};
     for (const o of odds) {
       if (!Number.isFinite(o.odds) || o.odds <= 1.01) continue;
+      if (casaVisivel(o.bookmaker) == null) continue;
       (indiceOdds[`${o.market}|${o.selection}`] ??= []).push({
         bookmaker: o.bookmaker,
         bookmakerSlug: o.bookmakerSlug,
@@ -1109,6 +1129,7 @@ export async function hubGameDetail(id: number): Promise<HubDetail | null> {
     for (const o of odds) {
       if (o.market !== "1X2") continue;
       if (!Number.isFinite(o.odds) || o.odds <= 1.01) continue;
+      if (casaVisivel(o.bookmaker) == null) continue;
       if (!melhor.has(o.selection)) melhor.set(o.selection, o);
     }
 

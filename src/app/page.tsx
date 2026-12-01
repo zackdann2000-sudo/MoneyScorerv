@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getUser } from "@/lib/auth";
-import { hubGames } from "@/lib/hub/queries";
-import { montarTopJogos } from "@/lib/homeDashboard";
-import DashboardDia from "@/components/home/DashboardDia";
+import { carregarDia } from "@/lib/matchesLista";
+import { hojeYmd } from "@/lib/semana";
+import GamesBoard, { type ListaInicial } from "@/components/flash/GamesBoard";
+import Atalhos from "@/components/home/Atalhos";
 import {
   Sparkles,
   Radar,
@@ -118,17 +120,40 @@ export const metadata: Metadata = {
 export default async function LandingPage() {
   /*
    * Duas home no mesmo endereço:
-   *  • quem já tem sessão vê os jogos do dia (probabilidade, pick, odd, EV);
+   *  • quem já tem sessão vê a GRADE DE JOGOS (a mesma de /jogos, com o mesmo
+   *    motor) e, abaixo dela, os atalhos para Screener/Valor/Desempenho;
    *  • visitante vê a landing de vendas.
    *
-   * O painel lê SÓ do Postgres (`hubGames` → `montarTopJogos`), então o render
-   * não gasta cota de fornecedor nem depende da ESPN. Se o banco ainda não tem
-   * jogo, a tela diz isso — não cai em massa de demonstração para quem pagou.
+   * A lista é resolvida no SERVIDOR (`carregarDia`, o mesmo pipeline de
+   * `/jogos` e de `/api/matches`), então a home logada abre com o HTML populado
+   * — sem skeleton e sem uma segunda verdade de números.
    */
   const user = await getUser().catch(() => null);
   if (user) {
-    const dados = await hubGames(1).catch(() => null);
-    return <DashboardDia user={user} resumo={montarTopJogos(dados, 8)} />;
+    const data = hojeYmd();
+    let initial: ListaInicial | null = null;
+    try {
+      const dia = await carregarDia(data.replace(/-/g, ""), { alertar: false });
+      initial = {
+        esporte: "football",
+        data,
+        rows: dia.matches,
+        updated: dia.now,
+        degradado: Boolean(dia.degradado),
+        err: dia.error && dia.matches.length === 0 ? dia.error : "",
+      };
+    } catch {
+      initial = null;
+    }
+
+    return (
+      <div className="mx-auto max-w-3xl px-3 pb-10">
+        <Suspense fallback={<div className="py-10 text-center text-[13px] text-mut">Carregando…</div>}>
+          <GamesBoard mode="all" initial={initial} />
+        </Suspense>
+        <Atalhos />
+      </div>
+    );
   }
 
   return (

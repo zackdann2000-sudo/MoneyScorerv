@@ -62,6 +62,7 @@ SUITES+=(
   "particoes|src/lib/apitou/particoes.test.cjs"
   "tiebreak|src/lib/hub/tiebreak.test.cjs"
   "amostra|src/lib/hub/amostra.test.cjs"
+  "casasHub|src/lib/hub/casas.test.cjs"
   "seoLigas|src/lib/seoLigas.test.cjs"
   "apitou-fonte|src/lib/apitou/fonte.test.cjs"
   "apitou-analises|src/lib/apitou/analises.test.cjs"

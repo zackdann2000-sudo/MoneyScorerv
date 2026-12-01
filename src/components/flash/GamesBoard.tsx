@@ -767,28 +767,27 @@ function LinhaJogo({
           </span>
         </div>
 
-        {/* valor: EV · odd · casa */}
-        <div className="flex w-[82px] shrink-0 flex-col items-end justify-center gap-[2px] py-[7px] pr-2 text-right">
+        {/* valor: EV · odd · casa — cada informação na sua linha (antes colavam:
+            "4,21Consenso (Bzzoiro)"). A casa some quando é agregação. */}
+        <div className="flex w-[88px] shrink-0 flex-col items-end justify-center gap-[3px] py-[6px] pr-2 text-right">
           {ev != null ? (
-            <span 
-              className={`text-[12px] font-black tabular-nums ${evPositivo ? "text-acc" : "text-mut"}`}
+            <span
+              className={`text-[12px] font-black leading-none tabular-nums ${evPositivo ? "text-acc" : "text-mut"}`}
               title={`EV ${evPositivo ? "+" : ""}${(ev * 100).toFixed(1)}% — probabilidade do modelo × melhor odd − 1`}
             >
               EV {evPositivo ? "+" : ""}{pct(ev)}
             </span>
           ) : (
-            <span className="text-[11px] font-bold text-mut">{pick ? "sem odd" : "sem análise"}</span>
+            <span className="text-[11px] font-bold leading-none text-mut">{pick ? "sem odd" : "sem análise"}</span>
           )}
           {odd != null ? (
-            <span className="whitespace-nowrap text-[11px] text-mut">
-              <b className="font-black text-ink">{odd2(odd)}</b>
-              {pick?.casa ? ` ${pick.casa}` : ""}
-            </span>
+            <span className="text-[12px] font-black leading-none tabular-nums text-ink">{odd2(odd)}</span>
           ) : (
-            <span className="whitespace-nowrap text-[11px] text-mut">
-              {pick ? "casa não cotou" : "hub sem dados"}
-            </span>
+            <span className="max-w-full text-[11px] leading-none text-mut">{pick ? "casa não cotou" : "hub sem dados"}</span>
           )}
+          {pick?.casa ? (
+            <span className="max-w-full truncate text-[10px] font-bold leading-none text-mut">{pick.casa}</span>
+          ) : null}
         </div>
       </div>
 
