@@ -85,6 +85,7 @@ SUITES+=(
   "trialIntent|src/lib/trialIntent.test.cjs"
   "feedUnificado|src/lib/feedUnificado.test.cjs"
   "playerLast10|src/lib/playerLast10.test.cjs"
+  "feitoCedido|src/lib/feitoCedido.test.cjs"
   "homeDashboard|src/lib/homeDashboard.test.cjs"
   "seoMercados|src/lib/seoMercados.test.cjs"
   "seoMercadoMontagem|src/lib/seoMercadoMontagem.test.cjs"

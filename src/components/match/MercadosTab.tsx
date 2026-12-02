@@ -5,6 +5,7 @@ import { PISO_PROB_MERCADO, evPct, type MercadoProb } from "@/lib/mercadosPoisso
 import { useBetSlip, type Selecao } from "@/context/BetSlipContext";
 import { useOddsFormat, OddsToggle } from "@/context/OddsFormatContext";
 import BestLineCard from "./BestLineCard";
+import FeitoCedidoBlock from "./FeitoCedidoBlock";
 
 type Team = { id: string; name: string };
 
@@ -223,6 +224,8 @@ export default function MercadosTab({
       </div>
 
       <BestLineCard matchId={matchId} league={league} home={home} away={away} />
+
+      <FeitoCedidoBlock matchId={matchId} league={league} home={home} away={away} />
 
       {lista.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line bg-panel p-6 text-center">
