@@ -157,6 +157,12 @@ Se `cobertura: "vazia"`, o `/jogos` vai abrir sem partidas — esse é o alarme.
    manter o agendador externo.
 6. **Repositório público** — qualquer segredo novo deve entrar só por env; o
    `.env.example` é a fonte de verdade do que existe.
+7. **API-Football, Passo 2 (cascata no Halves Sync)** — a Bzzoiro segue como
+   fonte principal; a API-Football entra como segunda tentativa quando
+   `sincronizarHalves` volta `semDados`. Especificação, limite técnico (ela só
+   entrega **cartões** por tempo) e critérios de aceite em
+   [`BACKLOG_API_FOOTBALL.md`](BACKLOG_API_FOOTBALL.md). O Passo 1 (minutos do
+   jogador no card "Últimos 10") está entregue e documentado no mesmo arquivo.
 
 ## 5. Rodar e validar
 
