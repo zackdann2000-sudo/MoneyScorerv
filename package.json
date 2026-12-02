@@ -37,6 +37,7 @@
     "db:migrate-xg-norm": "node scripts/apply-xg-norm-migration.mjs",
     "keys:encrypt": "node scripts/encrypt-existing-keys.mjs",
     "db:migrate-tend-historico": "node scripts/apply-tend-historico-migration.mjs",
+    "db:migrate-match-halves": "node scripts/apply-match-halves-migration.mjs",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:baseline": "node scripts/db-baseline-migrations.mjs",

@@ -512,6 +512,65 @@ export const teamHistoryCache = pgTable("team_history_cache", {
 ]);
 
 /**
+ * Subconjunto de métricas de um tempo de jogo (1º ou 2º).
+ *
+ * Só o que o Tips Radar e os mercados de período realmente consomem — de
+ * propósito NÃO guardamos as 41 métricas cruas do fornecedor: a linha fica
+ * pequena e o formato, estável. Ampliar aqui é barato; carregar tudo é o que
+ * a gente evita. Nulo = o fornecedor não publicou o número.
+ */
+export type HalvesMetrics = {
+  corners: number | null;
+  cards: number | null;
+  shots: number | null;
+  sot: number | null;
+  offsides: number | null;
+  fouls: number | null;
+  saves: number | null;
+};
+export type HalvesLado = { home: HalvesMetrics; away: HalvesMetrics };
+
+/**
+ * Estatísticas por TEMPO de um jogo encerrado — fonte Bzzoiro.
+ *
+ * Por que tabela própria e não o `team_history_cache`:
+ *   1. Aquele cache é um retrato por TIME vindo da ESPN (TTL curto). Aqui é
+ *      por PARTIDA vindo da Bzzoiro e é IMUTÁVEL depois do apito (jogo
+ *      encerrado não muda) — invariantes de invalidação diferentes.
+ *   2. O Tips Radar precisa casar cada jogo do histórico do time (via
+ *      `HistGame.id`, que é o id da ESPN) com o 1º tempo desse jogo. A chave
+ *      de junção é `espn_id`, por isso ela é indexada aqui.
+ *   3. Escrita assíncrona por cron: chega um jogo por vez; reescrever o
+ *      `payload` inteiro de um time a cada linha seria caro e arriscado.
+ *
+ * NÃO é lida por request de fornecedor: só o cron escreve, o app só lê o
+ * banco. Jogo sem linha aqui → o mercado de 1º tempo aparece "Indisponível".
+ */
+export const matchHalvesCache = pgTable("match_halves_cache", {
+  /** `espn:<espnId>` quando existe, senão `bz:<bzzoiroEventId>`. */
+  id: text("id").primaryKey(),
+  /** Id do jogo na ESPN — chave de join com o histórico do time. */
+  espnId: text("espn_id"),
+  /** Id interno do Hub (`hub_fixture.id`), quando mapeado. */
+  fixtureId: integer("fixture_id"),
+  /** Id do evento na Bzzoiro (auditoria / refetch). */
+  bzzoiroEventId: text("bzzoiro_event_id"),
+  /** Ids ESPN dos times — resolvem de quem é o `home`/`away` no jsonb. */
+  homeEspnId: text("home_espn_id").notNull().default(""),
+  awayEspnId: text("away_espn_id").notNull().default(""),
+  league: text("league").notNull().default(""),
+  matchDate: timestamp("match_date", { withTimezone: true }),
+  firstHalf: jsonb("first_half").$type<HalvesLado | null>(),
+  secondHalf: jsonb("second_half").$type<HalvesLado | null>(),
+  source: text("source").notNull().default("bzzoiro"),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("match_halves_espn_idx").on(t.espnId),
+  index("match_halves_bz_idx").on(t.bzzoiroEventId),
+  index("match_halves_league_date_idx").on(t.league, t.matchDate),
+]);
+
+/**
  * Tokens de dispositivo FCM (Firebase Cloud Messaging).
  * Um usuário pode ter vários aparelhos. Token é a chave (único por instalação).
  */
