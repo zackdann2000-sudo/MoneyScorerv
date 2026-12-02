@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Sparkles, RefreshCw } from "lucide-react";
 import { MERCADOS_BEST_LINE, type BestLine, type Dvp } from "@/lib/bestLine";
 import { OddsToggle } from "@/context/OddsFormatContext";
+import HistoricoModal, { type JogoMetrica } from "./HistoricoModal";
 
 type Team = { id: string; name: string; logo?: string };
 type Lado = "casa" | "fora";
@@ -10,6 +11,8 @@ type Lado = "casa" | "fora";
 type Resposta = {
   bestLine?: BestLine;
   amostra?: { historico: number; comDado: number; h2h: number };
+  /** Últimos 10 jogos com feito × cedido (cronológico, antigo → recente). */
+  jogos?: JogoMetrica[];
   mercado?: string;
   escopo?: Lado;
   error?: string;
@@ -45,6 +48,7 @@ export default function BestLineCard({
   const [data, setData] = useState<Resposta | null>(null);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -140,8 +144,11 @@ export default function BestLineCard({
           {/* Defesas Alvo (DvP): o que o adversário cede na métrica */}
           <DvpRow dvp={bl.dvp} adversario={adversario.name} />
 
-          {/* Gráfico de barras (Tailwind puro) */}
-          <GraficoBarras serie={bl.serie} linha={bl.linha} />
+          {/* Gráfico de barras (Tailwind puro) — toque abre o modal de 10 jogos */}
+          <button type="button" onClick={() => setModalOpen(true)} className="w-full text-left" aria-label="Abrir os últimos 10 jogos e o feito x cedido">
+            <GraficoBarras serie={bl.serie} linha={bl.linha} />
+            <span className="block text-center text-[8px] text-mut -mt-1 mb-1">toque para ver os 10 jogos · feito × cedido</span>
+          </button>
 
           {/* Rodapé: H2H · L5 · L10 · L20 */}
           <div className="grid grid-cols-4 gap-1.5 px-3 pb-3">
@@ -158,6 +165,16 @@ export default function BestLineCard({
           </p>
         </>
       )}
+
+      <HistoricoModal
+        key={`${mercadoId}|${escopo}|${bl?.linha ?? "x"}`}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        titulo={`${timeAnalisado.name} — ${unidade}`}
+        unidade={unidade}
+        linhaInicial={bl?.linha ?? bl?.projecao ?? 0.5}
+        jogos={data?.jogos ?? []}
+      />
     </div>
   );
 }

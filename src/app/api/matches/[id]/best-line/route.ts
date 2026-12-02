@@ -84,6 +84,23 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     // DvP (Defesas Alvo): o que o adversário cede na métrica, a partir do histórico dele.
     const dvpSerie = (oppHist?.games ?? []).map(cedido).filter((v): v is number => v != null);
 
+    // Feito × Cedido: nos jogos do PRÓPRIO time, `feito` é o que ele produziu e
+    // `cedido` é o que o adversário produziu na mesma partida (opp.*). Últimos 10
+    // jogos com dado, em ordem cronológica (antigo → recente) para o gráfico.
+    const cedidoNoJogo = extratorCedidoNoJogo(mercado);
+    const jogos = games
+      .map((g) => ({ g, feito: extrair(g) }))
+      .filter((x): x is { g: HistGame; feito: number } => x.feito != null)
+      .slice(0, 10)
+      .reverse()
+      .map(({ g, feito }) => ({
+        data: g.date,
+        adv: g.opp.short || g.opp.name,
+        casa: g.home,
+        feito,
+        cedido: cedidoNoJogo(g),
+      }));
+
     const melhor = calcularMelhorLinha({
       serie,
       h2h,
@@ -97,6 +114,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       mercado,
       escopo,
       amostra: { historico: games.length, comDado: serie.length, h2h: h2h.length, dvp: dvpSerie.length },
+      jogos,
       bestLine: melhor,
       fonte: "ESPN",
       updatedAt: new Date().toISOString(),
@@ -171,6 +189,38 @@ function extratorCedido(mercado: string): (g: HistGame) => number | null {
       return (g) => num(g.oppSot);
     case "saves":
       return (g) => num(g.saves);
+    case "offsides":
+      return (g) => num(g.oppOffsides);
+    case "goals":
+      return (g) => num(g.ga);
+    default:
+      return () => null;
+  }
+}
+
+/**
+ * O que o ADVERSÁRIO produziu NA MESMA PARTIDA ("cedido") — lê `opp.*` do
+ * próprio jogo do time analisado. `null` quando a fonte não trouxe o lado.
+ */
+function extratorCedidoNoJogo(mercado: string): (g: HistGame) => number | null {
+  const num = (v: number | null | undefined): number | null =>
+    v == null || !Number.isFinite(Number(v)) ? null : Number(v);
+  switch (mercado) {
+    case "corners":
+      return (g) => num(g.oppCorners);
+    case "corners_jogo":
+      return (g) => num(g.oppCorners);
+    case "cards":
+      return (g) => {
+        if (g.oppYellow == null && g.oppRed == null) return null;
+        return (g.oppYellow ?? 0) + (g.oppRed ?? 0);
+      };
+    case "shots":
+      return (g) => num(g.oppShots);
+    case "sot":
+      return (g) => num(g.oppSot);
+    case "saves":
+      return (g) => num(g.oppSaves);
     case "offsides":
       return (g) => num(g.oppOffsides);
     case "goals":
