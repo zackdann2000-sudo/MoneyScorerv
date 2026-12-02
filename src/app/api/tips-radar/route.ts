@@ -7,9 +7,12 @@ import {
   avaliarMercado,
   evPct,
   ANCORA_MERCADO,
+  AVISO_1T,
+  montarHt,
   type JogoRadar,
 } from "@/lib/tipsRadar";
 import { ancorasPinnaclePorEspnId } from "@/lib/oddsPinnacle";
+import { halvesPorEspnIds, halvesTemDados } from "@/lib/hub/halvesQueries";
 
 export const dynamic = "force-dynamic";
 
@@ -32,9 +35,13 @@ const MAX_JOGOS_CAP = 12;
 const PROB_MIN = 0.5;
 
 export async function GET() {
+  /* Cache de 1º tempo aquecido? Decide se os mercados de período entram
+     ATIVOS ("aquecido: true") ou com o aviso de aquecimento pendente. */
+  const temHalves = await halvesTemDados().catch(() => false);
   return NextResponse.json({
-    mercados: MERCADOS_TIPS.map(({ id, categoria, rotulo, detalhe, escopo, lado, linha, disponivel, motivo }) => ({
+    mercados: MERCADOS_TIPS.map(({ id, categoria, rotulo, detalhe, escopo, lado, linha, disponivel, motivo, ht }) => ({
       id, categoria, rotulo, detalhe, escopo, lado: lado ?? null, linha, disponivel, motivo: motivo ?? null,
+      ht: !!ht, aquecido: ht ? temHalves : true,
     })),
     ligas: LEAGUES.map((l) => ({ code: l.code, name: l.name, flag: l.flag, country: l.country })),
   });
@@ -76,7 +83,24 @@ export async function POST(req: NextRequest) {
       ]);
       if (!h || !a) return;
 
-      const res = avaliarMercado(mercado, h.games as JogoRadar[], a.games as JogoRadar[]);
+      /* Mercados de 1º tempo: enriquece cada jogo do histórico com o recorte
+         do cache (`match_halves_cache`), do ponto de vista do time. Jogo sem
+         linha no cache fica com `ht: null` e cai fora da amostra — sem inventar. */
+      let hGames = h.games as JogoRadar[];
+      let aGames = a.games as JogoRadar[];
+      if (mercado.ht) {
+        const ids = [...h.games.map((g) => g.id), ...a.games.map((g) => g.id)];
+        const mapa = await halvesPorEspnIds(ids);
+        const com1T = (games: typeof h.games): JogoRadar[] =>
+          (games as unknown as (JogoRadar & { id: string })[]).map((g) => ({
+            ...g,
+            ht: montarHt(mapa.get(g.id)?.firstHalf ?? null, g.home === true),
+          }));
+        hGames = com1T(h.games);
+        aGames = com1T(a.games);
+      }
+
+      const res = avaliarMercado(mercado, hGames, aGames);
       if (res.semDados || res.prob == null || res.prob < minProb) return;
 
       let oddAncora: number | null = null;
@@ -120,6 +144,7 @@ export async function POST(req: NextRequest) {
       scanned,
       analisados: jogos.length,
       resultados,
+      aviso: mercado.ht && resultados.length === 0 ? AVISO_1T : null,
       fonte: "ESPN",
       updatedAt: new Date().toISOString(),
     });

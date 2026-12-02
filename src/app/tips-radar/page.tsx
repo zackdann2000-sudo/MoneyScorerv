@@ -5,12 +5,16 @@ import { Radar, Search, Info } from "lucide-react";
 import DateStrip, { toYmd } from "@/components/DateStrip";
 import { Crest, SourceFoot, EmptyState } from "@/components/ui";
 import TipsGate from "@/components/TipsGate";
-import { NOTA_FONTE_ESPN } from "@/lib/tipsRadar";
+import { NOTA_FONTE_ESPN, AVISO_1T } from "@/lib/tipsRadar";
 
 type Mercado = {
   id: string; categoria: string; rotulo: string; detalhe: string;
   escopo: "time" | "jogo" | "modelo"; lado: "casa" | "fora" | null;
   linha: number | null; disponivel: boolean; motivo: string | null;
+  /** Mercado de 1º tempo (valor vem do cache Bzzoiro). */
+  ht: boolean;
+  /** 1º tempo com cache aquecido (>0 linhas). Mercados não-1T: true. */
+  aquecido: boolean;
 };
 type Liga = { code: string; name: string; flag: string; country: string };
 
@@ -67,18 +71,20 @@ export default function TipsRadar() {
           <p className="text-[10px] font-extrabold uppercase tracking-wide text-mut mb-2">Mercado</p>
           <div className="flex gap-1.5 flex-wrap mb-2.5">
             {categorias.map((c) => (
-              <button key={c} onClick={() => { setCategoria(c); const first = mercados.find((m) => m.categoria === c && m.disponivel); if (first) setMercadoId(first.id); }}
+              <button key={c} onClick={() => { setCategoria(c); const first = mercados.find((m) => m.categoria === c && m.disponivel && (!m.ht || m.aquecido)); if (first) setMercadoId(first.id); }}
                 className={`px-3 py-1.5 rounded-full text-[11px] font-bold border ${categoria === c ? "bg-acc text-black border-acc" : "bg-panel2 border-line text-mut"}`}>{c}</button>
             ))}
           </div>
           <div className="flex gap-1.5 flex-wrap">
             {doGrupo.map((m) => {
               const sel = mercadoId === m.id;
-              if (!m.disponivel) {
+              const aguardando = m.ht && !m.aquecido;
+              const bloqueado = !m.disponivel || aguardando;
+              if (bloqueado) {
                 return (
-                  <span key={m.id} title={m.motivo || ""} className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-line bg-panel2/50 text-mut/60 flex items-center gap-1 cursor-not-allowed">
+                  <span key={m.id} title={aguardando ? AVISO_1T : (m.motivo || "")} className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-line bg-panel2/50 text-mut/60 flex items-center gap-1 cursor-not-allowed">
                     {m.rotulo}
-                    <span className="text-[8px] bg-warn/15 text-warn px-1 py-0.5 rounded">INDISPONÍVEL</span>
+                    <span className="text-[8px] bg-warn/15 text-warn px-1 py-0.5 rounded">{aguardando ? "AGUARDANDO" : "INDISPONÍVEL"}</span>
                   </span>
                 );
               }
@@ -88,8 +94,8 @@ export default function TipsRadar() {
               );
             })}
           </div>
-          {atual && !atual.disponivel && (
-            <p className="text-[10px] text-warn mt-2 flex items-start gap-1"><Info size={12} className="mt-0.5 shrink-0" />{atual.motivo}</p>
+          {atual && (!atual.disponivel || (atual.ht && !atual.aquecido)) && (
+            <p className="text-[10px] text-warn mt-2 flex items-start gap-1"><Info size={12} className="mt-0.5 shrink-0" />{atual.ht && !atual.aquecido ? AVISO_1T : atual.motivo}</p>
           )}
         </div>
 
@@ -119,7 +125,7 @@ export default function TipsRadar() {
         </div>
       </div>
 
-      <button onClick={run} disabled={loading || !atual?.disponivel}
+      <button onClick={run} disabled={loading || !atual?.disponivel || (atual?.ht && !atual?.aquecido)}
         className="w-full mt-3 py-3.5 rounded-2xl bg-home text-white font-display font-bold text-xl tracking-widest disabled:opacity-60 card-hover">
         {loading ? "VARRENDO OS JOGOS…" : "BUSCAR OPORTUNIDADES"}
       </button>
@@ -136,6 +142,12 @@ export default function TipsRadar() {
 
         {res && !res.indisponivel && (
           <>
+            {res.aviso && (
+              <div className="bg-panel border border-warn/40 rounded-2xl p-3 mb-2 flex items-start gap-1.5">
+                <Info size={13} className="text-warn mt-0.5 shrink-0" />
+                <p className="text-[11px] text-warn">{res.aviso}</p>
+              </div>
+            )}
             <div className="flex items-center justify-between mb-2">
               <p className="text-[11px] text-mut font-bold">
                 {resultados.length} jogo(s) ≥ {Math.round(minProb * 100)}% · {res.analisados}/{res.scanned} analisados · {res.mercado?.rotulo}

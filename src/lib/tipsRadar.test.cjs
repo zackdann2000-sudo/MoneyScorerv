@@ -8,6 +8,8 @@ const {
   evPct,
   ANCORA_MERCADO,
   MIN_AMOSTRA,
+  montarHt,
+  AVISO_1T,
 } = require("./tipsRadar.js");
 
 /* ---------------- catálogo: mercados obrigatórios ---------------- */
@@ -39,29 +41,83 @@ for (const c of ["Gols", "Gols 1º Tempo", "Cartões Jogo Todo", "Escanteios", "
   assert.ok(cats.includes(c), `categoria ausente: ${c}`);
 }
 
-/* ---------------- regra de dados: 1º tempo de não-gols = indisponível ---------------- */
+/* ---------------- mercados de 1º tempo: agora por cache (ht) ---------------- */
 
-// Cartões/escanteios/impedimentos/finalizações recortados por tempo não têm
-// base na fonte → disponivel:false + motivo. Os de gols têm.
+// Os recortes não-gols de 1º tempo deixaram de ser "indisponível" fixo: agora
+// são mercados de capacidade (`disponivel:true`) que leem o cache por jogo.
 for (const m of MERCADOS_TIPS) {
   const recorteNaoGol1T =
     m.id.startsWith("ht_cards") || m.id.startsWith("ht_offsides") ||
     m.id.startsWith("ht_corners") || m.id.startsWith("ht_shots") || m.id.startsWith("ht_sot");
   if (recorteNaoGol1T) {
-    assert.strictEqual(m.disponivel, false, `${m.id} deveria ser indisponível`);
-    assert.ok(m.motivo && m.motivo.length > 10, `${m.id} sem motivo`);
+    assert.strictEqual(m.disponivel, true, `${m.id} deveria ser calculável (cache 1T)`);
+    assert.strictEqual(m.ht, true, `${m.id} deveria ter a flag ht`);
+    assert.strictEqual(m.motivo, undefined, `${m.id} não deveria ter motivo fixo`);
+    assert.ok(typeof m.valor === "function", `${m.id} sem extrator`);
   }
 }
 for (const g of ["ht_over05_jogo", "ht_over15_jogo", "ht_btts_jogo"]) {
-  assert.strictEqual(mercadoPorId(g).disponivel, true, `${g} deveria estar disponível`);
+  const m = mercadoPorId(g);
+  assert.strictEqual(m.disponivel, true, `${g} deveria estar disponível`);
+  assert.ok(!m.ht, `${g} é gol de 1T (histórico), não cache`);
 }
 
-/* ---------------- avaliarMercado: mercado indisponível ---------------- */
+/* ---------------- montarHt: ponto de vista do time ---------------- */
 
-const indisp = mercadoPorId("ht_cards_over05_jogo");
+const htCasa = montarHt({ home: { corners: 5, cards: 1 }, away: { corners: 2, cards: 0 } }, true);
+assert.strictEqual(htCasa.corners, 5);
+assert.strictEqual(htCasa.oppCorners, 2);
+assert.strictEqual(htCasa.cards, 1);
+
+const htFora = montarHt({ home: { corners: 5 }, away: { corners: 2 } }, false);
+assert.strictEqual(htFora.corners, 2);
+assert.strictEqual(htFora.oppCorners, 5);
+
+assert.strictEqual(montarHt(null, true), null);
+assert.strictEqual(montarHt({ home: {}, away: {} }, true), null);
+
+/* ---------------- avaliarMercado: mercado sem base (indisponível) ---------------- */
+
+const indisp = {
+  id: "fake_indisp", categoria: "x", rotulo: "x", detalhe: "x",
+  escopo: "jogo", linha: 0.5, disponivel: false, motivo: "sem base na fonte",
+};
 const rIndisp = avaliarMercado(indisp, [], []);
 assert.strictEqual(rIndisp.semDados, true);
 assert.strictEqual(rIndisp.prob, null);
+assert.strictEqual(rIndisp.base, "sem base na fonte");
+
+/* ---------------- 1º tempo com cache: calcula normal ---------------- */
+
+const jogo1T = (home, ht) => ({ gf: 0, ga: 0, home, ht });
+const casaHT = [
+  jogo1T(true, { corners: 5, oppCorners: 2, cards: 1, oppCards: 0, shots: 6, oppShots: 3, sot: 3, oppSot: 1, offsides: 1, oppOffsides: 0 }),
+  jogo1T(true, { corners: 4, oppCorners: 1, cards: 2, oppCards: 1, shots: 5, oppShots: 2, sot: 2, oppSot: 1, offsides: 0, oppOffsides: 1 }),
+  jogo1T(false, { corners: 3, oppCorners: 3, cards: 0, oppCards: 2, shots: 4, oppShots: 4, sot: 1, oppSot: 2, offsides: 2, oppOffsides: 0 }),
+];
+
+// escanteios 1T do jogo: totais 7, 5, 6 → todos > 3.5
+const htEsc = avaliarMercado(mercadoPorId("ht_corners_over35_jogo"), casaHT, []);
+assert.strictEqual(htEsc.semDados, false);
+assert.strictEqual(htEsc.amostra, 3);
+assert.strictEqual(htEsc.acertos, 3);
+assert.ok(Math.abs(htEsc.prob - 1) < 1e-9);
+
+// cartões 1T do mandante: {1,2} cai no histórico inteiro por amostra pequena
+const htCar = avaliarMercado(mercadoPorId("ht_cards_over15_casa"), casaHT, []);
+assert.strictEqual(htCar.amostra, 3);
+assert.strictEqual(htCar.acertos, 1); // só o de 2 cartões passa de 1.5
+
+/* ---------------- 1º tempo sem cache: aviso, nunca número ---------------- */
+
+const semHT = avaliarMercado(
+  mercadoPorId("ht_corners_over35_jogo"),
+  [{ gf: 0, ga: 0 }, { gf: 0, ga: 0 }],
+  [{ gf: 0, ga: 0 }],
+);
+assert.strictEqual(semHT.semDados, true);
+assert.strictEqual(semHT.prob, null);
+assert.strictEqual(semHT.base, AVISO_1T);
 
 /* ---------------- frequência: over 1.5 gols do jogo ---------------- */
 
