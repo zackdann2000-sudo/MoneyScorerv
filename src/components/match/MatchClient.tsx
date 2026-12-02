@@ -193,7 +193,7 @@ export default function MatchClient({ id, league }: { id: string; league: string
         {tab === "h2h" && <H2HTab d={d} league={league} />}
         {tab === "h2hreal" && <H2HRealTab games={d.h2h?.games} oddPlacarComum={(d as any).odds?.placarComum ?? null} />}
         {tab === "jogadores" && <JogadoresTab matchId={id} league={league} home={m.home} away={m.away} lineups={d.lineups} vip={d.vip} squadFallback={(d as any).squadFallback} />}
-        {tab === "props" && <PropsTab matchId={id} league={league} home={m.home.name} away={m.away.name} />}
+        {tab === "props" && <PropsTab matchId={id} league={league} home={m.home.name} away={m.away.name} homeId={m.home.id} awayId={m.away.id} />}
         {tab === "estatisticas" && <StatsTab d={d} matchId={id} league={league} />}
         {tab === "tendencias" && (
           <TendenciasTab matchId={id} league={league} homeNome={m.home.name} awayNome={m.away.name} />

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PropCalculada, Mercado } from "@/lib/playerPropsEngine";
 import PaywallCard from "@/components/PaywallCard";
+import PlayerLast10Card from "./PlayerLast10Card";
 
 type Card = { mercado: Mercado; top: PropCalculada[] };
 type H2H = {
@@ -52,9 +53,10 @@ const JANELAS_CARD: { id: keyof PropCalculada["acerto"]; n: number }[] = [
   { id: "l10", n: 10 },
 ];
 
-function LinhaProp({ p }: { p: PropCalculada }) {
+function LinhaProp({ p, league, teamId }: { p: PropCalculada; league: string; teamId: string }) {
   // Janela default = L10, igual ao concorrente e à leitura "últimos 10 jogos".
   const [janela, setJanela] = useState<keyof PropCalculada["acerto"]>("l10");
+  const [ver10, setVer10] = useState(false);
   const pct = Math.round(p.probOver * 100);
   const corBarra = pct >= 70 ? "bg-emerald-400" : pct >= 55 ? "bg-acc" : "bg-warn";
   const sel = p.acerto[janela];
@@ -99,11 +101,26 @@ function LinhaProp({ p }: { p: PropCalculada }) {
           {sel ? `${sel.acertos}/${sel.amostra} Over ${p.linha}` : "sem amostra"}
         </span>
       </div>
+
+      {/* Últimos 10 jogos do jogador (média exclui quem não entrou + minutos/subs). */}
+      {teamId && (
+        <button
+          type="button"
+          onClick={() => setVer10((v) => !v)}
+          aria-expanded={ver10}
+          className="mt-1 text-[9px] font-extrabold uppercase tracking-wide text-acc/90"
+        >
+          {ver10 ? "− fechar últimos 10" : "+ últimos 10 jogos"}
+        </button>
+      )}
+      {ver10 && teamId && (
+        <PlayerLast10Card jogadorId={p.jogadorId} teamId={teamId} league={league} metrica={p.stat} nome={p.nome} />
+      )}
     </div>
   );
 }
 
-export default function PropsTab({ matchId, league, home, away }: { matchId: string; league: string; home: string; away: string }) {
+export default function PropsTab({ matchId, league, home, away, homeId, awayId }: { matchId: string; league: string; home: string; away: string; homeId?: string; awayId?: string }) {
   const [data, setData] = useState<Resposta | null>(null);
   const [erro, setErro] = useState("");
 
@@ -187,7 +204,7 @@ export default function PropsTab({ matchId, league, home, away }: { matchId: str
               <span className="ml-auto text-[9px] font-bold text-mut">Over {mercado.linha}</span>
             </p>
             <div className="mt-1">
-              {top.map((p) => <LinhaProp key={p.jogadorId} p={p} />)}
+              {top.map((p) => <LinhaProp key={p.jogadorId} p={p} league={league} teamId={p.lado === "home" ? (homeId ?? "") : (awayId ?? "")} />)}
             </div>
           </div>
         ))}

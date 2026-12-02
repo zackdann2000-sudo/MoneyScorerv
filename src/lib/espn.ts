@@ -400,6 +400,15 @@ export type JogadorStatsJogo = {
   vermelhos: number | null;
   /** Defesas (goleiros). */
   defesas: number | null;
+  /**
+   * Minutos jogados. A ESPN **não publica** minutos no roster do resumo, então
+   * normalmente vem `null` → a UI mostra "Indisponível" (nunca assume 90).
+   */
+  minutos?: number | null;
+  /** Entrou no decorrer do jogo (subbedIn). Usado para a seta ↑. */
+  entrou?: boolean;
+  /** Foi substituído no decorrer (subbedOut). Usado para a seta ↓. */
+  saiu?: boolean;
 };
 
 export type JogadorHist = {
@@ -452,6 +461,9 @@ export function normRosterStats(sm: any): { id: string; nome: string; posicao: s
           amarelos,
           vermelhos,
           defesas: get("saves"),
+          minutos: get("minutes"),
+          entrou: !!p?.subbedIn,
+          saiu: !!p?.subbedOut,
         },
       });
     }
