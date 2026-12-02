@@ -83,6 +83,7 @@ SUITES+=(
   "tipsRadar|src/lib/tipsRadar.test.cjs"
   "bestLine|src/lib/bestLine.test.cjs"
   "trialIntent|src/lib/trialIntent.test.cjs"
+  "feedUnificado|src/lib/feedUnificado.test.cjs"
   "homeDashboard|src/lib/homeDashboard.test.cjs"
   "seoMercados|src/lib/seoMercados.test.cjs"
   "seoMercadoMontagem|src/lib/seoMercadoMontagem.test.cjs"

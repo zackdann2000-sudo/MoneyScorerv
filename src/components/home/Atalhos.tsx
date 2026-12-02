@@ -10,7 +10,7 @@ import { Activity, Radar, Scale, Sparkles, Trophy } from "lucide-react";
 const ATALHOS = [
   { href: "/tips-radar", label: "Tips Radar", desc: "melhores mercados do dia", icon: Activity },
   { href: "/screener", label: "Screener", desc: "filtro por odd, prob e H2H", icon: Radar },
-  { href: "/ev", label: "Valor esperado", desc: "só o que tem EV+", icon: Sparkles },
+  { href: "/oportunidades", label: "Valor esperado", desc: "só o que tem EV+", icon: Sparkles },
   { href: "/desempenho", label: "Desempenho", desc: "acerto, ROI e CLV", icon: Scale },
   { href: "/hub/classificacao", label: "Classificação", desc: "tabelas das ligas", icon: Trophy },
 ];

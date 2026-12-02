@@ -78,7 +78,7 @@ const TELAS: Tela[] = [
       "Cautela (< 6): pick frágil — EV baixo, probabilidade morna ou poucos jogos.",
       "Amostra abaixo de 5 jogos derruba a nota de propósito: pouco histórico é palpite, não estatística.",
     ],
-    acao: { label: "Ver o TRUST em ação", href: "/ev" },
+    acao: { label: "Ver o TRUST em ação", href: "/oportunidades" },
   },
   {
     icone: Star,

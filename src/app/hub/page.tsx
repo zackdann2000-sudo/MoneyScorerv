@@ -192,7 +192,7 @@ export default async function HubPage() {
         <Link href="/hub/classificacao" className="ml-auto text-[11px] font-bold text-acc shrink-0 self-center">
           Classificação
         </Link>
-        <Link href="/ev" className="text-[11px] font-bold text-acc shrink-0 self-center">
+        <Link href="/oportunidades" className="text-[11px] font-bold text-acc shrink-0 self-center">
           +EV
         </Link>
       </div>
@@ -206,7 +206,7 @@ export default async function HubPage() {
           <b className="text-ink">As 6 melhores oportunidades do dia estão abertas</b> — sem conta. Bankers
           (confiança 9+) e o resto da lista ficam a um clique.
         </p>
-        <Link href="/ev" className="shrink-0 rounded-full bg-acc px-2.5 py-1 text-[10px] font-black text-black">
+        <Link href="/oportunidades" className="shrink-0 rounded-full bg-acc px-2.5 py-1 text-[10px] font-black text-black">
           Ver oportunidades
         </Link>
         <Link href="/bankers" className="shrink-0 rounded-full border border-line bg-panel px-2.5 py-1 text-[10px] font-extrabold text-ink">

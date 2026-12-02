@@ -5,6 +5,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { BetSlipProvider } from "@/context/BetSlipContext";
+import { OddsFormatProvider } from "@/context/OddsFormatContext";
 import BetSlipDock from "@/components/apitou/BetSlipDock";
 import AnalyticsPageview from "@/components/AnalyticsPageview";
 import Shell from "@/components/Shell";
@@ -186,6 +187,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
         <AppProvider>
+          {/* Formato de odds (Dec/EUA) é preferência de leitura global. */}
+          <OddsFormatProvider>
           {/* O bilhete vive no layout: a mesma combinada atravessa /apitou,
               /jogos e /mercardos — antes ele morria ao trocar de aba. */}
           <BetSlipProvider>
@@ -197,6 +200,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Shell>{children}</Shell>
             <BetSlipDock />
           </BetSlipProvider>
+          </OddsFormatProvider>
         </AppProvider>
       </body>
     </html>

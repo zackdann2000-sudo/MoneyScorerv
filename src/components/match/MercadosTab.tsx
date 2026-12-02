@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Eye, EyeOff, Plus, Check, TrendingUp } from "lucide-react";
 import { PISO_PROB_MERCADO, evPct, type MercadoProb } from "@/lib/mercadosPoisson";
 import { useBetSlip, type Selecao } from "@/context/BetSlipContext";
+import { useOddsFormat, OddsToggle } from "@/context/OddsFormatContext";
 import BestLineCard from "./BestLineCard";
 
 type Team = { id: string; name: string };
@@ -42,6 +43,7 @@ function CardMercado({
 }) {
   // EV SEMPRE na odd da Pinnacle. Sem âncora, não há EV — e o card diz isso com
   // todas as letras em vez de usar a odd de uma casa menor.
+  const { fmt } = useOddsFormat();
   const odd = m.oddAncora ?? null;
   const ev = m.prob != null && odd != null ? evPct(m.prob, odd) : null;
   return (
@@ -78,7 +80,7 @@ function CardMercado({
         )}
         {odd != null ? (
           <span className="text-[8px] font-bold bg-panel2 text-mut px-1.5 py-0.5 rounded tabular-nums">
-            Pinnacle {odd.toFixed(2)}
+            Pinnacle {fmt(odd)}
           </span>
         ) : (
           <span className="text-[8px] font-bold bg-panel2 text-mut/70 px-1.5 py-0.5 rounded">
@@ -216,6 +218,7 @@ export default function MercadosTab({
             {verTodos ? <Eye size={11} /> : <EyeOff size={11} />}
             {verTodos ? "Só as melhores" : `Ver todos (${abaixoDoPiso} abaixo do piso)`}
           </button>
+          <OddsToggle />
         </div>
       </div>
 

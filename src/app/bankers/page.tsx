@@ -225,7 +225,7 @@ export default async function BankersPage() {
             {motor
               ? `O motor não classificou nenhum jogo de hoje como Banker (corte ${BANKER_TRUST_MIN.toFixed(1)}). O corte é severo de propósito: em dia fraco pode não sobrar nenhum. As oportunidades de valor continuam em `
               : "O motor não respondeu agora (fonte de dados instável). O bloco de prova abaixo vem do banco e continua válido: "}
-            <Link href="/ev" className="font-bold text-acc">
+            <Link href="/oportunidades" className="font-bold text-acc">
               Oportunidades +EV
             </Link>
             .

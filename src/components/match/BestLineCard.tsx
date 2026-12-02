@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Sparkles, RefreshCw } from "lucide-react";
 import { MERCADOS_BEST_LINE, type BestLine, type Dvp } from "@/lib/bestLine";
+import { OddsToggle } from "@/context/OddsFormatContext";
 
 type Team = { id: string; name: string; logo?: string };
 type Lado = "casa" | "fora";
@@ -78,13 +79,16 @@ export default function BestLineCard({
             {m.rotulo}
           </button>
         ))}
-        <div className="ml-auto flex rounded-full border border-line overflow-hidden">
-          {(["casa", "fora"] as Lado[]).map((l) => (
-            <button key={l} onClick={() => setEscopo(l)}
-              className={`px-2.5 py-1 text-[10px] font-extrabold ${escopo === l ? "bg-acc2/20 text-acc2" : "bg-panel2 text-mut"}`}>
-              {l === "casa" ? "Casa" : "Fora"}
-            </button>
-          ))}
+        <div className="ml-auto flex items-center gap-1">
+          <OddsToggle />
+          <div className="flex rounded-full border border-line overflow-hidden">
+            {(["casa", "fora"] as Lado[]).map((l) => (
+              <button key={l} onClick={() => setEscopo(l)}
+                className={`px-2.5 py-1 text-[10px] font-extrabold ${escopo === l ? "bg-acc2/20 text-acc2" : "bg-panel2 text-mut"}`}>
+                {l === "casa" ? "Casa" : "Fora"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

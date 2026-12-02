@@ -19,7 +19,7 @@ export default function Metodologia() {
       <p>EV = taxa da amostra × odd de mercado − 1. A odd de mercado entra só se a ESPN (ou outra API configurada) devolver aquele mercado. Sem odd, o EV fica em branco. Intervalo de 95% é Wilson. Amostra menor que 10 jogos leva o aviso de amostra pequena e não é tratada como certeza.</p>
       <h2 className="font-display font-bold uppercase text-lg">O que não inventamos</h2>
       <p>Escanteios por tempo, xG individual, faixa de odd histórica, médias de árbitro e momentum minuto a minuto oficial não são preenchidos com número fictício. O campo some ou diz que a fonte não publicou.</p>
-      <p><Link href="/ev" className="text-live font-bold">Ver oportunidades +EV</Link> · <Link href="/desempenho" className="text-live font-bold">Track Record</Link> · <Link href="/jogo-responsavel" className="text-live font-bold">+18</Link></p>
+      <p><Link href="/oportunidades" className="text-live font-bold">Ver oportunidades +EV</Link> · <Link href="/desempenho" className="text-live font-bold">Track Record</Link> · <Link href="/jogo-responsavel" className="text-live font-bold">+18</Link></p>
     </article>
   );
 }

@@ -55,7 +55,7 @@ const ROTAS: Rota[] = [
   { caminho: "/palpites-ia", prioridade: 0.6, freq: "daily" },
   { caminho: "/apitou", prioridade: 0.8, freq: "daily" },
   { caminho: "/palpites", prioridade: 0.9, freq: "daily" },
-  { caminho: "/ev", prioridade: 0.6, freq: "daily" },
+  { caminho: "/oportunidades", prioridade: 0.6, freq: "daily" },
   { caminho: "/edge", prioridade: 0.5, freq: "daily" },
   { caminho: "/money-tips", prioridade: 0.5, freq: "daily" },
   // Legal (confiança + exigência de anúncios/gateways)
