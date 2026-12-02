@@ -1,5 +1,7 @@
 import { cached } from "@/lib/cache";
 import { bzFetchV2 } from "@/lib/providers";
+import { extrairHalvesDoStats } from "@/lib/halves";
+import type { HalvesLado } from "@/db/schema";
 import { teamSimilarity } from "./identity";
 import type { ContextPayload, LineupPayload, LineupPlayerInput, OddsWrite } from "./types";
 
@@ -253,6 +255,25 @@ export async function bzStatsForEvent(eventId: string): Promise<ContextPayload["
     out[k] = { home: h, away: a };
   }
   return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Estatísticas de 1º e 2º tempo de UM evento — para os mercados de período.
+ *
+ * O TTL é longo (24h) de propósito: jogo encerrado é imutável, então o valor
+ * não muda. Quem grava no banco é o cron (`sincronizarHalves`), não o request.
+ * Devolve `null` se o fornecedor não trouxer nenhum dos dois tempos.
+ */
+export async function bzHalfStatsForEvent(eventId: string): Promise<{
+  firstHalf: HalvesLado | null;
+  secondHalf: HalvesLado | null;
+} | null> {
+  const d = await bzFetchV2(`/events/${eventId}/stats/`, 86_400_000);
+  const stats = d?.stats;
+  if (!stats) return null;
+  const { firstHalf, secondHalf } = extrairHalvesDoStats(stats);
+  if (!firstHalf && !secondHalf) return null;
+  return { firstHalf, secondHalf };
 }
 
 type BzH2H = {
