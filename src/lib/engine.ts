@@ -10,6 +10,7 @@ import { eq } from "drizzle-orm";
 import { calcularFrequencia } from "./frequencia";
 import { runModel } from "./model";
 import { vereditar } from "./vereditoEngine";
+import { forcasDosJogos, getForcasDaLiga } from "./forcaAdversarioDados";
 
 /* ================= OPORTUNIDADES (estilo GreenScorer) ================= */
 export type Oportunidade = { mercado: string; periodo: string; linha: string; media: number; acertos: number; totalJogos: number; oddEstimada: number | null; hist: number[]; baseParcial: boolean };
@@ -286,12 +287,18 @@ export async function analyzeMatch(match: Match) {
     } catch {}
   }
   /* Veredito Estatístico: forma recente (70%) × H2H (30%). Calculado aqui porque
-     os dois históricos já chegaram — não custa chamada extra. */
+     os dois históricos já chegaram — não custa chamada extra.
+     A classificação da liga (cacheada 6h, ESPN pública) dá a força dos
+     adversários de cada jogo do histórico: é o insumo do Fator de Ajuste do
+     Adversário. Sem tabela, o mapa vem vazio e o veredito segue sem ajuste. */
+  const forcas = await getForcasDaLiga(match.league).catch(() => null);
   const veredito = vereditar({
     homeGames: hh.games,
     awayGames: ah.games,
     h2hGames: (h2h.games || []).map((g: any) => ({ golsCasa: Number(g.homeScore), golsFora: Number(g.awayScore), data: g.date })),
     dataJogo: match.date ? new Date(match.date).toISOString() : undefined,
+    homeForcas: forcas ? forcasDosJogos(hh.games, forcas) : undefined,
+    awayForcas: forcas ? forcasDosJogos(ah.games, forcas) : undefined,
   });
   return { analysis, h2h, veredito, sampleInfo: { home: hh.games.length, away: ah.games.length, baseParcial: hh.baseParcial || ah.baseParcial } };
 }

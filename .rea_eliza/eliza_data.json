@@ -1,0 +1,281 @@
+{
+ "logoUrl": "https://api.elizabot.xyz/static/scritta_e_logo.png",
+ "logoFallback": "",
+ "stats": {
+  "leagues": "38",
+  "hitRate": "83.5",
+  "hitRateBase": "24673",
+  "matches": "154k",
+  "markets": 16
+ },
+ "tiers": [
+  {
+   "name": "Basic",
+   "price": "39",
+   "period": "/mo",
+   "featured": false,
+   "sub": "For indie developers and small tipster apps.",
+   "cta": "Get Basic",
+   "features": [
+    [
+     "3 leagues",
+     "you choose them · swap 1 per month"
+    ],
+    [
+     "1 day ahead",
+     "picks unlock 24h before kick-off"
+    ],
+    [
+     "12 months",
+     "of match history and results"
+    ],
+    [
+     "6 markets",
+     "Over/Under · Total Multigoal · Double Chance · Home Scores · Both Teams Score · 1st Half O/U"
+    ],
+    [
+     "Core endpoints",
+     "fixtures · predictions · teams · h2h · leagues"
+    ],
+    [
+     "500 calls / day",
+     "100 rows per call · fresh data every 24h"
+    ],
+    [
+     "Email support",
+     "best-effort"
+    ]
+   ],
+   "prices": {
+    "m": {
+     "p": "39",
+     "per": "/mo"
+    },
+    "s": {
+     "full": "234",
+     "p": "199",
+     "per": "/6 mo"
+    },
+    "y": {
+     "full": "468",
+     "p": "328",
+     "per": "/yr"
+    }
+   },
+   "href": "/api/v1/checkout?plan=basic_1m",
+   "hrefs": {
+    "m": "/api/v1/checkout?plan=basic_1m",
+    "s": "/api/v1/checkout?plan=basic_6m",
+    "y": "/api/v1/checkout?plan=basic_12m"
+   }
+  },
+  {
+   "name": "Pro",
+   "price": "79",
+   "period": "/mo",
+   "featured": true,
+   "badge": "Most popular",
+   "sub": "For tipster sites and commercial betting apps.",
+   "cta": "Get Pro",
+   "features": [
+    [
+     "10 leagues",
+     "you choose them"
+    ],
+    [
+     "3 days ahead",
+     "picks unlock 72h before kick-off"
+    ],
+    [
+     "24 months",
+     "of match history and results"
+    ],
+    [
+     "10 markets",
+     "Over/Under · Total Multigoal · Double Chance · Home Scores · Both Teams Score · 1st Half O/U · Match Winner · Draw No Bet · Away Scores · Away Multigoal"
+    ],
+    [
+     "Best picks & Stats",
+     "top picks across leagues · team form"
+    ],
+    [
+     "2.000 calls / day",
+     "500 rows per call · fresh data every 24h"
+    ],
+    [
+     "Priority",
+     "email support"
+    ]
+   ],
+   "prices": {
+    "m": {
+     "p": "79",
+     "per": "/mo"
+    },
+    "s": {
+     "full": "474",
+     "p": "403",
+     "per": "/6 mo"
+    },
+    "y": {
+     "full": "948",
+     "p": "664",
+     "per": "/yr"
+    }
+   },
+   "href": "/api/v1/checkout?plan=pro_1m",
+   "hrefs": {
+    "m": "/api/v1/checkout?plan=pro_1m",
+    "s": "/api/v1/checkout?plan=pro_6m",
+    "y": "/api/v1/checkout?plan=pro_12m"
+   }
+  },
+  {
+   "name": "Ultra",
+   "price": "179",
+   "period": "/mo",
+   "featured": false,
+   "sub": "For platforms and data teams that need everything.",
+   "cta": "Get Ultra",
+   "features": [
+    [
+     "All 38 leagues",
+     "no selection, no swaps"
+    ],
+    [
+     "6 days ahead",
+     "the full prediction window"
+    ],
+    [
+     "Unlimited history",
+     "154k matches, back to 1958"
+    ],
+    [
+     "16 markets",
+     "Over/Under · Total Multigoal · Double Chance · Home Scores · Both Teams Score · 1st Half O/U · Match Winner · Draw No Bet · Away Scores · Away Multigoal · Double Chance + Over · Double Chance + BTTS · Result + BTTS · Home Win + Over · Away Win + Over · Multi Correct Score"
+    ],
+    [
+     "Best picks & Stats",
+     "same endpoints as Pro"
+    ],
+    [
+     "10.000 calls / day",
+     "500 rows per call · fresh data every 24h"
+    ],
+    [
+     "Priority + onboarding",
+     "dedicated"
+    ]
+   ],
+   "prices": {
+    "m": {
+     "p": "179",
+     "per": "/mo"
+    },
+    "s": {
+     "full": "1074",
+     "p": "913",
+     "per": "/6 mo"
+    },
+    "y": {
+     "full": "2148",
+     "p": "1504",
+     "per": "/yr"
+    }
+   },
+   "href": "/api/v1/checkout?plan=ultra_1m",
+   "hrefs": {
+    "m": "/api/v1/checkout?plan=ultra_1m",
+    "s": "/api/v1/checkout?plan=ultra_6m",
+    "y": "/api/v1/checkout?plan=ultra_12m"
+   }
+  }
+ ],
+ "liveMatches": [
+  {
+   "home": "Vasco",
+   "away": "Vitoria",
+   "league": "Brasileirao",
+   "hlogo": "https://elizascore.xyz/api/v1/logos/teams/2382.png",
+   "alogo": "https://elizascore.xyz/api/v1/logos/teams/2384.png",
+   "pick": "1",
+   "conf": 58,
+   "probs": [
+    58,
+    24,
+    18
+   ],
+   "form": [
+    "W",
+    "L",
+    "W",
+    "W",
+    "W"
+   ]
+  },
+  {
+   "home": "Bragantino",
+   "away": "Fluminense",
+   "league": "Brasileirao",
+   "hlogo": "https://elizascore.xyz/api/v1/logos/teams/2397.png",
+   "alogo": "https://elizascore.xyz/api/v1/logos/teams/2373.png",
+   "pick": "1",
+   "conf": 39,
+   "probs": [
+    39,
+    27,
+    34
+   ],
+   "form": [
+    "L",
+    "W",
+    "L",
+    "W",
+    "W"
+   ]
+  },
+  {
+   "home": "Santos",
+   "away": "Botafogo RJ",
+   "league": "Brasileirao",
+   "hlogo": "https://elizascore.xyz/api/v1/logos/teams/2379.png",
+   "alogo": "https://elizascore.xyz/api/v1/logos/teams/2370.png",
+   "pick": "1",
+   "conf": 47,
+   "probs": [
+    47,
+    26,
+    27
+   ],
+   "form": [
+    "W",
+    "L",
+    "W",
+    "L",
+    "D"
+   ]
+  },
+  {
+   "home": "Palmeiras",
+   "away": "Coritiba",
+   "league": "Brasileirao",
+   "hlogo": "https://elizascore.xyz/api/v1/logos/teams/2364.png",
+   "alogo": "https://elizascore.xyz/api/v1/logos/teams/2375.png",
+   "pick": "1",
+   "conf": 71,
+   "probs": [
+    71,
+    18,
+    11
+   ],
+   "form": [
+    "L",
+    "D",
+    "L",
+    "W",
+    "D"
+   ]
+  }
+ ],
+ "modelLabel": "eliza-xg-v4"
+}

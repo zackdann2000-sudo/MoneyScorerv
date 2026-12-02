@@ -20,6 +20,7 @@ import {
 } from "@/lib/espn";
 import { runModel, type Analysis } from "@/lib/model";
 import { vereditar, type Veredito } from "@/lib/vereditoEngine";
+import { forcasDosJogos, getForcasDaLiga } from "@/lib/forcaAdversarioDados";
 import { ancorasPinnaclePorEspnId, oddsDoValueBet, type AncoraMapa } from "@/lib/oddsPinnacle";
 import { montarPainelCamadas, type PainelCamadas } from "@/lib/camadas";
 import { filtroLigasPrincipais } from "@/lib/mainLeagues";
@@ -143,13 +144,19 @@ async function analisarJogo(
     golsFora: Number(g.awayScore),
     data: g.date,
   }));
-  /* Veredito Estatístico: usa a base que já está na mão, sem chamada extra. */
+  /* Veredito Estatístico: usa a base que já está na mão, sem chamada extra.
+     A força dos adversários vem da classificação da liga (cache 6h, ESPN
+     pública) — é o insumo do Fator de Ajuste do Adversário. Sem tabela, sai
+     `undefined` e o veredito não ajusta nada. */
+  const forcas = await getForcasDaLiga(m.league).catch(() => null);
   const veredito = vereditar({
     homeGames: hh.games,
     awayGames: ah.games,
     h2hGames: h2hPlacares,
     // Fator Fadiga medido contra a data do jogo, não contra "agora".
     dataJogo: m.date ? new Date(m.date).toISOString() : undefined,
+    homeForcas: forcas ? forcasDosJogos(hh.games, forcas) : undefined,
+    awayForcas: forcas ? forcasDosJogos(ah.games, forcas) : undefined,
   });
   const model = runModel(m.home.name, m.away.name, hh.games, ah.games, 2.65, { games: h2h.games });
   if (model.status !== "ok" || !model.probs) return null;

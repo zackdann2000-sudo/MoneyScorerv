@@ -1,0 +1,27 @@
+HTTP/2 200 
+date: Wed, 02 Dec 2026 23:17:14 GMT
+content-type: application/json; charset=UTF-8
+server: cloudflare
+vary: Accept-Encoding
+vary: Origin
+x-wp-doingitwrong: register_rest_route (since 5.5.0; The REST API route definition for <code>custom/v1/parent-categories</code> is missing the required <code>permission_callback</code> argument. For REST API routes that are intended to be public, use <code>__return_true</code> as the permission callback.)
+x-robots-tag: noindex
+x-content-type-options: nosniff
+access-control-expose-headers: X-WP-Total, X-WP-TotalPages, Link
+access-control-allow-headers: Authorization, X-WP-Nonce, Content-Disposition, Content-MD5, Content-Type
+access-control-allow-headers: Content-Type, Authorization, X-Requested-With, baggage, sentry-trace, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, accept
+x-wp-total: 1434
+x-wp-totalpages: 15
+link: <https://cms.uniscore.com/wp-json/wp/v2/pages?per_page=100&page=2>; rel="next"
+allow: GET
+x-powered-by: WordOps
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, OPTIONS
+x-srcache-fetch-status: BYPASS
+x-srcache-store-status: BYPASS
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=tcfW1QpdEiuqGKSpqYwPRuPuZHFUNnEbHiKICLXhz6DN9KA6aHj%2FeTDrZemvu%2FWryDoUDXIAIzRunKm38Otb0lUyNDsH34%2FeOq7JO%2F%2BFn%2F%2FwWFtIZvWIIETOY9z51oM5iFeyC2iGWt6AiwtP2n0%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+cf-cache-status: DYNAMIC
+cf-ray: a63e0b364dc2a5c3-GRU
+alt-svc: h3=":443"; ma=86400
+

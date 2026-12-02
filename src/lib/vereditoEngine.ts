@@ -13,6 +13,7 @@
 
 import { teamRates, caudaPoisson } from "./model";
 import { resumirH2H } from "./h2hEngine";
+import { fatorFormaAjustada, type FatorForma } from "./formaRecente";
 /* Tipo derivado de `teamRates` — evita importar espn.ts (que puxa o banco) só
    por um tipo. Assim o módulo continua compilável e testável isolado. */
 type HistGame = Parameters<typeof teamRates>[0][number];
@@ -90,6 +91,15 @@ export type Veredito = {
   /** Por que a confiança é essa — texto curto com os números. */
   motivoConfianca: string;
   lambdas: { casa: number; fora: number };
+  /**
+   * Ajuste do MFP: quanto a força dos ADVERSÁRIOS de cada lado corrigiu o
+   * ataque e a defesa. `aplicado = false` quando não havia força suficiente —
+   * aí o número é o mesmo de antes, sem invenção.
+   */
+  ajusteAdversario: {
+    casa: { ataque: FatorForma; defesa: FatorForma; aplicado: boolean };
+    fora: { ataque: FatorForma; defesa: FatorForma; aplicado: boolean };
+  };
   base: {
     pesoForma: number;
     pesoH2H: number;
@@ -158,6 +168,13 @@ export function vereditar(opts: {
   pesoH2H?: number;
   /** data de referência para o cálculo de descanso (padrão: agora) */
   dataJogo?: string;
+  /**
+   * Força do adversário de cada jogo, ALINHADA a `homeGames`/`awayGames`
+   * (índice 0 = jogo mais recente), com 0 = lanterna e 1 = líder.
+   * Ausente/`null` na posição = força desconhecida, e esse jogo entra neutro.
+   */
+  homeForcas?: (number | null)[] | null;
+  awayForcas?: (number | null)[] | null;
 }): Veredito | null {
   const home = (opts.homeGames || []).slice(0, 10);
   const away = (opts.awayGames || []).slice(0, 10);
@@ -167,8 +184,23 @@ export function vereditar(opts: {
   const ra = teamRates(away);
 
   /* ---- 70%: forma recente (λ de ataque × defesa cruzados) ---- */
-  const lambdaCasaForma = (rh.weightedGfXg + ra.weightedGaXg) / 2;
-  const lambdaForaForma = (ra.weightedGfXg + rh.weightedGaXg) / 2;
+  /* ANTES do cruzamento, cada média é corrigida pela força dos adversários que
+     a produziram (Fator de Ajuste do Adversário): 3x0 no líder pesa mais que
+     3x0 no lanterna, e sofrer 2 gols do líder pesa menos que do lanterna.
+     O xG já mesclado em `weightedGfXg`/`weightedGaXg` é preservado — o ajuste
+     entra como multiplicador por cima. */
+  const ajusteCasaAtaque = fatorFormaAjustada(home.map((g) => g.gf), opts.homeForcas, "marcados");
+  const ajusteCasaDefesa = fatorFormaAjustada(home.map((g) => g.ga), opts.homeForcas, "sofridos");
+  const ajusteForaAtaque = fatorFormaAjustada(away.map((g) => g.gf), opts.awayForcas, "marcados");
+  const ajusteForaDefesa = fatorFormaAjustada(away.map((g) => g.ga), opts.awayForcas, "sofridos");
+
+  const ataqueCasa = rh.weightedGfXg * ajusteCasaAtaque.fator;
+  const defesaCasa = rh.weightedGaXg * ajusteCasaDefesa.fator;
+  const ataqueFora = ra.weightedGfXg * ajusteForaAtaque.fator;
+  const defesaFora = ra.weightedGaXg * ajusteForaDefesa.fator;
+
+  const lambdaCasaForma = (ataqueCasa + defesaFora) / 2;
+  const lambdaForaForma = (ataqueFora + defesaCasa) / 2;
 
   /* ---- 30%: H2H (só gols; é o que a fonte entrega) ---- */
   const h2h = resumirH2H(
@@ -238,6 +270,15 @@ export function vereditar(opts: {
     const golsH2H = (opts.h2hGames || []).reduce((s, g) => s + Number(g.golsCasa) + Number(g.golsFora), 0) / h2h.total;
     partes.push(`o H2H (${h2h.total} jogos) aponta ${golsH2H.toFixed(2)} gols por confronto`);
   }
+  const ajusteCasa = ajusteCasaAtaque.aplicado || ajusteCasaDefesa.aplicado;
+  const ajusteFora = ajusteForaAtaque.aplicado || ajusteForaDefesa.aplicado;
+  if (ajusteCasa || ajusteFora) {
+    const fmt = (a: FatorForma, d: FatorForma) =>
+      `ataque ×${a.fator.toFixed(2)} / defesa ×${d.fator.toFixed(2)}`;
+    partes.push(
+      `forma corrigida pela força dos adversários (mandante ${fmt(ajusteCasaAtaque, ajusteCasaDefesa)}, visitante ${fmt(ajusteForaAtaque, ajusteForaDefesa)})`,
+    );
+  }
   const texto = `${partes.join(", ")}. Cruzando forma (${pct1(pesoForma)}%) com H2H (${pct1(pesoH2H)}%): mandante ${pct1(p.home)}%, empate ${pct1(p.draw)}%, visitante ${pct1(p.away)}%.`;
 
   /* ---- Fator Fadiga: descanso desde o último jogo (usa a data do histórico) ---- */
@@ -256,6 +297,10 @@ export function vereditar(opts: {
     confianca,
     motivoConfianca,
     lambdas: { casa: +lambdaCasa.toFixed(3), fora: +lambdaFora.toFixed(3) },
+    ajusteAdversario: {
+      casa: { ataque: ajusteCasaAtaque, defesa: ajusteCasaDefesa, aplicado: ajusteCasa },
+      fora: { ataque: ajusteForaAtaque, defesa: ajusteForaDefesa, aplicado: ajusteFora },
+    },
     base: {
       pesoForma,
       pesoH2H,

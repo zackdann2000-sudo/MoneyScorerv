@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="facebook-domain-verification" content="j44yrf8eomamcwluw3fhqg7xmereuv" />
+    <!-- MISURAZIONE — non parte prima del consenso.
+         Fino al 28/8/2026 GA4 e il Meta Pixel si caricavano qui, subito: il
+         browser contattava Google e Meta **prima** che l'utente avesse detto
+         qualcosa, e gia' quella richiesta trasmette l'indirizzo IP. Non basta
+         il "consent mode" (script caricato ma silenziato): se lo script arriva,
+         il dato e' gia' partito. Quindi non si carica affatto.
+
+         Il conteggio nostro dei click sui badge NON sta qui: e' primo-party,
+         anonimo e senza cookie, e resta attivo anche per chi rifiuta. Vuol dire
+         che i numeri di `scripts/click.sh` restano completi in ogni caso; a
+         perdere eventi e' solo l'attribuzione delle campagne Meta. -->
+    <script>
+    (function () {
+      var CHIAVE = 'eliza_consenso_v1';
+      var GA = 'G-DRN6RRRS6P', PIXEL = '1823749358970591';
+
+      function scelta() {
+        // localStorage puo' sollevare in navigazione privata o con i cookie
+        // di terze parti bloccati: in quel caso vale "non ha ancora scelto",
+        // che e' il default prudente.
+        try { return localStorage.getItem(CHIAVE); } catch (e) { return null; }
+      }
+
+      function carica() {
+        if (window.__elizaMisura) return;
+        window.__elizaMisura = true;
+
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', GA);
+
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', PIXEL);
+        window.fbq('track', 'PageView');
+      }
+
+      window.__elizaCarica = carica;
+      window.__elizaScelta = scelta;
+      window.__elizaSalva = function (v) {
+        try { localStorage.setItem(CHIAVE, v); } catch (e) {}
+        if (v === 'si') carica();
+      };
+
+      if (scelta() === 'si') carica();
+    })();
+    </script>
+
+        <!-- I due badge sono l'unica cosa che questa pagina deve far premere:
+         partono con l'HTML invece di aspettare il parser. Pesano 15 KB in due. -->
+    <link rel="preload" as="image" href="/app/static/apple-store-badge.svg" />
+    <link rel="preload" as="image" href="/app/static/google-play-badge-trim.png" />
+    <link rel="icon" href="/app/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/app/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/app/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ElizaScore — Live Football Scores, Stats and Predictions</title>
+    <meta name="description" content="Live scores, detailed statistics and model-based predictions for all major leagues. Follow every match with data that updates in real time.">
+    <link rel="canonical" href="https://elizascore.xyz/app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ElizaScore" />
+    <meta property="og:title" content="ElizaScore - Sports Predictions & Live Scores" />
+    <meta property="og:description" content="Accurate football predictions, live scores, detailed statistics and analysis for all major leagues." />
+    <meta property="og:url" content="https://elizascore.xyz/app/" />
+    <meta property="og:image" content="https://elizascore.xyz/app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ElizaScore - Sports Predictions & Live Scores" />
+    <meta name="twitter:description" content="Accurate football predictions, live scores, detailed statistics and analysis for all major leagues." />
+    <meta name="twitter:image" content="https://elizascore.xyz/app/og-image.png" />
+    <meta name="robots" content="index, follow" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "MobileApplication",
+      "name": "ElizaScore",
+      "operatingSystem": "iOS, Android",
+      "applicationCategory": "SportsApplication",
+      "description": "Football predictions, live scores, detailed statistics and analysis for all major leagues.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section with green background */
+        .hero-section {
+            background: linear-gradient(135deg, #9fd84e 0%, #7fb83e 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.1;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.1) 35px, rgba(255,255,255,.1) 70px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 30px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-img {
+            height: 60px;
+            width: auto;
+            display: block;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 2));
+        }
+
+        /* Hero Content */
+        /* Una colonna sola, centrata. La griglia era a DUE colonne perche' a
+           destra c'era l'immagine del telefono: quella non c'e' piu' nel
+           markup, e il testo restava schiacciato nella meta' sinistra con
+           mezza pagina vuota accanto. Da 1024px in giu' era gia' cosi', ed e'
+           il motivo per cui da telefono si vedeva bene e da PC no. */
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            justify-items: center;
+            text-align: center;
+            padding: 60px 0 80px;
+        }
+        /* Una riga di testo lunga quanto lo schermo non si legge: il blocco
+           resta centrato ma entro una misura leggibile. */
+        .hero-text { max-width: 820px; }
+        .hero-content .cta-section { justify-content: center; }
+        .hero-content .premium-stats { display: inline-block; text-align: center; }
+
+        .hero-text {
+            animation: fadeInUp 1s ease-out;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+
+        .hero-title {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            color: #2d3748;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: #1a1a1a;
+            margin-bottom: 50px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .cta-section {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+
+        /* I badge si allineano per ALTEZZA, non per larghezza: e' la
+           convenzione degli store (Apple chiede esplicitamente che il suo badge
+           sia alto quanto gli altri) e l'unica che funziona, perche' i due
+           marchi hanno forme diverse — Apple 2,99 di rapporto, Google 3,36.
+           Pretendere anche la stessa larghezza significa rimpicciolire uno dei
+           due: e' quello che faceva il `padding: 6%` sul badge Apple, ed e' il
+           motivo per cui Android sembrava piu' grande. */
+        .download-btn {
+            display: inline-block;
+            height: 62px;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15));
+        }
+        .download-btn img {
+            height: 100%;
+            width: auto;
+            display: block;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-5px);
+            filter: drop-shadow(0 8px 20px rgba(0,0,0,0.25));
+        }
+
+
+
+        /* Il PNG di Google portava 41px di margine trasparente per lato: con la
+           stessa larghezza il logo si vedeva un terzo piu' piccolo di quello
+           Apple. Allargare il box lo rimediava solo da affiancati — appena
+           andavano a capo, su telefono, tornava a sembrare piu' grande, perche'
+           l'occhio confronta la larghezza dei due riquadri e non l'altezza dei
+           loghi. Il margine e' stato quindi tolto DAL FILE (`-trim`, 564x168):
+           ora i due badge hanno la stessa larghezza e loghi alti uguale in ogni
+           disposizione. L'area di rispetto che Google chiede resta, ed e' il gap
+           di 20px piu' il padding del contenitore. */
+        .cta-section { align-items: center; }
+
+
+
+
+        /* Premium Stats Display */
+        .premium-stats {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        .premium-stats-text {
+            color: #1a1a1a;
+            font-weight: 600;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .premium-stats-highlight {
+            color: #2d3748;
+            font-weight: 800;
+        }
+
+        /* Phone Showcase */
+        .hero-phone {
+            position: relative;
+            animation: fadeInRight 1s ease-out;
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .phone-display {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .phone-display img {
+            width: 100%;
+            height: auto;
+            border-radius: 40px;
+            box-shadow: 
+                0 50px 100px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Features Section - Dark with football background */
+        .features-section {
+            background: #0a0a0a;
+            padding: 120px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .features-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(159, 216, 78, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(159, 216, 78, 0.05) 0%, transparent 50%);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #9fd84e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            font-size: 1.3rem;
+            color: #718096;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Screenshots Grid */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-bottom: 100px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .screenshot-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 30px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screenshot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #9fd84e, transparent);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .screenshot-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(159, 216, 78, 0.3);
+            transform: translateY(-10px);
+        }
+
+        .screenshot-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .screenshot-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .screenshot-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .screenshot-desc {
+            color: #a0aec0;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: linear-gradient(135deg, rgba(159, 216, 78, 0.1) 0%, rgba(159, 216, 78, 0.05) 100%);
+            border: 2px solid rgba(159, 216, 78, 0.2);
+            border-radius: 30px;
+            padding: 48px 40px 56px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 1;
+        }
+        .stats-bar:last-of-type { margin-bottom: 100px; }
+
+        /* Titolo del riquadro: le due sezioni raccontano due prodotti diversi
+           (i dati in tempo reale e i pronostici), e senza un'etichetta i numeri
+           si leggerebbero come un elenco unico. */
+        .stats-title {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #9fd84e;
+            margin: 0 0 12px;
+            text-transform: uppercase;
+        }
+        .stats-subtitle {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #a0aec0;
+            font-size: 1rem;
+            margin: -6px 0 22px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #9fd84e;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .stat-label {
+            color: #a0aec0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Premium CTA Section */
+        .premium-cta {
+            background: linear-gradient(135deg, #9fd84e 0%, #7fb83e 100%);
+            border-radius: 40px;
+            padding: 100px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 80px;
+        }
+
+        .premium-cta::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .premium-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .premium-badge {
+            display: inline-block;
+            background: #1a1a1a;
+            color: #9fd84e;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .premium-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 25px;
+            color: #1a1a1a;
+        }
+
+        .premium-subtitle {
+            font-size: 1.4rem;
+            color: #2d3748;
+            margin-bottom: 50px;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            background: #0a0a0a;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 60px 0 40px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand {
+            max-width: 400px;
+        }
+
+        .footer-logo {
+            height: 50px;
+            margin-bottom: 20px;
+        }
+
+        .footer-text {
+            color: #718096;
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .footer-section h4 {
+            color: #9fd84e;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #a0aec0;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .footer-links a:hover {
+            color: #9fd84e;
+        }
+
+        /* Voce annunciata ma non ancora attiva: senza href non e' cliccabile,
+           cosi' nessuno ci arriva prima del tempo. */
+        .footer-links .soon { color: #718096; cursor: default; }
+        .footer-links .soon em {
+            font-style: normal; font-size: 0.78em; letter-spacing: .06em;
+            text-transform: uppercase; opacity: .8; margin-left: 6px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .copyright {
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-title {
+                font-size: 3.5rem;
+            }
+
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .footer-brand {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .section-title {
+                font-size: 2.2rem;
+            }
+
+            .screenshots-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+                padding: 40px 30px;
+            }
+
+            .stat-number {
+                font-size: 2.8rem;
+            }
+
+            .premium-cta {
+                padding: 60px 30px;
+            }
+
+            .premium-title {
+                font-size: 2.2rem;
+            }
+
+            /* Su telefono i due badge devono restare AFFIANCATI. Andando a
+               capo si finisce a confrontarli per larghezza — e siccome hanno
+               forme diverse (Apple 2,99, Google 3,36) quello Android sembra piu'
+               grande anche quando i due sono alti uguale. Affiancati l'occhio
+               confronta l'altezza, che e' identica. Le misure sono scelte
+               perche' i due piu' il gap stiano nella riga: a 44px sono 291px,
+               che entrano in un telefono da 375. */
+            .download-btn {
+                height: 44px;
+            }
+            .cta-section {
+                gap: 12px;
+                flex-wrap: nowrap;
+            }
+
+
+            .logo-img {
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            /* Schermi molto stretti: i badge scendono ancora un po', ma restano
+               in riga. Meglio due badge piccoli e pari che due grandi e
+               sbilanciati. */
+            .download-btn { height: 40px; }
+            .cta-section { gap: 10px; }
+        }
+    
+        /* ---- Richiesta di consenso ----
+           Riquadro al centro con la pagina oscurata dietro. La striscia in
+           fondo veniva ignorata dal 99,4% dei visitatori: su 673 persone
+           rispondevano in 8. Un consenso che nessuno esprime non e' un
+           consenso prudente, e' una misurazione che non si puo' fare.
+
+           Le due scelte hanno LO STESSO PESO VISIVO — stesso corpo, stesso
+           bordo, stesso contrasto. E' quello che distingue questo da un
+           "cookie wall": "Only necessary" e' un rifiuto pieno e da' accesso
+           alla pagina esattamente come l'altro. Se accettare fosse l'unica
+           uscita il consenso non sarebbe libero, quindi non sarebbe valido. */
+        #consenso {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(0, 0, 0, .72);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+            -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+        }
+        #consenso[hidden] { display: none; }
+        #consenso .box {
+            background: #141414; border: 1px solid rgba(159, 216, 78, .3);
+            border-radius: 16px; padding: 26px 26px 22px;
+            max-width: 460px; width: 100%;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+            animation: consensoSu .28s ease-out;
+        }
+        @keyframes consensoSu {
+            from { opacity: 0; transform: translateY(12px) scale(.97); }
+            to   { opacity: 1; transform: none; }
+        }
+        #consenso h3 {
+            color: #fff; font-size: 1.15rem; font-weight: 700;
+            margin-bottom: 10px; letter-spacing: -.01em;
+        }
+        #consenso p {
+            color: #a0aec0; font-size: .93rem; line-height: 1.6; margin: 0 0 18px;
+        }
+        #consenso a { color: #9fd84e; text-decoration: underline; }
+        #consenso .scelte { display: flex; gap: 12px; }
+        #consenso button {
+            font: inherit; font-size: .94rem; font-weight: 600;
+            flex: 1 1 0; padding: 12px 10px; border-radius: 9px; cursor: pointer;
+            border: 1px solid #9fd84e; background: transparent; color: #9fd84e;
+            transition: background .2s ease, color .2s ease;
+        }
+        #consenso button:hover { background: #9fd84e; color: #0a0a0a; }
+        /* Lo scorrimento dietro va fermato: una pagina che si muove sotto un
+           riquadro che non si chiude e' solo fastidiosa. */
+        body.consenso-aperto { overflow: hidden; }
+        @media (max-width: 480px) {
+            #consenso .box { padding: 22px 20px 18px; }
+            #consenso .scelte { flex-direction: column-reverse; }
+            #consenso button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-pattern"></div>
+        <div class="container">
+            <header>
+                <img src="/app/static/scritta_e_logo.png" alt="ElizaScore" class="logo-img">
+            </header>
+
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1 class="hero-title">
+                        Your scores,<br>
+                        your analyses,<br>
+                        your predictions.<br>
+                        YOUR GAME
+                    </h1>
+                    <p class="hero-subtitle">
+                        Model-based predictions, in-depth analysis, live scores and statistics for all major leagues. A complete and personalized experience to enjoy football like never before.
+                    </p>
+
+                    <div class="cta-section">
+                        <a href="https://apps.apple.com/it/app/elizascore/id6752576111" target="_blank" rel="noopener" class="download-btn ios">
+                            <img src="/app/static/apple-store-badge.svg" alt="Download on App Store" width="120" height="40" fetchpriority="high" />
+                        </a>
+                        <a href="https://play.google.com/store/apps/details?id=com.elizascore" target="_blank" rel="noopener" class="download-btn android">
+                            <img src="/app/static/google-play-badge-trim.png" alt="Get it on Google Play" width="564" height="168" fetchpriority="high" />
+                        </a>
+                    </div>
+
+                    <div class="premium-stats">
+                        <p class="premium-stats-text">
+                            <span class="premium-stats-highlight">PREMIUM PREDICTIONS:</span> 
+                            <span id="accuracy">...</span>% accuracy of 
+                            <span id="total-matches">...</span> matches selected. 
+                            Last update <span id="last-update">loading...</span>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Everything in one app</h2>
+                <p class="section-subtitle">
+                    Live scores, detailed statistics, accurate predictions and much more. ElizaScore is your ultimate football app.
+                </p>
+            </div>
+
+            <div class="screenshots-grid">
+                <div class="screenshot-card">
+                    <img loading="lazy" decoding="async" src="/app/static/3.jpg?v=2" alt="Live Scores">
+                    <p class="screenshot-desc">
+                        Champions League, Serie A, Premier League and all major leagues always updated.
+                    </p>
+                </div>
+
+                <div class="screenshot-card">
+                    <img loading="lazy" decoding="async" src="/app/static/4.jpg?v=2" alt="Leagues">
+                    <p class="screenshot-desc">
+                        Access over 100 leagues from around the world, from top leagues to minor tournaments.
+                    </p>
+                </div>
+
+                <div class="screenshot-card">
+                    <img loading="lazy" decoding="async" src="/app/static/5.jpg?v=2" alt="Predictions">
+                    <p class="screenshot-desc">
+                        Detailed predictions with accurate percentages based on advanced AI algorithms.
+                    </p>
+                </div>
+
+                <div class="screenshot-card">
+                    <img loading="lazy" decoding="async" src="/app/static/6.jpg?v=2" alt="Premium Predictions">
+                    <p class="screenshot-desc">
+                        Curated selections across sixteen prediction markets, ranked by model confidence.
+                    </p>
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <h3 class="stats-title">Livescores</h3>
+                <p class="stats-subtitle">Every match, as it happens</p>
+                <div class="stat-item">
+                    <span class="stat-number">1200+</span>
+                    <span class="stat-label">Leagues &amp; Cups</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">Live</span>
+                    <span class="stat-label">Events &amp; Line-ups</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">Full</span>
+                    <span class="stat-label">Match Statistics</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Real-time Updates</span>
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <h3 class="stats-title">Predictions</h3>
+                <p class="stats-subtitle">Built on our own model, measured on real results</p>
+                <div class="stat-item">
+                    <span class="stat-number">38</span>
+                    <span class="stat-label">Leagues Covered</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="pred-matches">—</span>
+                    <span class="stat-label">Matches Analysed</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="pred-correct">—</span>
+                    <span class="stat-label">Correct Predictions</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">Daily</span>
+                    <span class="stat-label">New Picks</span>
+                </div>
+            </div>
+
+            <div class="premium-cta">
+                <div class="premium-content">
+                    <span class="premium-badge">✨ DOWNLOAD NOW FREE</span>
+                    <h2 class="premium-title">Start today</h2>
+                    <p class="premium-subtitle">
+                        Join thousands of fans who already use ElizaScore for their sports predictions
+                    </p>
+                    <div class="cta-section" style="justify-content: center;">
+                        <a href="https://apps.apple.com/it/app/elizascore/id6752576111" target="_blank" rel="noopener" class="download-btn ios">
+                            <img src="/app/static/apple-store-badge.svg" alt="Download on App Store" width="120" height="40" fetchpriority="high" />
+                        </a>
+                        <a href="https://play.google.com/store/apps/details?id=com.elizascore" target="_blank" rel="noopener" class="download-btn android">
+                            <img src="/app/static/google-play-badge-trim.png" alt="Get it on Google Play" width="564" height="168" fetchpriority="high" />
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="/app/static/scritta_e_logo.png" alt="ElizaScore" class="footer-logo">
+                    <p class="footer-text">
+                        Your premium app for sports predictions, live scores and detailed statistics. 
+                        Available on iOS and Android.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Social</h4>
+                    <ul class="footer-links">
+                        <li><a href="https://www.instagram.com/elizascore.app" target="_blank" rel="noopener">Instagram</a></li>
+                        <li><span class="soon">ElizaScore API <em>coming soon</em></span></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul class="footer-links">
+                        <li><a href="/app/privacy/">Privacy Policy</a></li>
+                        <li><a href="/app/terms/">Terms of Service</a></li>
+                        <li><a href="#" id="riapri-consenso">Cookie preferences</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p class="copyright">&copy; 2026 ElizaScore. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Function to load premium predictions stats
+        function loadStats() {
+            fetch('https://api.elizabot.xyz/public/stats?t=' + Date.now())
+                .then(response => response.json())
+                .then(result => {
+                    // Parse the nested JSON data
+                    const data = JSON.parse(result.data);
+                    
+                    // Update accuracy
+                    document.getElementById('accuracy').textContent = data.success_rate.toFixed(2);
+                    
+                    // Update total matches
+                    document.getElementById('total-matches').textContent = data.total_matches;
+                    
+                    // Format timestamp: "18/11/2025 21:05" to "18/11/2025 at 21:05"
+                    const timestamp = data.timestamp.replace(' ', ' at ');
+                    document.getElementById('last-update').textContent = timestamp;
+
+                    // Sezione Predictions: stessi dati, gia' in memoria.
+                    var fmt = function(n){ return Number(n).toLocaleString('en-US'); };
+                    var pm = document.getElementById('pred-matches');
+                    var pc = document.getElementById('pred-correct');
+                    if (pm && data.total_matches)   pm.textContent = fmt(data.total_matches);
+                    if (pc && data.correct_matches) pc.textContent = fmt(data.correct_matches);
+                })
+                .catch(error => {
+                    console.error('Error loading stats:', error);
+                    document.getElementById('accuracy').textContent = 'N/A';
+                    document.getElementById('total-matches').textContent = 'N/A';
+                    document.getElementById('last-update').textContent = 'unavailable';
+                    var pm = document.getElementById('pred-matches');
+                    var pc = document.getElementById('pred-correct');
+                    if (pm) pm.textContent = 'N/A';
+                    if (pc) pc.textContent = 'N/A';
+                });
+        }
+
+        // Load stats on page load
+        loadStats();
+
+        // Auto-refresh stats every 60 seconds
+        setInterval(loadStats, 60000);
+    </script>
+
+    <!-- Tracciamento click badge download -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function trackDownload(platform) {
+        if (typeof gtag === 'function') {
+          gtag('event', 'download_click', {
+            'platform': platform,
+            'transport_type': 'beacon'
+          });
+        }
+      }
+      document.querySelectorAll('a.download-btn.ios').forEach(function(el) {
+        el.addEventListener('click', function() { trackDownload('ios'); });
+      });
+      document.querySelectorAll('a.download-btn.android').forEach(function(el) {
+        el.addEventListener('click', function() { trackDownload('android'); });
+      });
+    });
+    </script>
+
+    <!-- Download click tracking (Meta) -->
+    <!-- Solo fbq: l'evento GA4 `download_click` lo manda gia' il blocco qui
+         sopra, e aggiungerlo di nuovo raddoppierebbe il conteggio in GA4. -->
+    <script>
+    document.addEventListener('click', function(e){
+      var a = e.target.closest('a');
+      if(!a || !a.href) return;
+      var p = a.href.indexOf('apps.apple.com') > -1 ? 'ios'
+            : a.href.indexOf('play.google.com') > -1 ? 'android' : null;
+      if(!p) return;
+      if(window.fbq) fbq('trackCustom','DownloadClick',{platform:p});
+    }, true);
+    </script>
+    <!-- End download click tracking -->
+
+    <!-- Conteggio nostro dei click sui badge -->
+    <!-- Blocco SEPARATO da quello del Pixel di proposito: se qualcosa va storto
+         qui dentro, fbq e gtag restano intatti. `sendBeacon` e' fatto per questo
+         caso — invia mentre la pagina puo' essere abbandonata, non attende
+         risposta e non rallenta di un millisecondo l'apertura dello store. -->
+    <script>
+    document.addEventListener('click', function(e){
+      try{
+        var a = e.target.closest('a');
+        if(!a || !a.href) return;
+        var p = a.href.indexOf('apps.apple.com') > -1 ? 'ios'
+              : a.href.indexOf('play.google.com') > -1 ? 'android' : null;
+        if(!p) return;
+        var q = new URLSearchParams(location.search);
+        var corpo = JSON.stringify({
+          platform: p,
+          ref: document.referrer || null,
+          campaign: q.get('utm_campaign') || q.get('fbclid') && 'meta' || null
+        });
+        if(navigator.sendBeacon){
+          navigator.sendBeacon('/api/v1/track/badge', new Blob([corpo], {type:'application/json'}));
+        } else {
+          fetch('/api/v1/track/badge', {method:'POST', keepalive:true,
+            headers:{'Content-Type':'application/json'}, body:corpo});
+        }
+      }catch(err){ /* una misurazione non deve mai fermare un download */ }
+    }, true);
+    </script>
+    <!-- End conteggio click -->
+
+
+
+    <script>
+    /* Conteggio delle visite, sempre, consenso o no.
+       GA4 conta solo chi risponde al banner: chi arriva, guarda e se ne va
+       senza toccarlo non compare da nessuna parte, e su una landing di campagna
+       e' la maggioranza. Questo dice il traffico VERO, e registrando anche lo
+       stato del consenso rende misurabile la differenza fra i due numeri.
+       Anonimo come il conteggio dei click: nessun cookie, l'impronta la calcola
+       il server e cambia ogni giorno. */
+    (function () {
+      function manda(consenso) {
+        try {
+          var q = new URLSearchParams(location.search);
+          var corpo = JSON.stringify({
+            consent: consenso,
+            ref: document.referrer || null,
+            campaign: q.get('utm_campaign') || q.get('campaign') || null
+          });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon('/api/v1/track/visita',
+                                 new Blob([corpo], { type: 'application/json' }));
+          } else {
+            fetch('/api/v1/track/visita', {
+              method: 'POST', keepalive: true,
+              headers: { 'Content-Type': 'application/json' }, body: corpo
+            });
+          }
+        } catch (e) { /* una misurazione non deve mai rompere la pagina */ }
+      }
+      window.__elizaVisita = manda;
+      manda(window.__elizaScelta ? window.__elizaScelta() : null);
+    })();
+    </script>
+    <div id="consenso" hidden role="dialog" aria-modal="true" aria-labelledby="consenso-t">
+      <div class="box">
+        <h3 id="consenso-t">Before you continue</h3>
+        <p>We use analytics and advertising cookies to measure how this page is
+           used. Nothing is loaded unless you accept.
+           <a href="/app/privacy/">Privacy&nbsp;Policy</a></p>
+        <div class="scelte">
+          <button type="button" id="consenso-no">Only necessary</button>
+          <button type="button" id="consenso-si">Accept all</button>
+        </div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var box = document.getElementById('consenso');
+      function apri() {
+        box.hidden = false;
+        document.body.classList.add('consenso-aperto');
+      }
+      function chiudi(v) {
+        window.__elizaSalva(v);
+        box.hidden = true;
+        document.body.classList.remove('consenso-aperto');
+        if (window.__elizaVisita) window.__elizaVisita(v);
+      }
+      document.getElementById('consenso-si').onclick = function () { chiudi('si'); };
+      document.getElementById('consenso-no').onclick = function () { chiudi('no'); };
+
+      // Compare solo a chi non ha ancora scelto. Chi ha gia' risposto non lo
+      // rivede: ripresentarlo a chi ha rifiutato e' il modo di stancare
+      // l'utente fino al si', ed e' contestato quanto l'assenza del banner.
+      if (!window.__elizaScelta()) apri();
+
+      // Ripensamento: la voce nel footer lo riapre, cosi' il consenso si revoca
+      // e si riconcede con la stessa facilita' con cui e' stato dato.
+      var voce = document.getElementById('riapri-consenso');
+      if (voce) voce.onclick = function (e) { e.preventDefault(); apri(); };
+    })();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63dd8720b361ba8',t:'MTc5NjI1MTM1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63dd8720b361ba8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

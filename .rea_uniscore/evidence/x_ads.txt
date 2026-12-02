@@ -1,0 +1,5 @@
+google.com, pub-3880365220933840, DIRECT, f08c47fec0942fa0
+rubiconproject.com, 22884, DIRECT, 0bfd66d529a55807
+rubiconproject.com, 22884, RESELLER, 0bfd66d529a55807
+openx.com, 565137043, DIRECT, 6a698e2ec38604c6
+inmobi.com, 151765048e8c4e36a9dcab94b5bfe7f7, DIRECT, 83e75a7ae333ca9d

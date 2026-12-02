@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/api/v1/js/consenso.js?v=2"></script>
+<link rel="canonical" href="https://elizascore.xyz/api/v1/docs" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ElizaScore Predictor API</title>
+    <link rel="icon" href="/app/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/app/favicon-16x16.png"><link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+    <style>
+        /* GitHub Dark palette + ElizaScore brand accent */
+        :root {
+            --bg: #0d1117;
+            --bg-card: #161b22;
+            --bg-elev: #21262d;
+            --border: #30363d;
+            --border-hover: #6e7681;
+            --text: #c9d1d9;
+            --text-dim: #8b949e;
+            --text-bright: #f0f6fc;
+            --brand: #9fd84e;
+            --brand-dark: #7fb83e;
+            --blue: #58a6ff;
+            --red: #f85149;
+            --orange: #f0883e;
+        }
+        * { box-sizing: border-box; }
+        body { background: var(--bg); margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); }
+        
+        /* HEADER */
+        #brand-header {
+            background: #010409;
+            padding: 14px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+        #brand-header .brand-left { display: flex; align-items: center; gap: 0; position: relative; }
+        #brand-header img { height: 40px; display: block; }
+        #brand-header .api-label { color: var(--brand); font-weight: 800; font-size: 1.2rem; letter-spacing: 2px; padding-left: 14px; margin-left: 14px; border-left: 1px solid var(--border); line-height: 1; position: relative; top: 12px; }
+        #brand-header .tagline { color: var(--text-dim); font-size: 0.85rem; font-weight: 500; }
+        /* La base sta accanto alla percentuale ma non compete con essa:
+           serve a rendere il numero verificabile, non a fare da titolo. */
+        .tagline-base{opacity:.62;font-size:.86em;font-weight:400}
+        #brand-header .tagline strong { color: var(--brand); font-weight: 700; }
+
+        
+        /* MAIN */
+        .swagger-ui, .swagger-ui .wrapper { background: var(--bg); color: var(--text); max-width: 1400px; margin: 0 auto; }
+        .swagger-ui .topbar { display: none; }
+        
+        /* INFO */
+        .swagger-ui .info { color: var(--text); margin: 40px 0 30px; }
+        .swagger-ui .info .title { color: var(--text-bright); font-weight: 700; font-size: 2rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        
+        /* VERSION + OAS BADGES - fix verde su verde */
+        .swagger-ui .info .title small,
+        .swagger-ui .info .title small pre {
+            background: var(--bg-elev) !important;
+            color: var(--text-bright) !important;
+            font-size: 0.55em !important;
+            font-weight: 600 !important;
+            padding: 4px 12px !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 12px !important;
+        }
+        .swagger-ui .info .title small pre { background: transparent !important; border: none !important; padding: 0 !important; }
+        .swagger-ui .info .title small.version-stamp,
+        .swagger-ui .info .title small.version-stamp pre {
+            background: var(--brand) !important;
+            color: #0d1117 !important;
+            border-color: var(--brand) !important;
+        }
+        
+        .swagger-ui .info p, .swagger-ui .info li { color: var(--text); line-height: 1.6; }
+        .swagger-ui .info h2 { color: var(--text-bright); font-weight: 700; margin-top: 32px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        .swagger-ui .info h3, .swagger-ui .info h4 { color: var(--text-bright); }
+        .swagger-ui .info a { color: var(--blue); }
+        .swagger-ui .info a:hover { color: #79b8ff; text-decoration: underline; }
+        .swagger-ui .info code { background: var(--bg-elev); color: var(--text-bright); padding: 2px 8px; border-radius: 6px; font-size: 0.9em; border: 1px solid var(--border); }
+        .swagger-ui .info pre { background: var(--bg-card); color: var(--text-bright); border: 1px solid var(--border); padding: 16px; border-radius: 6px; }
+        .swagger-ui .info pre code, .swagger-ui .info pre .token { color: var(--text-bright); background: transparent; border: none; }
+        
+        /* AUTH */
+        .swagger-ui .scheme-container { background: transparent; box-shadow: none; padding: 16px 0; margin: 20px 0; border-bottom: 1px solid var(--border); }
+        .swagger-ui .auth-wrapper { display: flex; justify-content: flex-end; }
+        .swagger-ui .btn.authorize { background: var(--brand); color: #0d1117 !important; border: 1px solid var(--brand); font-weight: 700; padding: 8px 22px; min-width: 140px; border-radius: 6px; }
+        .swagger-ui .btn.authorize span { color: #0d1117 !important; }
+        .swagger-ui .btn.authorize svg { fill: #0d1117 !important; }
+        .swagger-ui .btn.authorize:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+        
+        /* FILTER */
+        .swagger-ui .filter-container { background: transparent; padding: 16px 0; }
+        .swagger-ui .filter .operation-filter-input { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); padding: 10px 16px; border-radius: 6px; }
+        .swagger-ui .filter .operation-filter-input:focus { border-color: var(--blue); }
+        
+        /* TAGS */
+        .swagger-ui .opblock-tag { background: transparent; color: var(--text-bright); border-bottom: 1px solid var(--border); padding: 14px 20px; margin-top: 32px; transition: background 0.15s; }
+        .swagger-ui .opblock-tag:hover { background: var(--bg-card); }
+        .swagger-ui .opblock-tag small { color: var(--text-dim); font-weight: normal; font-style: normal; }
+        .swagger-ui .opblock-tag-section { background: transparent; }
+        .swagger-ui .opblock-tag svg, .swagger-ui .opblock-tag .arrow { fill: var(--text-dim) !important; }
+        
+        /* ENDPOINTS */
+        .swagger-ui .opblock { background: var(--bg-card); border: 1px solid var(--border); box-shadow: none; margin: 6px 0; border-radius: 6px; transition: border-color 0.15s; }
+        .swagger-ui .opblock:hover { border-color: var(--border-hover); }
+        .swagger-ui .opblock .opblock-summary { border-color: var(--border); padding: 10px 16px; }
+        .swagger-ui .opblock-get .opblock-summary-method { background: var(--blue); color: #0d1117; font-weight: 700; }
+        .swagger-ui .opblock-post .opblock-summary-method { background: var(--brand); color: #0d1117; }
+        .swagger-ui .opblock-delete .opblock-summary-method { background: var(--red); }
+        .swagger-ui .opblock .opblock-summary-path { color: var(--text-bright); font-family: 'SF Mono', Menlo, monospace; font-weight: 600; }
+        .swagger-ui .opblock .opblock-summary-description { color: var(--text-dim); font-style: normal; }
+        .swagger-ui .opblock-description-wrapper p { color: var(--text); }
+        .swagger-ui .opblock-section-header { background: var(--bg); border-bottom: 1px solid var(--border); }
+        .swagger-ui .opblock-section-header h4, .swagger-ui .opblock-section-header > label { color: var(--text-bright); }
+        
+        /* ARROWS + LOCK ICONS - massima visibilità */
+        .swagger-ui .opblock-summary-control svg,
+        .swagger-ui .expand-operation svg,
+        .swagger-ui .opblock-tag .arrow svg,
+        .swagger-ui .opblock-summary-control .arrow,
+        .swagger-ui svg.arrow,
+        .swagger-ui section.opblock-tag-section h3.opblock-tag svg {
+            fill: var(--text-bright) !important;
+            color: var(--text-bright) !important;
+            opacity: 1 !important;
+            width: 22px !important; height: 22px !important;
+        }
+        .swagger-ui .opblock-summary-control { padding-right: 8px; }
+        .swagger-ui .opblock-tag { cursor: pointer; }
+        
+        /* Lock icons - verde brand brillante */
+        .swagger-ui .authorization__btn {
+            background: transparent; border: none; padding: 4px 8px;
+        }
+        .swagger-ui .authorization__btn svg {
+            fill: var(--brand) !important;
+            width: 20px !important; height: 20px !important;
+            opacity: 1 !important;
+        }
+        .swagger-ui .authorization__btn.locked svg { fill: var(--brand) !important; }
+        .swagger-ui .authorization__btn.unlocked svg { fill: var(--brand) !important; opacity: 0.5 !important; }
+        
+        /* Lucchetto autorizzazione nel button "Authorize" */
+        .swagger-ui .btn.authorize .auth { display: inline-flex; align-items: center; gap: 6px; }
+        
+        /* TABLES */
+        .swagger-ui table thead tr td, .swagger-ui table thead tr th { color: var(--text-bright); border-bottom: 1px solid var(--border); font-weight: 600; }
+        .swagger-ui table tbody tr td { color: var(--text); border-color: var(--border); }
+        
+        /* PARAMETERS */
+        .swagger-ui .parameter__name { color: var(--text-bright); font-weight: 600; }
+        .swagger-ui .parameter__type { color: var(--orange); }
+        .swagger-ui .parameter__in { color: var(--text-dim); font-style: normal; }
+        .swagger-ui .parameter__name.required { color: var(--text-bright); }
+        .swagger-ui .parameter__name.required::after { color: var(--red); content: ' *required'; font-size: 0.85em; }
+        
+        /* RESPONSES */
+        .swagger-ui .response-col_status { color: var(--brand); font-weight: 700; font-size: 1.1em; }
+        .swagger-ui .response-col_description__inner div.markdown, .swagger-ui .response-col_description__inner div.markdown p { color: var(--text); }
+        .swagger-ui .responses-inner h4, .swagger-ui .responses-inner h5 { color: var(--text-bright); }
+        .swagger-ui label { color: var(--text); }
+        
+        /* BUTTONS */
+        .swagger-ui .btn { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; transition: all 0.15s; }
+        .swagger-ui .btn:hover { background: var(--bg-card); border-color: var(--border-hover); color: var(--text-bright); }
+        .swagger-ui .btn.execute { background: var(--brand); color: #0d1117 !important; border-color: var(--brand); font-weight: 700; }
+        .swagger-ui .btn.execute:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+        .swagger-ui .btn.cancel { background: transparent; color: var(--red) !important; border: 1px solid var(--red); }
+        .swagger-ui .btn.try-out__btn { background: var(--bg-elev); color: var(--text); }
+        
+        /* INPUTS */
+        .swagger-ui input, .swagger-ui textarea, .swagger-ui select {
+            background: var(--bg) !important; color: var(--text) !important; border: 1px solid var(--border) !important; padding: 8px 12px; border-radius: 6px;
+        }
+        .swagger-ui input:focus, .swagger-ui textarea:focus, .swagger-ui select:focus { border-color: var(--blue) !important; outline: none; box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15); }
+        
+        /* CODE */
+        .swagger-ui .highlight-code, .swagger-ui .microlight { background: var(--bg) !important; border-radius: 6px; }
+        .swagger-ui .opblock-body pre.microlight { background: var(--bg) !important; color: var(--text-bright); border: 1px solid var(--border); padding: 12px; }
+        .swagger-ui .copy-to-clipboard { background: var(--bg-elev); }
+        
+        /* AUTH MODAL */
+        .swagger-ui .dialog-ux .modal-ux { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; }
+        .swagger-ui .dialog-ux .modal-ux-header { background: var(--bg); border-bottom: 1px solid var(--border); }
+        .swagger-ui .dialog-ux .modal-ux-header h3, .swagger-ui .dialog-ux .modal-ux-content h4, .swagger-ui .dialog-ux .modal-ux-content p { color: var(--text-bright); }
+        .swagger-ui .dialog-ux .modal-ux-content code { color: var(--brand); background: var(--bg); }
+        
+        /* HIDE SCHEMAS */
+        .swagger-ui section.models { display: none !important; }
+        
+        /* MARKDOWN */
+        .swagger-ui .markdown h1, .swagger-ui .markdown h2, .swagger-ui .markdown h3, .swagger-ui .markdown h4 { color: var(--text-bright); }
+    
+
+/* =========================================================
+   DOCS PALETTE REMAP -- rimappa le :root dark (GitHub) alla
+   palette Cyprus/Sand della home. Cosi' tutte le regole che
+   usano var(--bg), var(--brand), var(--text)... ereditano il
+   look panna coerente. Definisce anche --cyprus / --sand.
+   ============================================================ */
+:root {
+  --bg:          #f0ede4;   /* sand: fondo pagina */
+  --bg-card:     #ffffff;   /* card bianche */
+  --bg-elev:     #ffffff;
+  --border:      rgba(13,59,54,.14);
+  --border-hover:rgba(13,59,54,.3);
+  --text:        #0d3b36;   /* verde scuro */
+  --text-dim:    rgba(13,59,54,.6);
+  --text-bright: #0d3b36;
+  --brand:       #e8b84b;   /* oro (era lime) */
+  --brand-dark:  #d4a636;
+  --blue:        #0a6b60;   /* verde-teal per link/tipi */
+  --red:         #c63a3a;
+  --orange:      #8a6d1f;
+  /* alias usati dal mio override */
+  --cyprus:      #004741;
+  --cyprus-deep: #00332f;
+  --sand:        #f0ede4;
+  --sand-deep:   #e4e0d3;
+}
+
+/* ============================================================
+   DOCS LIGHT -- override panna (Sand) in coda allo style Swagger.
+   Coerente con pagine IDs: fondo sand, card bianche, testo verde.
+   ============================================================ */
+:root { --blue: #0a6b60; }
+
+body { background: var(--sand); }
+.swagger-ui, .swagger-ui .wrapper { background: var(--sand); color: #0d3b36; }
+
+/* Info / intro */
+.swagger-ui .info { color: #0d3b36; }
+.swagger-ui .info .title { color: #0d3b36; }
+.swagger-ui .info p, .swagger-ui .info li { color: rgba(13,59,54,.82); }
+.swagger-ui .info h2, .swagger-ui .info h3, .swagger-ui .info h4 { color: #0d3b36; border-color: rgba(13,59,54,.14); }
+.swagger-ui .info a { color: #0a6b60; }
+.swagger-ui .info a:hover { color: #004741; }
+.swagger-ui .info code {
+  background: rgba(0,71,65,.07); color: #0a5148;
+  border: 1px solid rgba(13,59,54,.14);
+}
+.swagger-ui .info pre {
+  background: #0d3b36; color: #f0ede4;
+  border: 1px solid rgba(13,59,54,.2);
+}
+.swagger-ui .info pre code, .swagger-ui .info pre .token { color: #f0ede4; background: transparent; }
+
+/* Scheme / auth container */
+.swagger-ui .scheme-container {
+  background: #fff; box-shadow: 0 2px 10px rgba(0,71,65,.05);
+  border: 1px solid rgba(13,59,54,.1);
+}
+.swagger-ui .auth-wrapper, .swagger-ui .auth-container { color: #0d3b36; }
+.swagger-ui .auth-container input { background: #fff; color: #0d3b36; border: 1px solid rgba(13,59,54,.2); }
+
+/* Filter bar */
+.swagger-ui .filter .operation-filter-input {
+  background: #fff; color: #0d3b36; border: 1px solid rgba(13,59,54,.15);
+}
+.swagger-ui .filter .operation-filter-input::placeholder { color: rgba(13,59,54,.45); }
+
+/* Tag headers (gruppi endpoint) */
+.swagger-ui .opblock-tag {
+  color: #0d3b36; border-bottom: 1px solid rgba(13,59,54,.12);
+}
+.swagger-ui .opblock-tag:hover { color: #004741; }
+.swagger-ui .opblock-tag small { color: rgba(13,59,54,.6); }
+.swagger-ui .opblock-tag svg, .swagger-ui .opblock-tag .arrow { fill: #0d3b36; }
+
+/* Operation blocks (card endpoint): bianche */
+.swagger-ui .opblock {
+  background: #fff;
+  border: 1px solid rgba(13,59,54,.12);
+  box-shadow: 0 2px 10px rgba(0,71,65,.04);
+  border-radius: 10px;
+}
+.swagger-ui .opblock:hover { box-shadow: 0 6px 20px rgba(0,71,65,.08); }
+.swagger-ui .opblock .opblock-summary { border-color: rgba(13,59,54,.1); }
+.swagger-ui .opblock .opblock-summary-path,
+.swagger-ui .opblock .opblock-summary-path__deprecated { color: #0d3b36; }
+.swagger-ui .opblock .opblock-summary-description { color: rgba(13,59,54,.7); }
+.swagger-ui .opblock-description-wrapper p,
+.swagger-ui .opblock-external-docs-wrapper p { color: rgba(13,59,54,.8); }
+
+/* Section headers dentro opblock */
+.swagger-ui .opblock-section-header {
+  background: rgba(0,71,65,.04); border-color: rgba(13,59,54,.1);
+}
+.swagger-ui .opblock-section-header h4,
+.swagger-ui .opblock-section-header > label { color: #0d3b36; }
+
+/* Tabelle parametri / response */
+.swagger-ui table thead tr td, .swagger-ui table thead tr th {
+  color: #0d3b36; border-color: rgba(13,59,54,.15);
+}
+.swagger-ui table tbody tr td { color: rgba(13,59,54,.85); border-color: rgba(13,59,54,.08); }
+.swagger-ui .parameter__name { color: #0d3b36; }
+.swagger-ui .parameter__type { color: #0a6b60; }
+.swagger-ui .parameter__in { color: rgba(13,59,54,.55); }
+.swagger-ui .parameter__name.required::after { color: #c63a3a; }
+
+/* Response */
+.swagger-ui .response-col_status { color: #0d3b36; }
+.swagger-ui .responses-inner h4, .swagger-ui .responses-inner h5 { color: #0d3b36; }
+.swagger-ui .response-col_description__inner div.markdown,
+.swagger-ui .response-col_description__inner div.markdown p { color: rgba(13,59,54,.82); }
+.swagger-ui .responses-inner { color: #0d3b36; }
+
+/* Inputs generici + Try it out */
+.swagger-ui input[type=text], .swagger-ui input[type=email], .swagger-ui input[type=password],
+.swagger-ui textarea, .swagger-ui select {
+  background: #fff; color: #0d3b36; border: 1px solid rgba(13,59,54,.2);
+}
+.swagger-ui label { color: #0d3b36; }
+
+/* Code / highlight blocks (esempi risposta) restano scuri per leggibilita' */
+.swagger-ui .highlight-code, .swagger-ui .microlight {
+  background: #0d3b36; color: #f0ede4;
+}
+.swagger-ui .model-box, .swagger-ui section.models {
+  background: #fff; border: 1px solid rgba(13,59,54,.12);
+}
+.swagger-ui section.models .model-container { background: rgba(0,71,65,.03); }
+.swagger-ui .model, .swagger-ui .model-title { color: #0d3b36; }
+.swagger-ui .prop-type { color: #0a6b60; }
+
+/* Bottoni */
+.swagger-ui .btn { color: #0d3b36; border-color: rgba(13,59,54,.25); }
+.swagger-ui .btn.authorize { color: #004741; border-color: #004741; }
+.swagger-ui .btn.authorize svg { fill: #004741; }
+.swagger-ui .btn.execute {
+  background: var(--cyprus); color: #fff; border-color: var(--cyprus);
+}
+
+    
+/* ============================================================
+   DOCS LIGHT v2 -- fix GET-card verdi, lock oro, filter chiaro,
+   header nav coerente + responsive mobile.
+   ============================================================ */
+
+
+/* ---- HEADER / NAV (barra in alto) ---- */
+#brand-header {
+  background: var(--cyprus);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  position: relative;
+}
+/* La tagline al CENTRO DELLA PAGINA, non al centro dello spazio che avanza.
+   Con `justify-content: space-between` finiva dove capitava, spostandosi ogni
+   volta che il marchio o il bottone del menu cambiavano larghezza: si leggeva
+   come una riga fuori asse. Fuori dal flusso non dipende piu' da loro. */
+@media (min-width: 721px) {
+  #brand-header .tagline {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    max-width: 52%; text-align: center;
+  }
+}
+#brand-header .api-label { color: #e8b84b; border-left-color: rgba(255,255,255,.15); }
+#brand-header .tagline { color: rgba(240,237,228,.7); }
+#brand-header .tagline strong { color: #e8b84b; }
+/* Menu di navigazione: stesse voci e stesso comportamento delle altre pagine.
+   Qui i valori vanno scritti a mano perche' la docs non carica site/styles.css:
+   il tema di Swagger e' suo. Il pannello resta scuro come la barra da cui esce,
+   anche se il corpo della pagina e' su carta. */
+#brand-header .menu { position: relative; margin-left: auto; }
+#brand-header .menu > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 7px 14px; border: 1px solid rgba(255,255,255,.15); border-radius: 8px;
+  color: rgba(240,237,228,.85); font-weight: 600; font-size: .9rem; white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s;
+}
+#brand-header .menu > summary::-webkit-details-marker { display: none; }
+#brand-header .menu > summary::marker { content: ""; }
+#brand-header .menu > summary:hover { color: #fff; border-color: #e8b84b; background: rgba(232,184,75,.12); }
+#brand-header .menu[open] > summary { color: #fff; border-color: #e8b84b; }
+#brand-header .menu .chev { transition: transform .18s; }
+#brand-header .menu[open] .chev { transform: rotate(180deg); }
+#brand-header .menu__panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 120; min-width: 212px;
+  max-width: calc(100vw - 24px);
+  background: #005a51; border: 1px solid #0d5d54; border-radius: 12px;
+  padding: 6px; display: grid; gap: 2px;
+  box-shadow: 0 20px 44px -20px rgba(0,0,0,.8);
+}
+#brand-header .menu__panel a {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px;
+  font-size: .9rem; font-weight: 500; color: #cfe0da; text-decoration: none; border: 0;
+}
+#brand-header .menu__panel a:hover { background: #0a5a52; color: #f0ede4; }
+#brand-header .menu__panel a.is-active { color: #e8b84b; font-weight: 600; }
+#brand-header .menu__panel a.is-active::after {
+  content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: #e8b84b;
+}
+#brand-header .menu__panel .sep { height: 1px; background: #0d5d54; margin: 5px 3px; }
+#brand-header .menu__panel svg { opacity: .85; flex: 0 0 auto; }
+
+/* ---- FILTER bar (Filter by tag) ---- */
+.swagger-ui .filter-container { background: transparent; }
+.swagger-ui .filter .operation-filter-input {
+  background: #fff !important; color: #0d3b36 !important;
+  border: 1px solid rgba(13,59,54,.15) !important;
+}
+
+/* ---- GET card: azzurra -> verde (stessa trasparenza tenue) ---- */
+.swagger-ui .opblock.opblock-get {
+  background: rgba(0,71,65,.04);
+  border-color: rgba(0,71,65,.28);
+}
+.swagger-ui .opblock.opblock-get .opblock-summary { border-color: rgba(0,71,65,.2); }
+.swagger-ui .opblock-get .opblock-summary-method {
+  background: var(--cyprus); color: #fff; font-weight: 700;
+}
+
+/* POST resta oro, DELETE resta rosso; li lascio ma coerenti */
+.swagger-ui .opblock.opblock-post { background: rgba(232,184,75,.06); border-color: rgba(232,184,75,.4); }
+.swagger-ui .opblock-post .opblock-summary-method { background: var(--brand); color: #0d3b36; }
+.swagger-ui .opblock.opblock-delete { background: rgba(198,58,58,.05); border-color: rgba(198,58,58,.35); }
+
+/* ---- LUCCHETTO: verde/lime -> oro ---- */
+.swagger-ui .authorization__btn.locked svg { fill: #e8b84b !important; }
+.swagger-ui .authorization__btn.unlocked svg { fill: #e8b84b !important; opacity: .45 !important; }
+
+/* Authorize button coerente oro */
+.swagger-ui .btn.authorize { color: #8a6d1f; border-color: #e8b84b; }
+.swagger-ui .btn.authorize svg { fill: #8a6d1f; }
+.swagger-ui .scheme-container .schemes > label { color: #0d3b36; }
+
+/* ---- RESPONSIVE mobile ---- */
+@media (max-width: 720px) {
+  #brand-header { flex-direction: column; align-items: flex-start; }
+  /* La barra qui va a colonna: il menu esce dal flusso e si ancora in alto a
+     destra, cosi' non dipende dall'ordine degli altri blocchi. Il padding a
+     destra tiene la tagline lontana dal bottone. */
+  #brand-header { position: relative; padding-right: 74px; }
+  #brand-header .menu { position: absolute; right: 14px; top: 11px; margin: 0; }
+  #brand-header .menu > summary { padding: 9px 11px; gap: 0; }
+  #brand-header .menu > summary .etichetta,
+  #brand-header .menu > summary .chev { display: none; }
+  #brand-header .menu__panel { min-width: 0; width: max-content; max-width: calc(100vw - 28px); }
+  #brand-header .tagline { font-size: .72rem; order: 3; width: 100%; }
+  .swagger-ui .opblock-summary-path { font-size: 12px; word-break: break-all; }
+  .swagger-ui .opblock-tag { font-size: 15px; }
+}
+
+    
+/* ---- INPUT / TEXTAREA / EXAMPLE nei menu a tendina: chiari ---- */
+.swagger-ui .parameters-col_description input[type=text],
+.swagger-ui .parameters-col_description textarea,
+.swagger-ui .body-param__text,
+.swagger-ui textarea.body-param__text,
+.swagger-ui .parameter__default,
+.swagger-ui select {
+  background: #fff !important;
+  color: #0d3b36 !important;
+  border: 1px solid rgba(13,59,54,.18) !important;
+}
+.swagger-ui .parameters-col_description input::placeholder,
+.swagger-ui .parameters-col_description textarea::placeholder { color: rgba(13,59,54,.4) !important; }
+
+/* "Media type" select + tab (application/json) */
+.swagger-ui .content-type,
+.swagger-ui .content-type-wrapper .content-type {
+  background: #fff !important; color: #0d3b36 !important;
+  border: 1px solid rgba(13,59,54,.18) !important;
+}
+
+/* Parameters/Responses header cells su fondo chiaro */
+.swagger-ui .parameters-container .parameters thead th,
+.swagger-ui .parameter__name,
+.swagger-ui .col_header { color: #0d3b36 !important; }
+.swagger-ui .parameter__in,
+.swagger-ui .parameter__type { color: rgba(13,59,54,.6) !important; }
+.swagger-ui .tab li, .swagger-ui .tabitem { color: #0d3b36; }
+.swagger-ui .response-col_description .markdown code,
+.swagger-ui .prop-format { color: #0a6b60; }
+
+/* Sfondo sezione parametri/response dentro opblock: leggermente sabbia */
+.swagger-ui .opblock-body { background: rgba(0,71,65,.015); }
+.swagger-ui .opblock .opblock-section { background: transparent; }
+
+/* Tag section band: sabbia tenue invece di bianco piatto */
+.swagger-ui .opblock-tag-section { background: transparent; }
+.swagger-ui .scheme-container { background: #fff; }
+
+    
+/* ============================================================
+   DOCS FIX3 -- box codice esempio VERDE SCURO leggibili +
+   badge GET verde (con !important, Swagger vince altrimenti).
+   ============================================================ */
+
+/* Box esempio JSON (Example Value / Response) -> verde scuro, testo chiaro */
+.swagger-ui .highlight-code,
+.swagger-ui .highlight-code > .microlight,
+.swagger-ui .microlight,
+.swagger-ui .example .microlight,
+.swagger-ui .body-param__example,
+.swagger-ui .model-example .microlight,
+.swagger-ui pre.example,
+.swagger-ui .response .highlight-code {
+  background: #0d3b36 !important;
+}
+.swagger-ui .highlight-code *,
+.swagger-ui .microlight,
+.swagger-ui .microlight * {
+  color: #e8ede9 !important;
+}
+/* token colorati leggibili su fondo scuro */
+.swagger-ui .microlight .string { color: #9fd84e !important; }
+.swagger-ui .microlight .number { color: #7fd0ff !important; }
+.swagger-ui .microlight .key,
+.swagger-ui .microlight .property { color: #cfe0da !important; }
+
+/* Badge GET/method: forzo verde (Swagger usa inline-ish, serve !important) */
+.swagger-ui .opblock-get .opblock-summary-method {
+  background: #004741 !important; color: #fff !important;
+}
+.swagger-ui .opblock.opblock-get {
+  background: rgba(0,71,65,.045) !important;
+  border-color: rgba(0,71,65,.3) !important;
+}
+.swagger-ui .opblock.opblock-get .opblock-summary { border-color: rgba(0,71,65,.22) !important; }
+
+/* eventuali accenti azzurri residui (bordi/tab attivi) -> verde */
+.swagger-ui .tab li.active,
+.swagger-ui .opblock-get .tab-header .tab-item.active h4 span { color: #004741 !important; }
+.swagger-ui .info .title small.version-stamp { background: #004741 !important; }
+
+    
+/* ============================================================
+   DOCS FIX4 -- box codice: selettori REALI Swagger5.
+   pre.microlight dentro opblock + token-string/token-not-formatted.
+   ============================================================ */
+.swagger-ui .opblock .highlight-code pre.microlight,
+.swagger-ui .opblock-body pre.microlight,
+.swagger-ui .opblock pre.microlight,
+.swagger-ui .highlight-code > .microlight,
+.swagger-ui .highlight-code > .microlight code,
+.swagger-ui .model-example pre.microlight,
+.swagger-ui pre.microlight {
+  background: #0d3b36 !important;
+  color: #e8ede9 !important;
+  border: 1px solid rgba(255,255,255,.08) !important;
+}
+/* Token reali Swagger 5 */
+.swagger-ui .microlight span.token-string { color: #9fd84e !important; }
+.swagger-ui .microlight span.token-not-formatted { color: #e8ede9 !important; }
+.swagger-ui .microlight code,
+.swagger-ui .highlight-code pre.microlight code * { color: #e8ede9 !important; }
+.swagger-ui .opblock-body pre.microlight .headerline { color: #e8ede9 !important; }
+
+/* copy-to-clipboard icona chiara sul box scuro */
+.swagger-ui .copy-to-clipboard { background: rgba(255,255,255,.12); }
+.swagger-ui .copy-to-clipboard button { filter: invert(1) brightness(1.8); }
+
+    
+/* =========================================================
+   DOCS FIX5 -- box codice ricchi (gradiente + syntax highlight
+   distinto) + tipografia mobile piu' grande e leggibile.
+   ============================================================ */
+
+/* --- Box codice: profondita' + accento a sinistra --- */
+.swagger-ui .opblock .highlight-code pre.microlight,
+.swagger-ui .opblock-body pre.microlight,
+.swagger-ui .opblock pre.microlight,
+.swagger-ui .highlight-code > .microlight,
+.swagger-ui .model-example pre.microlight,
+.swagger-ui pre.microlight {
+  background: linear-gradient(180deg, #114a43 0%, #0d3b36 55%, #0a332e 100%) !important;
+  border: 1px solid rgba(232,184,75,.18) !important;
+  border-left: 3px solid #e8b84b !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 4px 16px rgba(0,51,47,.25) !important;
+  padding: 16px 16px 16px 18px !important;
+  font-size: 13.5px !important;
+  line-height: 1.7 !important;
+}
+
+/* --- Syntax highlight distinto (editor-like) --- */
+.swagger-ui .microlight span.token-string { color: #ffd98a !important; }   /* stringhe: oro chiaro */
+.swagger-ui .microlight span.token-number { color: #7fd0ff !important; }   /* numeri: azzurro */
+.swagger-ui .microlight span.token-not-formatted { color: #dfe9e4 !important; }
+.swagger-ui .microlight span.token-boolean { color: #b98bff !important; }
+.swagger-ui .microlight span.token-null { color: #b98bff !important; }
+/* punteggiatura/struttura piu' tenue */
+.swagger-ui .microlight code,
+.swagger-ui .highlight-code pre.microlight code * { color: #9fb8b0 !important; }
+/* le chiavi JSON (prima dei due punti) restano ben visibili */
+.swagger-ui .microlight span.token-string:first-child { color: #cfe0da !important; }
+
+/* --- TIPOGRAFIA MOBILE piu' grande --- */
+@media (max-width: 760px) {
+  .swagger-ui .opblock-tag { font-size: 17px !important; }
+  .swagger-ui .opblock-tag small { font-size: 12.5px !important; }
+  .swagger-ui .opblock .opblock-summary-path,
+  .swagger-ui .opblock .opblock-summary-path__deprecated { font-size: 14px !important; }
+  .swagger-ui .opblock .opblock-summary-description { font-size: 12.5px !important; }
+  .swagger-ui .opblock-summary-method { font-size: 12px !important; min-width: 62px !important; padding: 7px 8px !important; }
+  .swagger-ui .opblock-description-wrapper p,
+  .swagger-ui .opblock-external-docs-wrapper p,
+  .swagger-ui table tbody tr td,
+  .swagger-ui .parameter__name,
+  .swagger-ui .response-col_status,
+  .swagger-ui .responses-inner h4,
+  .swagger-ui .responses-inner h5 { font-size: 14px !important; }
+  .swagger-ui .opblock .highlight-code pre.microlight,
+  .swagger-ui .opblock-body pre.microlight { font-size: 13px !important; }
+  .swagger-ui .btn { font-size: 14px !important; padding: 10px 14px !important; }
+  .swagger-ui .info .title { font-size: 1.7rem !important; }
+  .swagger-ui .info p, .swagger-ui .info li { font-size: 15px !important; }
+  .swagger-ui .opblock { margin: 0 0 12px !important; }
+  .swagger-ui .opblock-summary { padding: 10px 12px !important; }
+}
+
+    
+/* =========================================================
+   DOCS FIX6 -- spegni headerline, Execute bianco, Authorize
+   centrato mobile, box codice full-width mobile.
+   =========================================================== */
+
+/* 1) Righe orizzontali (headerline) nei box codice: via */
+.swagger-ui .opblock-body pre.microlight .headerline,
+.swagger-ui .highlight-code .headerline,
+.swagger-ui pre.microlight .headerline {
+  display: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  height: 0 !important;
+}
+
+/* 2) Bottone Execute: testo bianco su verde */
+.swagger-ui .btn.execute {
+  background: #004741 !important;
+  color: #fff !important;
+  border-color: #004741 !important;
+  font-weight: 700 !important;
+}
+.swagger-ui .btn.execute:hover { background: #00332f !important; }
+
+/* 3) Authorize centrato su mobile + Execute/Clear leggibili */
+@media (max-width: 760px) {
+  .swagger-ui .auth-wrapper {
+    justify-content: center !important;
+    width: 100% !important;
+  }
+  .swagger-ui .scheme-container .schemes {
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  .swagger-ui .btn.authorize { min-width: 180px !important; justify-content: center !important; }
+
+  /* 4) Box codice full-width fino ai bordi schermo */
+  .swagger-ui .highlight-code,
+  .swagger-ui .opblock-body pre.microlight,
+  .swagger-ui .highlight-code > .microlight,
+  .swagger-ui .model-example pre.microlight {
+    margin-left: -12px !important;
+    margin-right: -12px !important;
+    border-radius: 8px !important;
+  }
+  .swagger-ui .opblock .opblock-section-header,
+  .swagger-ui .opblock-body { padding-left: 12px !important; padding-right: 12px !important; }
+}
+
+/* Clear button leggibile ovunque */
+.swagger-ui .btn.btn-clear {
+  background: #fff !important; color: #0d3b36 !important;
+  border: 1px solid rgba(13,59,54,.25) !important;
+}
+
+    
+/* =========================================================
+   DOCS FIX7 -- strisce box OFF, box full-width reale, tab Docs
+   attivo come IDs (verde+bordo+pallino oro, non giallo pieno).
+   ============================================================ */
+
+/* 1) Strisce nei box: gli span figli hanno un background proprio -> via */
+.swagger-ui pre.microlight *,
+.swagger-ui .highlight-code *,
+.swagger-ui .opblock-body pre.microlight * {
+  background: transparent !important;
+}
+.swagger-ui .opblock-body pre.microlight .headerline,
+.swagger-ui pre.microlight .headerline {
+  display: none !important; height: 0 !important;
+}
+
+
+/* 3) Box codice full-width reale su mobile */
+@media (max-width: 760px) {
+  .swagger-ui .highlight-code,
+  .swagger-ui .opblock-body pre.microlight,
+  .swagger-ui .highlight-code > .microlight,
+  .swagger-ui .model-example pre.microlight,
+  .swagger-ui .response-col_description .highlight-code {
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    width: calc(100% + 32px) !important;
+    max-width: calc(100% + 32px) !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+  }
+  .swagger-ui .response-col_description,
+  .swagger-ui .opblock-body { overflow-x: visible !important; }
+}
+
+    
+/* =========================================================
+   DOCS FIX8 -- tab Docs attivo IDENTICO agli IDs (bordo verde,
+   pallino lime con glow) + box codice davvero full-width (-20px).
+   ============================================================ */
+
+
+/* Box codice: allargo di 20px/lato (padding reale dei wrapper Swagger) */
+@media (max-width: 760px) {
+  .swagger-ui .highlight-code,
+  .swagger-ui .opblock-body pre.microlight,
+  .swagger-ui .highlight-code > .microlight,
+  .swagger-ui .model-example pre.microlight,
+  .swagger-ui .response-col_description .highlight-code {
+    margin-left: -20px !important;
+    margin-right: -20px !important;
+    width: calc(100% + 40px) !important;
+    max-width: calc(100% + 40px) !important;
+    border-radius: 4px !important;
+    box-sizing: border-box !important;
+  }
+  /* i wrapper non devono tagliare l'overflow */
+  .swagger-ui .response-col_description,
+  .swagger-ui .opblock-body,
+  .swagger-ui .opblock-description-wrapper,
+  .swagger-ui .responses-inner { overflow-x: visible !important; }
+  /* riduco il padding del body opblock cosi' i box hanno piu' aria */
+  .swagger-ui .opblock .opblock-section-header { padding: 8px 12px !important; }
+}
+
+    
+/* =========================================================
+   DOCS FIX9 -- causa reale box stretti: la tabella responses
+   (Code|Description|Links) resta multi-colonna su mobile, quindi
+   la colonna Description (dove stanno i box) e' solo ~60%.
+   Fix: tabella a blocco su mobile -> Description full width.
+   ============================================================ */
+@media (max-width: 760px) {
+  /* Tabella responses: da griglia a blocco verticale */
+  .swagger-ui .responses-table,
+  .swagger-ui .responses-table tbody,
+  .swagger-ui .responses-table tr.response { display: block !important; width: 100% !important; }
+
+  .swagger-ui .responses-table tr.response > td { display: block !important; width: 100% !important; }
+
+  /* Code sopra, Links piccolo, Description a tutta larghezza */
+  .swagger-ui .response-col_status {
+    padding: 8px 0 2px !important; font-weight: 700 !important;
+  }
+  .swagger-ui .response-col_description {
+    width: 100% !important; padding: 0 !important;
+  }
+  .swagger-ui .response-col_links { display: none !important; } /* "No links" inutile su mobile */
+
+  /* Ora i box occupano davvero tutta la larghezza */
+  .swagger-ui .highlight-code,
+  .swagger-ui .highlight-code > .microlight,
+  .swagger-ui .opblock-body pre.microlight,
+  .swagger-ui .model-example pre.microlight,
+  .swagger-ui .response-col_description .highlight-code {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 8px 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Stesso trattamento alle tabelle parametri */
+  .swagger-ui .parameters-col_description { width: 100% !important; }
+  .swagger-ui table.parameters { display: block !important; width: 100% !important; }
+}
+
+    
+/* =========================================================
+   DOCS FIX10 -- testo codice piu' piccolo + righe (headerline)
+   eliminate per davvero (border/box-shadow oltre a display).
+   ============================================================ */
+
+/* Font codice piu' piccolo ovunque */
+.swagger-ui .opblock .highlight-code pre.microlight,
+.swagger-ui .opblock-body pre.microlight,
+.swagger-ui .opblock pre.microlight,
+.swagger-ui .highlight-code > .microlight,
+.swagger-ui .highlight-code > .microlight code,
+.swagger-ui .model-example pre.microlight,
+.swagger-ui pre.microlight {
+  font-size: 11.5px !important;
+  line-height: 1.55 !important;
+}
+@media (max-width: 760px) {
+  .swagger-ui .opblock-body pre.microlight,
+  .swagger-ui .highlight-code > .microlight { font-size: 11px !important; }
+}
+
+/* Righe orizzontali (.headerline): azzerate su tutti i fronti */
+.swagger-ui .opblock-body pre.microlight .headerline,
+.swagger-ui .highlight-code .headerline,
+.swagger-ui pre.microlight .headerline,
+.swagger-ui .microlight .headerline {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  outline: 0 !important;
+}
+/* qualunque figlio con border-bottom/box-shadow che simula le righe */
+.swagger-ui pre.microlight span,
+.swagger-ui pre.microlight code {
+  border: 0 !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+    
+/* =========================================================
+   DOCS FIX11 -- headerline nuke totale + box max width.
+   Se le righe restano dopo questo, sono rendering nativo iOS
+   (selezione/baseline), non CSS.
+   ============================================================ */
+
+/* headerline: collasso totale, zero spazio, zero visibilita' */
+.swagger-ui pre.microlight .headerline,
+.swagger-ui .highlight-code .headerline,
+.swagger-ui .microlight .headerline {
+  display: none !important;
+  visibility: hidden !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* gradiente -> tinta piatta (elimina qualsiasi banding percepito) */
+.swagger-ui .opblock .highlight-code pre.microlight,
+.swagger-ui .opblock-body pre.microlight,
+.swagger-ui .opblock pre.microlight,
+.swagger-ui .highlight-code > .microlight,
+.swagger-ui .model-example pre.microlight,
+.swagger-ui pre.microlight {
+  background: #0d3b36 !important;
+}
+
+/* Box a tutta larghezza reale su mobile */
+@media (max-width: 760px) {
+  .swagger-ui .highlight-code,
+  .swagger-ui .highlight-code > .microlight,
+  .swagger-ui .opblock-body pre.microlight,
+  .swagger-ui .model-example pre.microlight {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  /* azzero il padding laterale del contenitore cosi' il box tocca i bordi */
+  .swagger-ui .opblock .opblock-section,
+  .swagger-ui .responses-inner,
+  .swagger-ui .opblock-body { padding-left: 6px !important; padding-right: 6px !important; }
+  .swagger-ui .opblock { border-left: 0 !important; border-right: 0 !important; border-radius: 0 !important; }
+}
+
+    
+/* =========================================================
+   DOCS FIX12 -- tentativo anti-righe iOS (hyphens off, subpixel
+   antialiasing) + box davvero a tutta larghezza (opblock esterno).
+   ============================================================ */
+
+/* Anti-righe rendering iOS: niente hyphens, break netto, no baseline artefacts */
+.swagger-ui pre.microlight,
+.swagger-ui .highlight-code > .microlight,
+.swagger-ui .opblock-body pre.microlight,
+.swagger-ui .model-example pre.microlight {
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  -webkit-font-smoothing: antialiased !important;
+  text-rendering: optimizeLegibility !important;
+  background-image: none !important;
+  background: #0d3b36 !important;
+  border-collapse: separate !important;
+}
+/* azzero ogni possibile decorazione riga sugli span interni */
+.swagger-ui pre.microlight span,
+.swagger-ui pre.microlight code,
+.swagger-ui .highlight-code span {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  -webkit-box-decoration-break: clone !important;
+}
+
+/* Box a tutta larghezza: azzero anche i margini dell'opblock esterno su mobile */
+@media (max-width: 760px) {
+  .swagger-ui .opblock {
+    margin-left: -4px !important;
+    margin-right: -4px !important;
+  }
+  .swagger-ui .opblock-body,
+  .swagger-ui .opblock .opblock-section,
+  .swagger-ui .responses-wrapper,
+  .swagger-ui .responses-inner { padding-left: 4px !important; padding-right: 4px !important; }
+  .swagger-ui .highlight-code,
+  .swagger-ui .highlight-code > .microlight,
+  .swagger-ui .opblock-body pre.microlight {
+    margin-left: -4px !important;
+    margin-right: -4px !important;
+    width: calc(100% + 8px) !important;
+    max-width: calc(100% + 8px) !important;
+  }
+}
+
+    
+/* =========================================================
+   DOCS FIX13 -- i "riquadri" per riga = border/outline sugli
+   elementi interni. Azzero TUTTO con selettore universale.
+   + box davvero a tutta larghezza (padding pre ridotto).
+   ============================================================ */
+
+/* NUKE: nessun bordo/outline/ombra su NULLA dentro i box codice */
+.swagger-ui pre.microlight,
+.swagger-ui pre.microlight *,
+.swagger-ui .highlight-code,
+.swagger-ui .highlight-code *,
+.swagger-ui .opblock-body pre.microlight,
+.swagger-ui .opblock-body pre.microlight * {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  background-image: none !important;
+}
+/* il box esterno mantiene SOLO il suo bordo-accento sinistro */
+.swagger-ui .opblock .highlight-code pre.microlight,
+.swagger-ui .opblock-body pre.microlight,
+.swagger-ui pre.microlight {
+  border-left: 3px solid #e8b84b !important;
+  background: #0d3b36 !important;
+  padding: 14px 10px 14px 12px !important;
+}
+
+/* Box full width: allargo di 12px/lato (padding opblock reale) e tolgo bordo tondo */
+@media (max-width: 760px) {
+  .swagger-ui .opblock-body,
+  .swagger-ui .opblock .opblock-section,
+  .swagger-ui .responses-inner,
+  .swagger-ui .responses-wrapper { padding-left: 4px !important; padding-right: 4px !important; }
+
+  .swagger-ui .highlight-code,
+  .swagger-ui .highlight-code > .microlight,
+  .swagger-ui .opblock-body pre.microlight,
+  .swagger-ui .model-example pre.microlight {
+    margin-left: -4px !important;
+    margin-right: -4px !important;
+    width: calc(100% + 8px) !important;
+    max-width: calc(100% + 8px) !important;
+    border-radius: 6px !important;
+  }
+}
+
+    
+/* DOCS FIX14 -- chip OAS: via il giallo, testo a contrasto */
+.swagger-ui .info .title small.version-stamp,
+.swagger-ui .info .title small {
+  background: #004741 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.swagger-ui .info .title small.version-stamp pre.version,
+.swagger-ui .info .title small pre.version,
+.swagger-ui .info .title small pre {
+  color: #f0ede4 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+    </style>
+</head>
+<body>
+    <div id="brand-header">
+        <div class="brand-left">
+            <a href="/" aria-label="ElizaScore home"><img src="https://api.elizabot.xyz/static/scritta_e_logo.png" alt="ElizaScore"></a>
+            <span class="api-label">API</span>
+        </div>
+        <div class="tagline"><strong>Predictor</strong> · 83.5% hit rate <span class="tagline-base">on 24,673 verified predictions</span> · 16 markets · 38 leagues</div>
+        <details class="menu"><summary aria-label="Menu"><svg class="burger" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg><span class="etichetta">Menu</span><svg class="chev" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 8 10.5l4-4"/></svg></summary><div class="menu__panel"><a href="/"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z"/></svg> Home</a><a href="/api/v1/docs" class="is-active"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 13h6M9 17h6M9 9h2"/></svg> API Docs</a><a href="/api/v1/ids/leagues"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4zM4 5h3v2a2 2 0 0 1-2 2H4zM20 5h-3v2a2 2 0 0 0 2 2h1zM10 13v3l-2 4h8l-2-4v-3"/></svg> League IDs</a><a href="/api/v1/ids/teams"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12,7 15.5,9.5 14,13.5 10,13.5 8.5,9.5"/><path d="M12 7V3.5M15.5 9.5 19 8M14 13.5l2.5 3.5M10 13.5 7.5 17M8.5 9.5 5 8"/></svg> Team IDs</a><span class="sep"></span><a href="/api/v1/dashboard"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.8 14c.6-2.8 2.7-4.2 5.2-4.2s4.6 1.4 5.2 4.2"/></svg> Account</a></div></details>
+    </div>
+    <div id="swagger-ui"></div>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script>
+        document.addEventListener('click',function(e){document.querySelectorAll('details.menu[open]').forEach(function(d){if(!d.contains(e.target))d.open=false;});});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.menu[open]').forEach(function(d){d.open=false;});});
+        window.ui = SwaggerUIBundle({
+            url: '/api/v1/openapi.json',
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            defaultModelsExpandDepth: -1,
+            docExpansion: 'list',
+            filter: true,
+            tryItOutEnabled: true,
+            displayRequestDuration: true,
+            persistAuthorization: true,
+            syntaxHighlight: { theme: 'monokai' }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63dd8060f7ab23d',t:'MTc5NjI1MTMzNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63dd8060f7ab23d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

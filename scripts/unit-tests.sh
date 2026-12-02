@@ -45,6 +45,8 @@ SUITES+=(
   "duelosEngine|src/lib/duelosEngine.test.cjs"
   "h2hEngine|src/lib/h2hEngine.test.cjs"
   "vereditoEngine|src/lib/vereditoEngine.test.cjs"
+  "forcaAdversario|src/lib/forcaAdversario.test.cjs"
+  "vereditoAdversario|src/lib/vereditoAdversario.test.cjs"
   "pilares|src/lib/pilares.test.cjs"
   "valueBet|src/lib/valueBet.test.cjs"
   "acertosRecentes|src/lib/acertosRecentes.test.cjs"

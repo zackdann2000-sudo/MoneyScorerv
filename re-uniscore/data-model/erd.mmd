@@ -1,0 +1,24 @@
+erDiagram
+  CATEGORY ||--o{ TOURNAMENT : contem
+  TOURNAMENT ||--o{ SEASON : temporada
+  SEASON ||--o{ STAGE : estagio
+  STAGE ||--o{ MATCH : agenda
+  MATCH ||--|| TEAM : home
+  MATCH ||--|| TEAM : away
+  MATCH ||--o{ INCIDENT : timeline
+  MATCH ||--|| REFEREE : apita
+  MATCH ||--|| VENUE : sede
+  MATCH ||--o{ ODDS : mercado
+  MATCH ||--o| PREDICTION : previsao_ia
+  TEAM ||--o{ PLAYER : elenco
+  TEAM ||--|| COACH : tecnico
+  PLAYER ||--o{ PLAYER_STAT : estatisticas
+  MATCH ||--o{ TEAM_STAT : estatisticas
+  TOURNAMENT ||--o{ STANDING : classificacao
+  STANDING ||--o| STANDING_PREDICTION : posicao_projetada
+  MATCH ||--o| MFP : forma_ajustada
+  MATCH ||--o| MOMENTUM : ritmo
+  MATCH ||--o| TEAM_BALANCE : radar_6_eixos
+  TEAM ||--o{ TRANSFER : mercado
+  USER ||--o{ FAVORITE : segue
+  USER ||--o{ PUSH_SUB : alertas

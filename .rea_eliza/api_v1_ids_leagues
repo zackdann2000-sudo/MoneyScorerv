@@ -1,0 +1,1515 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>League IDs — ElizaScore Predictor</title><link rel="icon" href="/app/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/app/favicon-16x16.png"><link rel="apple-touch-icon" href="/app/apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"><style>/* ============================================================
+   ElizaScore Predictor API — dark GitHub-style design system
+   ============================================================ */
+
+:root {
+  /* Cyprus/Sand base (redesign) */
+  --bg:           #00332f;
+  --bg-elev:      #004741;
+  --bg-elev-2:   #0a5a52;
+  --border:       #0d5d54;
+  --border-soft:  #084640;
+  --text:         #cfe0da;
+  --text-bright:  #f0ede4;
+  --text-dim:     #8ba69e;
+
+  /* brand — Cyprus + gold + Sand */
+  --cyprus:      #004741;
+  --cyprus-deep: #00332f;
+  --sand:        #f0ede4;
+  --sand-deep:   #e4e0d3;
+  --lime:        #e8b84b;
+  --lime-deep:   #d4a636;
+  --lime-glow:   color-mix(in oklab, var(--lime) 25%, transparent);
+  --blue:        #6fb8d6;
+  --orange:      #e8b84b;
+  --pink:        #d98a5c;
+
+  /* accent (driven by tweaks if any) */
+  --accent:      var(--lime);
+  --accent-deep: var(--lime-deep);
+
+  /* type */
+  --f-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* density */
+  --pad-y: 14px;
+  --pad-x: 16px;
+}
+
+[data-density="compact"] { --pad-y: 10px; --pad-x: 12px; }
+[data-density="comfy"]   { --pad-y: 18px; --pad-x: 22px; }
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--f-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+::selection { background: var(--lime-glow); color: var(--text-bright); }
+
+/* ============================================================
+   header (shared across 3 pages)
+   ============================================================ */
+
+.header {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 18px;
+  padding: 14px 28px;
+  background: color-mix(in oklab, var(--bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+/* Marchio identico a quello della pagina docs (#brand-header). La docs non
+   dichiara font-family sull'etichetta e quindi eredita il sans di sistema:
+   qui va dichiarato, perche' il body di queste pagine usa Inter. */
+.header__brand { display: flex; align-items: center; gap: 0; position: relative; }
+.header__brand img { height: 40px; width: auto; display: block; }
+.header__brand .api-tag {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  color: #e8b84b;
+  padding-left: 14px;
+  margin-left: 14px;
+  border-left: 1px solid rgba(255,255,255,.15);
+  line-height: 1;
+  position: relative;
+  top: 12px;
+}
+.header__nav { display: flex; gap: 4px; margin-left: 18px; }
+.header__nav a {
+  font: 500 13px var(--f-sans);
+  color: var(--text-dim);
+  padding: 7px 12px;
+  border-radius: 7px;
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid transparent;
+  transition: background 120ms, color 120ms;
+  white-space: nowrap;
+}
+.header__nav a:hover { color: var(--text-bright); background: var(--bg-elev); }
+.header__nav a.is-active {
+  color: var(--text-bright);
+  background: var(--bg-elev);
+  border-color: var(--border);
+}
+.header__nav a.is-active::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--lime); margin-right: 2px;
+  box-shadow: 0 0 8px var(--lime);
+}
+.header__spacer { flex: 1; }
+.header__status {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 500 12px/1 var(--f-mono);
+  color: var(--text-dim);
+}
+.header__status .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 3px var(--lime-glow);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+/* header responsive: niente overflow orizzontale a larghezze strette */
+.header .btn-primary, .header .btn-ghost { white-space: nowrap; }
+@media (max-width: 1280px) {
+  .header__status { display: none; }
+}
+@media (max-width: 1100px) {
+  /* Veniva da site/styles.css, l'unica regola che quel file aveva in piu'.
+     Portata qui il 28/8/2026 fondendo le due copie. */
+  .header__brand .api-tag { font-size: 1rem; padding-left: 10px; margin-left: 10px; margin-bottom: 4px; }
+  .header { gap: 10px; padding: 12px 18px; }
+  .header__nav { margin-left: 4px; gap: 2px; }
+  .header__nav a { padding: 7px 9px; }
+  .header__brand img { height: 32px; }
+}
+@media (max-width: 980px) {
+  .header .btn-ghost { display: none; }   /* Login */
+  .header__nav a svg { display: none; }
+}
+@media (max-width: 780px) {
+  .header { flex-wrap: wrap; row-gap: 8px; }
+  .header__spacer { display: none; }
+  .header .btn-primary { margin-left: auto; }
+}
+
+/* CTA buttons */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--lime); color: #0d1117;
+  padding: 9px 14px; border-radius: 7px;
+  border: 0; font: 600 13px var(--f-sans);
+  box-shadow: 0 0 0 1px var(--lime-deep), 0 6px 20px -8px var(--lime);
+  transition: transform 120ms, filter 120ms;
+}
+.btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--bg-elev); color: var(--text-bright);
+  padding: 9px 14px; border-radius: 7px;
+  border: 1px solid var(--border);
+  font: 500 13px var(--f-sans);
+}
+.btn-ghost:hover { border-color: var(--text-dim); background: var(--bg-elev-2); }
+
+/* ============================================================
+   hero (shared)
+   ============================================================ */
+
+.hero {
+  position: relative;
+  padding: 44px 28px 36px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 60% 50% at 75% 30%, #000 0%, transparent 70%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.hero::after {
+  content: ""; position: absolute;
+  width: 600px; height: 600px;
+  right: -200px; top: -250px;
+  background: radial-gradient(circle, var(--lime-glow) 0%, transparent 60%);
+  pointer-events: none;
+  filter: blur(40px);
+}
+.hero__inner { position: relative; max-width: 1320px; margin: 0 auto; }
+.hero__inner.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 48px; align-items: center;
+}
+@media (max-width: 920px) {
+  .hero__inner.split { grid-template-columns: 1fr; gap: 28px; }
+}
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 11px/1 var(--f-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime);
+  padding: 7px 11px;
+  border: 1px solid color-mix(in oklab, var(--lime) 35%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--lime) 8%, transparent);
+}
+.eyebrow .sq { width: 6px; height: 6px; background: var(--lime); border-radius: 1px; }
+
+.hero h1 {
+  margin: 16px 0 12px;
+  font: 700 44px/1.05 var(--f-sans);
+  letter-spacing: -0.035em;
+  color: var(--text-bright);
+  text-wrap: balance;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--lime);
+}
+.hero h1 .strike {
+  position: relative;
+  white-space: nowrap;
+}
+.hero h1 .strike::after {
+  content: ""; position: absolute;
+  left: -2%; right: -2%; top: 55%; height: 0.08em;
+  background: var(--lime);
+  transform: rotate(-2deg);
+  border-radius: 2px;
+}
+.hero p.lead {
+  max-width: 560px;
+  font: 400 15.5px/1.55 var(--f-sans);
+  color: var(--text-dim);
+  margin: 0 0 28px;
+  text-wrap: pretty;
+}
+.hero__cta { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.hero__stats {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+.hero__stat {
+  padding: 18px 16px 4px;
+  border-right: 1px solid var(--border);
+}
+.hero__stat:last-child { border-right: 0; }
+.hero__stat .num {
+  font: 600 24px/1 var(--f-sans);
+  letter-spacing: -0.025em;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.hero__stat .num .u { font-size: 14px; color: var(--text-dim); margin-left: 2px; }
+.hero__stat .label {
+  margin-top: 6px;
+  font: 500 11px/1 var(--f-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* small-hero (for IDs pages) */
+.hero.small { padding: 36px 28px 28px; }
+.hero.small h1 { font-size: 36px; margin-bottom: 10px; }
+.hero.small p.lead { max-width: 680px; margin-bottom: 22px; }
+
+.hero__stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 240px));
+  gap: 12px;
+  margin-top: 8px;
+}
+@media (max-width: 760px) { .hero__stat-cards { grid-template-columns: 1fr 1fr; } }
+.stat-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.stat-card .num {
+  font: 600 25px/1 var(--f-sans);
+  letter-spacing: -0.025em;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.stat-card .label {
+  font: 500 11px/1 var(--f-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.stat-card .ico {
+  align-self: flex-start;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  background: color-mix(in oklab, var(--lime) 14%, transparent);
+  color: var(--lime);
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   live ticker card (docs hero)
+   ============================================================ */
+
+.live-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px -30px rgba(159, 216, 78, 0.18),
+              0 2px 0 var(--border);
+}
+.live-card__head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  font: 500 12px/1 var(--f-mono);
+  color: var(--text-dim);
+}
+.live-card__head .live {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--lime);
+}
+.live-card__head .live .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--lime);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.match {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 14px;
+}
+.match:last-child { border-bottom: 0; }
+.match .team { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.match .team.right { justify-content: flex-end; text-align: right; }
+.match .crest {
+  width: 24px; height: 24px; border-radius: 6px;
+  flex: 0 0 auto;
+  display: grid; place-items: center;
+  font: 700 10px var(--f-sans); color: white;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid color-mix(in oklab, var(--text-bright) 12%, transparent);
+}
+.match .name { font-weight: 500; color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.match .score {
+  font: 600 18px/1 var(--f-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text-bright);
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap;
+}
+.match .score .min {
+  font: 500 10px/1 var(--f-mono);
+  color: var(--lime);
+  background: color-mix(in oklab, var(--lime) 14%, transparent);
+  border-radius: 4px; padding: 3px 5px;
+}
+.match .score .min.ft { color: var(--text-dim); background: var(--bg-elev-2); }
+.match__pred {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 10px;
+  font: 500 11px/1 var(--f-mono);
+  color: var(--text-dim);
+  padding-top: 6px;
+}
+.match__pred .bar {
+  flex: 1; height: 4px; border-radius: 999px;
+  background: var(--bg-elev-2); overflow: hidden;
+  display: flex;
+}
+.match__pred .bar > span { display: block; height: 100%; }
+.match__pred .bar .h { background: var(--blue); }
+.match__pred .bar .d { background: var(--text-dim); opacity: 0.45; }
+.match__pred .bar .a { background: var(--lime); }
+
+/* ============================================================
+   sections
+   ============================================================ */
+
+section.section {
+  padding: 52px 28px;
+  border-bottom: 1px solid var(--border);
+}
+.section__inner { max-width: 1320px; margin: 0 auto; }
+.section__head { margin-bottom: 32px; max-width: 760px; }
+.section__head h2 {
+  margin: 10px 0 12px;
+  font: 700 30px/1.1 var(--f-sans);
+  letter-spacing: -0.025em;
+  color: var(--text-bright);
+  text-wrap: balance;
+}
+.section__head p {
+  margin: 0; font: 16px/1.55 var(--f-sans); color: var(--text-dim);
+  text-wrap: pretty;
+}
+.section__head code {
+  font: 14px var(--f-mono);
+  color: var(--lime);
+  background: color-mix(in oklab, var(--lime) 8%, transparent);
+  padding: 2px 5px; border-radius: 4px;
+}
+
+/* ============================================================
+   docs body layout (sidebar + content)
+   ============================================================ */
+
+.docs-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1380px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 1000px) {
+  .docs-shell { grid-template-columns: 1fr; }
+  .docs-sidebar { display: none; }
+}
+
+.docs-sidebar {
+  position: sticky;
+  top: 68px;
+  align-self: start;
+  height: calc(100vh - 68px);
+  overflow-y: auto;
+  padding: 28px 18px 60px;
+  border-right: 1px solid var(--border);
+}
+.docs-sidebar__search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: 13px var(--f-sans);
+  margin-bottom: 14px;
+}
+.docs-sidebar__search input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  font: inherit; color: var(--text-bright);
+}
+.docs-sidebar__search kbd {
+  font: 500 10px/1 var(--f-mono);
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 5px;
+}
+.nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+.nav-group__label {
+  font: 600 10px/1 var(--f-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 10px 6px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font: 13px var(--f-sans);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.nav-item:hover { background: var(--bg-elev); color: var(--text-bright); }
+.nav-item.is-active {
+  background: color-mix(in oklab, var(--lime) 12%, transparent);
+  color: var(--text-bright);
+}
+.nav-item .method {
+  font: 600 10px/1 var(--f-mono);
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  flex: 0 0 auto;
+}
+.nav-item .method.get  { color: var(--lime);    border-color: color-mix(in oklab, var(--lime) 30%, var(--border)); }
+.nav-item .method.post { color: var(--blue);    border-color: color-mix(in oklab, var(--blue) 30%, var(--border)); }
+
+.docs-main { min-width: 0; padding: 28px 32px 80px; }
+@media (max-width: 600px) { .docs-main { padding: 20px; } }
+
+/* endpoint */
+.endpoint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 28px 0;
+  border-top: 1px solid var(--border);
+}
+.endpoint:first-of-type { border-top: 0; padding-top: 0; }
+@media (max-width: 920px) { .endpoint { grid-template-columns: minmax(0, 1fr); } }
+.endpoint__doc { min-width: 0; }
+.endpoint__doc h3 { overflow-wrap: anywhere; }
+.endpoint__doc h3 {
+  margin: 0 0 6px;
+  font: 600 22px/1.2 var(--f-sans);
+  letter-spacing: -0.015em;
+  color: var(--text-bright);
+}
+.endpoint__path {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 500 13px/1 var(--f-mono);
+  color: var(--text-bright);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  border-radius: 7px;
+  margin-bottom: 12px;
+}
+.endpoint__path .method {
+  font: 700 10px/1 var(--f-mono);
+  padding: 4px 6px; border-radius: 4px;
+}
+.endpoint__path .method.get  { color: #0d1117; background: var(--lime); }
+.endpoint__path .method.post { color: #0d1117; background: var(--blue); }
+.endpoint__desc {
+  font: 14px/1.6 var(--f-sans);
+  color: var(--text-dim);
+  margin: 0 0 14px;
+}
+
+.params-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px;
+  table-layout: fixed;
+}
+.params-table td:last-child { overflow-wrap: anywhere; }
+.params-table td:first-child { overflow-wrap: anywhere; }
+.params-table th:nth-child(1), .params-table td:nth-child(1) { width: 32%; }
+.params-table th:nth-child(2), .params-table td:nth-child(2) { width: 18%; }
+.params-table th, .params-table td {
+  text-align: left; vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.params-table th {
+  font: 600 11px/1 var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+.params-table td code {
+  font: 12px var(--f-mono);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  color: var(--text-bright);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.params-table .req { color: var(--orange); font: 600 11px var(--f-mono); }
+.params-table .opt { color: var(--text-dim); font: 11px var(--f-mono); }
+
+/* code window */
+.code-window {
+  background: #06080c;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  min-height: 100%;
+}
+.code-window__tabs {
+  display: flex; align-items: stretch;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+}
+.code-window__tab {
+  padding: 10px 14px;
+  font: 500 12px/1 var(--f-mono);
+  color: var(--text-dim);
+  background: transparent; border: 0;
+  border-right: 1px solid var(--border-soft);
+  cursor: pointer;
+}
+.code-window__tab.is-active { color: var(--text-bright); background: #06080c; }
+.code-window__copy {
+  margin-left: auto;
+  padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 500 11px/1 var(--f-mono);
+  color: var(--text-dim);
+  background: transparent; border: 0; cursor: pointer;
+}
+.code-window__copy:hover { color: var(--text-bright); }
+.code-window pre {
+  margin: 0;
+  padding: 16px 18px;
+  font: 12.5px/1.65 var(--f-mono);
+  color: var(--text);
+  overflow-x: auto;
+  flex: 1;
+}
+.tok-key { color: #79c0ff; }
+.tok-str { color: var(--lime); }
+.tok-num { color: var(--orange); }
+.tok-com { color: var(--text-dim); font-style: italic; }
+.tok-fn  { color: #d2a8ff; }
+.tok-kw  { color: var(--pink); }
+
+/* ============================================================
+   pricing
+   ============================================================ */
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  max-width: 980px; margin: 0 auto;
+}
+@media (max-width: 880px) { .pricing-grid { grid-template-columns: 1fr; max-width: 460px; } }
+
+.tier {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  transition: transform 180ms, border-color 180ms;
+}
+.tier:hover { transform: translateY(-3px); border-color: var(--text-dim); }
+.tier.featured {
+  border-color: var(--lime);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--lime) 6%, var(--bg-elev)) 0%, var(--bg-elev) 100%);
+  box-shadow: 0 0 0 1px var(--lime-deep), 0 30px 60px -30px var(--lime-glow);
+}
+.tier__badge {
+  position: absolute; top: -10px; left: 24px;
+  background: var(--lime);
+  color: #0d1117;
+  font: 700 10px/1 var(--f-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+.tier__name {
+  font: 600 14px/1 var(--f-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.tier.featured .tier__name { color: var(--lime); }
+.tier__price {
+  margin: 14px 0 4px;
+  display: flex; align-items: baseline; gap: 4px;
+}
+.tier__price strong {
+  font: 700 34px/1 var(--f-sans);
+  letter-spacing: -0.03em;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.tier__price span { font: 500 13px var(--f-sans); color: var(--text-dim); }
+.tier__sub {
+  font: 13px/1.5 var(--f-sans);
+  color: var(--text-dim);
+  margin-bottom: 18px;
+  min-height: 40px;
+}
+.tier__cta {
+  display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+  padding: 11px 14px; border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2); color: var(--text-bright);
+  font: 600 13px var(--f-sans);
+  width: 100%; margin-bottom: 20px;
+}
+.tier.featured .tier__cta {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #0d1117;
+}
+.tier__cta:hover { border-color: var(--text-dim); }
+.tier.featured .tier__cta:hover { filter: brightness(1.06); }
+
+.tier ul {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 10px;
+  font: 13.5px/1.45 var(--f-sans);
+  color: var(--text);
+}
+.tier ul li {
+  display: flex; gap: 9px; align-items: flex-start;
+}
+.tier ul li .ico {
+  flex: 0 0 14px; margin-top: 3px;
+  color: var(--lime);
+}
+.tier ul li b {
+  font-weight: 600; color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   IDs pages (Team IDs & League IDs)
+   ============================================================ */
+
+.ids-page { padding: 36px 28px 80px; }
+.ids-page__inner { max-width: 1320px; margin: 0 auto; }
+
+.ids-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+@media (max-width: 640px) { .ids-toolbar { grid-template-columns: 1fr; } }
+
+.ids-search {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+.ids-search input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  font: 14px var(--f-sans);
+  color: var(--text-bright);
+}
+.ids-search input::placeholder { color: var(--text-dim); }
+.ids-search kbd {
+  font: 500 11px/1 var(--f-mono);
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 6px;
+}
+.ids-count {
+  font: 500 12px var(--f-mono);
+  color: var(--text-dim);
+  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.ids-source {
+  font: 600 10px var(--f-mono);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--orange);
+  background: color-mix(in oklab, var(--orange) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--orange) 35%, var(--border));
+  border-radius: 999px;
+  padding: 3px 9px;
+  cursor: help;
+}
+
+.country-chips {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 22px;
+  padding: 4px 0 6px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px 6px 8px;
+  font: 500 12px var(--f-sans);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: border-color 120ms, color 120ms;
+}
+.chip:hover { color: var(--text-bright); border-color: var(--text-dim); }
+.chip.is-active {
+  background: color-mix(in oklab, var(--lime) 14%, transparent);
+  border-color: var(--lime);
+  color: var(--text-bright);
+}
+.chip img, .chip .globe {
+  width: 16px; height: 12px; object-fit: cover; border-radius: 2px;
+  background: var(--bg-elev-2);
+}
+.chip .globe { display: grid; place-items: center; font-size: 11px; line-height: 1; }
+.chip .n {
+  font: 500 11px var(--f-mono);
+  color: var(--text-dim);
+  margin-left: 2px;
+}
+.chip.is-active .n { color: var(--lime); }
+
+/* ID cards grid */
+.ids-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+.id-card__body { min-width: 0; }
+.id-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 120ms, transform 120ms;
+}
+.id-card:hover { border-color: var(--text-dim); transform: translateY(-1px); }
+.id-card__crest {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+  font: 700 16px/1 var(--f-sans);
+  letter-spacing: -0.02em;
+  color: #0d1117;
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.id-card__crest::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 50%);
+  pointer-events: none;
+}
+.id-card__crest.logo {
+  background: #eef2f6;
+  border: 1px solid var(--border);
+}
+.id-card__crest.logo::before { display: none; }
+.id-card__crest.logo img {
+  width: 76%; height: 76%;
+  object-fit: contain;
+  display: block;
+}
+.id-card__body { min-width: 0; }
+.id-card__name {
+  font: 600 15px var(--f-sans);
+  color: var(--text-bright);
+  letter-spacing: -0.005em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.id-card__meta {
+  margin-top: 6px;
+  display: flex; align-items: center; gap: 8px;
+  /* Senza `wrap` la riga restava su una linea sola e, quando lo spazio finiva,
+     invadeva la colonna del badge invece di andare a capo. */
+  flex-wrap: wrap;
+  font: 12px var(--f-sans);
+  color: var(--text-dim);
+}
+.id-card__meta .flag {
+  width: 18px; height: 13px; border-radius: 2px;
+  object-fit: cover;
+  background: var(--bg-elev-2);
+  flex: 0 0 auto;
+}
+.id-card__meta .globe-tag {
+  width: 18px; height: 13px; border-radius: 2px;
+  background: var(--bg-elev-2);
+  display: grid; place-items: center;
+  font-size: 10px;
+  flex: 0 0 auto;
+}
+.id-card__meta .country { color: var(--text); }
+.id-card__meta .sep { color: var(--border); }
+.league-badge {
+  display: inline-flex; align-items: center;
+  font: 500 11px/1 var(--f-mono);
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--blue) 10%, transparent);
+  color: var(--blue);
+  border: 1px solid color-mix(in oklab, var(--blue) 25%, var(--border));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;
+}
+.league-badge.empty {
+  border-style: dashed;
+  background: transparent;
+  color: var(--text-dim);
+  border-color: var(--border);
+}
+.type-badge {
+  display: inline-flex; align-items: center;
+  font: 600 10px/1 var(--f-mono);
+  padding: 4px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.type-badge.league { background: color-mix(in oklab, var(--lime) 14%, transparent); color: var(--lime); border: 1px solid color-mix(in oklab, var(--lime) 35%, var(--border)); }
+.type-badge.cup    { background: color-mix(in oklab, var(--orange) 14%, transparent); color: var(--orange); border: 1px solid color-mix(in oklab, var(--orange) 35%, var(--border)); }
+.type-badge.empty  { background: transparent; color: var(--text-dim); border: 1px dashed var(--border); }
+.matches-count {
+  font: 500 12px var(--f-mono);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  /* Aveva `margin-left: auto`, che lo spingeva fino al bordo della colonna
+     centrale — cioe' esattamente contro il badge dell'id, che sta nella colonna
+     accanto. Su nomi lunghi o schermi stretti i due finivano uno sopra l'altro.
+     Ora segue gli altri elementi della riga, con il proprio spazio davanti. */
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+.id-pill {
+  font: 600 13px/1 var(--f-mono);
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  color: var(--text-bright);
+  padding: 8px 11px;
+  border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 6px;
+  cursor: pointer;
+  transition: all 120ms;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+.id-pill:hover {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #0d1117;
+}
+.id-pill svg { width: 12px; height: 12px; }
+
+/* toast */
+.toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--lime);
+  color: #0d1117;
+  font: 600 13px var(--f-mono);
+  padding: 10px 18px;
+  border-radius: 999px;
+  box-shadow: 0 20px 40px -10px var(--lime-glow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms, transform 200ms;
+  z-index: 100;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.empty-state {
+  padding: 60px 30px;
+  text-align: center;
+  color: var(--text-dim);
+  font: 14px var(--f-sans);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--bg-elev);
+}
+
+/* footer */
+footer.foot { padding: 36px 28px 56px; }
+.foot__inner {
+  max-width: 1320px; margin: 0 auto;
+  display: flex; gap: 24px; align-items: center; flex-wrap: wrap;
+  font: 13px var(--f-sans); color: var(--text-dim);
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+}
+.foot__inner .sep { flex: 1; }
+.foot__inner a:hover { color: var(--text-bright); }
+
+/* topbar inside docs */
+.docs-topbar {
+  position: sticky; top: 64px; z-index: 10;
+  display: flex; align-items: center;
+  padding: 10px 28px;
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+  font: 500 12px/1 var(--f-mono);
+  color: var(--text-dim);
+}
+.docs-topbar .crumb { color: var(--text-dim); }
+.docs-topbar .crumb b { color: var(--text-bright); font-weight: 600; }
+.docs-topbar .right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+
+/* note bar */
+.note {
+  background: color-mix(in oklab, var(--lime) 6%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--lime) 22%, var(--border));
+  padding: 10px 28px;
+  font: 12px/1.5 var(--f-mono);
+  color: var(--text);
+  display: flex; align-items: center; gap: 12px;
+}
+.note b { color: var(--lime); }
+.note button {
+  margin-left: auto;
+  background: transparent; border: 1px solid color-mix(in oklab, var(--lime) 35%, var(--border));
+  color: var(--text-bright); border-radius: 6px;
+  padding: 4px 9px; font: 11px var(--f-mono); cursor: pointer;
+}
+
+/* :focus */
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 4px; }
+
+
+
+/* ============================================================
+   REDESIGN pagine IDs -- sfondo panna + card chiare (scoped .ids-page)
+   v2: classi reali (.chip / .is-active / .stat-card / .id-card)
+   ============================================================ */
+body:has(.ids-page) { background: var(--sand); }
+.ids-page { background: var(--sand); color: #0d3b36; }
+
+/* Hero / testi */
+.ids-page .hero__inner .lead,
+.ids-page .lead { color: rgba(13,59,54,.7); }
+.ids-page .hero__inner h1,
+.ids-page h1 { color: #0d3b36; }
+.ids-page .eyebrow {
+  color: #0a6b60;
+  background: rgba(0,71,65,.06);
+  border-color: rgba(0,71,65,.2);
+}
+
+/* Stat cards: bianche */
+.ids-page .stat-card {
+  background: #fff;
+  border: 1.5px solid rgba(13,59,54,.1);
+  box-shadow: 0 4px 16px rgba(0,71,65,.05);
+}
+.ids-page .stat-card .num { color: #0d3b36; }
+.ids-page .stat-card .label { color: rgba(13,59,54,.55); }
+.ids-page .stat-card .ico {
+  background: rgba(0,71,65,.08);
+  color: var(--cyprus);
+}
+
+/* Search bar chiara */
+.ids-page .ids-search {
+  background: #fff;
+  border: 1.5px solid rgba(13,59,54,.12);
+}
+.ids-page .ids-search input { color: #0d3b36; }
+.ids-page .ids-search input::placeholder { color: rgba(13,59,54,.4); }
+.ids-page .ids-search kbd {
+  background: rgba(0,71,65,.06);
+  color: rgba(13,59,54,.6);
+  border-color: rgba(13,59,54,.15);
+}
+.ids-page .ids-count { color: rgba(13,59,54,.6); }
+.ids-page .ids-source {
+  color: #8a6d1f;
+  background: rgba(232,184,75,.15);
+  border-color: rgba(232,184,75,.4);
+}
+
+/* Country chips: CLASSE REALE = .chip (+ .is-active) */
+.ids-page .chip {
+  background: #fff;
+  border: 1px solid rgba(13,59,54,.1);
+  color: #0d3b36;
+}
+.ids-page .chip:hover {
+  color: #0d3b36;
+  border-color: rgba(0,71,65,.35);
+}
+.ids-page .chip.is-active {
+  background: rgba(232,184,75,.18);
+  border-color: var(--gold, #e8b84b);
+  color: #0d3b36;
+}
+.ids-page .chip .n { color: rgba(13,59,54,.55); }
+.ids-page .chip.is-active .n { color: #8a6d1f; }
+.ids-page .chip img,
+.ids-page .chip .globe { background: rgba(0,71,65,.06); }
+
+/* ID cards: bianche */
+.ids-page .id-card {
+  background: #fff;
+  border: 1.5px solid rgba(13,59,54,.09);
+  box-shadow: 0 2px 10px rgba(0,71,65,.04);
+}
+.ids-page .id-card:hover {
+  border-color: var(--cyprus);
+  box-shadow: 0 10px 28px rgba(0,71,65,.1);
+  transform: translateY(-1px);
+}
+.ids-page .id-card__name { color: #0d3b36; }
+.ids-page .id-card__meta { color: rgba(13,59,54,.6); }
+.ids-page .id-card__meta .country { color: rgba(13,59,54,.75); }
+.ids-page .id-card__meta .sep { color: rgba(13,59,54,.25); }
+.ids-page .id-card__crest {
+  background: rgba(0,71,65,.05);
+  color: var(--cyprus);
+}
+.ids-page .id-card .num,
+.ids-page .id-card .matches-count { color: var(--cyprus); }
+
+/* Copy-ID pill a destra (il rettangolo verde col numero) */
+.ids-page .id-pill {
+  background: var(--cyprus);
+  border-color: transparent;
+  color: #fff;
+}
+.ids-page .id-pill:hover {
+  background: #00332f;
+  color: #fff;
+}
+.ids-page .id-pill svg { color: #fff; }
+
+/* Type badges */
+.ids-page .type-badge.league {
+  background: rgba(232,184,75,.18);
+  color: #8a6d1f;
+  border-color: transparent;
+}
+.ids-page .type-badge.cup {
+  background: rgba(0,71,65,.1);
+  color: var(--cyprus);
+}
+.ids-page .type-badge.empty,
+.ids-page .type-badge.no-league {
+  background: transparent;
+  border: 1px dashed rgba(13,59,54,.25);
+  color: rgba(13,59,54,.45);
+}
+.ids-page .league-badge { color: rgba(13,59,54,.6); }
+.ids-page .league-badge.empty { color: rgba(13,59,54,.4); border-color: rgba(13,59,54,.22); }
+.ids-page .empty-state { color: rgba(13,59,54,.5); }
+
+/* ============================================================
+   FIX hero pagine IDs -- la section .hero e' FRATELLO di .ids-page,
+   non figlio. Uso body:has(.ids-page) per agganciarla.
+   ============================================================ */
+body:has(.ids-page) .hero {
+  background: var(--sand);
+  border-bottom: 1px solid rgba(13,59,54,.1);
+}
+/* spengo griglia puntinata scura e glow lime */
+body:has(.ids-page) .hero::before { opacity: .18; }
+body:has(.ids-page) .hero::after { display: none; }
+
+/* testi intro leggibili */
+body:has(.ids-page) .hero h1 { color: #0d3b36; }
+body:has(.ids-page) .hero .lead,
+body:has(.ids-page) .hero p.lead { color: rgba(13,59,54,.72); }
+body:has(.ids-page) .hero .lead code,
+body:has(.ids-page) .hero code {
+  color: #0a6b60;
+  background: rgba(0,71,65,.07);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+/* eyebrow / reference pill (REFERENCE . /api/v1/ids/...) */
+body:has(.ids-page) .hero .eyebrow {
+  color: #8a6d1f;
+  border-color: rgba(232,184,75,.5);
+  background: rgba(232,184,75,.14);
+}
+body:has(.ids-page) .hero .eyebrow .sq { background: #e8b84b; }
+
+/* stat cards bianche (ora agganciate) */
+body:has(.ids-page) .hero .stat-card {
+  background: #fff;
+  border: 1.5px solid rgba(13,59,54,.1);
+  box-shadow: 0 4px 16px rgba(0,71,65,.05);
+}
+body:has(.ids-page) .hero .stat-card .num { color: #0d3b36; }
+body:has(.ids-page) .hero .stat-card .label { color: rgba(13,59,54,.55); }
+body:has(.ids-page) .hero .stat-card .ico {
+  background: rgba(0,71,65,.08);
+  color: var(--cyprus);
+}
+
+/* ============================================================
+   menu di navigazione — tendina in alto a destra (26/8/2026)
+   Una sola voce visibile al posto della barra di link: le pagine sono cinque e
+   crescono, e la barra spariva del tutto sotto gli 860px. E' un <details>, non
+   un widget: si apre senza JS, resta accessibile da tastiera, e nessuna delle
+   quattro pagine deve reimplementarlo.
+   ============================================================ */
+.menu { position: relative; }
+.menu > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: 9px;
+  color: var(--text); font: 600 14px var(--f-sans); white-space: nowrap;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::marker { content: ""; }
+.menu > summary:hover { color: var(--text-bright); border-color: var(--text-dim); background: var(--bg-elev-2); }
+.menu[open] > summary { color: var(--text-bright); border-color: var(--lime); }
+.menu > summary .chev { transition: transform .18s; }
+.menu[open] > summary .chev { transform: rotate(180deg); }
+.menu__panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 212px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+  padding: 6px; display: grid; gap: 2px;
+  box-shadow: 0 20px 44px -20px rgba(0,0,0,.8);
+}
+.menu__panel a {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px;
+  font: 500 14px var(--f-sans); color: var(--text); white-space: nowrap;
+}
+.menu__panel a:hover { background: var(--bg-elev-2); color: var(--text-bright); }
+.menu__panel a.is-active { color: var(--lime); font-weight: 600; }
+.menu__panel a.is-active::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+.menu__panel .sep { height: 1px; background: var(--border); margin: 5px 3px; }
+.menu__panel svg { opacity: .85; flex: 0 0 auto; }
+@media (max-width: 560px) { .menu__panel { min-width: 190px; } }
+
+/* ------------------------------------------------------------
+   Header e menu su schermo stretto (26/8/2026)
+   La barra e' un flex a riga unica: logo + stato + CTA + menu non ci stanno in
+   390px e uscivano dallo schermo. Si toglie cio' che non serve al telefono e si
+   rimpicciolisce il resto, invece di mandare a capo: la barra e' sticky, una
+   seconda riga si mangerebbe lo spazio di lettura.
+   ------------------------------------------------------------ */
+.menu__panel { max-width: calc(100vw - 24px); }
+
+@media (max-width: 900px) {
+  /* "API live" e' rassicurazione, non navigazione: e' la prima a cedere */
+  .header__status { display: none; }
+}
+@media (max-width: 640px) {
+  .header { padding: 10px 14px; gap: 10px; }
+  .header__brand img { height: 30px; }
+  .header__brand .api-tag { font-size: .95rem; padding-left: 9px; margin-left: 9px; top: 8px; letter-spacing: 1.5px; }
+  .header .btn-primary { padding: 8px 12px; font-size: 12.5px; gap: 6px; }
+  /* il bottone torna le classiche tre linee: icona sola, area di tocco piena */
+  .menu > summary { padding: 9px 11px; gap: 0; }
+  .menu > summary .etichetta, .menu > summary .chev { display: none; }
+  .menu__panel { min-width: 0; width: max-content; }
+}
+@media (max-width: 400px) {
+  /* sotto i 400 la sigla accanto al logo e' la seconda a cedere */
+  .header__brand .api-tag { display: none; }
+}
+</style></head><body><div id="root"></div><noscript><p style="color:#c9d1d9;font-family:sans-serif;padding:40px">This page needs JavaScript enabled.</p></noscript><script>window.ELIZA_DATA={"logoUrl": "https://api.elizabot.xyz/static/scritta_e_logo.png", "logoFallback": "", "leagues": [{"id": 778, "name": "African Cup of Nations", "country": "Africa", "iso": "", "type": "cup", "matches": 52, "logo": "https://elizascore.xyz/api/v1/logos/leagues/778.png"}, {"id": 823, "name": "Copa De La Liga Profesional", "country": "Argentina", "iso": "ar", "type": "league", "matches": 920, "logo": "https://elizascore.xyz/api/v1/logos/leagues/823.png"}, {"id": 786, "name": "Liga Profesional", "country": "Argentina", "iso": "ar", "type": "league", "matches": 5570, "logo": "https://elizascore.xyz/api/v1/logos/leagues/786.png"}, {"id": 870, "name": "Austrian Bundesliga", "country": "Austria", "iso": "at", "type": "", "matches": 3138, "logo": "https://elizascore.xyz/api/v1/logos/leagues/870.png"}, {"id": 772, "name": "Pro League", "country": "Belgium", "iso": "be", "type": "league", "matches": 3404, "logo": "https://elizascore.xyz/api/v1/logos/leagues/772.png"}, {"id": 846, "name": "Brasileirao", "country": "Brazil", "iso": "br", "type": "", "matches": 5700, "logo": "https://elizascore.xyz/api/v1/logos/leagues/846.png"}, {"id": 853, "name": "Chinese Super League", "country": "China", "iso": "cn", "type": "", "matches": 3050, "logo": "https://elizascore.xyz/api/v1/logos/leagues/853.png"}, {"id": 825, "name": "Superliga", "country": "Denmark", "iso": "dk", "type": "league", "matches": 3086, "logo": "https://elizascore.xyz/api/v1/logos/leagues/825.png"}, {"id": 764, "name": "Championship", "country": "England", "iso": "gb-eng", "type": "league", "matches": 6650, "logo": "https://elizascore.xyz/api/v1/logos/leagues/764.png"}, {"id": 782, "name": "FA Women's Super League", "country": "England", "iso": "gb-eng", "type": "league", "matches": 326, "logo": "https://elizascore.xyz/api/v1/logos/leagues/782.png"}, {"id": 763, "name": "Premier League", "country": "England", "iso": "gb-eng", "type": "league", "matches": 10260, "logo": "https://elizascore.xyz/api/v1/logos/leagues/763.png"}, {"id": 779, "name": "Champions League", "country": "Europe", "iso": "", "type": "league", "matches": 2399, "logo": "https://elizascore.xyz/api/v1/logos/leagues/779.png"}, {"id": 1111, "name": "Conference League", "country": "Europe", "iso": "", "type": "league", "matches": 1379, "logo": "https://elizascore.xyz/api/v1/logos/leagues/1111.png"}, {"id": 843, "name": "Europa League", "country": "Europe", "iso": "", "type": "league", "matches": 1371, "logo": "https://elizascore.xyz/api/v1/logos/leagues/843.png"}, {"id": 777, "name": "UEFA Euro", "country": "Europe", "iso": "", "type": "league", "matches": 102, "logo": "https://elizascore.xyz/api/v1/logos/leagues/777.png"}, {"id": 791, "name": "UEFA Women's Euro", "country": "Europe", "iso": "", "type": "league", "matches": 62, "logo": "https://elizascore.xyz/api/v1/logos/leagues/791.png"}, {"id": 826, "name": "Veikkausliiga", "country": "Finland", "iso": "fi", "type": "league", "matches": 2727, "logo": "https://elizascore.xyz/api/v1/logos/leagues/826.png"}, {"id": 769, "name": "Ligue 1", "country": "France", "iso": "fr", "type": "league", "matches": 4272, "logo": "https://elizascore.xyz/api/v1/logos/leagues/769.png"}, {"id": 770, "name": "Ligue 2", "country": "France", "iso": "fr", "type": "league", "matches": 4241, "logo": "https://elizascore.xyz/api/v1/logos/leagues/770.png"}, {"id": 768, "name": "2. Bundesliga", "country": "Germany", "iso": "de", "type": "league", "matches": 3672, "logo": "https://elizascore.xyz/api/v1/logos/leagues/768.png"}, {"id": 767, "name": "Bundesliga", "country": "Germany", "iso": "de", "type": "league", "matches": 5210, "logo": "https://elizascore.xyz/api/v1/logos/leagues/767.png"}, {"id": 775, "name": "Super League", "country": "Greece", "iso": "gr", "type": "league", "matches": 2804, "logo": "https://elizascore.xyz/api/v1/logos/leagues/775.png"}, {"id": 785, "name": "Indian Super league", "country": "India", "iso": "in", "type": "league", "matches": 115, "logo": "https://elizascore.xyz/api/v1/logos/leagues/785.png"}, {"id": 862, "name": "FIFA Club World Cup", "country": "International", "iso": "", "type": "", "matches": 86, "logo": "https://elizascore.xyz/api/v1/logos/leagues/862.png"}, {"id": 863, "name": "FIFA World Cup", "country": "International", "iso": "", "type": "", "matches": 315, "logo": "https://elizascore.xyz/api/v1/logos/leagues/863.png"}, {"id": 861, "name": "UEFA Nations League", "country": "International", "iso": "", "type": "", "matches": 682, "logo": "https://elizascore.xyz/api/v1/logos/leagues/861.png"}, {"id": 792, "name": "Women's World Cup", "country": "International", "iso": "", "type": "cup", "matches": 116, "logo": "https://elizascore.xyz/api/v1/logos/leagues/792.png"}, {"id": 827, "name": "Premier Division", "country": "Ireland", "iso": "ie", "type": "league", "matches": 2762, "logo": "https://elizascore.xyz/api/v1/logos/leagues/827.png"}, {"id": 761, "name": "Serie A", "country": "Italy", "iso": "it", "type": "league", "matches": 5322, "logo": "https://elizascore.xyz/api/v1/logos/leagues/761.png"}, {"id": 762, "name": "Serie B", "country": "Italy", "iso": "it", "type": "league", "matches": 4811, "logo": "https://elizascore.xyz/api/v1/logos/leagues/762.png"}, {"id": 828, "name": "J1 League", "country": "Japan", "iso": "jp", "type": "league", "matches": 5103, "logo": "https://elizascore.xyz/api/v1/logos/leagues/828.png"}, {"id": 849, "name": "Liga MX Apertura", "country": "Mexico", "iso": "mx", "type": "", "matches": 2538, "logo": "https://elizascore.xyz/api/v1/logos/leagues/849.png"}, {"id": 848, "name": "Liga MX Clausura", "country": "Mexico", "iso": "mx", "type": "", "matches": 2281, "logo": "https://elizascore.xyz/api/v1/logos/leagues/848.png"}, {"id": 771, "name": "Eredivisie", "country": "Netherlands", "iso": "nl", "type": "league", "matches": 3662, "logo": "https://elizascore.xyz/api/v1/logos/leagues/771.png"}, {"id": 830, "name": "Eliteserien", "country": "Norway", "iso": "no", "type": "league", "matches": 3634, "logo": "https://elizascore.xyz/api/v1/logos/leagues/830.png"}, {"id": 831, "name": "Ekstraklasa", "country": "Poland", "iso": "pl", "type": "league", "matches": 4391, "logo": "https://elizascore.xyz/api/v1/logos/leagues/831.png"}, {"id": 773, "name": "Liga Portugal", "country": "Portugal", "iso": "pt", "type": "league", "matches": 3673, "logo": "https://elizascore.xyz/api/v1/logos/leagues/773.png"}, {"id": 901, "name": "Liga 1", "country": "Romania", "iso": "ro", "type": "", "matches": 4422, "logo": "https://elizascore.xyz/api/v1/logos/leagues/901.png"}, {"id": 844, "name": "Russian Premier League", "country": "Russia", "iso": "ru", "type": "league", "matches": 3640, "logo": "https://elizascore.xyz/api/v1/logos/leagues/844.png"}, {"id": 857, "name": "Saudi Pro League", "country": "Saudi Arabia", "iso": "sa", "type": "", "matches": 1464, "logo": "https://elizascore.xyz/api/v1/logos/leagues/857.png"}, {"id": 776, "name": "Premiership", "country": "Scotland", "iso": "gb-sct", "type": "league", "matches": 2665, "logo": "https://elizascore.xyz/api/v1/logos/leagues/776.png"}, {"id": 780, "name": "Copa America", "country": "South America", "iso": "", "type": "league", "matches": 32, "logo": "https://elizascore.xyz/api/v1/logos/leagues/780.png"}, {"id": 852, "name": "K League 1", "country": "South Korea", "iso": "kr", "type": "", "matches": 900, "logo": "https://elizascore.xyz/api/v1/logos/leagues/852.png"}, {"id": 765, "name": "LaLiga", "country": "Spain", "iso": "es", "type": "league", "matches": 8368, "logo": "https://elizascore.xyz/api/v1/logos/leagues/765.png"}, {"id": 766, "name": "Segunda Division", "country": "Spain", "iso": "es", "type": "league", "matches": 5498, "logo": "https://elizascore.xyz/api/v1/logos/leagues/766.png"}, {"id": 832, "name": "Allsvenskan", "country": "Sweden", "iso": "se", "type": "league", "matches": 3628, "logo": "https://elizascore.xyz/api/v1/logos/leagues/832.png"}, {"id": 900, "name": "Swiss Super League", "country": "Switzerland", "iso": "ch", "type": "", "matches": 2805, "logo": "https://elizascore.xyz/api/v1/logos/leagues/900.png"}, {"id": 774, "name": "Super Lig", "country": "Turkey", "iso": "tr", "type": "league", "matches": 4006, "logo": "https://elizascore.xyz/api/v1/logos/leagues/774.png"}, {"id": 834, "name": "MLS", "country": "United States of America", "iso": "us", "type": "league", "matches": 6343, "logo": "https://elizascore.xyz/api/v1/logos/leagues/834.png"}, {"id": 789, "name": "NWSL", "country": "United States of America", "iso": "us", "type": "league", "matches": 36, "logo": "https://elizascore.xyz/api/v1/logos/leagues/789.png"}]};window.ELIZA_KIND="leagues";</script><script>/* ElizaScore — IDs page (Team IDs / League IDs), vanilla JS build.
+   Converted 1:1 from the React prototype (shared.jsx + ids-page.jsx).
+   Reads window.ELIZA_DATA (logoUrl, teams[], leagues[]) and window.ELIZA_KIND. */
+(function () {
+  "use strict";
+  document.addEventListener('click',function(e){document.querySelectorAll('details.menu[open]').forEach(function(d){if(!d.contains(e.target))d.open=false;});});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.menu[open]').forEach(function(d){d.open=false;});});
+  var DATA = window.ELIZA_DATA || {};
+  var KIND = window.ELIZA_KIND === "leagues" ? "leagues" : "teams";
+  var rows = (KIND === "teams" ? DATA.teams : DATA.leagues) || [];
+
+  /* nav targets in produzione (i sorgenti React puntavano a *.html) */
+  var NAV = {
+    home: "/",
+    docs: "/api/v1/docs",
+    leagues: "/api/v1/ids/leagues",
+    teams: "/api/v1/ids/teams",
+  };
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function nfit(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+  /* ---------- icons (from shared.jsx Ico) ---------- */
+  var ICO = {
+    check: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5,8.5 6.5,11.5 12.5,5"/></svg>',
+    search: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>',
+    copy: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5h-8v8h2"/></svg>',
+    bolt: '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M9 1 3 9h4l-1 6 6-8H8z"/></svg>',
+    globe: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2a10 10 0 0 1 0 12M8 2a10 10 0 0 0 0 12"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4zM4 5h3v2a2 2 0 0 1-2 2H4zM20 5h-3v2a2 2 0 0 0 2 2h1zM10 13v3l-2 4h8l-2-4v-3"/></svg>',
+    ball: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12,7 15.5,9.5 14,13.5 10,13.5 8.5,9.5"/><path d="M12 7V3.5M15.5 9.5 19 8M14 13.5l2.5 3.5M10 13.5 7.5 17M8.5 9.5 5 8"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 13h6M9 17h6M9 9h2"/></svg>',
+    trophyNav: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4zM4 5h3v2a2 2 0 0 1-2 2H4zM20 5h-3v2a2 2 0 0 0 2 2h1zM10 13v3l-2 4h8l-2-4v-3"/></svg>',
+    ballNav: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12,7 15.5,9.5 14,13.5 10,13.5 8.5,9.5"/><path d="M12 7V3.5M15.5 9.5 19 8M14 13.5l2.5 3.5M10 13.5 7.5 17M8.5 9.5 5 8"/></svg>',
+  };
+
+  /* ---------- Crest (placeholder monogram badge) ---------- */
+  var CREST_PALETTE = [
+    ["#9fd84e", "#5a8a2c"], ["#58a6ff", "#1e5fbf"], ["#f0883e", "#a8551d"],
+    ["#ff7b9c", "#bf3a5b"], ["#d2a8ff", "#7e57c2"], ["#79c0ff", "#2f7bbf"],
+    ["#ffd166", "#a87a1d"], ["#06d6a0", "#0a8765"], ["#ef476f", "#a32848"],
+  ];
+  function monogramFor(name) {
+    var parts = (name || "?").split(/[\s\-\/]+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  function paletteFor(name) {
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return CREST_PALETTE[h % CREST_PALETTE.length];
+  }
+  function crestHtml(name, size, logo) {
+    size = size || 44;
+    var pal = paletteFor(name || "?");
+    var mono = '<div class="id-card__crest" style="width:' + size + 'px;height:' + size +
+      'px;border-radius:' + (size * 0.22) + 'px;background:linear-gradient(135deg,' +
+      pal[0] + ' 0%,' + pal[1] + ' 100%);font-size:' + (size * 0.36) + 'px">' +
+      esc(monogramFor(name)) + '</div>';
+    if (!logo) return mono;
+    // Logo reale self-hosted; se non carica, fallback al monogramma.
+    return '<img class="id-card__crest id-card__crest--logo" src="' + esc(logo) +
+      '" alt="' + esc(name || "") + '" loading="lazy" data-name="' + esc(name || "") +
+      '" data-size="' + size + '" style="width:' + size + 'px;height:' + size +
+      'px;border-radius:' + (size * 0.22) + 'px;object-fit:contain;background:#fff;padding:3px;box-sizing:border-box" ' +
+      'onerror="crestFallback(this)">';
+  }
+  // Esposta globale: l'onerror inline gira in scope globale, non nella IIFE.
+  window.crestFallback = function (img) {
+    img.outerHTML = crestHtml(img.getAttribute("data-name"), +img.getAttribute("data-size"));
+  };
+
+  /* ---------- Flag ---------- */
+  function flagHtml(iso, alt, w, h) {
+    w = w || 18; h = h || 13;
+    if (!iso) return '<span class="globe-tag" style="width:' + w + 'px;height:' + h + 'px">🌐</span>';
+    return '<img class="flag" src="https://flagcdn.com/w40/' + iso + '.png" srcset="https://flagcdn.com/w80/' +
+      iso + '.png 2x" alt="' + esc(alt || iso) + '" style="width:' + w + 'px;height:' + h + 'px">';
+  }
+
+  /* ---------- Header ---------- */
+  function headerHtml() {
+    var logo = '<img src="' + esc(DATA.logoUrl || "") + '" alt="ElizaScore" style="height:38px;width:auto;display:block" ' +
+      (DATA.logoFallback ? 'onerror="if(this.src!=\'' + esc(DATA.logoFallback) + '\')this.src=\'' + esc(DATA.logoFallback) + '\'"' : '') + '>';
+    var menu = "<details class=\"menu\"><summary aria-label=\"Menu\"><svg class=\"burger\" viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M2.5 4.5h11M2.5 8h11M2.5 11.5h11\"/></svg><span class=\"etichetta\">Menu</span><svg class=\"chev\" viewBox=\"0 0 16 16\" width=\"11\" height=\"11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6.5 8 10.5l4-4\"/></svg></summary><div class=\"menu__panel\"><a href=\"/api/v1/home\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z\"/></svg> Home</a><a href=\"/api/v1/docs\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h9l4 4v14H6zM15 3v4h4M9 13h6M9 17h6M9 9h2\"/></svg> API Docs</a><a href=\"/api/v1/ids/leagues\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 4h10v4a5 5 0 0 1-10 0V4zM4 5h3v2a2 2 0 0 1-2 2H4zM20 5h-3v2a2 2 0 0 0 2 2h1zM10 13v3l-2 4h8l-2-4v-3\"/></svg> League IDs</a><a href=\"/api/v1/ids/teams\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><polygon points=\"12,7 15.5,9.5 14,13.5 10,13.5 8.5,9.5\"/><path d=\"M12 7V3.5M15.5 9.5 19 8M14 13.5l2.5 3.5M10 13.5 7.5 17M8.5 9.5 5 8\"/></svg> Team IDs</a><span class=\"sep\"></span><a href=\"/api/v1/dashboard\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"5.5\" r=\"2.8\"/><path d=\"M2.8 14c.6-2.8 2.7-4.2 5.2-4.2s4.6 1.4 5.2 4.2\"/></svg> Account</a></div></details>";
+    // voce attiva: dipende da quale pagina IDs si sta guardando
+    menu = menu.replace('href="' + NAV[KIND] + '"', 'href="' + NAV[KIND] + '" class="is-active"');
+    return '<header class="header">' +
+      '<a href="' + NAV.home + '" class="header__brand">' + logo + '<span class="api-tag">API</span></a>' +
+      '<span class="header__spacer"></span>' +
+      '<span class="header__status"><span class="dot"></span> API live</span>' +
+      '<a class="btn-primary" href="/api/v1/home#pricing">' + ICO.bolt + ' Get API key</a>' +
+      menu +
+    '</header>';
+  }
+
+  /* ---------- Footer ---------- */
+  function footerHtml() {
+    var logo = '<img src="' + esc(DATA.logoUrl || "") + '" alt="ElizaScore" style="height:22px;width:auto;display:block">';
+    return '<footer class="foot"><div class="foot__inner">' + logo +
+      '<span style="color:var(--text-dim)">© 2026 ElizaScore Predictor · API v1.4.2</span>' +
+      '<span class="sep"></span>' +
+      '<a href="/api/v1/privacy">Privacy</a><a href="/api/v1/terms">Terms</a>' +
+      '<a href="/api/v1/docs">Docs</a></div></footer>';
+  }
+
+  /* ---------- derived data ---------- */
+  function countryList() {
+    var map = {};
+    rows.forEach(function (r) {
+      var key = r.iso || "intl";
+      if (!map[key]) map[key] = { key: key, iso: r.iso, label: r.iso ? r.country : "International", count: 0 };
+      map[key].count++;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return b.count - a.count; });
+  }
+
+  /* ---------- card rendering ---------- */
+  function teamCard(t) {
+    var league = t.league
+      ? '<span class="league-badge">' + esc(t.league) + '</span>'
+      : '<span class="league-badge empty">no league</span>';
+    return '<article class="id-card">' + crestHtml(t.name, 44, t.logo) +
+      '<div class="id-card__body"><div class="id-card__name">' + esc(t.name) + '</div>' +
+      '<div class="id-card__meta">' + flagHtml(t.iso, t.country) +
+      '<span class="country">' + esc(t.country || "International") + '</span>' +
+      '<span class="sep">·</span>' + league + '</div></div>' +
+      idPill(t.id) + '</article>';
+  }
+  function leagueCard(l) {
+    var typeBadge = l.type === "league" ? '<span class="type-badge league">league</span>'
+      : l.type === "cup" ? '<span class="type-badge cup">cup</span>'
+      : '<span class="type-badge empty">unknown</span>';
+    return '<article class="id-card">' + crestHtml(l.name, 44, l.logo) +
+      '<div class="id-card__body"><div class="id-card__name">' + esc(l.name) + '</div>' +
+      '<div class="id-card__meta">' + flagHtml(l.iso, l.country) +
+      '<span class="country">' + esc(l.country || "International") + '</span>' +
+      '<span class="sep">·</span>' + typeBadge +
+      '<span class="matches-count">' + nfit(l.matches) + ' match</span></div></div>' +
+      idPill(l.id) + '</article>';
+  }
+  function idPill(id) {
+    return '<button class="id-pill" data-id="' + esc(id) + '" title="Copia ID ' + esc(id) + '">' +
+      ICO.copy + ' ' + esc(id) + '</button>';
+  }
+
+  /* ---------- page shell ---------- */
+  var title = KIND === "teams" ? "Team IDs" : "League IDs";
+  var subtitle = KIND === "teams"
+    ? 'Use these IDs as <code>team_id</code>, <code>team1_id</code> o <code>team2_id</code> in your API requests. Click an ID to copy it.'
+    : 'Use these IDs as the <code>league_id</code> in your API requests. Click an ID to copy it.';
+  var placeholder = KIND === "teams"
+    ? "Search by team, league, country, ID…"
+    : "Search by league, country, ID…";
+
+  function chipsHtml() {
+    var out = '<button class="chip is-active" data-c="all"><span class="globe">★</span> All<span class="n">' +
+      rows.length + '</span></button>';
+    countryList().forEach(function (c) {
+      var ico = c.iso
+        ? '<img src="https://flagcdn.com/w40/' + c.iso + '.png" srcset="https://flagcdn.com/w80/' + c.iso + '.png 2x" alt="' + esc(c.label) + '">'
+        : '<span class="globe">🌐</span>';
+      out += '<button class="chip" data-c="' + esc(c.key) + '">' + ico + ' ' + esc(c.label) +
+        '<span class="n">' + c.count + '</span></button>';
+    });
+    return out;
+  }
+
+  function shell() {
+    return headerHtml() +
+      '<section class="hero small"><div class="hero__inner">' +
+        '<span class="eyebrow"><span class="sq"></span> Reference · /api/v1/ids/' + KIND + '.json</span>' +
+        '<h1>' + title + '</h1><p class="lead">' + subtitle + '</p>' +
+      '</div></section>' +
+      '<main class="ids-page"><div class="ids-page__inner">' +
+        '<div class="ids-toolbar">' +
+          '<div class="ids-search">' + ICO.search +
+            '<input id="ez-q" placeholder="' + esc(placeholder) + '" autofocus><kbd>⌘K</kbd></div>' +
+          '<div class="ids-count" id="ez-count"></div>' +
+        '</div>' +
+        '<div class="country-chips" id="ez-chips">' + chipsHtml() + '</div>' +
+        '<div id="ez-results"></div>' +
+      '</div></main>' +
+      footerHtml() +
+      '<div class="toast" id="ez-toast">' + ICO.check + ' <span id="ez-toast-msg"></span></div>';
+  }
+
+  /* ---------- mount + behaviour ---------- */
+  var root = document.getElementById("root");
+  root.innerHTML = shell();
+
+  var query = "";
+  var activeCountry = "all";
+  var qEl = document.getElementById("ez-q");
+  var countEl = document.getElementById("ez-count");
+  var resultsEl = document.getElementById("ez-results");
+  var chipsEl = document.getElementById("ez-chips");
+  var toastEl = document.getElementById("ez-toast");
+  var toastMsg = document.getElementById("ez-toast-msg");
+  var toastTimer = null;
+
+  function render() {
+    var needle = query.trim().toLowerCase();
+    var filtered = rows.filter(function (r) {
+      if (activeCountry !== "all" && (r.iso || "intl") !== activeCountry) return false;
+      if (!needle) return true;
+      var bag = [r.name, r.country, r.league || "", String(r.id)].join(" ").toLowerCase();
+      return bag.indexOf(needle) !== -1;
+    });
+    countEl.textContent = filtered.length + " of " + rows.length + " results";
+    if (filtered.length === 0) {
+      resultsEl.innerHTML = '<div class="empty-state">No results per “' + esc(query) + '”' +
+        (activeCountry !== "all" ? " in questo paese" : "") + '.</div>';
+      return;
+    }
+    var fn = KIND === "teams" ? teamCard : leagueCard;
+    var html = "", i;
+    for (i = 0; i < filtered.length; i++) html += fn(filtered[i]);
+    resultsEl.innerHTML = '<div class="ids-grid">' + html + '</div>';
+  }
+
+  function fireToast(text) {
+    toastMsg.textContent = text;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+  }
+
+  qEl.addEventListener("input", function () { query = qEl.value; render(); });
+  chipsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    activeCountry = btn.getAttribute("data-c");
+    chipsEl.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("is-active"); });
+    btn.classList.add("is-active");
+    render();
+  });
+  resultsEl.addEventListener("click", function (e) {
+    var pill = e.target.closest(".id-pill");
+    if (!pill) return;
+    var id = pill.getAttribute("data-id");
+    if (navigator.clipboard) navigator.clipboard.writeText(String(id));
+    fireToast("ID " + id + " copied");
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); qEl.focus(); }
+  });
+
+  render();
+})();
+</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63dd8157b74f17f',t:'MTc5NjI1MTMzOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63dd8157b74f17f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>

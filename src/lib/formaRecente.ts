@@ -35,6 +35,8 @@ export function pesoDaPosicao(posicao: number): number {
   return i >= JANELA_FORMA ? PESOS_FORMA[JANELA_FORMA - 1] : PESOS_FORMA[i];
 }
 
+import { fatorAjusteAdversario, fatorAjusteGolsSofridos, MIN_AJUSTE, MIN_FORCAS } from "./forcaAdversario";
+
 export type MediaPonderada = {
   /** Média ponderada pelo decaimento. `null` quando não há nenhum valor. */
   media: number | null;
@@ -67,6 +69,102 @@ export function mediaPonderada(valores: readonly (number | null | undefined)[]):
     media: somaPesos > 0 ? Math.round((soma / somaPesos) * 100) / 100 : null,
     amostra,
     somaPesos: Math.round(somaPesos * 100) / 100,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Ajuste pelo adversário (MFP)                                        */
+/* ------------------------------------------------------------------ */
+
+export type FatorForma = {
+  /** Multiplicador a aplicar na média da forma (1 = neutro). */
+  fator: number;
+  /** true quando o ajuste passou do ruído (2%). */
+  aplicado: boolean;
+  /** Jogos da janela com força de adversário conhecida. */
+  cobertura: number;
+  /** Força média dos adversários da janela (0..1), quando há dado. */
+  mediaForca: number | null;
+  /** Texto curto para a narrativa. */
+  texto: string;
+};
+
+/**
+ * Quanto a força dos adversários deve corrigir uma média de forma.
+ *
+ * `tipo = "marcados"` → o fator do MFP cheio (gol contra forte vale mais).
+ * `tipo = "sofridos"` → o espelho (sofrer contra forte conta menos).
+ *
+ * Devolve sempre um objeto: `aplicado = false` quando não há força suficiente
+ * (`MIN_FORCAS`) ou quando o ajuste é ruído. Quem chama usa `fator` sem precisar
+ * saber o motivo.
+ *
+ * Por que o multiplicador é a MÉDIA PONDERADA dos fatores de cada jogo e não a
+ * razão entre média ajustada e média crua: se todos os adversários tivessem a
+ * mesma força, a razão daria sempre 1 e o ajuste sumiria — justamente o caso
+ * "fez 3 gols por jogo só contra times fortes", que é o que precisa ser
+ * reconhecido. Assim o multiplicador depende de QUEM foi enfrentado, com o peso
+ * de recência de cada jogo.
+ */
+export function fatorFormaAjustada(
+  valores: readonly (number | null | undefined)[],
+  forcas: readonly (number | null | undefined)[] | null | undefined,
+  tipo: "marcados" | "sofridos" = "marcados",
+  minForcas = MIN_FORCAS,
+): FatorForma {
+  const neutro = (texto: string, cobertura = 0, mediaForca: number | null = null): FatorForma => ({
+    fator: 1,
+    aplicado: false,
+    cobertura,
+    mediaForca,
+    texto,
+  });
+
+  const naJanela = Math.min(valores.length, JANELA_FORMA);
+  let somaPesos = 0;
+  let somaFatores = 0;
+  let somaForcas = 0;
+  let cobertura = 0;
+
+  for (let i = 0; i < naJanela; i++) {
+    const f = forcas?.[i];
+    if (f == null || !Number.isFinite(Number(f))) continue;
+    const peso = pesoDaPosicao(i);
+    if (peso <= 0) continue;
+    const forca = Math.min(1, Math.max(0, Number(f)));
+    const fatorJogo = tipo === "sofridos" ? fatorAjusteGolsSofridos(forca) : fatorAjusteAdversario("V", forca);
+    somaPesos += peso;
+    somaFatores += peso * fatorJogo;
+    somaForcas += forca;
+    cobertura++;
+  }
+
+  const mediaForca = cobertura ? Math.round((somaForcas / cobertura) * 1000) / 1000 : null;
+
+  if (cobertura < minForcas || somaPesos <= 0) {
+    return neutro(
+      `Força do adversário em ${cobertura} jogo(s): abaixo de ${minForcas}, não ajusta.`,
+      cobertura,
+      mediaForca,
+    );
+  }
+
+  // O multiplicador é uma média ponderada de fatores que já vivem em
+  // [FATOR_MIN, FATOR_MAX] — logo, o resultado também vive nessa faixa. Não
+  // precisa de clamp extra (e clamp extra cortaria o 1.5 do líder para 1.35).
+  const fator = Math.round((somaFatores / somaPesos) * 1000) / 1000;
+  const aplicado = Math.abs(fator - 1) >= MIN_AJUSTE;
+  const pct = Math.round((fator - 1) * 100);
+  const texto = aplicado
+    ? `Forma ajustada em ${pct > 0 ? "+" : ""}${pct}% pela força dos ${cobertura} adversários (força média ${mediaForca?.toFixed(2)}).`
+    : "Adversários na média da liga: a forma não muda.";
+
+  return {
+    fator: aplicado ? fator : 1,
+    aplicado,
+    cobertura,
+    mediaForca,
+    texto,
   };
 }
 

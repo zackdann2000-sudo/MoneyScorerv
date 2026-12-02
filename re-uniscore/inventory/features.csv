@@ -1,0 +1,28 @@
+id,feature,area,priority_for_us,original,clone,evidence,notes
+F-001,Placar ao vivo 11 esportes,Discovery,must,yes,no,SRC-001 SRC-009,grade unica multi-esporte
+F-002,Filtros da grade (Todos/Ao vivo/Proximo/Terminado),Discovery,should,yes,no,SRC-001,
+F-003,Centro da partida com 9 abas,Match,should,yes,no,SRC-003 SRC-009,
+F-004,Previsao IA por mercado,Prediction,must,yes,no,SRC-009 ai_prediction,1X2/HT/BTTS/cantos/artilheiro
+F-005,MFP AI Match Form Point,Prediction,should,yes,no,SRC-009 info.t_explain_mfp,forca recente ajustada ao adversario
+F-006,Momentum ao vivo,Stats,could,yes,no,SRC-009 info.t_momentum_dsc,
+F-007,Equilibrio do time (radar 6 eixos),Stats,could,yes,no,SRC-009 info.t_tbl_dsc,
+F-008,Melhor jogador + comparacao,Stats,could,yes,no,SRC-009 info.t_tpm,
+F-009,Taxonomia de 224 estatisticas,Stats,should,yes,no,SRC-009 footy_stats statsLabel,
+F-010,Gols por faixa de minuto,Stats,should,yes,no,SRC-009 goal_by_minutes,
+F-011,Odds em 5 formatos + mercados,Pricing,should,yes,no,SRC-009 odds SRC-013,
+F-012,Odds com estatistica,Pricing,could,yes,no,SRC-009 odds_with_stats,
+F-013,Classificacao + previsao de classificacao,Standings,should,yes,no,SRC-003 SRC-004,
+F-014,H2H + sequencias,H2H,must,yes,no,SRC-009 match SRC-003,
+F-015,Rankings FIFA/UEFA,Rankings,could,yes,no,SRC-006,
+F-016,Perfil de time (elenco/estadio/trofeus),Profiles,should,yes,no,SRC-005,
+F-017,Perfil de jogador,Profiles,should,yes,no,SRC-009 player,
+F-018,Perfil de tecnico com H2H,Profiles,could,yes,no,SRC-009 coach,
+F-019,Perfil de arbitro,Profiles,should,yes,no,SRC-009 referee,
+F-020,Comentario ao vivo + VAR + highlights,Live,could,yes,no,SRC-003 SRC-009 incident,
+F-021,Favoritos com push,Account,should,yes,no,SRC-009 favorite user,
+F-022,Login social + OTP,Account,should,yes,no,SRC-014 SRC-009 sign,
+F-023,Noticias + Dicas via CMS,Content,could,yes,no,SRC-010 EV-006,
+F-024,26 idiomas com hreflang,Growth,could,yes,no,SRC-001,
+F-025,PWA + apps nativos,Distribution,should,yes,no,SRC-017 SRC-014,
+F-026,Monetizacao 100% anuncio,Monetization,skip,yes,no,SRC-016 SRC-012,modelo oposto ao nosso
+F-027,Mercados por esporte,Sports,could,yes,no,SRC-009 bkb_,

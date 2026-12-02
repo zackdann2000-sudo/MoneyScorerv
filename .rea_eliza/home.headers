@@ -1,0 +1,16 @@
+HTTP/2 200 
+date: Wed, 02 Dec 2026 22:42:10 GMT
+content-type: text/html; charset=utf-8
+content-security-policy: default-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://connect.facebook.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' https://flagcdn.com https://api.elizabot.xyz https://media.api-sports.io https://*.google-analytics.com https://www.googletagmanager.com https://*.g.doubleclick.net https://ad.doubleclick.net https://www.google.com https://www.google.it https://www.google.de https://www.google.fr https://www.google.es https://www.google.co.uk https://www.google.nl https://www.google.pl https://www.google.pt https://www.google.com.br https://www.facebook.com https://connect.facebook.net data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.g.doubleclick.net https://ad.doubleclick.net https://www.google.com https://www.facebook.com https://connect.facebook.net; frame-ancestors 'none'
+permissions-policy: geolocation=(), microphone=(), camera=()
+referrer-policy: no-referrer
+server: cloudflare
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+x-frame-options: DENY
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=pMRR3LhV9xrfCfm8A8HGz3EM6JsdoE6Vs8Stsl6r5AjA3lE93SWZZyLSk%2FZWuuq6f%2BKn%2BdQdCrItQIOOdggrceTCB8nxtP0up0aE0waQ3gSzTeRxQmNaFtJWGlZ9FOtykwIw%2FzgZcDyjkfyZPA%3D%3D"}]}
+cf-ray: a63dd7de5ca49872-GRU
+alt-svc: h3=":443"; ma=86400
+

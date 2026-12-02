@@ -1,0 +1,131 @@
+facebook-domain-verification
+j44yrf8eomamcwluw3fhqg7xmereuv
+consent mode
+non ha ancora scelto
+preload
+ href=
+ sizes=
+ type=
+apple-touch-icon
+/app/apple-touch-icon.png
+viewport
+width=device-width, initial-scale=1
+description
+Live scores, detailed statistics and model-based predictions for all major leagues. Follow every match with data that updates in real time.
+canonical
+https://elizascore.xyz/app/
+og:type
+website
+og:site_name
+ElizaScore
+og:title
+ElizaScore - Sports Predictions & Live Scores
+og:description
+Accurate football predictions, live scores, detailed statistics and analysis for all major leagues.
+og:url
+og:image
+https://elizascore.xyz/app/og-image.png
+og:image:width
+og:image:height
+twitter:card
+summary_large_image
+twitter:title
+twitter:description
+twitter:image
+robots
+index, follow
+application/ld+json
+@context
+https://schema.org
+MobileApplication
+operatingSystem
+iOS, Android
+applicationCategory
+SportsApplication
+Football predictions, live scores, detailed statistics and analysis for all major leagues.
+offers
+priceCurrency
+Segoe UI
+Helvetica Neue
+cookie wall
+Only necessary
+hero-section
+hero-pattern
+container
+/app/static/scritta_e_logo.png
+logo-img
+hero-content
+hero-text
+hero-title
+hero-subtitle
+cta-section
+https://apps.apple.com/it/app/elizascore/id6752576111
+_blank
+noopener
+download-btn ios
+/app/static/apple-store-badge.svg
+Download on App Store
+ height=
+ fetchpriority=
+https://play.google.com/store/apps/details?id=com.elizascore
+download-btn android
+/app/static/google-play-badge-trim.png
+Get it on Google Play
+premium-stats
+premium-stats-text
+premium-stats-highlight
+accuracy
+total-matches
+last-update
+features-section
+section-header
+section-title
+section-subtitle
+screenshots-grid
+screenshot-card
+ decoding=
+/app/static/3.jpg?v=2
+Live Scores
+screenshot-desc
+/app/static/4.jpg?v=2
+Leagues
+/app/static/5.jpg?v=2
+Predictions
+/app/static/6.jpg?v=2
+Premium Predictions
+stats-bar
+stats-title
+stats-subtitle
+stat-item
+stat-number
+stat-label
+pred-matches
+pred-correct
+premium-cta
+premium-content
+premium-badge
+premium-title
+premium-subtitle
+justify-content: center;
+footer-content
+footer-brand
+footer-logo
+footer-text
+footer-section
+footer-links
+https://www.instagram.com/elizascore.app
+/app/privacy/
+/app/terms/
+riapri-consenso
+footer-bottom
+copyright
+18/11/2025 21:05
+18/11/2025 at 21:05
+consenso
+dialog
+ aria-labelledby=
+consenso-t
+scelte
+button
+consenso-no
+consenso-si

@@ -1,0 +1,185 @@
+{
+ "matchData": {
+  "id": "ykcv4ill4x64w5u",
+  "slug": "real-sociedad-real-madrid",
+  "startTimestamp": 1796234400,
+  "startDt": "700121-18",
+  "stage_id": "ykcv4ilvdgcs1xj",
+  "winnerCode": 2,
+  "lineup": 1,
+  "tournament": {
+   "id": "ym2xwfiotyu669p",
+   "priority": 12,
+   "name": "La Liga",
+   "slug": "la-liga",
+   "category": {
+    "name": "Espanha",
+    "slug": "spain",
+    "id": "3hc6ro1wp0p3bmq",
+    "flag": "spain",
+    "logo": ""
+   },
+   "group_num": 0
+  },
+  "season": {
+   "id": "hesv5ylr6j1sdxd"
+  },
+  "roundInfo": {
+   "round": 23
+  },
+  "stageInfo": {
+   "id": "ykcv4ilvdgcs1xj",
+   "mode": 1,
+   "name": "League",
+   "nameKey": "round_23"
+  },
+  "status": {
+   "code": 100,
+   "description": "ended",
+   "type": "finished",
+   "varStatus": 0
+  },
+  "time": {
+   "announcedInjuryTime": 0,
+   "status": {
+    "code": 100,
+    "description": "ended",
+    "type": "finished",
+    "varStatus": 0
+   }
+  },
+  "homeTeam": {
+   "id": "y3d7s6dold5rq93",
+   "name": "Real Sociedad",
+   "shortName": "Real Sociedad",
+   "slug": "real-sociedad",
+   "abbrCode": "RSO"
+  },
+  "awayTeam": {
+   "id": "h5bhxp8o914r35v",
+   "name": "Real Madrid",
+   "shortName": "Real Madrid",
+   "slug": "real-madrid",
+   "abbrCode": "RMA"
+  },
+  "homeScore": {
+   "current": 0,
+   "display": 0,
+   "period1": 0,
+   "period2": 0,
+   "corner": 4,
+   "yellow_card": 3,
+   "red_card": 0,
+   "overTime_score": 0,
+   "penalty_score": 0,
+   "overTime_score_only": 0,
+   "ft_score_only": 0
+  },
+  "awayScore": {
+   "current": 4,
+   "display": 4,
+   "period1": 0,
+   "period2": 4,
+   "corner": 12,
+   "yellow_card": 1,
+   "red_card": 0,
+   "overTime_score": 0,
+   "penalty_score": 0,
+   "overTime_score_only": -1,
+   "ft_score_only": 4
+  },
+  "referee": {
+   "id": "2wogs0koo0ys1xj",
+   "name": "Jose Maria Sanchez Martinez",
+   "country": {
+    "id": "3hc6ro1wp0p3bmq",
+    "name": "Espanha"
+   },
+   "stats": {
+    "total_match": 410,
+    "total_yellow_card": 2086,
+    "total_red_card": 79
+   }
+  },
+  "venue": {
+   "id": "kjw2r09hlvzrz84",
+   "city": {
+    "name": "San Sebastian"
+   },
+   "country": {
+    "id": "",
+    "name": "Spain"
+   },
+   "stadium": {
+    "name": "Anoeta Stadium",
+    "capacity": 40000,
+    "detail": {
+     "address": "",
+     "constructionDate": "",
+     "size": ""
+    }
+   }
+  },
+  "agg_score": {
+   "home_score": -1,
+   "away_score": -1,
+   "related_id": ""
+  },
+  "quick_stats": {
+   "shotOnTarget": [
+    3,
+    9
+   ]
+  },
+  "scores_detail": {
+   "home": [],
+   "away": [
+    {
+     "id": "o6jamrlc0k6ew7q",
+     "name": "Camavinga",
+     "min": "51'"
+    },
+    {
+     "id": "a8qv3rlvr0yn7fj",
+     "name": "Rüdiger",
+     "min": "65'"
+    },
+    {
+     "id": "6hqac9lfw0nevme",
+     "name": "Güler",
+     "min": "71'"
+    },
+    {
+     "id": "4m9appll22yn2ed",
+     "name": "Vinícius",
+     "min": "76'"
+    }
+   ],
+   "homeIncidentPen": [],
+   "awayIncidentPen": []
+  },
+  "environment": {
+   "humidity": "",
+   "pressure": "",
+   "temperature": "",
+   "weather": 0,
+   "wind": ""
+  },
+  "has_advanced_stats": true,
+  "has_bracket": false,
+  "has_commentary": true,
+  "has_highlight": true,
+  "has_news": false,
+  "has_player_stats": true,
+  "has_prediction": true,
+  "has_odds": false,
+  "has_standing": true,
+  "has_standing_prediction": true,
+  "has_H2H": true,
+  "has_stats": true,
+  "is_fireworks": false,
+  "has_chat": true,
+  "chat_hidden_at": 1796335200
+ },
+ "matchId": "ykcv4ill4x64w5u"
+}
