@@ -51,7 +51,7 @@ const num = (v: any): number => {
 };
 
 /** Resolve o time na API-Football pelo nome (memory cache de 24h via afFetch). */
-async function resolverTime(nome: string): Promise<{ id: number; name: string } | null> {
+export async function resolverTime(nome: string): Promise<{ id: number; name: string } | null> {
   const alvo = norm(nome);
   if (!alvo) return null;
   try {
@@ -138,7 +138,7 @@ function valoresDoJogo(st: any): JogoValores {
  *   3. temporadas anteriores (plano Free só libera 2022–2024).
  * Devolve também a temporada usada, para a UI ser honesta sobre a amostra.
  */
-async function ultimosFixtures(teamId: number, n: number): Promise<{ fixtures: any[]; season: number | null } | null> {
+export async function ultimosFixtures(teamId: number, n: number): Promise<{ fixtures: any[]; season: number | null } | null> {
   const ano = new Date().getFullYear();
   const tentativas: { path: string; season: number | null }[] = [
     { path: `/fixtures?team=${teamId}&last=${n}&status=FT`, season: null },

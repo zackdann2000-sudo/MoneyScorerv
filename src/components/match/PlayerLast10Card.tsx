@@ -9,6 +9,8 @@ type Resposta = {
   janela?: number;
   resumo?: ResumoJogador;
   minutosDisponiveis?: boolean;
+  /** De onde vieram os minutos quando o ESPN não publica (ex.: API-Football). */
+  minutosFonte?: string | null;
   error?: string;
 };
 
@@ -42,7 +44,9 @@ const fmtData = (iso?: string) => {
  * valor da métrica, minutos (ou "Indisponível" quando a fonte não publica) e
  * as setas de substituição (↑ entrou no decorrer / ↓ foi substituído).
  *
- * Busca sozinho em `/api/players/[id]/last10`. Não inventa minutos.
+ * Busca sozinho em `/api/players/[id]/last10`. Não inventa minutos: o `null`
+ * vira "Indisponível" e, quando a API-Football devolve `games.minutes`, o
+ * minuto real aparece (o rodapé diz de onde ele veio).
  */
 export default function PlayerLast10Card({
   jogadorId,
@@ -50,12 +54,15 @@ export default function PlayerLast10Card({
   league,
   metrica,
   nome,
+  timeNome,
 }: {
   jogadorId: string;
   teamId: string;
   league: string;
   metrica: string;
   nome: string;
+  /** Nome do time como a API-Football conhece (para casar os minutos). */
+  timeNome?: string;
 }) {
   const [data, setData] = useState<Resposta | null>(null);
   const [erro, setErro] = useState("");
@@ -63,12 +70,13 @@ export default function PlayerLast10Card({
   useEffect(() => {
     let vivo = true;
     const qs = new URLSearchParams({ league, teamId, metrica, janela: "10" });
+    if (timeNome) qs.set("time", timeNome);
     fetch(`/api/players/${jogadorId}/last10?${qs}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((j: Resposta) => { if (vivo) { if (j.error) setErro(j.error); else setData(j); } })
       .catch(() => { if (vivo) setErro("Não foi possível carregar os últimos 10."); });
     return () => { vivo = false; };
-  }, [jogadorId, teamId, league, metrica]);
+  }, [jogadorId, teamId, league, metrica, timeNome]);
 
   if (erro) return <p className="text-[10px] text-danger py-1">{erro}</p>;
   if (!data?.resumo) return <div className="skeleton h-16 my-1" />;
@@ -121,7 +129,8 @@ export default function PlayerLast10Card({
       </div>
 
       <p className="text-[8px] text-mut/80 mt-1.5 leading-snug flex items-center gap-1">
-        <Minus size={9} /> ↑ entrou no decorrer · ↓ foi substituído · minutos “Indisponível” quando a fonte não publica (nunca assumimos 90). Fonte: ESPN.
+        <Minus size={9} /> ↑ entrou no decorrer · ↓ foi substituído · minutos “Indisponível” quando a fonte não publica (nunca assumimos 90).
+        Fonte: ESPN{data.minutosFonte ? ` · minutos: ${data.minutosFonte}` : ""}.
       </p>
     </div>
   );

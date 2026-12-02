@@ -78,3 +78,32 @@ export function mediaUltimosJogos(
     jogos,
   };
 }
+
+/**
+ * Preenche os minutos que a fonte principal (ESPN) não publicou com o valor
+ * vindo da API-Football.
+ *
+ * Só TOCA em quem está `null`: minuto já existente nunca é sobrescrito, valor
+ * inválido (negativo, NaN) é ignorado e `undefined`/furo no array mantém o
+ * `null` original. Também ignora jogo em que o atleta NÃO entrou (`jogou:
+ * false`) — mostrar "90'" num jogo marcado como "não jogou" seria contraditório.
+ * Assim, sem dado confiável o card continua "Indisponível" — nada de assumir
+ * 90 minutos.
+ *
+ * `minutos` vem alinhado com `entradas` (mesmo índice/ordem).
+ */
+export function aplicarMinutos(
+  entradas: readonly JogoJogador[],
+  minutos: readonly (number | null | undefined)[] | null | undefined,
+): JogoJogador[] {
+  return entradas.map((j, i) => {
+    const atual = j.minutos;
+    if (atual != null) return j;
+    if (!j.jogou) return j;
+    const bruto = minutos?.[i];
+    if (bruto == null) return j;
+    const n = Number(bruto);
+    if (!Number.isFinite(n) || n < 0) return j;
+    return { ...j, minutos: n };
+  });
+}

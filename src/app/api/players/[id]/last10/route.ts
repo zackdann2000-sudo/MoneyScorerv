@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getTeamHistoryElenco, type JogadorStatsJogo } from "@/lib/espn";
-import { mediaUltimosJogos, JANELA_PADRAO, type JogoJogador } from "@/lib/playerLast10";
+import { aplicarMinutos, mediaUltimosJogos, JANELA_PADRAO, type JogoJogador } from "@/lib/playerLast10";
+import { buscarMinutosUltimosJogos } from "@/lib/playerMinutesAF";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -15,6 +16,11 @@ export const maxDuration = 120;
  * Regra de dados: minutos vêm `null` quando o ESPN não publica (o roster do
  * resumo não traz "minutes") → a UI mostra "Indisponível". Nada é inventado.
  * Métricas que o ESPN não publica por atleta (passes) voltam sem base.
+ *
+ * PASSADA ADITIVA (API-Football): quando sobrou minuto `null` e a tela mandou
+ * `?time=<nome do time>`, `buscarMinutosUltimosJogos` tenta `games.minutes`
+ * com cache de 24h por time. Se a API falhar/estourar cota, os minutos seguem
+ * `null` — o card continua "Indisponível". O ESPN nunca é substituído.
  */
 const CAMPO: Record<string, keyof JogadorStatsJogo | null> = {
   gols: "gols",
@@ -41,6 +47,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const sp = req.nextUrl.searchParams;
   const league = sp.get("league") || "bra.1";
   const teamId = String(sp.get("teamId") || "").trim();
+  const timeNome = String(sp.get("time") || "").trim();
   const metrica = String(sp.get("metrica") || "finalizacoes");
   const janelaBruta = Number(sp.get("janela") || JANELA_PADRAO);
   const janela = Math.min(20, Math.max(3, Number.isFinite(janelaBruta) ? janelaBruta : JANELA_PADRAO));
@@ -78,7 +85,24 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       };
     });
 
-    const resumo = mediaUltimosJogos(entradas, janela);
+    /* ---- Passada aditiva: minutos da API-Football (cache 24h) ----
+       Só quando (a) a tela mandou o nome do time e (b) sobrou minuto `null`.
+       Qualquer falha/cota estourada mantém o `null` → "Indisponível". */
+    let jornada: JogoJogador[] = entradas;
+    let minutosFonte: string | null = null;
+    if (timeNome && entradas.some((e) => e.minutos == null)) {
+      const mins = await buscarMinutosUltimosJogos({
+        timeNome,
+        jogadorNome: jogador.nome,
+        jogos: entradas.map((e) => ({ data: e.data, adversario: e.adversario })),
+      }).catch(() => null);
+      if (mins) {
+        jornada = aplicarMinutos(entradas, mins.porJogo);
+        minutosFonte = mins.fonte === "cache" ? "API-Football (cache 24h)" : "API-Football";
+      }
+    }
+
+    const resumo = mediaUltimosJogos(jornada, janela);
 
     return NextResponse.json({
       jogador: { id: jogador.id, nome: jogador.nome, posicao: jogador.posicao, foto: jogador.foto },
@@ -87,6 +111,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       resumo,
       fonte: "ESPN",
       minutosDisponiveis: hist.players.some((p) => p.jogos.some((j) => j?.minutos != null)),
+      minutosFonte,
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Falha ao montar os últimos 10 do jogador.";

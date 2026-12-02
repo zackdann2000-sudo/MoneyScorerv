@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { mediaUltimosJogos, JANELA_PADRAO } = require("./playerLast10.js");
+const { mediaUltimosJogos, aplicarMinutos, JANELA_PADRAO } = require("./playerLast10.js");
 
 assert.strictEqual(JANELA_PADRAO, 10);
 
@@ -69,5 +69,44 @@ assert.strictEqual(soBanco.media, null);
 // null-safe
 assert.strictEqual(mediaUltimosJogos(null).indisponivel, true);
 assert.strictEqual(mediaUltimosJogos(undefined).media, null);
+
+/* ---------------- aplicarMinutos (API-Football) ---------------- */
+
+const base = [
+  { valor: 2, minutos: null, entrou: true, saiu: false, jogou: true }, // preenche
+  { valor: 1, minutos: 90, entrou: true, saiu: true, jogou: true },   // NÃO sobrescreve
+  { valor: null, minutos: null, entrou: null, saiu: null, jogou: false }, // não jogou: fica null
+  { valor: 3, minutos: null, entrou: true, saiu: false, jogou: true }, // furo no array → null
+];
+
+const comApi = aplicarMinutos(base, [78, 12, 90, undefined]);
+assert.strictEqual(comApi[0].minutos, 78);   // preencheu o que faltava
+assert.strictEqual(comApi[1].minutos, 90);   // ESPN manda: não sobrescreve
+assert.strictEqual(comApi[2].minutos, null); // jogo que não entrou continua null
+assert.strictEqual(comApi[3].minutos, null); // sem posição na série → null
+// não muta a entrada original
+assert.strictEqual(base[0].minutos, null);
+
+// valores inválidos são ignorados (nunca "-1 minuto", nunca NaN)
+const invalidos = aplicarMinutos(
+  [{ valor: 1, minutos: null, entrou: true, saiu: false, jogou: true }],
+  [Number.NaN],
+);
+assert.strictEqual(invalidos[0].minutos, null);
+const negativos = aplicarMinutos(
+  [{ valor: 1, minutos: null, entrou: true, saiu: false, jogou: true }],
+  [-5],
+);
+assert.strictEqual(negativos[0].minutos, null);
+
+// série ausente/null → devolve tudo igual (sem inventar)
+assert.deepStrictEqual(aplicarMinutos(base, null), base.map((j) => ({ ...j })));
+assert.deepStrictEqual(aplicarMinutos(base, undefined), base.map((j) => ({ ...j })));
+
+// e a média não muda por causa dos minutos (minuto não é métrica de aposta)
+const rComMin = mediaUltimosJogos(comApi, 10);
+const rSemMin = mediaUltimosJogos(base, 10);
+assert.strictEqual(rComMin.media, rSemMin.media);
+assert.strictEqual(rComMin.amostra, rSemMin.amostra);
 
 console.log("playerLast10 ok");

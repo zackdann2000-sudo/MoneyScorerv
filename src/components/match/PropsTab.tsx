@@ -114,7 +114,7 @@ function LinhaProp({ p, league, teamId }: { p: PropCalculada; league: string; te
         </button>
       )}
       {ver10 && teamId && (
-        <PlayerLast10Card jogadorId={p.jogadorId} teamId={teamId} league={league} metrica={p.stat} nome={p.nome} />
+        <PlayerLast10Card jogadorId={p.jogadorId} teamId={teamId} league={league} metrica={p.stat} nome={p.nome} timeNome={p.time} />
       )}
     </div>
   );
