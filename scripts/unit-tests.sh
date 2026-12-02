@@ -87,6 +87,7 @@ SUITES+=(
   "playerLast10|src/lib/playerLast10.test.cjs"
   "feitoCedido|src/lib/feitoCedido.test.cjs"
   "halves|src/lib/halves.test.cjs"
+  "halvesPlan|src/lib/hub/halvesPlan.test.cjs"
   "homeDashboard|src/lib/homeDashboard.test.cjs"
   "seoMercados|src/lib/seoMercados.test.cjs"
   "seoMercadoMontagem|src/lib/seoMercadoMontagem.test.cjs"

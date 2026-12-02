@@ -24,6 +24,7 @@
  *     07:00 UTC  ?acao=hub&fase=analyze   → análise + liquidação
  *     09:00 UTC  ?acao=pipeline           → sonda: "o app vai abrir vazio?"
  *     seg 02:00  ?acao=hub&fase=historico → backfill de 7 dias passados (semanal)
+ *    08:00 UTC  ?acao=halves           → cache de 1º/2º tempo (Bzzoiro, Radar 1T)
  *     a cada 1 min  /api/cron/live       → alertas de gol e kickoff
  *
  * STATUS HTTP (é o que faz o alarme existir):
@@ -91,6 +92,7 @@ import { sincronizarArbitros } from "@/lib/arbitrosFonte";
 import { runHubSync } from "@/lib/hub/sync-runner";
 import { diagnosticarPipeline } from "@/lib/pipelineHealth";
 import { limparRateLimitsExpirados } from "@/lib/rateLimit";
+import { sincronizarHalves } from "@/lib/hub/halvesSync";
 
 export const dynamic = "force-dynamic";
 // 300s = maxDuration padrão do Fluid Compute em todos os planos (doc Vercel,
@@ -143,6 +145,39 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ ...out, ok: true, parciais: ["pipeline:magra"] }, { status: 207 });
     }
     return NextResponse.json({ ...out, ok: true }, { status: 200 });
+  }
+
+  /* Mercados de 1º tempo (Bzzoiro) — pré-computa `match_halves_cache`, que o
+     Tips Radar lê sem chamar fornecedor no request. Roda no agendador externo
+     (`?acao=halves`), não na Vercel. O `budgetMs` protege o teto da função:
+     ao estourar, paramos de iniciar novos jogos e devolvemos 207 (parcial) —
+     a próxima execução pega o resto, porque o upsert é idempotente. */
+  if (acao === "halves") {
+    const num = (k: string, d: number) => {
+      const v = Number(req.nextUrl.searchParams.get(k));
+      return Number.isFinite(v) && v > 0 ? Math.floor(v) : d;
+    };
+    const historyDays = num("historyDays", 2);
+    const limit = num("limit", 60);
+    const budgetMs = num("budgetMs", 45_000);
+    try {
+      const r = await sincronizarHalves({ historyDays, limit, budgetMs });
+      out.halves = r;
+      if (!r.ok) {
+        falhas.push("halves:falhas");
+        return NextResponse.json({ ...out, ok: false, falhas }, { status: 500 });
+      }
+      if (r.pulados > 0) {
+        return NextResponse.json(
+          { ...out, ok: true, parciais: ["halves:orcamento"] },
+          { status: 207 },
+        );
+      }
+      return NextResponse.json({ ...out, ok: true }, { status: 200 });
+    } catch (e) {
+      out.halves = { ok: false, erro: erro(e) };
+      return NextResponse.json({ ...out, ok: false, falhas: ["halves"] }, { status: 500 });
+    }
   }
 
   if (acao === "tudo" || acao === "apitou") {
