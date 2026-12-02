@@ -3,6 +3,7 @@ const {
   melhorLinhaOver,
   taxaAoMenos,
   calcularScore,
+  calcularDvp,
   calcularMelhorLinha,
   LINHAS_POR_MERCADO,
   MERCADOS_BEST_LINE,
@@ -41,15 +42,35 @@ assert.strictEqual(pouca.taxa, null);
 assert.strictEqual(pouca.nota, "Amostra insuficiente");
 assert.ok(MIN_AMOSTRA === 3);
 
-/* -------------------- calcularScore -------------------- */
+/* -------------------- calcularScore (0–99) -------------------- */
 
-// taxa 1.0 e projeção 5 vs linha 2.5 → margem 1 → 100
-assert.strictEqual(calcularScore(1, 5, 2.5), 100);
-// taxa 0.5, projeção == linha → margem 0 → 35
+// taxa 1.0 e projeção 5 vs linha 2.5 → margem 1, amostra cheia → 99
+assert.strictEqual(calcularScore(1, 5, 2.5), 99);
+// taxa 0.5, projeção == linha → margem 0 → round(99*0.7*0.5)=35
 assert.strictEqual(calcularScore(0.5, 3.5, 3.5), 35);
+// fator de amostra: com 5 jogos (C=0.875) a nota cai → round(99*0.875*1)=87
+assert.strictEqual(calcularScore(1, 5, 2.5, 5), 87);
+// fator de amostra nunca infla acima do teto 99
+assert.ok(calcularScore(1, 99, 0.5) <= 99);
 // sem dados
 assert.strictEqual(calcularScore(null, 5, 2.5), null);
 assert.strictEqual(calcularScore(0.8, null, 2.5), null);
+
+/* -------------------- calcularDvp (Defesas Alvo) -------------------- */
+
+const dvp = calcularDvp([3, 4, 5], 4);
+assert.strictEqual(dvp.indisponivel, false);
+assert.strictEqual(dvp.media, 4);
+assert.strictEqual(dvp.amostra, 3);
+assert.strictEqual(dvp.deltaPct, 0); // média == projeção
+
+const dvpFavoravel = calcularDvp([6, 6, 6], 4); // adversário cede 6 vs projeção 4 → +50%
+assert.strictEqual(dvpFavoravel.deltaPct, 50);
+
+const dvpCurto = calcularDvp([5, 5], 4);
+assert.strictEqual(dvpCurto.indisponivel, true);
+assert.strictEqual(dvpCurto.nota, "Amostra insuficiente");
+assert.strictEqual(dvpCurto.media, null);
 
 /* -------------------- calcularMelhorLinha -------------------- */
 
@@ -58,6 +79,7 @@ const serie20 = [3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7];
 const res = calcularMelhorLinha({
   serie: serie20,
   h2h: [4, 5, 6],
+  dvpSerie: [5, 6, 7],
   linhas: LINHAS_POR_MERCADO.corners,
   matchup: "vs COR · Casa",
 });
@@ -67,7 +89,11 @@ assert.strictEqual(res.linha, 2.5); // toda a amostra passou de 2.5 (mínimo é 
 assert.strictEqual(res.acertos, 10);
 assert.strictEqual(res.total, 10);
 assert.strictEqual(res.taxa, 1);
-assert.strictEqual(res.score, 100);
+assert.strictEqual(res.score, 99);
+// DvP: adversário cede 6/jogo vs projeção 5 → +20%
+assert.strictEqual(res.dvp.indisponivel, false);
+assert.strictEqual(res.dvp.media, 6);
+assert.strictEqual(res.dvp.deltaPct, 20);
 // L5 / L10 / L20 disponíveis (20 jogos > 3)
 assert.strictEqual(res.taxas.l5.indisponivel, false);
 assert.strictEqual(res.taxas.l10.indisponivel, false);

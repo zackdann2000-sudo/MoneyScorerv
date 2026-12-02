@@ -64,22 +64,30 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const oppId = escopo === "fora" ? home : away;
 
   try {
-    const hist = await getTeamHistory(league, teamId, 20).catch(() => null);
+    // Time analisado (n=20 para L20) + adversário (n=10, só para DvP/Defesas Alvo).
+    const [hist, oppHist] = await Promise.all([
+      getTeamHistory(league, teamId, 20).catch(() => null),
+      getTeamHistory(league, oppId, 10).catch(() => null),
+    ]);
     if (!hist) {
       return NextResponse.json({ error: "Histórico recente indisponível na fonte para este time." }, { status: 502 });
     }
 
     const extrair = extratorDoMercado(mercado);
+    const cedido = extratorCedido(mercado);
     const games: HistGame[] = hist.games;
 
     // Série do time (mais recente primeiro) — `map` preserva a ordem.
     const serie = games.map(extrair).filter((v): v is number => v != null);
     // H2H: os jogos deste time contra o adversário.
     const h2h = games.filter((g) => g.opp.id === oppId).map(extrair).filter((v): v is number => v != null);
+    // DvP (Defesas Alvo): o que o adversário cede na métrica, a partir do histórico dele.
+    const dvpSerie = (oppHist?.games ?? []).map(cedido).filter((v): v is number => v != null);
 
     const melhor = calcularMelhorLinha({
       serie,
       h2h,
+      dvpSerie,
       linhas,
       matchup: `${escopo === "fora" ? "fora" : "casa"}`,
     });
@@ -88,7 +96,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       matchId: id,
       mercado,
       escopo,
-      amostra: { historico: games.length, comDado: serie.length, h2h: h2h.length },
+      amostra: { historico: games.length, comDado: serie.length, h2h: h2h.length, dvp: dvpSerie.length },
       bestLine: melhor,
       fonte: "ESPN",
       updatedAt: new Date().toISOString(),
@@ -127,6 +135,46 @@ function extratorDoMercado(mercado: string): (g: HistGame) => number | null {
       return (g) => num(g.offsides);
     case "goals":
       return (g) => num(g.gf);
+    default:
+      return () => null;
+  }
+}
+
+/**
+ * O que o ADVERSÁRIO cede na métrica (DvP / Defesas Alvo).
+ *
+ * Extraído do histórico do próprio adversário, no lado "cedido": escanteios e
+ * finalizações que ele sofreu (`opp.*`), cartões que recebeu, gols sofridos,
+ * etc. Para "Defesas do goleiro" o contexto útil é o volume de defesas do
+ * goleiro adversário (`saves` próprios), não algo "cedido".
+ */
+function extratorCedido(mercado: string): (g: HistGame) => number | null {
+  const num = (v: number | null | undefined): number | null =>
+    v == null || !Number.isFinite(Number(v)) ? null : Number(v);
+  switch (mercado) {
+    case "corners":
+      return (g) => num(g.oppCorners);
+    case "corners_jogo":
+      return (g) => {
+        const own = num(g.corners);
+        const opp = num(g.oppCorners);
+        return own == null && opp == null ? null : (own ?? 0) + (opp ?? 0);
+      };
+    case "cards":
+      return (g) => {
+        if (g.yellow == null && g.red == null) return null;
+        return (g.yellow ?? 0) + (g.red ?? 0);
+      };
+    case "shots":
+      return (g) => num(g.oppShots);
+    case "sot":
+      return (g) => num(g.oppSot);
+    case "saves":
+      return (g) => num(g.saves);
+    case "offsides":
+      return (g) => num(g.oppOffsides);
+    case "goals":
+      return (g) => num(g.ga);
     default:
       return () => null;
   }

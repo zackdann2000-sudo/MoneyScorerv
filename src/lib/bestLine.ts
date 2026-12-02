@@ -31,6 +31,22 @@ export type TaxaAcerto = {
   nota?: string;
 };
 
+/**
+ * DvP — o que o ADVERSÁRIO cede na métrica ("Defesas Alvo").
+ *
+ * `media` é a média por jogo do que os adversários daquele time produziram
+ * (ex.: escanteios cedidos). `deltaPct` compara essa média com a projeção do
+ * time analisado: positivo = o adversário cede mais do que o time produz
+ * (contexto favorável). Sem amostra suficiente → `indisponivel: true`.
+ */
+export type Dvp = {
+  media: number | null;
+  amostra: number;
+  deltaPct: number | null;
+  indisponivel: boolean;
+  nota?: string;
+};
+
 export type BestLine = {
   /** Média dos últimos 10 jogos com dado. */
   projecao: number | null;
@@ -42,8 +58,10 @@ export type BestLine = {
   total: number;
   /** Acertos / total na amostra de 10. */
   taxa: number | null;
-  /** Nota 0–100 do pick (transparente — ver `calcularScore`). */
+  /** Nota 0–99 do pick (transparente — ver `calcularScore`). */
   score: number | null;
+  /** Contexto do adversário (Defesas Alvo) para a mesma métrica. */
+  dvp: Dvp;
   /** Últimos 10 jogos, cronológico, com acerto/erro para o gráfico. */
   serie: { valor: number; hit: boolean }[];
   taxas: { h2h: TaxaAcerto; l5: TaxaAcerto; l10: TaxaAcerto; l20: TaxaAcerto };
@@ -131,17 +149,43 @@ export function taxaAoMenos(serie: number[], linha: number, n: number): TaxaAcer
 }
 
 /**
- * Nota 0–100 do pick.
+ * Nota 0–99 do pick (teto 99 por convenção do produto).
  *
- * Combina a taxa de acerto (peso 0,7) com a margem da projeção sobre a linha
- * (peso 0,3). Margem é a distância relativa `(projecao − linha) / max(linha, 0.5)`,
- * limitada a [0, 1] — assim "projeta 6 escanteios com linha 3.5" pontua mais que
- * "projeta 4 com linha 3.5". Transparente de propósito: não é probabilidade.
+ *   Score = round( 99 · C · (0.70·T + 0.30·M) )
+ *
+ * - `T` = taxa de acerto na amostra L10 (0..1).
+ * - `M` = margem normalizada `(projecao − linha) / max(linha, 0.5)`, limitada a [0,1].
+ * - `C` = fator de amostra `0.75 + 0.25·clamp(total/10, 0, 1)`: amostra curta só
+ *         reduz a nota (10 jogos = 1,00 · 5 = 0,875 · 3 = 0,825), nunca infla.
+ *
+ * Transparente de propósito: não é probabilidade. `null` quando falta base.
  */
-export function calcularScore(taxa: number | null, projecao: number | null, linha: number | null): number | null {
+export function calcularScore(
+  taxa: number | null,
+  projecao: number | null,
+  linha: number | null,
+  total = 10,
+): number | null {
   if (taxa == null || projecao == null || linha == null) return null;
   const margem = Math.max(0, Math.min(1, (projecao - linha) / Math.max(linha, 0.5)));
-  return Math.round(100 * (0.7 * taxa + 0.3 * margem));
+  const c = 0.75 + 0.25 * Math.max(0, Math.min(1, total / 10));
+  return Math.round(99 * c * (0.7 * taxa + 0.3 * margem));
+}
+
+/**
+ * DvP (o que o adversário cede na métrica) a partir da série de valores cedidos.
+ *
+ * Média por jogo; `deltaPct` vs a projeção do time analisado. Menos de
+ * `MIN_AMOSTRA` jogos com dado → indisponível (nunca inventa).
+ */
+export function calcularDvp(serieCedido: number[], projecao: number | null): Dvp {
+  const vals = serieCedido.filter((v) => Number.isFinite(v));
+  if (vals.length < MIN_AMOSTRA) {
+    return { media: null, amostra: vals.length, deltaPct: null, indisponivel: true, nota: "Amostra insuficiente" };
+  }
+  const m = vals.reduce((s, v) => s + v, 0) / vals.length;
+  const deltaPct = projecao != null && projecao > 0 ? +(((m - projecao) / projecao) * 100).toFixed(1) : null;
+  return { media: +m.toFixed(2), amostra: vals.length, deltaPct, indisponivel: false };
 }
 
 /* --------------------------- orquestração --------------------------- */
@@ -151,6 +195,8 @@ export type BestLineOpts = {
   serie: number[];
   /** Valores dos confrontos diretos (mesma métrica), mais recente primeiro. */
   h2h: number[];
+  /** Série do que o adversário CEDE na métrica (Defesas Alvo), mais recente primeiro. Opcional. */
+  dvpSerie?: number[];
   /** Linhas candidatas do mercado (ver `LINHAS_POR_MERCADO`). */
   linhas: number[];
   /** Rótulo do adversário/contexto (ex.: "vs COR · Casa"). */
@@ -168,11 +214,13 @@ export type BestLineOpts = {
 export function calcularMelhorLinha(opts: BestLineOpts): BestLine {
   const serie = opts.serie.filter((v) => Number.isFinite(v));
   const h2h = opts.h2h.filter((v) => Number.isFinite(v));
+  const dvpSerie = (opts.dvpSerie ?? []).filter((v) => Number.isFinite(v));
 
   if (!serie.length) {
     const vazia = (nota: string): TaxaAcerto => ({ acertos: 0, total: 0, taxa: null, indisponivel: true, nota });
     return {
       projecao: null, linha: null, acertos: 0, total: 0, taxa: null, score: null, serie: [],
+      dvp: { media: null, amostra: 0, deltaPct: null, indisponivel: true, nota: "Sem dados" },
       taxas: { h2h: vazia("Sem dados"), l5: vazia("Sem dados"), l10: vazia("Sem dados"), l20: vazia("Sem dados") },
       indisponivel: true, motivo: "Sem histórico desta métrica para o time.",
     };
@@ -185,6 +233,7 @@ export function calcularMelhorLinha(opts: BestLineOpts): BestLine {
   if (!melhor) {
     return {
       projecao, linha: null, acertos: 0, total: ultimos10.length, taxa: null, score: null, serie: [],
+      dvp: calcularDvp(dvpSerie, projecao),
       taxas: {
         h2h: taxaAoMenos(h2h, 0.5, h2h.length),
         l5: taxaAoMenos(serie, 0.5, 5),
@@ -197,7 +246,7 @@ export function calcularMelhorLinha(opts: BestLineOpts): BestLine {
 
   const { linha, acertos, total } = melhor;
   const taxa = total > 0 ? acertos / total : null;
-  const score = calcularScore(taxa, projecao, linha);
+  const score = calcularScore(taxa, projecao, linha, total);
 
   /* Gráfico: últimos 10 em ordem cronológica (mais antigo → mais recente). */
   const serieChart = [...ultimos10].reverse().map((valor) => ({ valor, hit: valor > linha }));
@@ -210,6 +259,7 @@ export function calcularMelhorLinha(opts: BestLineOpts): BestLine {
     taxa,
     score,
     serie: serieChart,
+    dvp: calcularDvp(dvpSerie, projecao),
     taxas: {
       h2h: taxaAoMenos(h2h, linha, h2h.length),
       l5: taxaAoMenos(serie, linha, 5),

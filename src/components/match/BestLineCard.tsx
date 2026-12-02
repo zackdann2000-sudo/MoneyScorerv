@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Sparkles, RefreshCw } from "lucide-react";
-import { MERCADOS_BEST_LINE, type BestLine } from "@/lib/bestLine";
+import { MERCADOS_BEST_LINE, type BestLine, type Dvp } from "@/lib/bestLine";
 
 type Team = { id: string; name: string; logo?: string };
 type Lado = "casa" | "fora";
@@ -123,13 +123,18 @@ export default function BestLineCard({
 
       {!erro && bl && !bl.indisponivel && bl.linha != null && (
         <>
-          {/* Métricas do cabeçalho */}
-          <div className="grid grid-cols-4 gap-1.5 px-3 mt-2.5">
-            <Metric label="Projeção" value={bl.projecao != null ? String(bl.projecao).replace(".", ",") : "—"} />
-            <Metric label="Bateu" value={`${bl.acertos}/${bl.total}`} destaque />
-            <Metric label="Score" value={bl.score != null ? String(bl.score) : "—"} />
-            <Metric label="Matchup" value={escopo === "fora" ? "fora" : "casa"} sub={adversario.name} />
+          {/* Score 0–99 + métricas do cabeçalho */}
+          <div className="px-3 mt-2.5 flex items-stretch gap-2">
+            <ScoreBadge score={bl.score} />
+            <div className="grid grid-cols-3 gap-1.5 flex-1 min-w-0">
+              <Metric label="Projeção" value={bl.projecao != null ? String(bl.projecao).replace(".", ",") : "—"} />
+              <Metric label="Bateu" value={`${bl.acertos}/${bl.total}`} destaque />
+              <Metric label="Matchup" value={escopo === "fora" ? "fora" : "casa"} sub={adversario.name} />
+            </div>
           </div>
+
+          {/* Defesas Alvo (DvP): o que o adversário cede na métrica */}
+          <DvpRow dvp={bl.dvp} adversario={adversario.name} />
 
           {/* Gráfico de barras (Tailwind puro) */}
           <GraficoBarras serie={bl.serie} linha={bl.linha} />
@@ -144,7 +149,8 @@ export default function BestLineCard({
 
           <p className="px-3 pb-3 text-[8px] text-mut/80 leading-snug">
             Projeção = média dos últimos {bl.total} jogos com dado. A linha é a maior que mantém o máximo de
-            acertos da amostra. Fonte: ESPN. Não é promessa de acerto.
+            acertos da amostra. <b>Score 0–99</b> = 70% acerto L10 + 30% margem da projeção, limitado pela
+            cobertura da amostra. Fonte: ESPN. Não é promessa de acerto.
           </p>
         </>
       )}
@@ -216,6 +222,55 @@ function GraficoBarras({ serie, linha }: { serie: { valor: number; hit: boolean 
       <div className="flex justify-between text-[8px] text-mut mt-1">
         <span>mais antigo</span>
         <span>mais recente</span>
+      </div>
+    </div>
+  );
+}
+
+/** Cor da nota 0–99 por faixa: ≥85 elite · 70–84 forte · 55–69 moderado · <55 fraco. */
+function classeScore(score: number | null): string {
+  if (score == null) return "text-mut border-line bg-panel2";
+  if (score >= 85) return "text-black bg-acc border-acc";
+  if (score >= 70) return "text-acc border-acc/60 bg-acc/10";
+  if (score >= 55) return "text-warn border-warn/50 bg-warn/10";
+  return "text-danger border-danger/40 bg-danger/10";
+}
+
+/** Badge grande do Score 0–99. */
+function ScoreBadge({ score }: { score: number | null }) {
+  return (
+    <div className={`shrink-0 rounded-xl border px-2.5 py-1.5 text-center min-w-[54px] ${classeScore(score)}`}>
+      <p className="text-[7px] font-extrabold uppercase tracking-wide opacity-80">Score</p>
+      <p className="font-display font-extrabold text-xl leading-none tabular-nums">{score ?? "—"}</p>
+      <p className="text-[6px] opacity-70 leading-none mt-0.5">de 99</p>
+    </div>
+  );
+}
+
+/** Linha de Defesas Alvo: o que o adversário cede na métrica vs a projeção do time. */
+function DvpRow({ dvp, adversario }: { dvp: Dvp; adversario: string }) {
+  if (!dvp || dvp.indisponivel) {
+    return (
+      <div className="mx-3 mt-2 rounded-lg border border-dashed border-line bg-panel2 px-2 py-1.5 flex items-center justify-between gap-2">
+        <span className="text-[8px] font-extrabold uppercase tracking-wide text-mut">Defesas Alvo · {adversario}</span>
+        <span className="text-[9px] font-bold text-warn">{dvp?.nota || "Indisponível"}</span>
+      </div>
+    );
+  }
+  const favoravel = (dvp.deltaPct ?? 0) > 0;
+  return (
+    <div className="mx-3 mt-2 rounded-lg border border-line bg-panel2 px-2 py-1.5 flex items-center justify-between gap-2">
+      <div className="min-w-0">
+        <p className="text-[8px] font-extrabold uppercase tracking-wide text-mut">Defesas Alvo · {adversario}</p>
+        <p className="text-[10px] text-ink leading-tight">
+          Cede <b className="tabular-nums">{String(dvp.media).replace(".", ",")}</b>/jogo
+        </p>
+      </div>
+      <div className="text-right shrink-0">
+        <p className={`text-[12px] font-extrabold tabular-nums leading-tight ${favoravel ? "text-acc" : "text-danger"}`}>
+          {dvp.deltaPct != null ? `${dvp.deltaPct > 0 ? "+" : ""}${String(dvp.deltaPct).replace(".", ",")}%` : "—"}
+        </p>
+        <p className="text-[7px] text-mut leading-none">{favoravel ? "cede acima da projeção" : "cede abaixo da projeção"}</p>
       </div>
     </div>
   );
