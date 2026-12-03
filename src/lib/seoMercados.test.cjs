@@ -58,8 +58,6 @@ for (const m of MERCADOS_SEO) {
       `${m.slug}: campo ${campo} curto demais para ser conteúdo (${String(m[campo]).length})`,
     );
   }
-  assert.ok(m.termos.length >= 3, `${m.slug}: precisa do termo principal + variações`);
-  assert.ok(m.termos.every((t) => t.trim().length > 0), `${m.slug}: termo vazio`);
   assert.ok(typeof m.piso === "number" && m.piso >= 0 && m.piso <= 100, `${m.slug}: piso fora de 0..100`);
 
   // FAQ: 3 perguntas reais, resposta que explica (não "sim/não" seco)

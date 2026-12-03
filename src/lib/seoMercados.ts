@@ -50,8 +50,6 @@ export type MercadoSeo = {
    * curadoria da lista, lá é o mínimo de base para o Google indexar.
    */
   piso: number;
-  /** Termo principal + variações. Alimenta title/description e o teste de unicidade. */
-  termos: string[];
   /** Como o número é calculado. Específico do mercado — nunca genérico. */
   metodologia: string;
   /** O que a página não promete (honestidade explícita, como no resto do app). */
@@ -87,7 +85,6 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     /* EV já é o filtro: quem não tem odd não entra, então o piso de
        probabilidade é o mesmo mínimo que o motor usa para sugerir (`minProbability`). */
     piso: 30,
-    termos: ["melhores dicas de apostas hoje", "melhores palpites do dia", "picks com valor"],
     metodologia:
       "A lista é o que o motor escolheu em cada jogo: a seleção com maior valor esperado entre 1X2, ambas marcam, gols e dupla chance. Valor esperado é probabilidade do modelo vezes a odd da casa, menos 1. O pick só aparece quando existe odd publicada para aquela seleção — sem preço, não há valor a comparar.",
     limite:
@@ -117,7 +114,6 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     familia: "resultado",
     seletor: { tipo: "maior", mercado: "1X2" },
     piso: 45,
-    termos: ["palpite 1x2 hoje", "probabilidade 1x2", "vitória casa empate fora hoje"],
     metodologia:
       "O 1X2 sai de uma matriz de placares Poisson (com ajuste Dixon-Coles), montada com os gols esperados de cada time — λ calculado a partir do histórico recente, do mando de campo e do xG quando a fonte publica. A probabilidade de cada resultado é a soma dos placares que o produzem, não um palpite por peso de tabela.",
     limite:
@@ -147,7 +143,6 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     familia: "resultado",
     seletor: { tipo: "maior", mercado: "DoubleChance" },
     piso: 60,
-    termos: ["dupla chance hoje", "palpite dupla chance", "casa ou empate hoje"],
     metodologia:
       "Dupla chance é a soma de duas das três probabilidades do 1X2: casa ou empate, fora ou empate, casa ou fora. A página mostra a maior das três por jogo, que é a leitura natural de quem quer cobrir dois resultados com uma linha.",
     limite:
@@ -177,7 +172,6 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     familia: "ambas",
     seletor: { tipo: "fixo", mercado: "BTTS", selecao: "Yes", linha: 0 },
     piso: 55,
-    termos: ["ambas marcam hoje", "btts hoje", "palpite ambas equipes marcam"],
     metodologia:
       "A probabilidade de ambas marcarem é o produto das chances de cada time marcar pelo menos um gol, na matriz de placares: (1 − e^−λcasa) × (1 − e^−λfora). Ou seja, depende do ataque dos dois lados ao mesmo tempo — jogo com um time muito superior tende a derrubar o número, não a subir.",
     limite:
@@ -207,7 +201,6 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     familia: "gols",
     seletor: { tipo: "fixo", mercado: "Over/Under", selecao: "Over 1.5", linha: 1.5 },
     piso: 60,
-    termos: ["mais de 1.5 gols hoje", "menos de 1.5 gols hoje", "palpite over 1.5"],
     metodologia:
       "Linha de 1.5 sai da soma dos gols esperados dos dois times na matriz Poisson: a probabilidade de 2 ou mais gols no jogo é 100% menos a chance de 0 ou 1 gol. É a linha mais fácil de acertar e, por isso, a que paga menos.",
     limite:
@@ -237,7 +230,6 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     familia: "gols",
     seletor: { tipo: "fixo", mercado: "Over/Under", selecao: "Over 2.5", linha: 2.5 },
     piso: 55,
-    termos: ["mais de 2.5 gols hoje", "menos de 2.5 gols hoje", "palpite over 2.5"],
     metodologia:
       "A linha 2.5 é a mais negociada do mercado de gols: probabilidade de 3 ou mais gols na matriz Poisson. Como é a linha onde a casa concentra volume, é também onde a odd publicada costuma ter a menor margem — e onde o valor esperado aparece com mais frequência.",
     limite:
@@ -267,7 +259,6 @@ export const MERCADOS_SEO: MercadoSeo[] = [
     familia: "gols",
     seletor: { tipo: "fixo", mercado: "Over/Under", selecao: "Over 3.5", linha: 3.5 },
     piso: 45,
-    termos: ["mais de 3.5 gols hoje", "menos de 3.5 gols hoje", "palpite over 3.5"],
     metodologia:
       "Linha alta: exige 4 gols. A probabilidade vem da cauda da matriz Poisson, então é muito sensível ao λ total do jogo — um décimo de gol esperado a mais muda o número de forma visível. Por isso é a linha em que a diferença entre modelo e mercado costuma ser maior.",
     limite:

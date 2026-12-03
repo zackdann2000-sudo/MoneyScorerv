@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { caminhoMercado } from "@/lib/seoMercados";
+import { JANELAS_SEO, caminhoMercado } from "@/lib/seoMercados";
 import type { IndiceDados } from "@/lib/seoMercadoMontagem";
 
 /**
@@ -12,16 +12,10 @@ import type { IndiceDados } from "@/lib/seoMercadoMontagem";
  * que é o que o leitor precisa para escolher onde clicar.
  */
 
-const SETE = [
-  { slug: "hoje", rotulo: "hoje" },
-  { slug: "amanha", rotulo: "amanhã" },
-  { slug: "ontem", rotulo: "ontem" },
-];
-
 export default function IndiceMercados({ indice }: { indice: IndiceDados }) {
   const { janela, itens, totalJogos } = indice;
   const publicados = itens;
-  const outras = SETE.filter((j) => j.slug !== janela.slug);
+  const outras = JANELAS_SEO.filter((j) => j.slug !== janela.slug);
 
   return (
     <article className="mx-auto max-w-3xl px-3 pb-10 sm:px-4">

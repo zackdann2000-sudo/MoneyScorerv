@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, MinusCircle, XCircle } from "lucide-react";
 import ImgRemoto from "@/components/ImgRemoto";
 import { caminhoDaLiga, ligaPorHubSlug } from "@/lib/seoLigas";
-import { caminhoIndice, caminhoMercado, diaMes, mercadosAtivos } from "@/lib/seoMercados";
+import { JANELAS_SEO, caminhoIndice, caminhoMercado, diaMes, h1Mercado, mercadosAtivos } from "@/lib/seoMercados";
 import type { MercadoDados } from "@/lib/seoMercadoMontagem";
 
 /**
@@ -53,11 +53,7 @@ export default function PaginaMercado({ dados }: { dados: MercadoDados }) {
   const { mercado, janela, jogos, ligas, cobertura, porta, atualizadoEm } = dados;
   const indice = caminhoIndice(janela);
   const outrosMercados = mercadosAtivos().filter((m) => m.slug !== mercado.slug);
-  const outrasJanelas = [
-    { slug: "hoje", rotulo: "hoje" },
-    { slug: "amanha", rotulo: "amanhã" },
-    { slug: "ontem", rotulo: "ontem" },
-  ].filter((j) => j.slug !== janela.slug);
+  const outrasJanelas = JANELAS_SEO.filter((j) => j.slug !== janela.slug);
 
   const ligasComPagina = ligas
     .map((l) => ({ nome: l.nome, liga: ligaPorHubSlug(l.slug) }))
@@ -76,7 +72,7 @@ export default function PaginaMercado({ dados }: { dados: MercadoDados }) {
 
       <header className="mt-2">
         <h1 className="font-display text-2xl font-extrabold uppercase leading-tight text-ink">
-          {mercado.familia === "valor" ? "Melhores dicas" : mercado.rotulo.replace(/^Gols: /, "")} de {janela.rotulo}
+          {h1Mercado(mercado, janela)}
         </h1>
         <p className="mt-1 text-[11px] leading-relaxed text-mut">
           {mercado.familia === "valor"
@@ -230,7 +226,7 @@ export default function PaginaMercado({ dados }: { dados: MercadoDados }) {
             {outrasJanelas.map((j) => (
               <Link
                 key={j.slug}
-                href={`/palpite-futebol-${j.slug}/${mercado.slug}`}
+                href={caminhoMercado(j, mercado)}
                 className="rounded-full border border-line bg-panel px-2.5 py-1 text-[10px] font-bold text-mut hover:border-acc/50 hover:text-acc"
               >
                 {mercado.rotuloCurto} {j.rotulo}
