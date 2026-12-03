@@ -126,7 +126,7 @@ export default function FixturesTab({
                     )}
                     {!f.isLive && isPending(f.status) && (
                       <span
-                        className="mt-0.5 block text-[8px] font-bold text-mut/80 leading-tight"
+                        className="mt-0.5 block text-[8px] font-bold text-mut leading-tight"
                         title={statusLabel(f.status, f.isLive, f.elapsedMinutes)}
                       >
                         aguardando

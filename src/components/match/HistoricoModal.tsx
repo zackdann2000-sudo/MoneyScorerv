@@ -164,7 +164,7 @@ export default function HistoricoModal({
             })}
           </div>
 
-          <p className="text-[8px] text-mut/80 leading-snug">
+          <p className="text-[8px] text-mut leading-snug">
             Números reais dos últimos jogos na ESPN. “Cedido” = o que o adversário produziu naquele jogo; “—” quando a fonte não publicou. Não é promessa de acerto.
           </p>
         </div>

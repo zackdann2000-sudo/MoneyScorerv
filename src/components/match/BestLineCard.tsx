@@ -178,7 +178,7 @@ export default function BestLineCard({
               <Chip titulo="L20" t={bl.taxas.l20} />
             </div>
 
-            <p className="px-3 pb-3 text-[8px] text-mut/80 leading-snug">
+            <p className="px-3 pb-3 text-[8px] text-mut leading-snug">
               Projeção = média dos últimos {bl.total} jogos com dado. A linha é a maior que mantém o máximo de
               acertos da amostra. <b>Score 0–99</b> = 70% acerto L10 + 30% margem da projeção, limitado pela
               cobertura da amostra. Fonte: ESPN. Não é promessa de acerto.

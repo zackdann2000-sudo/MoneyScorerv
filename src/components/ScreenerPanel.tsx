@@ -155,7 +155,7 @@ export default function ScreenerPanel() {
         </div>
         <div className="flex bg-panel border border-line rounded-full p-0.5 shrink-0">
           {([5, 10] as const).map((n) => (
-            <button key={n} onClick={() => setAmostra(n)} className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold ${amostra === n ? "bg-acc text-black" : "text-mut"}`}>
+            <button key={n} onClick={() => setAmostra(n)} className={`px-3 min-h-11 inline-flex items-center rounded-full text-[11px] font-extrabold ${amostra === n ? "bg-acc text-black" : "text-mut"}`}>
               {n}
             </button>
           ))}
@@ -175,7 +175,7 @@ export default function ScreenerPanel() {
                 key={m.id}
                 onClick={() => alternar(m.id)}
                 title={m.criterio}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition-colors ${on ? "bg-acc text-black border-acc" : "bg-panel border-line text-mut"}`}
+                className={`px-3 min-h-11 inline-flex items-center rounded-full text-[10px] font-extrabold border transition-colors ${on ? "bg-acc text-black border-acc" : "bg-panel border-line text-mut"}`}
               >
                 {m.label}
                 {m.etapa === "B" && <span className={`ml-1 text-[8px] ${on ? "text-black/60" : "text-warn"}`}>COMPLETO</span>}
@@ -218,7 +218,7 @@ export default function ScreenerPanel() {
               value={oddMin}
               onChange={(e) => setOddMin(e.target.value)}
               placeholder="sem filtro"
-              className="mt-0.5 w-full bg-panel2 border border-line rounded-lg px-2 h-8 text-[11px] font-bold text-ink tabular-nums"
+              className="mt-0.5 w-full bg-panel2 border border-line rounded-lg px-2 h-11 text-[11px] font-bold text-ink tabular-nums"
             />
           </label>
           <label className="block">
@@ -232,7 +232,7 @@ export default function ScreenerPanel() {
               value={oddMax}
               onChange={(e) => setOddMax(e.target.value)}
               placeholder="sem filtro"
-              className="mt-0.5 w-full bg-panel2 border border-line rounded-lg px-2 h-8 text-[11px] font-bold text-ink tabular-nums"
+              className="mt-0.5 w-full bg-panel2 border border-line rounded-lg px-2 h-11 text-[11px] font-bold text-ink tabular-nums"
             />
           </label>
         </div>
@@ -254,7 +254,7 @@ export default function ScreenerPanel() {
           />
         </div>
 
-        <p className="text-[9px] leading-snug text-mut/80">
+        <p className="text-[9px] leading-snug text-mut">
           Odd e probabilidade são do <b className="text-ink">1X2 do modelo</b> (Poisson com o mesmo histórico
           da tabela) com a odd da casa. Jogo sem odd publicada fica fora quando você usa a faixa de preço.
         </p>
@@ -265,7 +265,7 @@ export default function ScreenerPanel() {
         <select
           value={liga}
           onChange={(e) => setLiga(e.target.value)}
-          className="flex-1 bg-panel border border-line rounded-xl px-2 h-9 text-[11px] font-bold text-ink min-w-0"
+          className="flex-1 bg-panel border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink min-w-0"
           aria-label="Filtrar por liga"
         >
           <option value="all">Todas as ligas principais</option>
@@ -276,7 +276,7 @@ export default function ScreenerPanel() {
         <button
           onClick={rodar}
           disabled={carregando || !sel.length}
-          className="shrink-0 h-9 px-4 rounded-xl bg-acc text-black text-[11px] font-extrabold disabled:opacity-50 flex items-center gap-1.5"
+          className="shrink-0 h-11 px-4 transition active:scale-[0.98] rounded-xl bg-acc text-black text-[11px] font-extrabold disabled:opacity-50 flex items-center gap-1.5"
         >
           {carregando ? <Loader2 size={13} className="animate-spin" /> : <RotateCw size={13} />}
           FILTRAR
@@ -307,7 +307,7 @@ export default function ScreenerPanel() {
           </div>
 
           {((res.descartados?.prob ?? 0) > 0 || (res.descartados?.odd ?? 0) > 0) && (
-            <p className="text-[9px] leading-snug text-mut/80 px-0.5">
+            <p className="text-[9px] leading-snug text-mut px-0.5">
               Fora do filtro:{" "}
               {res.descartados.prob > 0 && <>{res.descartados.prob} pela probabilidade (abaixo de {res.filtros?.probMin}%)</>}
               {res.descartados.prob > 0 && res.descartados.odd > 0 && " · "}
@@ -339,7 +339,7 @@ export default function ScreenerPanel() {
 
           <div className="space-y-2">
             {jogos.map((j) => (
-              <div key={j.match.id} className="bg-panel border border-line rounded-2xl p-3">
+              <div key={j.match.id} className="bg-panel border border-line rounded-2xl p-3 card-hover">
                 <div className="flex items-center gap-1 text-[9px] text-mut mb-1.5">
                   <span>{j.match.flag}</span>
                   <span className="font-bold uppercase truncate">{j.match.leagueName}</span>
@@ -382,10 +382,10 @@ export default function ScreenerPanel() {
                         <span className="text-acc font-extrabold shrink-0">{m.pct}%</span>
                         <span className="font-bold truncate flex-1">{m.label}</span>
                         {/* recortes: campeonato (casa em casa × fora fora) e confronto direto */}
-                        <span className="shrink-0 text-[8px] font-bold text-mut/80 tabular-nums" title="% no campeonato (mandante em casa × visitante fora)">
+                        <span className="shrink-0 text-[8px] font-bold text-mut tabular-nums" title="% no campeonato (mandante em casa × visitante fora)">
                           L {recorte(m.liga)}
                         </span>
-                        <span className="shrink-0 text-[8px] font-bold text-mut/80 tabular-nums" title="% nos últimos 5 confrontos diretos">
+                        <span className="shrink-0 text-[8px] font-bold text-mut tabular-nums" title="% nos últimos 5 confrontos diretos">
                           H2H {recorte(m.h2h)}
                         </span>
                         {m.lados.casa && <span className="text-mut shrink-0">{m.lados.casa.acertos}/{m.lados.casa.total}</span>}
@@ -396,7 +396,7 @@ export default function ScreenerPanel() {
                     ))}
                 </div>
 
-                <Link href={`/jogos/${j.match.id}?liga=${encodeURIComponent(j.match.league)}`} className="mt-2 flex items-center justify-center h-8 rounded-lg bg-panel2 border border-line text-[10px] font-extrabold text-acc">
+                <Link href={`/jogos/${j.match.id}?liga=${encodeURIComponent(j.match.league)}`} className="mt-2 flex items-center justify-center h-11 rounded-lg bg-panel2 border border-line text-[10px] font-extrabold text-acc">
                   VER TUDO →
                 </Link>
               </div>

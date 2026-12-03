@@ -128,7 +128,7 @@ export default function PlayerLast10Card({
         ))}
       </div>
 
-      <p className="text-[8px] text-mut/80 mt-1.5 leading-snug flex items-center gap-1">
+      <p className="text-[8px] text-mut mt-1.5 leading-snug flex items-center gap-1">
         <Minus size={9} /> ↑ entrou no decorrer · ↓ foi substituído · minutos “Indisponível” quando a fonte não publica (nunca assumimos 90).
         Fonte: ESPN{data.minutosFonte ? ` · minutos: ${data.minutosFonte}` : ""}.
       </p>

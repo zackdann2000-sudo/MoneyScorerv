@@ -185,7 +185,7 @@ export default function PainelCamadas({
               {pct(consenso.oposicao.prob)}.
             </p>
           )}
-          <p className="text-mut/80">
+          <p className="text-mut">
             Peso igual entre as camadas. Nenhuma camada vê a resposta da outra — quando todas
             concordam, o palpite é mais firme; quando divergem, a divergência é o aviso.
           </p>

@@ -84,7 +84,7 @@ export default function FeitoCedidoBlock({
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[8px] text-mut/80 leading-snug">
+              <p className="mt-2 text-[8px] text-mut leading-snug">
                 <span className="text-acc font-bold">verde</span> = leva vantagem (produz mais do que o rival cede);{" "}
                 <span className="text-danger font-bold">vermelho</span> = desvantagem. “Faz” = média do time, “cede” = média cedida ao adversário. “—” quando a fonte não publicou.
               </p>

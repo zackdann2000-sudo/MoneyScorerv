@@ -83,7 +83,7 @@ export default function PaginaMercado({ dados }: { dados: MercadoDados }) {
           {janela.mostraResultado ? " Resultado real de cada linha, não previsão." : " Números gravados antes do apito."}
         </p>
         {janela.mostraResultado && (
-          <p className="mt-1 text-[10px] text-mut/80">
+          <p className="mt-1 text-[10px] text-mut">
             Green = a seleção mostrada aconteceu. Red = não aconteceu. Sem contagem = jogo adiado ou linha não liquidável.
           </p>
         )}

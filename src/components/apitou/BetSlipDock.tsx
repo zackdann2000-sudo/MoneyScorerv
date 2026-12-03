@@ -202,7 +202,7 @@ export default function BetSlipDock() {
                         {s.jogador ? s.mercado : "Mercado de jogo"}
                         {s.linha != null ? ` · acima de ${s.linha}` : ""}
                       </p>
-                      <p className="text-[9px] text-mut/80 truncate">{s.matchLabel}</p>
+                      <p className="text-[9px] text-mut truncate">{s.matchLabel}</p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-xs font-extrabold text-acc tabular-nums">
@@ -306,7 +306,7 @@ export default function BetSlipDock() {
                       </div>
                     );
                   })}
-                  <p className="text-[8px] leading-snug text-mut/80">
+                  <p className="text-[8px] leading-snug text-mut">
                     “Usar” substitui o bilhete atual pelas pernas do combo.
                   </p>
                 </div>

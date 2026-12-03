@@ -19,7 +19,7 @@ export default function ScreenerPage() {
           Jogador ou time · métrica · condição · janela de 3, 5 ou 10 jogos · taxa mínima. O resultado mostra a
           sequência atual e a taxa de acerto de cada candidato.
         </p>
-        <p className="mt-2 text-[9px] leading-snug text-mut/80">
+        <p className="mt-2 text-[9px] leading-snug text-mut">
           Isto é frequência do passado, não probabilidade do próximo jogo. Jogo sem o dado na fonte fica fora da
           conta — nunca entra como zero.
         </p>

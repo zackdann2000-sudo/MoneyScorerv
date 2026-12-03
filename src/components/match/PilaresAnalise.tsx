@@ -38,7 +38,7 @@ function LinhaPilar({ p }: { p: Pilar }) {
           </span>
         )}
         {peso == null && (
-          <span className="rounded border border-line px-1 py-0.5 text-[8px] font-bold uppercase tracking-wide text-mut/80">
+          <span className="rounded border border-line px-1 py-0.5 text-[8px] font-bold uppercase tracking-wide text-mut">
             leitura
           </span>
         )}
@@ -162,7 +162,7 @@ export default function PilaresAnalise({ decomp }: { decomp: Decomposicao }) {
             </div>
           )}
 
-          <p className="mt-2 text-[9px] leading-snug text-mut/80">
+          <p className="mt-2 text-[9px] leading-snug text-mut">
             Peso = fatia do desvio logarítmico do λ ({somaPeso > 0 ? `${somaPeso}% distribuído` : "sem desvio relevante"}).
             Hit rate e Value são leitura de apoio: não alteram o número.
           </p>

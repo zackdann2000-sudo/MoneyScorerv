@@ -135,7 +135,7 @@ export function AppmBar({ dados, home, away }: { dados?: AppmPayload | null; hom
         <span className="truncate">{home}</span>
         <span className="truncate text-right">{away}</span>
       </div>
-      <p className="text-[9px] leading-snug text-mut/80">
+      <p className="text-[9px] leading-snug text-mut">
         Ataques perigosos por minuto jogado na janela. Cor: verde ≥ 2 · laranja acima de 3 · vermelho acima de 3,9.
       </p>
     </div>
@@ -356,7 +356,7 @@ export function MomentumChart({
         <span>Chutes {p.chutesCasa} · Esc {p.escanteiosCasa} · Gol {p.golsCasa}</span>
         <span className="text-right">Chutes {p.chutesFora} · Esc {p.escanteiosFora} · Gol {p.golsFora}</span>
       </div>
-      <p className="text-[9px] leading-snug text-mut/80">
+      <p className="text-[9px] leading-snug text-mut">
         Peso por lance: gol 4, chute no gol 1,6, escanteio 0,9, chute bloqueado 0,9, para fora 0,6. Mais recente pesa mais.
       </p>
     </div>

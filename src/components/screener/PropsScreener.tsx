@@ -174,7 +174,7 @@ export default function PropsScreener() {
                 data-testid={`entidade-${e}`}
                 onClick={() => trocarEntidade(e)}
                 aria-pressed={entidade === e}
-                className={`h-9 rounded-xl border text-[11px] font-extrabold uppercase tracking-wide transition-colors ${
+                className={`h-11 rounded-xl border text-[11px] font-extrabold uppercase tracking-wide transition-colors ${
                   entidade === e ? "border-acc bg-acc/15 text-acc" : "border-line bg-panel2 text-mut"
                 }`}
               >
@@ -191,7 +191,7 @@ export default function PropsScreener() {
               data-testid="metrica"
               value={def?.id ?? ""}
               onChange={(e) => trocarMetrica(e.target.value)}
-              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-9 text-[11px] font-bold text-ink"
+              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink"
             >
               {daEntidade.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -207,7 +207,7 @@ export default function PropsScreener() {
               data-testid="condicao"
               value={condicao}
               onChange={(e) => setCondicao(e.target.value as Condicao)}
-              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-9 text-[11px] font-bold text-ink"
+              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink"
             >
               <option value="pelo_menos">Pelo menos X</option>
               <option value="abaixo">Abaixo de X</option>
@@ -225,7 +225,7 @@ export default function PropsScreener() {
               step={def?.passo ?? 0.5}
               value={linha}
               onChange={(e) => setLinha(Number(e.target.value))}
-              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-9 text-[11px] font-bold text-ink tabular-nums"
+              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink tabular-nums"
             />
           </label>
         </div>
@@ -240,7 +240,7 @@ export default function PropsScreener() {
                   data-testid={`janela-${n}`}
                   onClick={() => setJanela(n)}
                   aria-pressed={janela === n}
-                  className={`flex-1 h-9 rounded-xl border text-[11px] font-extrabold ${
+                  className={`flex-1 h-11 rounded-xl border text-[11px] font-extrabold ${
                     janela === n ? "border-acc bg-acc/15 text-acc" : "border-line bg-panel2 text-mut"
                   }`}
                 >
@@ -258,7 +258,7 @@ export default function PropsScreener() {
                   data-testid={`taxa-${t}`}
                   onClick={() => setTaxaMinima(t)}
                   aria-pressed={taxaMinima === t}
-                  className={`flex-1 h-9 rounded-xl border text-[11px] font-extrabold tabular-nums ${
+                  className={`flex-1 h-11 rounded-xl border text-[11px] font-extrabold tabular-nums ${
                     taxaMinima === t ? "border-acc bg-acc/15 text-acc" : "border-line bg-panel2 text-mut"
                   }`}
                 >
@@ -275,7 +275,7 @@ export default function PropsScreener() {
             data-testid="liga"
             value={liga}
             onChange={(e) => setLiga(e.target.value)}
-            className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-9 text-[11px] font-bold text-ink"
+            className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink"
           >
             {LIGAS.map((l) => (
               <option key={l.code} value={l.code}>
@@ -289,7 +289,7 @@ export default function PropsScreener() {
           data-testid="filtrar"
           onClick={rodar}
           disabled={carregando || !def}
-          className="w-full h-10 rounded-xl bg-acc text-black text-[12px] font-black uppercase tracking-wide inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+          className="w-full h-11 rounded-xl transition active:scale-[0.98] bg-acc text-black text-[12px] font-black uppercase tracking-wide inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
         >
           {carregando ? <Loader2 size={14} className="animate-spin" /> : res ? <RotateCw size={14} /> : <Play size={14} />}
           {carregando ? "Filtrando…" : "Filtrar"}
@@ -341,7 +341,7 @@ export default function PropsScreener() {
                 individual desta rodada — nesse caso o candidato não é publicado, em vez de aparecer com 0.
               </p>
               {!!res.semDados?.length && (
-                <p className="mt-2 text-[9px] text-mut/80">
+                <p className="mt-2 text-[9px] text-mut">
                   Sem dado: {res.semDados.map((s) => s.nome).join(" · ")}
                 </p>
               )}
@@ -353,7 +353,7 @@ export default function PropsScreener() {
               <article
                 key={r.id}
                 data-testid="resultado"
-                className="rounded-xl border border-line bg-panel px-3 py-2.5"
+                className="rounded-xl border border-line bg-panel px-3 py-2.5 card-hover"
               >
                 <div className="flex items-center gap-2">
                   {r.foto ? (
@@ -390,7 +390,7 @@ export default function PropsScreener() {
           </div>
 
           {!!res.semDados?.length && resultados.length > 0 && (
-            <p className="text-[9px] leading-snug text-mut/80">
+            <p className="text-[9px] leading-snug text-mut">
               Sem dado nesta consulta: {res.semDados.map((s) => `${s.nome} (${s.motivo})`).join(" · ")}
             </p>
           )}

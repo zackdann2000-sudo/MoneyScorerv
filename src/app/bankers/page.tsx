@@ -45,7 +45,7 @@ function Kpi({ valor, rotulo, detalhe, cor }: { valor: string; rotulo: string; d
     <div className="rounded-xl bg-panel2 p-2.5">
       <p className={`font-display text-xl font-bold tabular-nums leading-none ${cor ?? "text-ink"}`}>{valor}</p>
       <p className="mt-1 text-[9px] font-extrabold uppercase tracking-wide text-mut">{rotulo}</p>
-      {detalhe && <p className="mt-0.5 text-[9px] leading-snug text-mut/80">{detalhe}</p>}
+      {detalhe && <p className="mt-0.5 text-[9px] leading-snug text-mut">{detalhe}</p>}
     </div>
   );
 }

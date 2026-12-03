@@ -150,7 +150,7 @@ export default function WinProbChart({
         ))}
       </div>
 
-      <p className="text-[9px] leading-snug text-mut/80">
+      <p className="text-[9px] leading-snug text-mut">
         Placar atual + Poisson dos gols que faltam, com o ritmo de xG dos lances e o momentum dos últimos 15 min
         (peso {atual.lambdaRestante.casa.toFixed(2)} × {atual.lambdaRestante.fora.toFixed(2)} gols restantes).
       </p>

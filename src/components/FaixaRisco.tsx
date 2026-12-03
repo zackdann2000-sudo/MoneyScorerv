@@ -240,7 +240,7 @@ export function OddJustaLinha({
         {folga.toFixed(1)}%
       </span>
       {margemPct != null && (
-        <span className="text-[8px] text-mut/80">
+        <span className="text-[8px] text-mut">
           margem {margemPct.toFixed(1)}%
         </span>
       )}

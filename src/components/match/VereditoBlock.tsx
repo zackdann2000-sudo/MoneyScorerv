@@ -131,7 +131,7 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
         <span>·</span>
         <span>base {v.base.jogosCasa}+{v.base.jogosFora} jogos, {v.base.jogosH2H} H2H</span>
       </div>
-      <p className="mt-1 text-[9px] leading-snug text-mut/80">{v.motivoConfianca}</p>
+      <p className="mt-1 text-[9px] leading-snug text-mut">{v.motivoConfianca}</p>
 
       {/* Fator Fadiga: só aparece quando a diferença de descanso é real (≥ 2 dias). */}
       {v.fadiga?.alerta && (

@@ -92,7 +92,7 @@ function Card({ item, ocultarProb }: { item: AnaliseBloco; ocultarProb: boolean 
             /* Abaixo de 75%: some o número E a barra. Ficam só os dados brutos
                (total esperado, médias e xG) — nada de probabilidade esmaecida. */
             <p
-              className="text-[9px] font-bold text-mut/80 leading-none"
+              className="text-[9px] font-bold text-mut leading-none"
               title='Probabilidade abaixo do limite do app (75%) — use "Mostrar < 75%" para ver'
             >
               abaixo de {PISO_PCT}%

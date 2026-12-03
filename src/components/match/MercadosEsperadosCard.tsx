@@ -327,7 +327,7 @@ export function MercadosEsperadosCard({
           {amostra > 0 ? ` Base: ${amostra} jogo(s) de cada lado.` : ""}
         </span>
       </p>
-      <p className="mt-1 text-[9px] leading-snug text-mut/80">
+      <p className="mt-1 text-[9px] leading-snug text-mut">
         Odd: Pinnacle, quando cotada. EV = prob × odd − 1 — sem cotação da Pinnacle não existe EV.
       </p>
     </section>

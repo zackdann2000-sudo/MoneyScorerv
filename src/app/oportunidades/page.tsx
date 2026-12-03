@@ -136,7 +136,7 @@ export default function OportunidadesPage() {
         <SourceFoot fonte="ValueBet + Tips Radar + Bankers" extra={`${itens.length} de ${data.universo ?? itens.length} linhas · odd na âncora da Pinnacle quando houver · cache 10 min`} />
       )}
 
-      <p className="mt-3 text-[9px] text-mut/80 leading-snug">
+      <p className="mt-3 text-[9px] text-mut leading-snug">
         O GreenScore não é uma casa de apostas. +18. Projeções são estimativas, não garantias de acerto.
       </p>
     </div>

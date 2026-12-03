@@ -93,7 +93,7 @@ export default function H2HPalpiteCard({
         </p>
       )}
 
-      <p className="text-[9px] text-mut/80">
+      <p className="text-[9px] text-mut">
         Base: {total} de {MAX_H2H} H2H mais recentes · média {mediaGols.toFixed(1)} gols/jogo · dados reais
       </p>
     </div>

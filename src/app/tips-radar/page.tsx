@@ -121,7 +121,7 @@ export default function TipsRadar() {
               ))}
             </div>
           </div>
-          <p className="text-[9px] text-mut/80 leading-snug flex items-start gap-1"><Info size={11} className="mt-0.5 shrink-0" />{NOTA_FONTE_ESPN}</p>
+          <p className="text-[9px] text-mut leading-snug flex items-start gap-1"><Info size={11} className="mt-0.5 shrink-0" />{NOTA_FONTE_ESPN}</p>
         </div>
       </div>
 

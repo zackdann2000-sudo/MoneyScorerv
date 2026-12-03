@@ -49,7 +49,7 @@ export default function Last10Matrix({ rows, teamName, xiNames, fonte = "ESPN" }
           </div>
           <div className="flex items-center gap-2 px-2.5 mt-1">
             <span className="w-6 shrink-0" />
-            <span className="flex-1 text-[8px] text-mut/80">10 jogos · antigo → recente</span>
+            <span className="flex-1 text-[8px] text-mut">10 jogos · antigo → recente</span>
             <div className="flex gap-1 shrink-0">
               {Array.from({ length: 10 }).map((_, j) => (
                 <span key={j} className="w-6 text-center text-[7px] font-bold text-mut/70">

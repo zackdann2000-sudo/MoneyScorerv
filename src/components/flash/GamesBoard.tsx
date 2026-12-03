@@ -463,7 +463,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
               key={e.id}
               onClick={() => mudarEsporte(e.id)}
               aria-pressed={sport === e.id}
-              className={`rounded-full border px-3 py-1.5 text-[12px] font-bold ${sport === e.id ? "border-live text-live" : "border-line text-mut"}`}
+              className={`rounded-full border px-3 py-1.5 min-h-11 inline-flex items-center text-[12px] font-bold ${sport === e.id ? "border-live text-live" : "border-line text-mut"}`}
             >
               {e.label}
             </button>
@@ -484,7 +484,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
             key={s.id}
             onClick={() => mudarStatus(s.id)}
             aria-pressed={status === s.id}
-            className={`h-9 shrink-0 rounded-full px-3 text-[12px] font-bold ${status === s.id ? "bg-live text-white" : "border border-line bg-panel text-ink"}`}
+            className={`h-11 shrink-0 rounded-full px-3 text-[12px] font-bold ${status === s.id ? "bg-live text-white" : "border border-line bg-panel text-ink"}`}
           >
             {s.label} <span className={`tabular-nums ${status === s.id ? "text-white/80" : "text-mut"}`}>{counts[s.id]}</span>
           </button>
@@ -722,7 +722,7 @@ function LinhaJogo({
   const cartoes = micro && (micro.yellow != null || micro.red != null) ? (micro.yellow ?? 0) + (micro.red ?? 0) : null;
 
   return (
-    <div className="relative border-t border-line first:border-t-0">
+    <div className="relative border-t border-line first:border-t-0 transition-colors hover:bg-panel2/40">
       <Link href={href} className="absolute inset-0 z-0" aria-label={`${m.home.name} x ${m.away.name} — abrir análise`} />
 
       <div className="pointer-events-none flex items-stretch">

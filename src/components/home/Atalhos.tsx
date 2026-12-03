@@ -22,7 +22,7 @@ export default function Atalhos() {
         <Link
           key={a.href}
           href={a.href}
-          className="rounded-2xl border border-line bg-panel px-3 py-2.5 transition-colors hover:border-acc/50"
+          className="rounded-2xl border border-line bg-panel px-3 py-2.5 card-hover"
         >
           <a.icon className="h-3.5 w-3.5 text-acc" aria-hidden />
           <p className="mt-1 text-[11px] font-extrabold text-ink">{a.label}</p>
