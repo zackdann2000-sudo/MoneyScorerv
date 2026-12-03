@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles, RefreshCw } from "lucide-react";
 import { MERCADOS_BEST_LINE, type BestLine, type Dvp } from "@/lib/bestLine";
 import { OddsToggle } from "@/context/OddsFormatContext";
@@ -18,6 +18,9 @@ type Resposta = {
   error?: string;
   locked?: boolean;
 };
+
+/** Resposta (ou erro) já amarrada à `chave` da seleção que a pediu. */
+type Resultado = { chave: string; data: Resposta | null; erro: string };
 
 const pct = (t: number | null) => (t == null ? "—" : `${Math.round(t * 100)}%`);
 
@@ -45,28 +48,38 @@ export default function BestLineCard({
 }) {
   const [mercadoId, setMercadoId] = useState("corners");
   const [escopo, setEscopo] = useState<Lado>("casa");
-  const [data, setData] = useState<Resposta | null>(null);
-  const [erro, setErro] = useState("");
-  const [carregando, setCarregando] = useState(true);
+  const [gatilho, setGatilho] = useState(0);
+  const [estado, setEstado] = useState<Resultado | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  const carregar = useCallback(async () => {
-    setCarregando(true);
-    setErro("");
-    try {
-      const qs = new URLSearchParams({ league, home: home.id, away: away.id, mercado: mercadoId, escopo });
-      const r = await fetch(`/api/matches/${matchId}/best-line?${qs}`, { cache: "no-store" });
-      const j: Resposta = await r.json();
-      if (j.error) { setErro(j.error); setData(null); }
-      else setData(j);
-    } catch {
-      setErro("Não foi possível carregar a melhor linha agora.");
-      setData(null);
-    }
-    setCarregando(false);
-  }, [matchId, league, home.id, away.id, mercadoId, escopo]);
+  /**
+   * A `chave` amarra o resultado (dado ou erro) à seleção que o pediu. Como
+   * `carregando`/`erro` saem da comparação chave × estado, nada precisa ser
+   * escrito em estado de forma síncrona no effect — e trocar de mercado nunca
+   * reaproveita o número do mercado anterior.
+   */
+  const chave = `${matchId}|${mercadoId}|${escopo}|${gatilho}`;
+  const atual = estado?.chave === chave ? estado : null;
+  const data = atual?.data ?? null;
+  const erro = atual?.erro ?? "";
+  const carregando = !atual;
 
-  useEffect(() => { carregar(); }, [carregar]);
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      try {
+        const qs = new URLSearchParams({ league, home: home.id, away: away.id, mercado: mercadoId, escopo });
+        const r = await fetch(`/api/matches/${matchId}/best-line?${qs}`, { cache: "no-store" });
+        const j: Resposta = await r.json();
+        if (!vivo) return;
+        setEstado(j.error ? { chave, data: null, erro: j.error } : { chave, data: j, erro: "" });
+      } catch {
+        if (!vivo) return;
+        setEstado({ chave, data: null, erro: "Não foi possível carregar a melhor linha agora." });
+      }
+    })();
+    return () => { vivo = false; };
+  }, [chave, matchId, league, home.id, away.id, mercadoId, escopo]);
 
   const bl = data?.bestLine ?? null;
   const unidade = unidadeDe(mercadoId);
@@ -108,7 +121,7 @@ export default function BestLineCard({
             <span className="text-mut/70"> · {timeAnalisado.name} ({escopo === "fora" ? "fora" : "casa"})</span>
           </p>
         </div>
-        <button onClick={carregar} disabled={carregando} title="Atualizar" className="shrink-0 p-1.5 rounded-lg bg-panel2 border border-line text-mut disabled:opacity-50">
+        <button onClick={() => setGatilho((g) => g + 1)} disabled={carregando} title="Atualizar" className="shrink-0 p-1.5 rounded-lg bg-panel2 border border-line text-mut disabled:opacity-50">
           <RefreshCw size={13} className={carregando ? "animate-spin" : ""} />
         </button>
       </div>
