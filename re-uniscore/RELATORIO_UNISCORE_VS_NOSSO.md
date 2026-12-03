@@ -129,7 +129,7 @@ Legenda: **N** = nós (GreenScore) · **U** = UniScore. 🟢 vantagem clara · �
 |---|---|---|---|
 | **P0-1** | **MFP por confronto** (força dos últimos 5 ajustada pela força do adversário) exposto como número na tela do jogo | É a ideia mais forte deles e **nós não temos**: hoje nossa forma é absoluta, não relativa ao adversário. Encaixa em `formaRecente`/`vereditoEngine` sem quebrar nada | M |
 | **P0-2** | **Card "Mercados previstos"** no jogo com os 8 mercados deles (1X2, 1X2 1ºT, HT/FT, BTTS, escanteios ±9.5, placar exato de escanteios, média de escanteios, artilheiro) | Já temos quase todos os números; falta **empacotar** como card de vitrine, com o aviso de tempo regulamentar | S |
-| **P1-3** | **"Odds com estatística"** — frase esperado × realizado na faixa de odd | É o value bet deles; nós temos o dado e o EV. Vira **prova** de vantagem, não promessa | S |
+| **P1-3** | **"Odds com estatística"** — frase esperado × realizado na faixa de odd | **ABORTADO (2026-12-02):** exige histórico de odds por faixa; sem feed pago o número seria inventado. Só volta se comprarmos **API de odds históricas**. Registrado em `docs/HANDOVER.md` §4.1 item 8 | S |
 | **P1-4** | **Radar de equilíbrio (6 eixos)** e **melhor jogador (5 eixos)** como comparativo | Alto valor percebido, barato: derivável do que já cacheamos (`teamStatCats`, `playerProps`) | M |
 | **P2-5** | **Gols por faixa de minuto** e **odds em 5 formatos** | PSEO + conforto de usuário de casa de aposta | S–M |
 

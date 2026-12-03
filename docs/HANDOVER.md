@@ -163,6 +163,13 @@ Se `cobertura: "vazia"`, o `/jogos` vai abrir sem partidas — esse é o alarme.
    entrega **cartões** por tempo) e critérios de aceite em
    [`BACKLOG_API_FOOTBALL.md`](BACKLOG_API_FOOTBALL.md). O Passo 1 (minutos do
    jogador no card "Últimos 10") está entregue e documentado no mesmo arquivo.
+8. **P1-3 "odds com estatística" — ABORTADO (2026-12-02).** O número que o
+   concorrente publica ("com essa odd o time ganha X% das vezes") exige
+   **histórico de odds por faixa**. Hoje só guardamos a odd corrente, então o
+   valor seria **inventado** — e a regra de ouro do produto proíbe. Só volta ao
+   backlog se um dia comprarmos uma **API de odds históricas** (Pinnacle ou
+   agregador com preço de fechamento por mercado); até lá, o EV continua
+   calculado apenas sobre a odd da Pinnacle do momento, que é dado real.
 
 ## 5. Rodar e validar
 

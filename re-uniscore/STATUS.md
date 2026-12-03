@@ -22,8 +22,9 @@ fases 4–5 (conteúdo das abas) **bloqueadas sem browser**.
 2. **P0-2 entregue (2026-12-02):** card dos 8 mercados (`src/components/match/MercadosEsperadosCard.tsx`
    + `src/lib/mercadosEsperados.ts`), montado na aba PRÉ LIVE ao lado do veredito, com o aviso de
    tempo regulamentar no rodapé. Build de produção (`next build --webpack`) verde.
-3. **P1-3:** "odds com estatística" (esperado × realizado por faixa de odd) — precisa de histórico de
-   odds por faixa; autorização de dados pendente.
+3. **P1-3 "odds com estatística" — ABORTADO (2026-12-02)** por decisão do dono: sem histórico de
+   odds por faixa, o número seria inventado — e a regra de ouro proíbe. Só volta se comprarmos uma
+   **API de odds históricas**; registrado em `docs/HANDOVER.md` §4.1 item 8.
 4. **Q-005 não verificado** por decisão do dono: seguimos sem browser.
 
 ## Precisa de humano

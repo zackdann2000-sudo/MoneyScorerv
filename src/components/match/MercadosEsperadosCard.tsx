@@ -48,6 +48,100 @@ const GRUPO_ROTULO: Record<MercadoEsperado["grupo"], string> = {
   escanteios: "Escanteios",
 };
 
+/** Linha simples de mercado (BTTS, Over 1.5, escanteios…). */
+function LinhaMercado({ l }: { l: MercadoEsperado }) {
+  const { fmt } = useOddsFormat();
+  return (
+    <div className="rounded-lg border border-line bg-panel2/60 px-2 py-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <dt className="min-w-0 truncate text-[11px] font-extrabold text-ink">
+          {l.rotulo}
+          {l.estimado && (
+            <span className="ml-1 rounded px-1 py-px text-[8px] font-black uppercase tracking-wide text-warn border border-warn/40">
+              estimado
+            </span>
+          )}
+        </dt>
+        <dd className={`shrink-0 text-[13px] font-black tabular-nums ${corProb(l.prob)}`}>
+          {l.prob == null ? <span className="text-[10px] font-bold text-mut">sem dados</span> : pct(l.prob)}
+        </dd>
+      </div>
+      <div className="mt-1 h-1 overflow-hidden rounded-full bg-line">
+        <div
+          className={l.prob != null && l.prob >= 0.7 ? "h-full rounded-full bg-acc" : "h-full rounded-full bg-mut"}
+          style={{ width: `${Math.max(0, Math.min(100, Math.round((l.prob ?? 0) * 100)))}%` }}
+        />
+      </div>
+      <div className="mt-0.5 flex items-center justify-between gap-2 text-[9px] font-bold tabular-nums text-mut">
+        <span className="min-w-0 truncate">{l.detalhe || "Poisson dos últimos 10 jogos"}</span>
+        <span className="shrink-0">
+          {l.odd != null ? `@ ${fmt(l.odd)}` : "sem odd"}
+          {l.ev != null && <span className={`ml-1 ${evClasse(l.ev)}`}>{fmtEv(l.ev)}</span>}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Bloco O/U 2.5 — Over e Under lado a lado, no MESMO bloco.
+ *
+ * É a leitura de casa de aposta: o par é uma linha só (`Total de gols 2.5`),
+ * com dois lados. Separar em duas linhas soltas sugere dois mercados quando é
+ * um só — e o Under é o complemento exato do Over.
+ */
+function BlocoOU({
+  over,
+  under,
+}: {
+  over?: MercadoEsperado;
+  under?: MercadoEsperado;
+}) {
+  const { fmt } = useOddsFormat();
+
+  const lado = (l: MercadoEsperado | undefined, nome: "Over" | "Under", alinhar: string) => {
+    const prob = l?.prob ?? null;
+    return (
+      <div className={`min-w-0 ${alinhar}`}>
+        <p className="text-[9px] font-black uppercase tracking-wide text-mut">{nome} 2.5</p>
+        <p className={`text-[13px] font-black tabular-nums ${corProb(prob)}`}>
+          {prob == null ? <span className="text-[10px] font-bold text-mut">sem dados</span> : pct(prob)}
+        </p>
+        <p className="text-[9px] font-bold tabular-nums text-mut">
+          {l?.odd != null ? `@ ${fmt(l.odd)}` : "sem odd"}
+          {l?.ev != null && <span className={`ml-1 ${evClasse(l.ev)}`}>{fmtEv(l.ev)}</span>}
+        </p>
+      </div>
+    );
+  };
+
+  const pctOver = Math.round((over?.prob ?? 0) * 100);
+  const semOver = over?.prob == null;
+
+  return (
+    <div className="rounded-lg border border-line bg-panel2/60 px-2 py-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <dt className="min-w-0 truncate text-[11px] font-extrabold text-ink">Total de gols 2.5 (O/U)</dt>
+        <dd className="shrink-0 text-[9px] font-bold text-mut">linha única</dd>
+      </div>
+
+      <div className="mt-1 grid grid-cols-2 gap-2 divide-x divide-line">
+        {lado(over, "Over", "")}
+        {lado(under, "Under", "text-right pl-2")}
+      </div>
+
+      <div className="mt-1 flex h-1 overflow-hidden rounded-full bg-line">
+        <div className={semOver ? "h-full bg-mut/40" : "h-full bg-acc"} style={{ width: `${Math.max(0, Math.min(100, pctOver))}%` }} />
+        <div className={semOver ? "h-full bg-mut/40" : "h-full bg-mut"} style={{ width: `${Math.max(0, Math.min(100, 100 - pctOver))}%` }} />
+      </div>
+
+      <p className="mt-0.5 truncate text-[9px] font-bold leading-snug text-mut">
+        {over?.detalhe || "Poisson dos últimos 10 jogos"} · Under é o complemento exato
+      </p>
+    </div>
+  );
+}
+
 /**
  * Card "Mercados esperados" (8 mercados) do raio-x.
  *
@@ -205,38 +299,22 @@ export function MercadosEsperadosCard({
             </div>
           )}
 
-          {/* ---- Gols + escanteios: uma linha por mercado ---- */}
+          {/* ---- Gols + escanteios. O par O/U 2.5 vem agrupado num bloco só
+              (Over e Under lado a lado) — é uma linha de mercado, não duas. ---- */}
           <dl className="mt-2 space-y-1">
-            {resto.map((l) => (
-              <div key={l.id} className="rounded-lg border border-line bg-panel2/60 px-2 py-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <dt className="min-w-0 truncate text-[11px] font-extrabold text-ink">
-                    {l.rotulo}
-                    {l.estimado && (
-                      <span className="ml-1 rounded px-1 py-px text-[8px] font-black uppercase tracking-wide text-warn border border-warn/40">
-                        estimado
-                      </span>
-                    )}
-                  </dt>
-                  <dd className={`shrink-0 text-[13px] font-black tabular-nums ${corProb(l.prob)}`}>
-                    {l.prob == null ? <span className="text-[10px] font-bold text-mut">sem dados</span> : pct(l.prob)}
-                  </dd>
-                </div>
-                <div className="mt-1 h-1 overflow-hidden rounded-full bg-line">
-                  <div
-                    className={l.prob != null && l.prob >= 0.7 ? "h-full rounded-full bg-acc" : "h-full rounded-full bg-mut"}
-                    style={{ width: `${Math.max(0, Math.min(100, Math.round((l.prob ?? 0) * 100)))}%` }}
+            {resto.map((l) => {
+              if (l.id === "under25_jogo") return null;
+              if (l.id === "over25_jogo") {
+                return (
+                  <BlocoOU
+                    key="ou25"
+                    over={l}
+                    under={resto.find((u) => u.id === "under25_jogo")}
                   />
-                </div>
-                <div className="mt-0.5 flex items-center justify-between gap-2 text-[9px] font-bold tabular-nums text-mut">
-                  <span className="min-w-0 truncate">{l.detalhe || "Poisson dos últimos 10 jogos"}</span>
-                  <span className="shrink-0">
-                    {l.odd != null ? `@ ${fmt(l.odd)}` : "sem odd"}
-                    {l.ev != null && <span className={`ml-1 ${evClasse(l.ev)}`}>{fmtEv(l.ev)}</span>}
-                  </span>
-                </div>
-              </div>
-            ))}
+                );
+              }
+              return <LinhaMercado key={l.id} l={l} />;
+            })}
           </dl>
         </>
       )}
