@@ -7,6 +7,7 @@ import { Crest, FormDots, SourceFoot, StatCompareRow, VipLock, Modal, LiveBadge 
 import { Momentum, RadialDuo, GoalsBars } from "@/components/charts";
 import H2HPalpiteCard from "@/components/H2HPalpiteCard";
 import { VereditoBlock } from "@/components/match/VereditoBlock";
+import { MercadosEsperadosCard } from "@/components/match/MercadosEsperadosCard";
 import { InsightsCache, type RespostaInsights } from "@/components/match/InsightsCache";
 import { OddsMultiCasaLive } from "@/components/match/OddsMultiCasaLive";
 import { QuentesAuto } from "@/components/match/QuentesBlock";
@@ -181,7 +182,7 @@ export function LiveTab({
 }
 
 /* ================= PRÉ-LIVE (comparativo Last 10) ================= */
-export function PreLiveTab({ home, away, league, officials, h2h, matchId }: { home: Team; away: Team; league: string; officials: any[]; h2h?: { games?: any[] } | null; matchId?: string }) {
+export function PreLiveTab({ home, away, league, officials, h2h, matchId, odds }: { home: Team; away: Team; league: string; officials: any[]; h2h?: { games?: any[] } | null; matchId?: string; odds?: Partial<Record<"home" | "draw" | "away" | "over" | "under" | "btts", number | null>> | null }) {
   const [h, setH] = useState<any>(null); const [a, setA] = useState<any>(null);
   const [mode, setMode] = useState<"media" | "total">("media");
   const [cat, setCat] = useState("ATAQUE");
@@ -266,6 +267,13 @@ export function PreLiveTab({ home, away, league, officials, h2h, matchId }: { ho
       {/* Veredito Estatístico (forma 70% × H2H 30%) + ladder de gols: o resumo
           do confronto vem primeiro; o detalhe vem depois. */}
       {matchId && <VereditoBlock matchId={matchId} />}
+
+      {/* Card "Mercados esperados": os 8 mercados do modelo (1X2, BTTS, Over
+          1.5/2.5, Under 2.5 e escanteios 8.5+) com odd da Pinnacle e EV. O
+          aviso de tempo regulamentar fica fixo no rodapé do card. */}
+      {matchId && (
+        <MercadosEsperadosCard matchId={matchId} league={league} home={home} away={away} odds={odds} />
+      )}
 
       {/* Fatores de xG e padrões estatísticos: cache do DumbleScore do Hub para
           este jogo, logo abaixo do veredito. Rota fina, sem fornecedor novo. */}

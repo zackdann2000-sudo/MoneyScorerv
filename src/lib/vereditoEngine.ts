@@ -14,6 +14,7 @@
 import { teamRates, caudaPoisson } from "./model";
 import { resumirH2H } from "./h2hEngine";
 import { fatorFormaAjustada, type FatorForma } from "./formaRecente";
+import { INTENSIDADE_PADRAO, MIN_FORCAS } from "./forcaAdversario";
 /* Tipo derivado de `teamRates` — evita importar espn.ts (que puxa o banco) só
    por um tipo. Assim o módulo continua compilável e testável isolado. */
 type HistGame = Parameters<typeof teamRates>[0][number];
@@ -175,6 +176,12 @@ export function vereditar(opts: {
    */
   homeForcas?: (number | null)[] | null;
   awayForcas?: (number | null)[] | null;
+  /**
+   * Knob de calibração do Fator de Ajuste do Adversário (padrão 1 = regra
+   * cheia, 0.8×–1.5×). 0 desliga o ajuste; 0.5 aplica metade; 2 dobra.
+   * A fórmula não muda — só a amplitude.
+   */
+  intensidadeAdversario?: number | null;
 }): Veredito | null {
   const home = (opts.homeGames || []).slice(0, 10);
   const away = (opts.awayGames || []).slice(0, 10);
@@ -189,10 +196,11 @@ export function vereditar(opts: {
      3x0 no lanterna, e sofrer 2 gols do líder pesa menos que do lanterna.
      O xG já mesclado em `weightedGfXg`/`weightedGaXg` é preservado — o ajuste
      entra como multiplicador por cima. */
-  const ajusteCasaAtaque = fatorFormaAjustada(home.map((g) => g.gf), opts.homeForcas, "marcados");
-  const ajusteCasaDefesa = fatorFormaAjustada(home.map((g) => g.ga), opts.homeForcas, "sofridos");
-  const ajusteForaAtaque = fatorFormaAjustada(away.map((g) => g.gf), opts.awayForcas, "marcados");
-  const ajusteForaDefesa = fatorFormaAjustada(away.map((g) => g.ga), opts.awayForcas, "sofridos");
+  const intensidade = opts.intensidadeAdversario ?? INTENSIDADE_PADRAO;
+  const ajusteCasaAtaque = fatorFormaAjustada(home.map((g) => g.gf), opts.homeForcas, "marcados", MIN_FORCAS, intensidade);
+  const ajusteCasaDefesa = fatorFormaAjustada(home.map((g) => g.ga), opts.homeForcas, "sofridos", MIN_FORCAS, intensidade);
+  const ajusteForaAtaque = fatorFormaAjustada(away.map((g) => g.gf), opts.awayForcas, "marcados", MIN_FORCAS, intensidade);
+  const ajusteForaDefesa = fatorFormaAjustada(away.map((g) => g.ga), opts.awayForcas, "sofridos", MIN_FORCAS, intensidade);
 
   const ataqueCasa = rh.weightedGfXg * ajusteCasaAtaque.fator;
   const defesaCasa = rh.weightedGaXg * ajusteCasaDefesa.fator;

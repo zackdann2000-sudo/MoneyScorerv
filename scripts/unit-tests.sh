@@ -47,6 +47,7 @@ SUITES+=(
   "vereditoEngine|src/lib/vereditoEngine.test.cjs"
   "forcaAdversario|src/lib/forcaAdversario.test.cjs"
   "vereditoAdversario|src/lib/vereditoAdversario.test.cjs"
+  "mercadosEsperados|src/lib/mercadosEsperados.test.cjs"
   "pilares|src/lib/pilares.test.cjs"
   "valueBet|src/lib/valueBet.test.cjs"
   "acertosRecentes|src/lib/acertosRecentes.test.cjs"

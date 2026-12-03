@@ -35,7 +35,7 @@ export function pesoDaPosicao(posicao: number): number {
   return i >= JANELA_FORMA ? PESOS_FORMA[JANELA_FORMA - 1] : PESOS_FORMA[i];
 }
 
-import { fatorAjusteAdversario, fatorAjusteGolsSofridos, MIN_AJUSTE, MIN_FORCAS } from "./forcaAdversario";
+import { fatorAjusteAdversario, fatorAjusteGolsSofridos, INTENSIDADE_PADRAO, MIN_AJUSTE, MIN_FORCAS } from "./forcaAdversario";
 
 export type MediaPonderada = {
   /** Média ponderada pelo decaimento. `null` quando não há nenhum valor. */
@@ -111,6 +111,7 @@ export function fatorFormaAjustada(
   forcas: readonly (number | null | undefined)[] | null | undefined,
   tipo: "marcados" | "sofridos" = "marcados",
   minForcas = MIN_FORCAS,
+  intensidade = INTENSIDADE_PADRAO,
 ): FatorForma {
   const neutro = (texto: string, cobertura = 0, mediaForca: number | null = null): FatorForma => ({
     fator: 1,
@@ -132,7 +133,8 @@ export function fatorFormaAjustada(
     const peso = pesoDaPosicao(i);
     if (peso <= 0) continue;
     const forca = Math.min(1, Math.max(0, Number(f)));
-    const fatorJogo = tipo === "sofridos" ? fatorAjusteGolsSofridos(forca) : fatorAjusteAdversario("V", forca);
+    const fatorJogo =
+      tipo === "sofridos" ? fatorAjusteGolsSofridos(forca, intensidade) : fatorAjusteAdversario("V", forca, intensidade);
     somaPesos += peso;
     somaFatores += peso * fatorJogo;
     somaForcas += forca;

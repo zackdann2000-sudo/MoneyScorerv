@@ -146,3 +146,51 @@ for (const v of [base, neutro, contraForte, contraFraco, misto]) {
 console.log(
   `✅ veredito × adversário ok — λ casa: líder ${contraForte.lambdas.casa} > misto ${misto.lambdas.casa} > lanterna ${contraFraco.lambdas.casa}`,
 );
+
+/* ---------- knob de intensidade: 0 desliga, 0.5 meia amplitude, 2 dobra ---------- */
+const intZero = vereditar({
+  homeGames: casa,
+  awayGames: fora,
+  h2hGames: [],
+  homeForcas: FORTE,
+  awayForcas: NEUTRO,
+  intensidadeAdversario: 0,
+});
+assert.deepStrictEqual(intZero.probs, base.probs, "intensidade 0 = nenhum ajuste (bit a bit)");
+assert.strictEqual(intZero.ajusteAdversario.casa.aplicado, false);
+
+const intMeio = vereditar({
+  homeGames: casa,
+  awayGames: fora,
+  h2hGames: [],
+  homeForcas: FORTE,
+  awayForcas: NEUTRO,
+  intensidadeAdversario: 0.5,
+});
+assert.strictEqual(intMeio.ajusteAdversario.casa.ataque.fator, 1.25);
+assert.strictEqual(intMeio.ajusteAdversario.casa.defesa.fator, 0.75);
+assert.ok(intMeio.lambdas.casa > base.lambdas.casa);
+assert.ok(intMeio.lambdas.casa < contraForte.lambdas.casa);
+
+const intDobro = vereditar({
+  homeGames: casa,
+  awayGames: fora,
+  h2hGames: [],
+  homeForcas: FRACO,
+  awayForcas: NEUTRO,
+  intensidadeAdversario: 2,
+});
+assert.strictEqual(intDobro.ajusteAdversario.casa.ataque.fator, 0.6);
+assert.strictEqual(intDobro.ajusteAdversario.casa.defesa.fator, 1.4);
+assert.ok(intDobro.lambdas.casa < contraFraco.lambdas.casa);
+
+// intensidade inválida cai no padrão (1), nunca em número arbitrário
+const intLixo = vereditar({
+  homeGames: casa,
+  awayGames: fora,
+  h2hGames: [],
+  homeForcas: FORTE,
+  awayForcas: NEUTRO,
+  intensidadeAdversario: Number.NaN,
+});
+assert.deepStrictEqual(intLixo.probs, contraForte.probs);

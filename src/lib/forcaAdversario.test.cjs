@@ -5,6 +5,9 @@ const {
   FORCA_NEUTRA,
   MIN_FORCAS,
   MIN_TIMES_TABELA,
+  normalizarIntensidade,
+  INTENSIDADE_PADRAO,
+  INTENSIDADE_MAX,
   forcaPorPPG,
   forcasDaTabela,
   forcaDoTime,
@@ -115,3 +118,33 @@ assert.strictEqual(fatorAjusteGolsSofridos(0.5), 1);
 assert.strictEqual(fatorAjusteAdversario("V", null), 1);
 
 console.log("✅ forcaAdversario ok — vitória 3pts vale 4.5 contra o líder e 2.4 contra o lanterna");
+
+/* ---------------- knob de intensidade (default 1 = regra cheia) ---------------- */
+assert.strictEqual(INTENSIDADE_PADRAO, 1);
+assert.strictEqual(INTENSIDADE_MAX, 2);
+assert.strictEqual(normalizarIntensidade(undefined), 1);
+assert.strictEqual(normalizarIntensidade(Number.NaN), 1);
+assert.strictEqual(normalizarIntensidade(-1), 0, "negativo viraria inversão de sinal → clampado em 0");
+assert.strictEqual(normalizarIntensidade(9), 2, "acima do teto → 2");
+
+// intensidade 1 reproduz a regra cheia
+assert.strictEqual(fatorPorForca(1, 1), 1.5);
+assert.strictEqual(fatorPorForca(0, 1), 0.8);
+// intensidade 0 desliga o ajuste em QUALQUER força
+for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+  assert.strictEqual(fatorPorForca(f, 0), 1, `intensidade 0 deve ser neutra (força ${f})`);
+  assert.strictEqual(fatorAjusteAdversario("V", f, 0), 1);
+  assert.strictEqual(fatorAjusteGolsSofridos(f, 0), 1);
+  assert.strictEqual(pontosAjustados("V", f, 0), 3);
+}
+// metade da amplitude
+assert.strictEqual(fatorPorForca(1, 0.5), 1.25);
+assert.strictEqual(fatorPorForca(0, 0.5), 0.9);
+assert.strictEqual(pontosAjustados("V", 1, 0.5), 3.75);
+// dobro da amplitude (teto do knob)
+assert.strictEqual(fatorPorForca(1, 2), 2);
+assert.strictEqual(fatorPorForca(0, 2), 0.6);
+assert.strictEqual(pontosAjustados("V", 1, 2), 6);
+// derrota continua sendo o espelho em qualquer intensidade
+assert.strictEqual(fatorAjusteAdversario("D", 1, 0.5), 0.75);
+assert.strictEqual(fatorAjusteAdversario("D", 0, 0.5), 1.1);

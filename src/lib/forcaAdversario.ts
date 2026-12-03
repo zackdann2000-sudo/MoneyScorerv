@@ -31,11 +31,26 @@ export const MIN_TIMES_TABELA = 4;
 export const MEIA_FORCA_EMPATE = 0.5;
 /** Abaixo disso não há forças suficientes para ajustar uma média. */
 export const MIN_FORCAS = 3;
+/**
+ * Intensidade padrão do ajuste (1 = regra cheia: 0.8× no lanterna, 1.5× no líder).
+ *
+ * É o "knob" de calibração: 0 desliga o ajuste (fator 1 em tudo), 0.5 aplica
+ * metade da amplitude e 2 dobra. A fórmula não muda — só a amplitude.
+ */
+export const INTENSIDADE_PADRAO = 1;
+/** Limite do knob: abaixo de 0 inverteria o sinal, acima de 2 explode o λ. */
+export const INTENSIDADE_MAX = 2;
 /** Ajuste abaixo de 2% é ruído de arredondamento e não vale mexer no número. */
 export const MIN_AJUSTE = 0.02;
 
 const arred3 = (v: number) => Math.round(v * 1000) / 1000;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Normaliza a intensidade: NaN/vazio → padrão; fora da faixa → clampada. */
+export function normalizarIntensidade(intensidade: number | null | undefined): number {
+  if (intensidade == null || !Number.isFinite(Number(intensidade))) return INTENSIDADE_PADRAO;
+  return arred3(clamp(Number(intensidade), 0, INTENSIDADE_MAX));
+}
 
 /** Linha mínima de uma tabela de classificação — o que o provedor entrega. */
 export type LinhaTabela = {
@@ -122,15 +137,21 @@ export function forcaDoTime(
  * Multiplicador bruto pela força do adversário: 0.8 no lanterna, 1.0 no time
  * médio, 1.5 no líder — duas retas com o joelho em `FORCA_NEUTRA` para que o
  * time médio seja de fato neutro.
+ *
+ * `intensidade` (padrão 1) escala só a AMPLITUDE em torno de 1, sem tocar no
+ * ponto neutro: 0 devolve 1, 0.5 devolve metade do desvio, 2 dobra.
  */
-export function fatorPorForca(forca: number | null | undefined): number {
+export function fatorPorForca(
+  forca: number | null | undefined,
+  intensidade: number | null | undefined = INTENSIDADE_PADRAO,
+): number {
   if (forca == null || !Number.isFinite(Number(forca))) return 1;
   const f = clamp(Number(forca), 0, 1);
-  const fator =
+  const cheio =
     f >= FORCA_NEUTRA
       ? 1 + (f - FORCA_NEUTRA) * 2 * (FATOR_MAX - 1)
       : 1 - (FORCA_NEUTRA - f) * 2 * (1 - FATOR_MIN);
-  return arred3(fator);
+  return arred3(1 + (cheio - 1) * normalizarIntensidade(intensidade));
 }
 
 /**
@@ -144,8 +165,9 @@ export function fatorPorForca(forca: number | null | undefined): number {
 export function fatorAjusteAdversario(
   resultado: "V" | "E" | "D" | string | null | undefined,
   forca: number | null | undefined,
+  intensidade: number | null | undefined = INTENSIDADE_PADRAO,
 ): number {
-  const bruto = fatorPorForca(forca);
+  const bruto = fatorPorForca(forca, intensidade);
   const r = String(resultado || "").toUpperCase();
   if (r === "E") return arred3(1 + (bruto - 1) * MEIA_FORCA_EMPATE);
   if (r === "D") return arred3(2 - bruto);
@@ -157,17 +179,21 @@ export function fatorAjusteAdversario(
  * Sofrer 2 gols do líder é menos grave que sofrer 2 do lanterna, então o valor
  * entra com peso menor (2 − fator).
  */
-export function fatorAjusteGolsSofridos(forca: number | null | undefined): number {
-  return arred3(2 - fatorPorForca(forca));
+export function fatorAjusteGolsSofridos(
+  forca: number | null | undefined,
+  intensidade: number | null | undefined = INTENSIDADE_PADRAO,
+): number {
+  return arred3(2 - fatorPorForca(forca, intensidade));
 }
 
 /** Pontos do jogo ponderados pela força do adversário (0/1/3 × fator). */
 export function pontosAjustados(
   resultado: "V" | "E" | "D" | string | null | undefined,
   forca: number | null | undefined,
+  intensidade: number | null | undefined = INTENSIDADE_PADRAO,
 ): number {
   const r = String(resultado || "").toUpperCase();
   const base = r === "V" ? 3 : r === "E" ? 1 : 0;
   if (!base) return 0;
-  return arred3(base * fatorAjusteAdversario(r, forca));
+  return arred3(base * fatorAjusteAdversario(r, forca, intensidade));
 }

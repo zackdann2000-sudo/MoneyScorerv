@@ -18,8 +18,10 @@ fases 4–5 (conteúdo das abas) **bloqueadas sem browser**.
 
 1. **P0-1 entregue (2026-12-02):** Fator de Ajuste do Adversário implementado e ligado ao `vereditoEngine`
    (`src/lib/forcaAdversario.ts`, `forcaAdversarioDados.ts`, testes `forcaAdversario` e
-   `vereditoAdversario`). Calibração da intensidade (hoje 0.8×–1.5×) aguarda avaliação do dono.
-2. **P0-2 (autorizado, fila):** card dos 8 mercados previstos, com o aviso de tempo regulamentar.
+   `vereditoAdversario`). Knob de intensidade adicionado (`INTENSIDADE_PADRAO = 1`, teto 2).
+2. **P0-2 entregue (2026-12-02):** card dos 8 mercados (`src/components/match/MercadosEsperadosCard.tsx`
+   + `src/lib/mercadosEsperados.ts`), montado na aba PRÉ LIVE ao lado do veredito, com o aviso de
+   tempo regulamentar no rodapé. Build de produção (`next build --webpack`) verde.
 3. **P1-3:** "odds com estatística" (esperado × realizado por faixa de odd) — precisa de histórico de
    odds por faixa; autorização de dados pendente.
 4. **Q-005 não verificado** por decisão do dono: seguimos sem browser.
