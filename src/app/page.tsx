@@ -148,7 +148,7 @@ export default async function LandingPage() {
 
     return (
       <div className="mx-auto max-w-3xl px-3 pb-10">
-        <Suspense fallback={<div className="py-10 text-center text-[13px] text-mut">Carregando…</div>}>
+        <Suspense fallback={<div className="py-10 text-center text-sm text-mut">Carregando…</div>}>
           <GamesBoard mode="all" initial={initial} />
         </Suspense>
         <Atalhos />
@@ -171,7 +171,7 @@ export default async function LandingPage() {
         />
 
         <div className="relative">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-acc/40 bg-acc/10 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-acc">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-acc/40 bg-acc/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-acc">
             <Sparkles className="h-3 w-3" /> análise quantitativa · pré-jogo e ao vivo
           </span>
 
@@ -183,7 +183,7 @@ export default async function LandingPage() {
             </span>
           </h1>
 
-          <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-mut sm:text-base">
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-mut sm:text-base">
             Modelo estatístico próprio, xG, props por jogador, combinada com EV e alertas de gol no
             seu celular. Você vê o número, a amostra e o motivo — antes e durante o jogo.{" "}
             <span className="font-bold text-txt">Sem promessa de lucro, sem palpite sem base.</span>
@@ -192,20 +192,20 @@ export default async function LandingPage() {
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <Link
               href="/cadastro"
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-acc px-6 py-3.5 text-[13px] font-black text-black shadow-[0_0_28px_-6px] shadow-acc/70 transition-transform hover:scale-[1.02] sm:text-sm"
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-acc px-6 py-3.5 text-sm font-bold text-black shadow-[0_0_28px_-6px] shadow-acc/70 transition-transform hover:scale-[1.02] sm:text-sm"
             >
               Criar conta grátis e ver 1 análise por dia
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link
               href="/edge"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-panel2 px-5 py-3.5 text-[13px] font-bold text-txt transition-colors hover:border-acc/50 hover:text-acc sm:text-sm"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-panel2 px-5 py-3.5 text-sm font-bold text-txt transition-colors hover:border-acc/50 hover:text-acc sm:text-sm"
             >
               Ver picks de hoje
             </Link>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-bold text-mut">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-bold text-mut">
             <span className="inline-flex items-center gap-1">
               <Check className="h-3.5 w-3.5 text-good" /> 1 análise grátis por dia, sem cartão
             </span>
@@ -231,20 +231,20 @@ export default async function LandingPage() {
       >
         <span className="text-xl">🔎</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-black text-txt">Ver melhores oportunidades do dia</span>
-          <span className="block text-[10px] text-mut">Screener: filtra os jogos que batem os mercados no histórico recente</span>
+          <span className="block text-sm font-bold text-txt">Ver melhores oportunidades do dia</span>
+          <span className="block text-xs text-mut">Screener: filtra os jogos que batem os mercados no histórico recente</span>
         </span>
-        <span className="shrink-0 text-[11px] font-bold text-acc">Abrir →</span>
+        <span className="shrink-0 text-xs font-bold text-acc">Abrir →</span>
       </Link>
 
       {/* ---------- PILARES ---------- */}
       <section className="mt-10">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-black text-txt sm:text-2xl">O que tem dentro</h2>
-            <p className="mt-1 text-[12px] text-mut">Quatro pilares. Todos com o número aberto.</p>
+            <h2 className="text-xl font-bold text-txt sm:text-2xl">O que tem dentro</h2>
+            <p className="mt-1 text-sm text-mut">Quatro pilares. Todos com o número aberto.</p>
           </div>
-          <Link href="/metodologia" className="hidden shrink-0 text-[11px] font-bold text-acc hover:underline sm:block">
+          <Link href="/metodologia" className="hidden shrink-0 text-xs font-bold text-acc hover:underline sm:block">
             Como o modelo calcula →
           </Link>
         </div>
@@ -261,12 +261,12 @@ export default async function LandingPage() {
                   <span className="grid h-9 w-9 place-items-center rounded-xl border border-acc/30 bg-acc/10 text-acc">
                     <Icon className="h-4 w-4" />
                   </span>
-                  <h3 className="text-[14px] font-black text-txt">{p.titulo}</h3>
+                  <h3 className="text-base font-bold text-txt">{p.titulo}</h3>
                 </div>
-                <p className="mt-2 text-[12px] leading-relaxed text-mut">{p.texto}</p>
+                <p className="mt-2 text-sm leading-relaxed text-mut">{p.texto}</p>
                 <Link
                   href={p.href}
-                  className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-acc group-hover:gap-1.5"
+                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-acc group-hover:gap-1.5"
                 >
                   {p.cta} <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -280,8 +280,8 @@ export default async function LandingPage() {
       <section className="mt-10">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-black text-txt sm:text-2xl">Do apito ao apito</h2>
-            <p className="mt-1 text-[12px] text-mut">
+            <h2 className="text-xl font-bold text-txt sm:text-2xl">Do apito ao apito</h2>
+            <p className="mt-1 text-sm text-mut">
               Três recursos que só fazem sentido com o jogo rolando — e que mostram quando
               não têm dado para opinar.
             </p>
@@ -300,15 +300,15 @@ export default async function LandingPage() {
                   <span className="grid h-9 w-9 place-items-center rounded-xl border border-acc/30 bg-acc/10 text-acc">
                     <Icon className="h-4 w-4" />
                   </span>
-                  <h3 className="text-[14px] font-black text-txt">{r.titulo}</h3>
+                  <h3 className="text-base font-bold text-txt">{r.titulo}</h3>
                 </div>
-                <span className="mt-2 w-fit rounded-full border border-acc/30 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-acc">
+                <span className="mt-2 w-fit rounded-full border border-acc/30 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-acc">
                   {r.selo}
                 </span>
-                <p className="mt-2 flex-1 text-[12px] leading-relaxed text-mut">{r.texto}</p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-mut">{r.texto}</p>
                 <Link
                   href={r.href}
-                  className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-acc group-hover:gap-1.5"
+                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-acc group-hover:gap-1.5"
                 >
                   {r.cta} <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -320,18 +320,18 @@ export default async function LandingPage() {
 
       {/* ---------- COMO FUNCIONA ---------- */}
       <section className="mt-10 rounded-3xl border border-line bg-panel2/60 p-5 sm:p-7">
-        <h2 className="text-lg font-black text-txt sm:text-xl">Como funciona, em três passos</h2>
+        <h2 className="text-lg font-bold text-txt sm:text-xl">Como funciona, em três passos</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {PASSOS.map((p, i) => {
             const Icon = p.icon;
             return (
               <div key={p.titulo} className="relative rounded-2xl border border-line bg-panel p-4">
-                <span className="absolute right-3 top-3 text-[11px] font-black text-line">
+                <span className="absolute right-3 top-3 text-xs font-bold text-line">
                   0{i + 1}
                 </span>
                 <Icon className="h-4 w-4 text-acc" />
-                <h3 className="mt-2 text-[13px] font-black text-txt">{p.titulo}</h3>
-                <p className="mt-1 text-[11px] leading-relaxed text-mut">{p.texto}</p>
+                <h3 className="mt-2 text-sm font-bold text-txt">{p.titulo}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-mut">{p.texto}</p>
               </div>
             );
           })}
@@ -345,10 +345,10 @@ export default async function LandingPage() {
           className="pointer-events-none absolute left-1/2 top-0 h-40 w-40 -translate-x-1/2 rounded-full bg-acc/20 blur-[70px]"
         />
         <div className="relative">
-          <h2 className="text-xl font-black text-txt sm:text-3xl">
+          <h2 className="text-xl font-bold text-txt sm:text-3xl">
             Comece com 1 análise grátis por dia
           </h2>
-          <p className="mx-auto mt-2 max-w-lg text-[12px] leading-relaxed text-mut sm:text-sm">
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-mut sm:text-sm">
             Crie sua conta e libere IA Analista, Player Props, Duelos e o Track Record inteiro por 24
             horas. Depois, 1 análise grátis por dia — o contador zera à meia-noite. Sem cartão e sem
             promessa de lucro.
@@ -356,19 +356,19 @@ export default async function LandingPage() {
           <div className="mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
             <Link
               href="/cadastro"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-acc px-6 py-3.5 text-[13px] font-black text-black shadow-[0_0_28px_-6px] shadow-acc/70 sm:w-auto sm:text-sm"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-acc px-6 py-3.5 text-sm font-bold text-black shadow-[0_0_28px_-6px] shadow-acc/70 sm:w-auto sm:text-sm"
             >
               Criar conta grátis <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/edge"
-              className="inline-flex w-full items-center justify-center rounded-full border border-line bg-panel px-5 py-3.5 text-[13px] font-bold text-txt hover:border-acc/50 sm:w-auto sm:text-sm"
+              className="inline-flex w-full items-center justify-center rounded-full border border-line bg-panel px-5 py-3.5 text-sm font-bold text-txt hover:border-acc/50 sm:w-auto sm:text-sm"
             >
               Ver picks de hoje
             </Link>
           </div>
 
-          <p className="mt-4 inline-flex items-center gap-1.5 text-[10px] font-bold text-mut">
+          <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-mut">
             <ShieldCheck className="h-3.5 w-3.5 text-good" />
             Plataforma de análise (18+). Não operamos apostas. Aposte com responsabilidade.
           </p>

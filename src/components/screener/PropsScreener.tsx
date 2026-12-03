@@ -166,7 +166,7 @@ export default function PropsScreener() {
       {/* ---------- montagem da consulta ---------- */}
       <section className="rounded-2xl border border-line bg-panel p-4 space-y-3">
         <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-mut">Quem procurar</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-mut">Quem procurar</p>
           <div className="mt-1 grid grid-cols-2 gap-1.5">
             {(["jogador", "time"] as const).map((e) => (
               <button
@@ -174,7 +174,7 @@ export default function PropsScreener() {
                 data-testid={`entidade-${e}`}
                 onClick={() => trocarEntidade(e)}
                 aria-pressed={entidade === e}
-                className={`h-11 rounded-xl border text-[11px] font-extrabold uppercase tracking-wide transition-colors ${
+                className={`h-11 rounded-xl border text-xs font-bold uppercase tracking-wide transition-colors ${
                   entidade === e ? "border-acc bg-acc/15 text-acc" : "border-line bg-panel2 text-mut"
                 }`}
               >
@@ -186,12 +186,12 @@ export default function PropsScreener() {
 
         <div className="grid grid-cols-2 gap-2">
           <label className="col-span-2 block">
-            <span className="text-[9px] font-black uppercase tracking-widest text-mut">Métrica</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-mut">Métrica</span>
             <select
               data-testid="metrica"
               value={def?.id ?? ""}
               onChange={(e) => trocarMetrica(e.target.value)}
-              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink"
+              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-xs font-bold text-ink"
             >
               {daEntidade.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -202,12 +202,12 @@ export default function PropsScreener() {
           </label>
 
           <label className="block">
-            <span className="text-[9px] font-black uppercase tracking-widest text-mut">Condição</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-mut">Condição</span>
             <select
               data-testid="condicao"
               value={condicao}
               onChange={(e) => setCondicao(e.target.value as Condicao)}
-              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink"
+              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-xs font-bold text-ink"
             >
               <option value="pelo_menos">Pelo menos X</option>
               <option value="abaixo">Abaixo de X</option>
@@ -215,7 +215,7 @@ export default function PropsScreener() {
           </label>
 
           <label className="block">
-            <span className="text-[9px] font-black uppercase tracking-widest text-mut">Linha (X)</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-mut">Linha (X)</span>
             <input
               data-testid="linha"
               type="number"
@@ -225,14 +225,14 @@ export default function PropsScreener() {
               step={def?.passo ?? 0.5}
               value={linha}
               onChange={(e) => setLinha(Number(e.target.value))}
-              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink tabular-nums"
+              className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-xs font-bold text-ink tabular-nums"
             />
           </label>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <p className="text-[9px] font-black uppercase tracking-widest text-mut">Janela</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-mut">Janela</p>
             <div className="mt-1 flex gap-1.5">
               {JANELAS.map((n) => (
                 <button
@@ -240,7 +240,7 @@ export default function PropsScreener() {
                   data-testid={`janela-${n}`}
                   onClick={() => setJanela(n)}
                   aria-pressed={janela === n}
-                  className={`flex-1 h-11 rounded-xl border text-[11px] font-extrabold ${
+                  className={`flex-1 h-11 rounded-xl border text-xs font-bold ${
                     janela === n ? "border-acc bg-acc/15 text-acc" : "border-line bg-panel2 text-mut"
                   }`}
                 >
@@ -250,7 +250,7 @@ export default function PropsScreener() {
             </div>
           </div>
           <div>
-            <p className="text-[9px] font-black uppercase tracking-widest text-mut">Taxa mínima</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-mut">Taxa mínima</p>
             <div className="mt-1 flex gap-1.5">
               {TAXAS.map((t) => (
                 <button
@@ -258,7 +258,7 @@ export default function PropsScreener() {
                   data-testid={`taxa-${t}`}
                   onClick={() => setTaxaMinima(t)}
                   aria-pressed={taxaMinima === t}
-                  className={`flex-1 h-11 rounded-xl border text-[11px] font-extrabold tabular-nums ${
+                  className={`flex-1 h-11 rounded-xl border text-xs font-bold tabular-nums ${
                     taxaMinima === t ? "border-acc bg-acc/15 text-acc" : "border-line bg-panel2 text-mut"
                   }`}
                 >
@@ -270,12 +270,12 @@ export default function PropsScreener() {
         </div>
 
         <label className="block">
-          <span className="text-[9px] font-black uppercase tracking-widest text-mut">Liga / rodada</span>
+          <span className="text-[11px] font-bold uppercase tracking-widest text-mut">Liga / rodada</span>
           <select
             data-testid="liga"
             value={liga}
             onChange={(e) => setLiga(e.target.value)}
-            className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-[11px] font-bold text-ink"
+            className="mt-1 w-full bg-panel2 border border-line rounded-xl px-2 h-11 text-xs font-bold text-ink"
           >
             {LIGAS.map((l) => (
               <option key={l.code} value={l.code}>
@@ -289,14 +289,14 @@ export default function PropsScreener() {
           data-testid="filtrar"
           onClick={rodar}
           disabled={carregando || !def}
-          className="w-full h-11 rounded-xl transition active:scale-[0.98] bg-acc text-black text-[12px] font-black uppercase tracking-wide inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+          className="w-full h-11 rounded-xl transition active:scale-[0.98] bg-acc text-black text-sm font-bold uppercase tracking-wide inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
         >
           {carregando ? <Loader2 size={14} className="animate-spin" /> : res ? <RotateCw size={14} /> : <Play size={14} />}
           {carregando ? "Filtrando…" : "Filtrar"}
         </button>
 
         {def && (
-          <p className="text-[9px] leading-snug text-mut">
+          <p className="text-[11px] leading-snug text-mut">
             Conta: {def.criterio}. Só entra quem tem pelo menos 3 jogos com o dado na janela.
             {def.etapa === "B" && " Esta métrica exige o resumo de cada jogo: varremos menos times por vez."}
           </p>
@@ -305,7 +305,7 @@ export default function PropsScreener() {
 
       {/* ---------- estados ---------- */}
       {erro && (
-        <div data-testid="erro" className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-[11px] font-bold text-danger">
+        <div data-testid="erro" className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-xs font-bold text-danger">
           {erro}
         </div>
       )}
@@ -321,27 +321,27 @@ export default function PropsScreener() {
       {res && !erro && (
         <section className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
-            <p data-testid="resumo" className="text-[10px] font-bold text-mut">
+            <p data-testid="resumo" className="text-xs font-bold text-mut">
               {res.total ?? 0} {res.total === 1 ? "resultado" : "resultados"} · {res.avaliados ?? 0} times avaliados
             </p>
-            <span className="text-[9px] font-bold text-mut">{res.fonte}</span>
+            <span className="text-[11px] font-bold text-mut">{res.fonte}</span>
           </div>
 
           {res.consulta?.descricao && (
-            <p data-testid="descricao" className="text-[10px] leading-snug text-acc/90">
+            <p data-testid="descricao" className="text-xs leading-snug text-acc/90">
               {res.consulta.descricao}
             </p>
           )}
 
           {resultados.length === 0 && (
             <div data-testid="vazio" className="rounded-2xl border border-line bg-panel p-4">
-              <p className="text-[12px] font-bold text-ink">Nenhum {entidade} bateu esse filtro.</p>
-              <p className="mt-1 text-[10px] leading-snug text-mut">
+              <p className="text-sm font-bold text-ink">Nenhum {entidade} bateu esse filtro.</p>
+              <p className="mt-1 text-xs leading-snug text-mut">
                 Tente janela maior, taxa mínima menor ou outra liga. A fonte às vezes não tem estatística
                 individual desta rodada — nesse caso o candidato não é publicado, em vez de aparecer com 0.
               </p>
               {!!res.semDados?.length && (
-                <p className="mt-2 text-[9px] text-mut">
+                <p className="mt-2 text-[11px] text-mut">
                   Sem dado: {res.semDados.map((s) => s.nome).join(" · ")}
                 </p>
               )}
@@ -360,10 +360,10 @@ export default function PropsScreener() {
                     <ImgRemoto src={r.foto} alt="" width={32} height={32} loading="lazy" className="h-8 w-8 shrink-0 rounded-full border border-line object-cover" />
                   ) : null}
                   <div className="min-w-0 flex-1">
-                    <p data-testid="resultado-nome" className="truncate text-[12px] font-extrabold text-ink">
+                    <p data-testid="resultado-nome" className="truncate text-sm font-bold text-ink">
                       {r.nome}
                     </p>
-                    <p className="truncate text-[9px] font-bold text-mut">
+                    <p className="truncate text-[11px] font-bold text-mut">
                       {r.contexto}
                       {r.posicao ? ` · ${r.posicao}` : ""}
                     </p>
@@ -372,7 +372,7 @@ export default function PropsScreener() {
                     <p data-testid="resultado-taxa" className="font-display text-xl font-black leading-none text-acc tabular-nums">
                       {r.avaliacao.taxa}%
                     </p>
-                    <p data-testid="resultado-contagem" className="text-[9px] font-bold text-mut tabular-nums">
+                    <p data-testid="resultado-contagem" className="text-[11px] font-bold text-mut tabular-nums">
                       {r.avaliacao.acertos} de {r.avaliacao.amostra}
                     </p>
                   </div>
@@ -380,7 +380,7 @@ export default function PropsScreener() {
 
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <Bolinhas serie={r.avaliacao.serie} />
-                  <p data-testid="resultado-sequencia" className="text-[9px] font-bold text-mut">
+                  <p data-testid="resultado-sequencia" className="text-[11px] font-bold text-mut">
                     {r.avaliacao.sequencia > 0 ? `🔒 ${r.avaliacao.sequencia} seguida${r.avaliacao.sequencia > 1 ? "s" : ""}` : "sequência quebrada"}
                     {" · "}média {fmtLinha(r.avaliacao.media)}
                   </p>
@@ -390,12 +390,12 @@ export default function PropsScreener() {
           </div>
 
           {!!res.semDados?.length && resultados.length > 0 && (
-            <p className="text-[9px] leading-snug text-mut">
+            <p className="text-[11px] leading-snug text-mut">
               Sem dado nesta consulta: {res.semDados.map((s) => `${s.nome} (${s.motivo})`).join(" · ")}
             </p>
           )}
 
-          {res.aviso && <p data-testid="aviso" className="text-[9px] leading-snug text-mut/70">{res.aviso}</p>}
+          {res.aviso && <p data-testid="aviso" className="text-[11px] leading-snug text-mut/70">{res.aviso}</p>}
         </section>
       )}
     </div>

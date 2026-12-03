@@ -25,8 +25,8 @@ export default function Atalhos() {
           className="rounded-2xl border border-line bg-panel px-3 py-2.5 card-hover"
         >
           <a.icon className="h-3.5 w-3.5 text-acc" aria-hidden />
-          <p className="mt-1 text-[11px] font-extrabold text-ink">{a.label}</p>
-          <p className="text-[10px] leading-snug text-mut">{a.desc}</p>
+          <p className="mt-1 text-xs font-bold text-ink">{a.label}</p>
+          <p className="text-xs leading-snug text-mut">{a.desc}</p>
         </Link>
       ))}
     </nav>

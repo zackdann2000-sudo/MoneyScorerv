@@ -428,7 +428,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
       <div className="mb-2 flex items-center gap-2">
         <h1 className="font-display text-[22px] font-bold leading-none">{titulo}</h1>
         {atualizando && <Loader2 size={12} className="animate-spin text-mut" aria-label="Atualizando" />}
-        <span className="ml-auto text-[11px] text-mut">{selo}</span>
+        <span className="ml-auto text-xs text-mut">{selo}</span>
         <button
           onClick={() => setShowSearch((v) => !v)}
           aria-label="Buscar time ou liga"
@@ -451,7 +451,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
           value={qDraft}
           onChange={(e) => setQDraft(e.target.value)}
           placeholder="Buscar time ou liga"
-          className="mb-2 w-full rounded-lg border border-line bg-panel px-3 py-2 text-[13px] text-ink"
+          className="mb-2 w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink"
         />
       )}
 
@@ -463,7 +463,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
               key={e.id}
               onClick={() => mudarEsporte(e.id)}
               aria-pressed={sport === e.id}
-              className={`rounded-full border px-3 py-1.5 min-h-11 inline-flex items-center text-[12px] font-bold ${sport === e.id ? "border-live text-live" : "border-line text-mut"}`}
+              className={`rounded-full border px-3 py-1.5 min-h-11 inline-flex items-center text-sm font-bold ${sport === e.id ? "border-live text-live" : "border-line text-mut"}`}
             >
               {e.label}
             </button>
@@ -484,7 +484,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
             key={s.id}
             onClick={() => mudarStatus(s.id)}
             aria-pressed={status === s.id}
-            className={`h-11 shrink-0 rounded-full px-3 text-[12px] font-bold ${status === s.id ? "bg-live text-white" : "border border-line bg-panel text-ink"}`}
+            className={`h-11 shrink-0 rounded-full px-3 text-sm font-bold ${status === s.id ? "bg-live text-white" : "border border-line bg-panel text-ink"}`}
           >
             {s.label} <span className={`tabular-nums ${status === s.id ? "text-white/80" : "text-mut"}`}>{counts[s.id]}</span>
           </button>
@@ -495,16 +495,16 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
       {rows && rows.length > 0 && (
         <div className="mb-2 grid grid-cols-3 overflow-hidden rounded-xl border border-line bg-panel">
           <div className="border-r border-line px-2 py-2 text-center">
-            <b className="block text-[15px] font-black tabular-nums">{counts.all}</b>
-            <small className="block text-[10px] font-bold uppercase tracking-wide text-mut">jogos</small>
+            <b className="block text-base font-black tabular-nums">{counts.all}</b>
+            <small className="block text-xs font-bold uppercase tracking-wide text-mut">jogos</small>
           </div>
           <div className="border-r border-line px-2 py-2 text-center">
-            <b className={`block text-[15px] font-black tabular-nums ${counts.live ? "text-live" : ""}`}>{counts.live}</b>
-            <small className="block text-[10px] font-bold uppercase tracking-wide text-mut">ao vivo</small>
+            <b className={`block text-base font-black tabular-nums ${counts.live ? "text-live" : ""}`}>{counts.live}</b>
+            <small className="block text-xs font-bold uppercase tracking-wide text-mut">ao vivo</small>
           </div>
           <div className="px-2 py-2 text-center">
-            <b className={`block text-[15px] font-black tabular-nums ${counts.comEv ? "text-acc" : ""}`}>{counts.comEv}</b>
-            <small className="block text-[10px] font-bold uppercase tracking-wide text-mut">com EV+</small>
+            <b className={`block text-base font-black tabular-nums ${counts.comEv ? "text-acc" : ""}`}>{counts.comEv}</b>
+            <small className="block text-xs font-bold uppercase tracking-wide text-mut">com EV+</small>
           </div>
         </div>
       )}
@@ -515,7 +515,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
       )}
 
       {degradado && (rows?.length ?? 0) > 0 && (
-        <p className="mb-2 text-[11px] font-semibold text-warn">
+        <p className="mb-2 text-xs font-medium text-warn">
           Fonte instável: a lista pode estar incompleta e se corrige na próxima atualização.
         </p>
       )}
@@ -523,8 +523,8 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
       {err && (rows?.length ?? 0) === 0 && (
         <div className="py-10 text-center">
           <p className="font-bold">Não foi possível carregar</p>
-          <p className="mt-1 text-[12px] text-mut">{err}</p>
-          <button onClick={() => void buscar(sport, date)} className="mt-3 h-11 rounded-full bg-live px-4 text-[13px] font-bold text-white">
+          <p className="mt-1 text-sm text-mut">{err}</p>
+          <button onClick={() => void buscar(sport, date)} className="mt-3 h-11 rounded-full bg-live px-4 text-sm font-bold text-white">
             Tentar de novo
           </button>
         </div>
@@ -537,14 +537,14 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
             <Loader2 size={18} className="animate-spin" />
           </span>
           <p className="mt-3 font-bold text-ink">Buscando jogos do dia…</p>
-          <p className="mx-auto mt-1 max-w-xs break-words text-[12px] leading-relaxed text-mut">
+          <p className="mx-auto mt-1 max-w-xs break-words text-sm leading-relaxed text-mut">
             A fonte ainda não devolveu partidas para esta data. A lista se atualiza sozinha a cada 30 segundos — não precisa recarregar.
           </p>
           <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-            <button onClick={() => void buscar(sport, date)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-acc px-4 text-[12px] font-black text-black">
+            <button onClick={() => void buscar(sport, date)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-acc px-4 text-sm font-bold text-black">
               <RefreshCw size={13} /> Tentar agora
             </button>
-            <Link href="/ao-vivo" className="inline-flex h-10 items-center justify-center rounded-full border border-line bg-panel2 px-4 text-[12px] font-bold text-ink">
+            <Link href="/ao-vivo" className="inline-flex h-10 items-center justify-center rounded-full border border-line bg-panel2 px-4 text-sm font-bold text-ink">
               Ver placares ao vivo
             </Link>
           </div>
@@ -556,8 +556,8 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
         <section className="mb-2 overflow-hidden rounded-2xl border border-live/35 bg-gradient-to-b from-live/10 to-transparent">
           <div className="flex items-center gap-2 border-b border-live/25 px-3 py-2">
             <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-live motion-reduce:animate-none" />
-            <b className="text-[11px] font-black uppercase tracking-[0.09em] text-live">Ao vivo agora</b>
-            <span className="ml-auto text-[11px] font-bold text-mut">
+            <b className="text-xs font-bold uppercase tracking-[0.09em] text-live">Ao vivo agora</b>
+            <span className="ml-auto text-xs font-bold text-mut">
               {aoVivo.length} {aoVivo.length === 1 ? "partida" : "partidas"}
             </span>
           </div>
@@ -582,13 +582,13 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
         <div className="mb-2 flex items-center gap-2 rounded-xl border border-acc/40 bg-acc/10 px-2 py-1.5">
           <button
             onClick={voltarParaLigas}
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-acc/60 bg-panel px-2.5 text-[11px] font-extrabold text-acc"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-acc/60 bg-panel px-2.5 text-xs font-bold text-acc"
           >
             <ArrowLeft size={13} /> Voltar às ligas
           </button>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12px] font-extrabold text-ink">{ligaAberta.nome}</span>
-            <span className="block text-[11px] text-mut">
+            <span className="block truncate text-sm font-bold text-ink">{ligaAberta.nome}</span>
+            <span className="block text-xs text-mut">
               {ligaAberta.pais ? `${ligaAberta.pais} · ` : ""}
               {visiveis.length} de {ligaAberta.totalNoDia} no dia
             </span>
@@ -605,10 +605,10 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
           <section key={code} className="mb-1">
             <div className="flex items-center gap-1 px-1">
               <button onClick={() => abrirLiga(code)} className="flex min-w-0 flex-1 items-center gap-2 py-2.5 text-left">
-                <span className="shrink-0 text-[13px] leading-none">{head.flag || "🏳️"}</span>
-                <span className="truncate text-[12px] font-extrabold text-ink">{head.leagueName}</span>
-                <span className="truncate text-[11px] font-semibold text-mut">{head.country}</span>
-                <span className="ml-auto shrink-0 text-[11px] font-extrabold tabular-nums text-mut">{list.length}</span>
+                <span className="shrink-0 text-sm leading-none">{head.flag || "🏳️"}</span>
+                <span className="truncate text-sm font-bold text-ink">{head.leagueName}</span>
+                <span className="truncate text-xs font-medium text-mut">{head.country}</span>
+                <span className="ml-auto shrink-0 text-xs font-bold tabular-nums text-mut">{list.length}</span>
               </button>
               <button
                 onClick={() => toggleLeague(code)}
@@ -655,21 +655,21 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
             <>
               <Star size={44} className="mx-auto text-mut" />
               <p className="mt-3 font-bold">Comece a adicionar suas equipes</p>
-              <p className="mt-1 text-[12px] text-mut">Tenha as partidas das equipes favoritas em um só lugar.</p>
-              <Link href="/ligas" className="mt-4 inline-flex h-11 items-center rounded-lg bg-panel2 px-5 text-[13px] font-bold text-ink">
+              <p className="mt-1 text-sm text-mut">Tenha as partidas das equipes favoritas em um só lugar.</p>
+              <Link href="/ligas" className="mt-4 inline-flex h-11 items-center rounded-lg bg-panel2 px-5 text-sm font-bold text-ink">
                 BUSCAR EQUIPES
               </Link>
             </>
           ) : (
             <>
               <p className="font-bold">Nenhum jogo neste filtro</p>
-              <p className="mt-1 text-[12px] text-mut">
+              <p className="mt-1 text-sm text-mut">
                 {soPrincipais
                   ? "Nenhum jogo das Principais Ligas nesta data. A grade só publica as ligas do catálogo."
                   : "A fonte não publicou partidas para esta data e este recorte. O contador usa a mesma lista."}
               </p>
               {status !== "all" && (
-                <button onClick={() => mudarStatus("all")} className="mt-3 h-10 rounded-full border border-line bg-panel px-4 text-[12px] font-bold text-ink">
+                <button onClick={() => mudarStatus("all")} className="mt-3 h-10 rounded-full border border-line bg-panel px-4 text-sm font-bold text-ink">
                   Ver todos os jogos
                 </button>
               )}
@@ -729,15 +729,15 @@ function LinhaJogo({
         {/* status: minuto / hora / encerrado */}
         <div className="flex w-[46px] shrink-0 items-center justify-center">
           {m.live ? (
-            <span className="animate-pulse text-[12px] font-black tabular-nums text-live motion-reduce:animate-none">
+            <span className="animate-pulse text-sm font-black tabular-nums text-live motion-reduce:animate-none">
               {m.clock || "LIVE"}
             </span>
           ) : m.finished ? (
-            <span className="flex flex-col items-center gap-1 text-[11px] font-bold text-mut">
+            <span className="flex flex-col items-center gap-1 text-xs font-bold text-mut">
               <span className="h-1.5 w-1.5 rounded-[1px] bg-line" /> Enc.
             </span>
           ) : (
-            <span className="text-[12px] font-bold tabular-nums text-ink">{horaSP(m.date)}</span>
+            <span className="text-sm font-bold tabular-nums text-ink">{horaSP(m.date)}</span>
           )}
         </div>
 
@@ -763,10 +763,10 @@ function LinhaJogo({
 
         {/* placar */}
         <div className="flex w-[22px] shrink-0 flex-col justify-center gap-[3px] py-[7px] text-right tabular-nums">
-          <span className={`text-[14px] leading-[17px] ${m.live ? "font-black text-live" : homeWin ? "font-extrabold text-ink" : "font-bold text-mut"}`}>
+          <span className={`text-base leading-[19px] ${m.live ? "font-black text-live" : homeWin ? "font-bold text-ink" : "font-medium text-mut"}`}>
             {m.state === "pre" ? "–" : m.home.score ?? 0}
           </span>
-          <span className={`text-[14px] leading-[17px] ${m.live ? "font-black text-live" : awayWin ? "font-extrabold text-ink" : "font-bold text-mut"}`}>
+          <span className={`text-base leading-[19px] ${m.live ? "font-black text-live" : awayWin ? "font-bold text-ink" : "font-medium text-mut"}`}>
             {m.state === "pre" ? "–" : m.away.score ?? 0}
           </span>
         </div>
@@ -776,27 +776,27 @@ function LinhaJogo({
         <div className="flex w-[88px] shrink-0 flex-col items-end justify-center gap-[3px] py-[6px] pr-2 text-right">
           {ev != null ? (
             <span
-              className={`text-[12px] font-black leading-none tabular-nums ${evPositivo ? "text-acc" : "text-mut"}`}
+              className={`text-sm font-black leading-none tabular-nums ${evPositivo ? "text-acc" : "text-mut"}`}
               title={`EV ${evPositivo ? "+" : ""}${(ev * 100).toFixed(1)}% — probabilidade do modelo × melhor odd − 1`}
             >
               EV {evPositivo ? "+" : ""}{pct(ev)}
             </span>
           ) : (
-            <span className="text-[11px] font-bold leading-none text-mut">{pick ? "sem odd" : "sem análise"}</span>
+            <span className="text-xs font-bold leading-none text-mut">{pick ? "sem odd" : "sem análise"}</span>
           )}
           {odd != null ? (
-            <span className="text-[12px] font-black leading-none tabular-nums text-ink">{odd2(odd)}</span>
+            <span className="text-sm font-black leading-none tabular-nums text-ink">{odd2(odd)}</span>
           ) : (
-            <span className="max-w-full text-[11px] leading-none text-mut">{pick ? "casa não cotou" : "hub sem dados"}</span>
+            <span className="max-w-full text-xs leading-none text-mut">{pick ? "casa não cotou" : "hub sem dados"}</span>
           )}
           {pick?.casa ? (
-            <span className="max-w-full truncate text-[10px] font-bold leading-none text-mut">{pick.casa}</span>
+            <span className="max-w-full truncate text-xs font-bold leading-none text-mut">{pick.casa}</span>
           ) : null}
           {/* Prova antes do clique: quantos dos últimos jogos do time passaram
               esta linha. Some quando não há amostra (nunca inventamos prova). */}
           {freq ? (
             <span
-              className="inline-flex max-w-full items-center gap-1 rounded border border-acc/25 bg-acc/[0.07] px-1 py-[1px] text-[10px] font-extrabold leading-none text-acc"
+              className="inline-flex max-w-full items-center gap-1 rounded border border-acc/25 bg-acc/[0.07] px-1 py-[1px] text-xs font-bold leading-none text-acc"
               title={`Frequência histórica do ${freq.lado === "fora" ? "visitante" : "mandante"}: ${freq.hit} de ${freq.n} jogos com "${freq.rotulo}"`}
             >
               <b className="tabular-nums">
@@ -810,15 +810,15 @@ function LinhaJogo({
 
       {/* linha do modelo — substitui o "TRUST" cru */}
       {pick ? (
-        <div className="pointer-events-none flex min-h-[20px] items-center gap-1.5 pb-[7px] pl-[46px] pr-2 text-[11px] text-mut">
-          <span className="font-extrabold text-[#B9C9C0]">Modelo</span>
+        <div className="pointer-events-none flex min-h-[20px] items-center gap-1.5 pb-[7px] pl-[46px] pr-2 text-xs text-mut">
+          <span className="font-bold text-mut">Modelo</span>
           <span className="font-black tabular-nums text-ink">{pct(pick.prob)}</span>
           <span className="truncate">{pick.rotulo}</span>
           <span className="whitespace-nowrap">· justa {pick.prob > 0 ? odd2(1 / pick.prob) : "—"}</span>
           <Selo resultado={m.hub?.resultado ?? null} prob={pick.prob} ev={ev} />
         </div>
       ) : (
-        <div className="pointer-events-none min-h-[20px] pb-[7px] pl-[46px] pr-2 text-[11px] text-mut">
+        <div className="pointer-events-none min-h-[20px] pb-[7px] pl-[46px] pr-2 text-xs text-mut">
           Sem análise do modelo para este jogo.
         </div>
       )}
@@ -831,8 +831,8 @@ function LinhaJogo({
           {cartoes != null && <Chip rotulo="CART" valor={cartoes} />}
           {micro.fouls != null && <Chip rotulo="FALTAS" valor={micro.fouls} />}
           {m.hub?.xg && (
-            <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[11px] tabular-nums text-ink">
-              <b className="text-[10px] font-extrabold text-mut">xG</b> {m.hub.xg.home.toFixed(1)} · {m.hub.xg.away.toFixed(1)}
+            <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-xs tabular-nums text-ink">
+              <b className="text-xs font-bold text-mut">xG</b> {m.hub.xg.home.toFixed(1)} · {m.hub.xg.away.toFixed(1)}
             </span>
           )}
         </div>
@@ -851,7 +851,7 @@ function LinhaJogo({
  *   3. Nada. O selo nunca é inventado.
  */
 function Selo({ resultado, prob, ev }: { resultado: "green" | "red" | "void" | null; prob: number | null; ev: number | null }) {
-  const base = "ml-auto shrink-0 rounded px-1 text-[10px] font-black leading-4 tracking-wide";
+  const base = "ml-auto shrink-0 rounded px-1 text-xs font-bold leading-4 tracking-wide";
   if (resultado === "green") {
     return (
       <span className={`${base} bg-acc text-black`} title="O modelo acertou este mercado (resultado liquidado)." aria-label="GREN: o modelo acertou">
@@ -879,8 +879,8 @@ function Selo({ resultado, prob, ev }: { resultado: "green" | "red" | "void" | n
 }
 
 function Chip({ rotulo, valor }: { rotulo: string; valor: number }) {  return (
-    <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[11px] tabular-nums text-ink">
-      <b className="text-[10px] font-extrabold text-mut">{rotulo}</b> {valor}
+    <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-xs tabular-nums text-ink">
+      <b className="text-xs font-bold text-mut">{rotulo}</b> {valor}
     </span>
   );
 }
@@ -904,13 +904,13 @@ function EquipeLinha({
   const pontos = formaDez(forma);
   return (
     <span className="flex h-[22px] items-center gap-1.5">
-      <span className="relative grid h-[17px] w-[17px] shrink-0 place-items-center overflow-hidden rounded-full bg-panel2 text-[7px] font-black text-mut">
+      <span className="relative grid h-[17px] w-[17px] shrink-0 place-items-center overflow-hidden rounded-full bg-panel2 text-[11px] font-bold text-mut">
         {nome.slice(0, 2).toUpperCase()}
         {logo ? (
           <ImgRemoto src={logo} alt="" width={17} height={17} loading="lazy" className="absolute inset-0 h-[17px] w-[17px] object-contain" />
         ) : null}
       </span>
-      <span className={`truncate text-[13px] ${forte ? "font-extrabold text-ink" : "font-semibold text-ink"}`}>{nome}</span>
+      <span className={`truncate text-sm ${forte ? "font-bold text-ink" : "font-medium text-ink"}`}>{nome}</span>
       {pontos.length > 0 && (
         <span
           className="ml-auto flex shrink-0 items-center gap-[2.5px]"
