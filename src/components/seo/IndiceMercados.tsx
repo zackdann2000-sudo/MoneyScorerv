@@ -14,7 +14,6 @@ import type { IndiceDados } from "@/lib/seoMercadoMontagem";
 
 export default function IndiceMercados({ indice }: { indice: IndiceDados }) {
   const { janela, itens, totalJogos } = indice;
-  const publicados = itens;
   const outras = JANELAS_SEO.filter((j) => j.slug !== janela.slug);
 
   return (
@@ -37,7 +36,7 @@ export default function IndiceMercados({ indice }: { indice: IndiceDados }) {
       </header>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {publicados.map((i) => {
+        {itens.map((i) => {
           const vazio = i.jogos === 0;
           return (
             <Link

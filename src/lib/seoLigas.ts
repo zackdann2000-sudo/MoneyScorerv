@@ -42,6 +42,9 @@ export type SeoLiga = {
    * Parágrafo próprio de cada liga. Existe para a página não ser 10 cópias do
    * mesmo texto: o Google trata página templated sem particularidade como
    * conteúdo duplicado, e o leitor também.
+   *
+   * Lido em `src/app/palpites/[liga]/page.tsx` (parágrafo do bloco "Como o
+   * modelo chega nesse número") e no teste de unicidade em `seoLigas.test.cjs`.
    */
   contexto: string;
 };
