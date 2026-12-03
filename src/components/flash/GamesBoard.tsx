@@ -3,7 +3,7 @@ import ImgRemoto from "@/components/ImgRemoto";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Star, RefreshCw, ChevronDown, Loader2, Search } from "lucide-react";
+import { ArrowLeft, Star, RefreshCw, ChevronDown, Loader2, Search, BrainCircuit, SearchX, TriangleAlert } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import DateStrip7 from "@/components/DateStrip7";
 import { hojeYmd } from "@/lib/semana";
@@ -425,7 +425,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
   return (
     <div>
       {/* ---------------- cabeçalho ---------------- */}
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-3 flex items-center gap-2">
         <h1 className="font-display text-[22px] font-bold leading-none">{titulo}</h1>
         {atualizando && <Loader2 size={12} className="animate-spin text-mut" aria-label="Atualizando" />}
         <span className="ml-auto text-xs text-mut">{selo}</span>
@@ -491,20 +491,20 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
         ))}
       </div>
 
-      {/* ---------------- faixa de contexto ---------------- */}
+      {/* ---------------- faixa de resumo (vidro) ---------------- */}
       {rows && rows.length > 0 && (
-        <div className="mb-2 grid grid-cols-3 overflow-hidden rounded-xl border border-line bg-panel">
-          <div className="border-r border-line px-2 py-2 text-center">
-            <b className="block text-base font-black tabular-nums">{counts.all}</b>
-            <small className="block text-xs font-bold uppercase tracking-wide text-mut">jogos</small>
+        <div className="mb-3 grid grid-cols-3 divide-x divide-line/60 overflow-hidden rounded-2xl border border-line/70 bg-panel/60 shadow-[0_1px_0_0_rgb(255_255_255/0.05)_inset,0_16px_32px_-24px_rgb(0_0_0/0.85)] backdrop-blur-md">
+          <div className="px-2 py-2.5 text-center">
+            <b className="block text-base font-black leading-none tabular-nums">{counts.all}</b>
+            <small className="mt-1 block text-[11px] font-bold uppercase tracking-widest text-mut">jogos</small>
           </div>
-          <div className="border-r border-line px-2 py-2 text-center">
-            <b className={`block text-base font-black tabular-nums ${counts.live ? "text-live" : ""}`}>{counts.live}</b>
-            <small className="block text-xs font-bold uppercase tracking-wide text-mut">ao vivo</small>
+          <div className="px-2 py-2.5 text-center">
+            <b className={`block text-base font-black leading-none tabular-nums ${counts.live ? "text-live" : ""}`}>{counts.live}</b>
+            <small className="mt-1 block text-[11px] font-bold uppercase tracking-widest text-mut">ao vivo</small>
           </div>
-          <div className="px-2 py-2 text-center">
-            <b className={`block text-base font-black tabular-nums ${counts.comEv ? "text-acc" : ""}`}>{counts.comEv}</b>
-            <small className="block text-xs font-bold uppercase tracking-wide text-mut">com EV+</small>
+          <div className="px-2 py-2.5 text-center">
+            <b className={`block text-base font-black leading-none tabular-nums ${counts.comEv ? "text-acc" : ""}`}>{counts.comEv}</b>
+            <small className="mt-1 block text-[11px] font-bold uppercase tracking-widest text-mut">com EV+</small>
           </div>
         </div>
       )}
@@ -521,10 +521,13 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
       )}
 
       {err && (rows?.length ?? 0) === 0 && (
-        <div className="py-10 text-center">
-          <p className="font-bold">Não foi possível carregar</p>
-          <p className="mt-1 text-sm text-mut">{err}</p>
-          <button onClick={() => void buscar(sport, date)} className="mt-3 h-11 rounded-full bg-live px-4 text-sm font-bold text-white">
+        <div className="px-4 py-12 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-danger/30 bg-danger/10 text-danger">
+            <TriangleAlert size={20} aria-hidden />
+          </span>
+          <p className="mt-3 text-sm font-bold text-ink">Não foi possível carregar</p>
+          <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-mut">{err}</p>
+          <button onClick={() => void buscar(sport, date)} className="mt-4 h-11 rounded-full bg-live px-5 text-sm font-bold text-white transition active:scale-[0.98]">
             Tentar de novo
           </button>
         </div>
@@ -629,7 +632,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
             </div>
 
             {!collapsed && (
-              <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+              <div className="overflow-hidden rounded-2xl border border-line/80 bg-panel shadow-[0_1px_0_0_rgb(255_255_255/0.04)_inset,0_18px_36px_-28px_rgb(0_0_0/0.9)]">
                 {list.map((m) => (
                   <LinhaJogo
                     key={m.id}
@@ -650,26 +653,31 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
 
       {/* ---------------- vazio por filtro ---------------- */}
       {vazio && !err && (
-        <div className="px-4 py-12 text-center">
+        <div className="rounded-2xl border border-line/80 bg-panel px-4 py-10 text-center">
           {mode === "favorites" ? (
             <>
-              <Star size={44} className="mx-auto text-mut" />
-              <p className="mt-3 font-bold">Comece a adicionar suas equipes</p>
-              <p className="mt-1 text-sm text-mut">Tenha as partidas das equipes favoritas em um só lugar.</p>
-              <Link href="/ligas" className="mt-4 inline-flex h-11 items-center rounded-lg bg-panel2 px-5 text-sm font-bold text-ink">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-line/80 bg-panel2 text-mut-dim">
+                <Star size={20} aria-hidden />
+              </span>
+              <p className="mt-3 text-sm font-bold text-ink">Comece a adicionar suas equipes</p>
+              <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-mut">Tenha as partidas das equipes favoritas em um só lugar.</p>
+              <Link href="/ligas" className="mt-4 inline-flex h-11 items-center rounded-full border border-acc/40 bg-acc/10 px-5 text-sm font-bold text-acc transition-colors hover:border-acc">
                 BUSCAR EQUIPES
               </Link>
             </>
           ) : (
             <>
-              <p className="font-bold">Nenhum jogo neste filtro</p>
-              <p className="mt-1 text-sm text-mut">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-line/80 bg-panel2 text-mut-dim">
+                <SearchX size={20} aria-hidden />
+              </span>
+              <p className="mt-3 text-sm font-bold text-ink">Nenhum jogo neste filtro</p>
+              <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-mut">
                 {soPrincipais
                   ? "Nenhum jogo das Principais Ligas nesta data. A grade só publica as ligas do catálogo."
                   : "A fonte não publicou partidas para esta data e este recorte. O contador usa a mesma lista."}
               </p>
               {status !== "all" && (
-                <button onClick={() => mudarStatus("all")} className="mt-3 h-10 rounded-full border border-line bg-panel px-4 text-sm font-bold text-ink">
+                <button onClick={() => mudarStatus("all")} className="mt-4 h-11 rounded-full border border-line bg-panel2 px-5 text-sm font-bold text-ink transition-colors hover:border-acc/50">
                   Ver todos os jogos
                 </button>
               )}
@@ -722,7 +730,7 @@ function LinhaJogo({
   const cartoes = micro && (micro.yellow != null || micro.red != null) ? (micro.yellow ?? 0) + (micro.red ?? 0) : null;
 
   return (
-    <div className="relative border-t border-line first:border-t-0 transition-colors hover:bg-panel2/40">
+    <div className="relative border-t border-line/70 first:border-t-0 transition-colors hover:bg-panel2/50 active:bg-panel2/70">
       <Link href={href} className="absolute inset-0 z-0" aria-label={`${m.home.name} x ${m.away.name} — abrir análise`} />
 
       <div className="pointer-events-none flex items-stretch">
@@ -733,8 +741,8 @@ function LinhaJogo({
               {m.clock || "LIVE"}
             </span>
           ) : m.finished ? (
-            <span className="flex flex-col items-center gap-1 text-xs font-bold text-mut">
-              <span className="h-1.5 w-1.5 rounded-[1px] bg-line" /> Enc.
+            <span className="inline-flex items-center rounded-full border border-line/70 bg-panel2/70 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-mut">
+              Enc.
             </span>
           ) : (
             <span className="text-sm font-bold tabular-nums text-ink">{horaSP(m.date)}</span>
@@ -742,7 +750,7 @@ function LinhaJogo({
         </div>
 
         {/* times + forma + favoritar */}
-        <div className="min-w-0 flex-1 py-[7px]">
+        <div className="min-w-0 flex-1 py-2">
           <EquipeLinha
             nome={m.home.name}
             logo={m.home.logo}
@@ -762,7 +770,7 @@ function LinhaJogo({
         </div>
 
         {/* placar */}
-        <div className="flex w-[22px] shrink-0 flex-col justify-center gap-[3px] py-[7px] text-right tabular-nums">
+        <div className="flex w-[22px] shrink-0 flex-col justify-center gap-[3px] py-2 text-right tabular-nums">
           <span className={`text-base leading-[19px] ${m.live ? "font-black text-live" : homeWin ? "font-bold text-ink" : "font-medium text-mut"}`}>
             {m.state === "pre" ? "–" : m.home.score ?? 0}
           </span>
@@ -773,7 +781,7 @@ function LinhaJogo({
 
         {/* valor: EV · odd · casa — cada informação na sua linha (antes colavam:
             "4,21Consenso (Bzzoiro)"). A casa some quando é agregação. */}
-        <div className="flex w-[88px] shrink-0 flex-col items-end justify-center gap-[3px] py-[6px] pr-2 text-right">
+        <div className="flex w-[88px] shrink-0 flex-col items-end justify-center gap-[3px] py-2 pr-2 text-right">
           {ev != null ? (
             <span
               className={`text-sm font-black leading-none tabular-nums ${evPositivo ? "text-acc" : "text-mut"}`}
@@ -782,12 +790,12 @@ function LinhaJogo({
               EV {evPositivo ? "+" : ""}{pct(ev)}
             </span>
           ) : (
-            <span className="text-xs font-bold leading-none text-mut">{pick ? "sem odd" : "sem análise"}</span>
+            <span className="text-xs font-bold leading-none text-mut-dim">{pick ? "sem odd" : "sem análise"}</span>
           )}
           {odd != null ? (
             <span className="text-sm font-black leading-none tabular-nums text-ink">{odd2(odd)}</span>
           ) : (
-            <span className="max-w-full text-xs leading-none text-mut">{pick ? "casa não cotou" : "hub sem dados"}</span>
+            <span className="max-w-full text-xs leading-none text-mut-dim">{pick ? "casa não cotou" : "hub sem dados"}</span>
           )}
           {pick?.casa ? (
             <span className="max-w-full truncate text-xs font-bold leading-none text-mut">{pick.casa}</span>
@@ -818,8 +826,9 @@ function LinhaJogo({
           <Selo resultado={m.hub?.resultado ?? null} prob={pick.prob} ev={ev} />
         </div>
       ) : (
-        <div className="pointer-events-none min-h-[20px] pb-[7px] pl-[46px] pr-2 text-xs text-mut">
-          Sem análise do modelo para este jogo.
+        <div className="pointer-events-none flex min-h-[20px] items-center gap-1.5 pb-2 pl-[46px] pr-2 text-[11px] text-mut-dim">
+          <BrainCircuit size={12} aria-hidden className="shrink-0" />
+          <span className="truncate">Sem análise do modelo para este jogo.</span>
         </div>
       )}
 
@@ -903,11 +912,11 @@ function EquipeLinha({
 }) {
   const pontos = formaDez(forma);
   return (
-    <span className="flex h-[22px] items-center gap-1.5">
-      <span className="relative grid h-[17px] w-[17px] shrink-0 place-items-center overflow-hidden rounded-full bg-panel2 text-[11px] font-bold text-mut">
+    <span className="flex h-7 items-center gap-1.5">
+      <span className="relative grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded-full bg-panel2 text-[11px] font-bold text-mut ring-1 ring-line/60">
         {nome.slice(0, 2).toUpperCase()}
         {logo ? (
-          <ImgRemoto src={logo} alt="" width={17} height={17} loading="lazy" className="absolute inset-0 h-[17px] w-[17px] object-contain" />
+          <ImgRemoto src={logo} alt="" width={20} height={20} loading="lazy" className="absolute inset-0 h-5 w-5 object-contain" />
         ) : null}
       </span>
       <span className={`truncate text-sm ${forte ? "font-bold text-ink" : "font-medium text-ink"}`}>{nome}</span>

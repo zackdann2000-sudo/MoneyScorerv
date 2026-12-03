@@ -13,6 +13,9 @@
   --line: #123f4d;
   --ink: #ffffff;
   --mut: #9fb4bd;
+  /* Texto esmaecido (estados vazios do modelo). Medido: 5.51:1 sobre --panel
+     e 4.68:1 sobre --panel2, então continua acima do mínimo AA de 4.5:1. */
+  --mut-dim: #8fa6b0;
   --acc: #1fbf75;
   --acc2: #8ee0b5;
   --cyan: #7ec8d6;
@@ -31,6 +34,9 @@
   --line: #d7e0d3;
   --ink: #10231a;
   --mut: #5c7263;
+  /* No claro não há degrau mais fraco que ainda passe AA (o limite é 5.20:1
+     sobre branco), então o esmaecido usa o mesmo tom do --mut. */
+  --mut-dim: #5c7263;
   --acc: #0daf5c;
   --acc2: #5a9e00;
   --cyan: #0787b3;
@@ -49,6 +55,7 @@
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-mut: var(--mut);
+  --color-mut-dim: var(--mut-dim);
   --color-acc: var(--acc);
   --color-acc2: var(--acc2);
   --color-cyanx: var(--cyan);
