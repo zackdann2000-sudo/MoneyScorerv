@@ -21,6 +21,30 @@ export const MIN_AMOSTRA = 3;
 /** Janela do gráfico de barras (últimos jogos exibidos). */
 export const JANELA_GRAFICO = 10;
 
+/** Entradas que identificam uma consulta do card "Melhor Linha". */
+export type BestLineChave = {
+  matchId: string;
+  league: string;
+  homeId: string;
+  awayId: string;
+  mercadoId: string;
+  escopo: string;
+  /** Contador do botão "Atualizar": força refetch da mesma seleção. */
+  gatilho: number;
+};
+
+/**
+ * Chave que amarra o resultado do card à seleção que o pediu.
+ *
+ * Inclui TODAS as entradas do fetch — inclusive `league`, `homeId` e `awayId`.
+ * Se só o jogo mudar e o mercado ficar igual, a chave muda e o card refaz a
+ * consulta em vez de exibir o número do jogo anterior. Fica em `src/lib` (e não
+ * no componente) para o teste de regressão poder exercitá-la sem React.
+ */
+export function chaveBestLine(c: BestLineChave): string {
+  return [c.matchId, c.league, c.homeId, c.awayId, c.mercadoId, c.escopo, c.gatilho].join("|");
+}
+
 export type TaxaAcerto = {
   acertos: number;
   total: number;

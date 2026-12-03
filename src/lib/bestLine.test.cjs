@@ -5,6 +5,7 @@ const {
   calcularScore,
   calcularDvp,
   calcularMelhorLinha,
+  chaveBestLine,
   LINHAS_POR_MERCADO,
   MERCADOS_BEST_LINE,
   MIN_AMOSTRA,
@@ -134,5 +135,25 @@ for (const m of MERCADOS_BEST_LINE) {
   assert.ok(LINHAS_POR_MERCADO[m.id], `mercado sem linhas candidatas: ${m.id}`);
   assert.ok(LINHAS_POR_MERCADO[m.id].length > 0);
 }
+
+/* ---------------- chaveBestLine (regressão: card não exibe dado de seleção velha) ---------------- */
+
+// Seleção base reutilizada nas asserções abaixo.
+const base = { matchId: "123", league: "premier-league", homeId: "h1", awayId: "a1", mercadoId: "corners", escopo: "casa", gatilho: 0 };
+
+// Mesma seleção, mesma chave: o effect não refaz o fetch à toa.
+assert.strictEqual(chaveBestLine({ ...base }), chaveBestLine({ ...base }), "mesma seleção → mesma chave");
+
+// BUG QUE ISTO TRAVA: trocar de jogo (league/home/away) com o MESMO mercadoId
+// tem de mudar a chave; senão o card mostra o número do jogo anterior.
+for (const campo of ["league", "homeId", "awayId", "matchId"]) {
+  const outra = chaveBestLine({ ...base, [campo]: "mudou" });
+  assert.notStrictEqual(outra, chaveBestLine(base), `mudar ${campo} com mercadoId igual deveria mudar a chave`);
+}
+
+// Mercado, escopo e o gatilho do botão "Atualizar" também são parte da chave.
+assert.notStrictEqual(chaveBestLine({ ...base, mercadoId: "goals" }), chaveBestLine(base));
+assert.notStrictEqual(chaveBestLine({ ...base, escopo: "fora" }), chaveBestLine(base));
+assert.notStrictEqual(chaveBestLine({ ...base, gatilho: 1 }), chaveBestLine(base), "refresh manual deveria mudar a chave");
 
 console.log("bestLine: ok");

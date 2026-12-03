@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Sparkles, RefreshCw } from "lucide-react";
-import { MERCADOS_BEST_LINE, type BestLine, type Dvp } from "@/lib/bestLine";
+import { MERCADOS_BEST_LINE, chaveBestLine, type BestLine, type Dvp } from "@/lib/bestLine";
 import { OddsToggle } from "@/context/OddsFormatContext";
 import HistoricoModal, { type JogoMetrica } from "./HistoricoModal";
 
@@ -56,29 +56,33 @@ export default function BestLineCard({
    * A `chave` amarra o resultado (dado ou erro) à seleção que o pediu. Como
    * `carregando`/`erro` saem da comparação chave × estado, nada precisa ser
    * escrito em estado de forma síncrona no effect — e trocar de mercado nunca
-   * reaproveita o número do mercado anterior.
+   * reaproveita o número do mercado anterior. Ela carrega TODAS as entradas do
+   * fetch (inclusive `league`/`home`/`away`), então mudar o jogo com o mercado
+   * igual também refaz a consulta em vez de exibir dado do jogo velho.
    */
-  const chave = `${matchId}|${mercadoId}|${escopo}|${gatilho}`;
+  const chave = chaveBestLine({ matchId, league, homeId: home.id, awayId: away.id, mercadoId, escopo, gatilho });
   const atual = estado?.chave === chave ? estado : null;
   const data = atual?.data ?? null;
   const erro = atual?.erro ?? "";
   const carregando = !atual;
 
   useEffect(() => {
-    let vivo = true;
+    /* Trocar de mercado rápido cancela o pedido anterior em vez de deixá-lo
+       aberto: `signal.aborted` substitui a flag `vivo` e libera banda. */
+    const ctl = new AbortController();
     (async () => {
       try {
         const qs = new URLSearchParams({ league, home: home.id, away: away.id, mercado: mercadoId, escopo });
-        const r = await fetch(`/api/matches/${matchId}/best-line?${qs}`, { cache: "no-store" });
+        const r = await fetch(`/api/matches/${matchId}/best-line?${qs}`, { cache: "no-store", signal: ctl.signal });
         const j: Resposta = await r.json();
-        if (!vivo) return;
+        if (ctl.signal.aborted) return;
         setEstado(j.error ? { chave, data: null, erro: j.error } : { chave, data: j, erro: "" });
       } catch {
-        if (!vivo) return;
+        if (ctl.signal.aborted) return;
         setEstado({ chave, data: null, erro: "Não foi possível carregar a melhor linha agora." });
       }
     })();
-    return () => { vivo = false; };
+    return () => ctl.abort();
   }, [chave, matchId, league, home.id, away.id, mercadoId, escopo]);
 
   const bl = data?.bestLine ?? null;
@@ -128,56 +132,60 @@ export default function BestLineCard({
 
       {erro && <div className="mx-3 mt-2 rounded-xl border border-danger/40 bg-danger/10 p-2 text-[10px] text-danger">{erro}</div>}
 
-      {carregando && !bl && (
-        <div className="px-3 py-4 space-y-2">
-          <div className="skeleton h-6 w-2/3" />
-          <div className="skeleton h-24" />
-        </div>
-      )}
+      {/* Região de conteúdo: altura mínima fixa para o card não pular de tamanho
+          entre skeleton, "Indisponível" e dados carregados. */}
+      <div className="min-h-[220px]">
+        {carregando && (
+          <div className="px-3 py-4 space-y-2">
+            <div className="skeleton h-6 w-2/3" />
+            <div className="skeleton h-24" />
+          </div>
+        )}
 
-      {!carregando && !erro && bl?.indisponivel && (
-        <div className="mx-3 my-3 rounded-xl border border-dashed border-line bg-panel p-4 text-center">
-          <p className="text-[12px] font-bold text-ink">Indisponível</p>
-          <p className="text-[10px] text-mut mt-1">{bl.motivo || "Sem histórico desta métrica para o time."}</p>
-        </div>
-      )}
+        {!carregando && !erro && bl?.indisponivel && (
+          <div className="mx-3 my-3 rounded-xl border border-dashed border-line bg-panel p-4 text-center">
+            <p className="text-[12px] font-bold text-ink">Indisponível</p>
+            <p className="text-[10px] text-mut mt-1">{bl.motivo || "Sem histórico desta métrica para o time."}</p>
+          </div>
+        )}
 
-      {!erro && bl && !bl.indisponivel && bl.linha != null && (
-        <>
-          {/* Score 0–99 + métricas do cabeçalho */}
-          <div className="px-3 mt-2.5 flex items-stretch gap-2">
-            <ScoreBadge score={bl.score} />
-            <div className="grid grid-cols-3 gap-1.5 flex-1 min-w-0">
-              <Metric label="Projeção" value={bl.projecao != null ? String(bl.projecao).replace(".", ",") : "—"} />
-              <Metric label="Bateu" value={`${bl.acertos}/${bl.total}`} destaque />
-              <Metric label="Matchup" value={escopo === "fora" ? "fora" : "casa"} sub={adversario.name} />
+        {!erro && bl && !bl.indisponivel && bl.linha != null && (
+          <>
+            {/* Score 0–99 + métricas do cabeçalho */}
+            <div className="px-3 mt-2.5 flex items-stretch gap-2">
+              <ScoreBadge score={bl.score} />
+              <div className="grid grid-cols-3 gap-1.5 flex-1 min-w-0">
+                <Metric label="Projeção" value={bl.projecao != null ? String(bl.projecao).replace(".", ",") : "—"} />
+                <Metric label="Bateu" value={`${bl.acertos}/${bl.total}`} destaque />
+                <Metric label="Matchup" value={escopo === "fora" ? "fora" : "casa"} sub={adversario.name} />
+              </div>
             </div>
-          </div>
 
-          {/* Defesas Alvo (DvP): o que o adversário cede na métrica */}
-          <DvpRow dvp={bl.dvp} adversario={adversario.name} />
+            {/* Defesas Alvo (DvP): o que o adversário cede na métrica */}
+            <DvpRow dvp={bl.dvp} adversario={adversario.name} />
 
-          {/* Gráfico de barras (Tailwind puro) — toque abre o modal de 10 jogos */}
-          <button type="button" onClick={() => setModalOpen(true)} className="w-full text-left" aria-label="Abrir os últimos 10 jogos e o feito x cedido">
-            <GraficoBarras serie={bl.serie} linha={bl.linha} />
-            <span className="block text-center text-[8px] text-mut -mt-1 mb-1">toque para ver os 10 jogos · feito × cedido</span>
-          </button>
+            {/* Gráfico de barras (Tailwind puro) — toque abre o modal de 10 jogos */}
+            <button type="button" onClick={() => setModalOpen(true)} className="w-full text-left" aria-label="Abrir os últimos 10 jogos e o feito x cedido">
+              <GraficoBarras serie={bl.serie} linha={bl.linha} />
+              <span className="block text-center text-[8px] text-mut -mt-1 mb-1">toque para ver os 10 jogos · feito × cedido</span>
+            </button>
 
-          {/* Rodapé: H2H · L5 · L10 · L20 */}
-          <div className="grid grid-cols-4 gap-1.5 px-3 pb-3">
-            <Chip titulo="H2H" t={bl.taxas.h2h} />
-            <Chip titulo="L5" t={bl.taxas.l5} />
-            <Chip titulo="L10" t={bl.taxas.l10} />
-            <Chip titulo="L20" t={bl.taxas.l20} />
-          </div>
+            {/* Rodapé: H2H · L5 · L10 · L20 */}
+            <div className="grid grid-cols-4 gap-1.5 px-3 pb-3">
+              <Chip titulo="H2H" t={bl.taxas.h2h} />
+              <Chip titulo="L5" t={bl.taxas.l5} />
+              <Chip titulo="L10" t={bl.taxas.l10} />
+              <Chip titulo="L20" t={bl.taxas.l20} />
+            </div>
 
-          <p className="px-3 pb-3 text-[8px] text-mut/80 leading-snug">
-            Projeção = média dos últimos {bl.total} jogos com dado. A linha é a maior que mantém o máximo de
-            acertos da amostra. <b>Score 0–99</b> = 70% acerto L10 + 30% margem da projeção, limitado pela
-            cobertura da amostra. Fonte: ESPN. Não é promessa de acerto.
-          </p>
-        </>
-      )}
+            <p className="px-3 pb-3 text-[8px] text-mut/80 leading-snug">
+              Projeção = média dos últimos {bl.total} jogos com dado. A linha é a maior que mantém o máximo de
+              acertos da amostra. <b>Score 0–99</b> = 70% acerto L10 + 30% margem da projeção, limitado pela
+              cobertura da amostra. Fonte: ESPN. Não é promessa de acerto.
+            </p>
+          </>
+        )}
+      </div>
 
       <HistoricoModal
         key={`${mercadoId}|${escopo}|${bl?.linha ?? "x"}`}
