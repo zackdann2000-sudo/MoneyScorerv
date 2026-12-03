@@ -8,7 +8,7 @@ import {
   caminhoIndice,
   caminhoMercado,
   descricaoMercado,
-  indicePorSlug,
+  janelaPorSlug,
   mercadoPublicadoPorSlug,
   mercadosAtivos,
   tituloMercado,
@@ -33,7 +33,7 @@ type Props = { params: Promise<{ mercado: string }> };
 
 /** Rota de mercado: `/palpite-futebol-{janela}/{mercado}`. */
 export function rotaMercado(janelaSlug: JanelaSlug) {
-  const janela = indicePorSlug(janelaSlug);
+  const janela = janelaPorSlug(janelaSlug);
   const carregar = cache((slug: string) => {
     const mercado = mercadoPublicadoPorSlug(slug);
     return janela && mercado ? carregarMercado(janela, mercado) : Promise.resolve(null);
@@ -65,7 +65,7 @@ export function rotaMercado(janelaSlug: JanelaSlug) {
 
 /** Rota de índice: `/palpite-futebol-{janela}` — os mercados da data. */
 export function rotaIndiceMercados(janelaSlug: JanelaSlug) {
-  const janela = indicePorSlug(janelaSlug);
+  const janela = janelaPorSlug(janelaSlug);
   const carregar = cache(() => (janela ? carregarIndice(janela) : Promise.resolve(null)));
 
   const generateMetadata = async (): Promise<Metadata> => {

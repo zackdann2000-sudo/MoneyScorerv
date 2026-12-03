@@ -309,13 +309,9 @@ export const JANELAS_SEO: JanelaSeo[] = [
 /** Prefixo de rota. Um lugar só decide onde as páginas moram. */
 export const PREFIXO_MERCADO = "/palpite-futebol";
 
-export function indicePorSlug(slug: string | undefined | null): JanelaSeo | undefined {
+export function janelaPorSlug(slug: string | undefined | null): JanelaSeo | undefined {
   if (!slug) return undefined;
   return JANELAS_SEO.find((j) => j.slug === slug);
-}
-
-export function janelaPorSlug(slug: string | undefined | null): JanelaSeo | undefined {
-  return indicePorSlug(slug);
 }
 
 /** Aceita qualquer caixa: `/palpite-futebol-hoje/Ambas-Marcam` funciona. */

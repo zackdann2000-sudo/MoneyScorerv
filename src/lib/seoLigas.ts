@@ -38,8 +38,6 @@ export type SeoLiga = {
   mainLeagueId: string | null;
   /** Valores de `hub_league.slug` que pertencem a esta liga (o 1º é o preferido). */
   hubSlugs: string[];
-  /** Como o público busca — vira o texto da página, nunca keyword stuffing. */
-  termos: string[];
   /**
    * Parágrafo próprio de cada liga. Existe para a página não ser 10 cópias do
    * mesmo texto: o Google trata página templated sem particularidade como
@@ -58,7 +56,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "Brasil",
     mainLeagueId: "brasileirao_a",
     hubSlugs: ["espn-brasileirao-serie-a"],
-    termos: ["palpites brasileirão série a", "jogos do brasileirão hoje", "probabilidades brasileirão"],
     contexto:
       "O Brasileirão tem o mando de campo mais valioso entre as ligas que cobrimos: viagem longa, calendário apertado e três competições ao mesmo tempo mudam a escalação. O modelo trata o desgaste e o mando com peso separado, e é por isso que o xG da casa aqui não é o mesmo da Premier League.",
   },
@@ -68,7 +65,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "Inglaterra",
     mainLeagueId: "premier_league",
     hubSlugs: ["premier-league", "espn-premier-league"],
-    termos: ["palpites premier league", "premier league hoje", "probabilidades premier league"],
     contexto:
       "A Premier League é a liga mais equilibrada do top 5: a diferença entre o 6º e o 15º costuma ser menor do que a variação de forma de um mês. O modelo corrige isso com peso exponencial nas últimas partidas, para não herdar a tabela de três meses atrás.",
   },
@@ -78,7 +74,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "Europa",
     mainLeagueId: "champions_league",
     hubSlugs: ["espn-champions-league"],
-    termos: ["palpites champions league", "jogos da champions hoje", "probabilidades champions"],
     contexto:
       "Na Champions, dois times da mesma página quase nunca jogaram entre si, então o H2H é fraco e a forma doméstica não é comparável: um líder de liga menor não vale o mesmo que o 4º da Premier League. O modelo normaliza a força dos adversários antes de comparar.",
   },
@@ -88,7 +83,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "Espanha",
     mainLeagueId: "la_liga",
     hubSlugs: ["espn-laliga"],
-    termos: ["palpites la liga", "la liga hoje", "probabilidades la liga"],
     contexto:
       "A La Liga é uma das ligas de menor média de gols do top 5 e onde o empate aparece com mais frequência. Por isso a leitura da página olha a dupla chance antes do 1X2: em jogo travado, o valor mora na cobertura, não no vencedor.",
   },
@@ -98,7 +92,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "Itália",
     mainLeagueId: "serie_a",
     hubSlugs: ["espn-serie-a"],
-    termos: ["palpites serie a", "serie a italiana hoje", "probabilidades serie a"],
     contexto:
       "A Serie A tem os maiores recortes entre casa e fora da Europa: times que brigam por título em casa somem fora. O modelo separa o desempenho de mandante e visitante em vez de usar uma média só, e é isso que faz o número do jogo fora ser diferente do jogo em casa.",
   },
@@ -108,7 +101,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "Alemanha",
     mainLeagueId: "bundesliga",
     hubSlugs: ["bundesliga", "espn-bundesliga"],
-    termos: ["palpites bundesliga", "bundesliga hoje", "probabilidades bundesliga"],
     contexto:
       "A Bundesliga tem a maior média de gols entre as grandes ligas, e Over 2.5 é o mercado que mais aparece com valor. O modelo calibra a expectativa de gols pela liga, não por um número genérico de futebol europeu.",
   },
@@ -118,7 +110,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "França",
     mainLeagueId: "ligue_1",
     hubSlugs: ["espn-ligue-1"],
-    termos: ["palpites ligue 1", "ligue 1 hoje", "probabilidades ligue 1"],
     contexto:
       "A Ligue 1 é a liga mais concentrada do top 5: um ou dois times dominam e o resto se equilibra em jogos de poucos gols. O modelo evita o erro clássico de projetar goleada só porque o favorito é grande.",
   },
@@ -128,7 +119,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "Brasil",
     mainLeagueId: "brasileirao_b",
     hubSlugs: ["espn-brasileirao-serie-b"],
-    termos: ["palpites série b", "brasileirão série b hoje", "probabilidades série b"],
     contexto:
       "Na Série B a informação é escassa e a tabela muda de humor rápido: séries de três resultados movem um time da zona de acesso para a de rebaixamento. O modelo dá mais peso ao recorte recente justamente por isso.",
   },
@@ -138,7 +128,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "Estados Unidos",
     mainLeagueId: "mls",
     hubSlugs: ["espn-mls"],
-    termos: ["palpites mls", "mls hoje", "probabilidades mls"],
     contexto:
       "A MLS tem viagem transcontinental e fuso: o desgaste de deslocamento pesa mais do que a diferença técnica entre elencos médios. O modelo não ignora isso, e a odd de mercado costuma ignorar.",
   },
@@ -148,7 +137,6 @@ export const SEO_LIGAS: SeoLiga[] = [
     pais: "México",
     mainLeagueId: null,
     hubSlugs: ["espn-liga-mx"],
-    termos: ["palpites liga mx", "liga mx hoje", "probabilidades liga mx"],
     contexto:
       "A Liga MX mistura dois torneios por ano e uma liguilla que muda a importância de cada rodada. Mando de campo forte e altitude fazem parte do modelo — o mesmo time rende diferente na Cidade do México e fora dela.",
   },
