@@ -92,3 +92,6 @@ replica/
 # Não é código do produto: fica fora do versionamento, como o replica/.
 re-apitou/
 .rea_*
+
+# Grafo do graphify: cache de extracao e regeneravel (npx @dreamtree-org/graphify . --update)
+graphify-out/cache/
