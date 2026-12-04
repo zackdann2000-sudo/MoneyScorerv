@@ -1,0 +1,47 @@
+feature,area,priority,original,clone,notes
+Placar ao vivo multi-competição,Discovery,must,yes,yes,/resultados/{data}; API live_matches/matchsday
+Modelo preditivo público por jogo (ELO 1X2),Analysis,must,yes,partial,aba /analise 8.9%/14.9%/76.2%; nosso Poisson/DC é interno e não vira "Análise" por jogo
+Matriz de placar exato,Analysis,should,yes,no,tabela de probabilidades por placar na aba análise
+Probabilidade de handicap (margens),Analysis,should,yes,no,-1:21.7% -2:21.7% -3:16.1% -4:9.4% -5:4.5%
+Expectativas de gols (saída do modelo),Analysis,should,yes,partial,derivado do ELO/Tilt deles; nosso lambda Poisson é equivalente mas não exibido
+Projeção de temporada (pontos/posição/desfechos),Analysis,should,yes,no,PSG 29→83 pts 99.5% campeão; Toulouse 46 pts 11º; não temos nada igual
+Prob. pré-jogo histórica por partida (track record implícito),Analysis,should,yes,no,tabela Partidos com 1%/X%/2% de cada jogo passado + ΔELO
+Tilt (inclinação ofensiva/defensiva),Analysis,could,yes,no,-4.6% a +4.3% com gráfico Defensivo↔Ofensivo
+Rating próprio de jogador (REAP/BeSoccer Rating),Analysis,could,yes,no,REAP no Pro; BeSoccer Rating no app; não temos rating próprio
+Gráfico de progressão de ELO,Analysis,could,yes,no,Progresión del ELO multi-times
+Stats de partida por período (posse/escanteios/chutes/desarmes),Analysis,must,yes,yes,TFC 3-2 REN: escanteios 2x10; abas TODO/1º/2º
+Escanteios como modelo/mercado,Analysis,should,no,yes,eles mostram só a estatística; nosso motor tem probabilidade de linha
+Pressão ao vivo / momentum,Live,should,no,no,não existe gráfico de pressão no BeSoccer
+xG de provedor (Opta),Analysis,should,no,partial,não usam xG comprado; Expectativas de Gols é saída do próprio modelo
+H2H últimos confrontos,Analysis,must,yes,yes,últimos confrontos diretos com saldo V/E/D
+Escalações confirmadas + últimos XIs,Squad,should,yes,yes,aba /escalacoes + "Últimos onze" com formação
+Lesões/suspensões,Squad,should,yes,yes,seção no jogo e no time; API player_injuries
+Gols por intervalo de 15 min,Analysis,could,yes,no,Evolução dos gols por intervalo de minutos
+Participação em gols (G+A) por jogador,Analysis,could,yes,yes,seção na página do jogo
+Página de árbitro amarrada ao jogo,Content,should,yes,partial,/arbitro/{id} clicável no jogo; temos /arbitros sem amarração ao jogo
+Valor de equipe (M€),Content,could,yes,no,161 x 1102.3 M€ na prévia
+Sequências com recorde (invicto/gols),Analysis,could,yes,no,"3 (Recorde 18)"
+Página do clube com 12 abas,Content,should,yes,partial,títulos/histórico/carreira/competições; nosso /times/[id] é menor
+Comparador de jogadores,Analysis,should,yes,partial,API players_compare; app compara atributos
+Mercado de transferências ao vivo,Content,could,yes,no,/transferencias + transfer_market
+Odds live + pré-jogo (Cuotas),Odds,should,yes,no,abas #tab-live/#tab-pre; conteúdo geo/consent-gated; formato de odds no settings
+EV contra odd real,Value,must,no,yes,não comparam probabilidade com preço
+TRUST score,Value,must,no,yes,conceito inexistente
+Backtest com dinheiro (ROI/drawdown),Value,must,no,yes,backtest.ts/bankersLedger.ts; o deles é implícito e sem dinheiro
+CLV vs Pinnacle,Value,should,no,yes,clv.ts/oddsPinnacle.ts
+Props de jogador com P(over) Poisson,Analysis,should,no,yes,playerPropsEngine.ts; sem equivalente lá
+Alertas de valor (push),Value,should,no,yes,push deles é de evento (gol/cartão/escalação)
+Screener/validador/detector de valor,Value,should,no,yes,/screener /validador /detector
+App nativo com 100M+ downloads,Product,should,yes,no,com.resultadosfutbol.mobile 4.3★ 636k reviews
+Narração de áudio ao vivo (gated por anúncio),Product,could,yes,no,"Assista a um anúncio para ouvir a transmissão"
+Shot maps e heatmaps,Product,could,yes,partial,app Play Store; nosso não tem mapa de chutes
+Comentários de usuários no jogo,Community,could,yes,no,moderação citada em reviews
+Previsão por voto de usuário,Community,could,yes,no,app: "predicción basada en la opinión de nuestros usuarios"
+Grátis com anúncios + remoção por assinatura,Business,should,yes,partial,€0.59/mo-€2.49/ano app; nosso VIP R$29.90 é outro modelo
+BeSoccer Plus (app pago único),Business,could,yes,no,€19.99 App Store
+BeSoccer Pro B2B (scouting/REAP),Business,could,yes,no,assinatura mensal por competição via PayPal; relatórios €50+
+API pública por níveis de preço,Business,could,yes,no,58 métodos Nível 1/2/3; não vendemos API
+Publicidade/afiliação de betting,Business,could,yes,partial,age-gate de apostas no rodapé
+Canal Telegram de alertas,Growth,could,no,no,premissa do pedido não confirmada; alertas deles são push do app
+SEO de long tail (jogo/time/árbitro),Growth,should,yes,partial,rotas /jogo /time /arbitro indexáveis
+Base própria histórica (desde resfu),Infra,could,yes,no,190k equipes 270k jogadores; nós dependemos de fontes terceiras
