@@ -1,0 +1,47 @@
+feature,area,priority,original,clone,notes
+Placar ao vivo multi-esporte (10 esportes),Discovery,must,yes,partial,555 jogos/dia via /web/games/allscores; delta polling lastUpdateId/ttl
+Delta polling (lastUpdateId + ttl),Infra,should,yes,no,/web/games/current aceita &lastUpdateId= e devolve só delta
+Game center por partida com abas,Analysis,must,yes,yes,resumo/stats/odds/H2H/lineups/play-by-play/shot-charts
+Live Match Tracker (campo ao vivo),Live,should,yes,no,iframe SportRadar LMT partnerid=73070260
+Momentum / pressão ao vivo,Live,should,yes,partial,widget SportRadar Momentum licenciado; nosso momentum.ts é cálculo próprio
+Stats pré-jogo comparativas,Analysis,must,yes,yes,/web/stats/preGame 30 stats; médias e % sobre janela
+Filtro casa/fora e últimos-5 nas stats,Analysis,should,yes,yes,statisticsFilters value 0/1/2/4
+Escanteios como média por time,Analysis,should,yes,yes,stat id 171 (3.53 x 3.92)
+Modelo dedicado de escanteios,Analysis,could,no,yes,GreenScore tem Poisson de escanteios; 365scores não tem
+H2H com confrontos diretos,Analysis,must,yes,yes,/web/games/h2h/?gameId=
+Tendências por frequência (X/N jogos),Analysis,must,yes,yes,/web/trends percentage=acertos/N; sem modelo
+Confiança por tendências cruzadas,Analysis,could,yes,no,confidenceTrendIds (heurística editorial)
+Feed diário de previsões,Analysis,should,yes,yes,/web/todayPredictions + today-prediction-widget
+Odd anexada à previsão,Odds,should,yes,partial,bookmakerId 16 dummyBookmaker:true (odd de vitrine)
+Odds 1X2/OU/BTTS/HA/DNB por jogo,Odds,must,yes,yes,/web/bets/lines 17 linhas com lineType nomeado
+Mercado Total de escanteios (137),Odds,should,yes,partial,eles listam odd; nós calculamos probabilidade da linha
+Melhores odds por mercado,Odds,should,yes,no,/web/bets/lines/bestodds + best-odds-widget
+Comparador de odds (placar exato etc.),Odds,could,yes,no,odds-comparison-widget
+Gráfico de movimento de odds,Odds,should,yes,no,/web/bets/oddsMovement série temporal por lineId
+Player props com odd,Odds,should,yes,partial,proposition-bets-widget; nossa props calcula P(over) sem vitrine de odds
+Player props com P(over) Poisson,Analysis,could,no,yes,playerPropsEngine.ts; zero modelo lá
+EV contra odd de mercado,Value,must,no,yes,valueBet.ts; odd deles é dummy
+TRUST score,Value,must,no,yes,calcularTrustScore; conceito inexistente lá
+Bankers,Value,should,no,yes,bankers.ts/bankersLedger.ts
+Backtest do ledger (ROI/drawdown),Value,must,no,yes,backtest.ts; track record deles é post de Telegram
+CLV vs Pinnacle,Value,should,no,yes,clv.ts/oddsPinnacle.ts
+Track record público de tips,Growth,could,yes,partial,Telegram TIP WON/LOST post a post; nosso trackRecord.ts falta página pública
+Tips pagas (Single Tip US$9,99),Business,could,yes,no,IAP verificada; nosso Supertips é interno
+Assinatura VIP,Business,should,yes,yes,US$2,99-4,99/mo; nosso VIP R$29,90/mês R$249,90/ano
+Remover anúncios (compra única),Business,could,yes,no,US$9,99
+Afiliação a casas de aposta,Business,should,yes,no,CTA "Jogue Aqui" + bet365 affiliate=365_01119843
+White-label / widgets B2B,Business,could,yes,no,Eurobet.live; publishers.365scores.com
+Bolão (social),Growth,could,yes,no,bolao-container World Cup
+Notícias e vídeos,Content,could,yes,partial,/news/ + Voltax
+Push/alertas por evento,Live,must,yes,yes,Firebase; nosso valueAlertPush é por EV
+Personalização de feed (wizard),UX,should,yes,yes,wizard-widget (escolher times/ligas)
+Enquete de palpite no jogo,UX,could,yes,no,promotedPredictions com totalVotes
+Calculadora de aposta,UX,could,yes,no,calculator-container
+Bet builder / acumulador,Odds,could,yes,no,accumulator-container/widget
+Bet boost diário,Odds,could,yes,no,bet-boost-widget
+Elenco e jogador (página de atleta),Analysis,should,yes,partial,squads/ + athlete-*; nós temos /jogadores com props
+Classificação e tabelas,Analysis,must,yes,yes,hasStandings + standings-widget
+Time da semana,Content,could,yes,no,competitions/teamoftheweek/
+SEO programático de partida,Growth,should,yes,partial,44.729 URLs no sitemap; nosso seoMercados é menor
+App nativo iOS/Android/Watch,Product,should,yes,no,50M+ downloads Android; 2.22M reviews iOS
+Sem login obrigatório p/ conteúdo,UX,should,yes,yes,site aberto
