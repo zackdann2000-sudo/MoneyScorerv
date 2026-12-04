@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSummaryRaw, matchFromSummary } from "@/lib/espn";
 import { headersAoVivo } from "@/lib/cache";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
-import { extrairLances, minutoDoRelogio, pressao, seriePressao, sinalPressao, appm, JANELA_GRAFICO, JANELA_SINAL } from "@/lib/momentum";
+import { extrairLances, minutoDoRelogio, pressao, seriePressao, sinalPressao, appm, l15, JANELA_GRAFICO, JANELA_SINAL } from "@/lib/momentum";
 import { calcularWinProb, serieWinProb } from "@/lib/winProb";
 
 export const dynamic = "force-dynamic";
@@ -93,6 +93,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       serie: seriePressao(lances, { minuto: minutoAtual, janela: JANELA_GRAFICO, passo: 3 }),
       // APPM: ataques perigosos por minuto (1, 3, 5, 10 e jogo todo) — mesma narração.
       appm: appm(lances, { minuto: minutoAtual }),
+      // L15: média de pressão dos últimos 15 min (peso/min) — mesma narração.
+      l15: l15(lances, { minuto: minutoAtual }),
       prob,
       fonte: "ESPN",
     }, { headers });

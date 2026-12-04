@@ -364,6 +364,7 @@ export function sinalPressao(p: Pressao | null | undefined): SinalPressao {
 
 export type BucketPressao = { min: number; casa: number; fora: number };
 
+
 /** Série para o gráfico: peso por lado em fatias de `passo` minutos. */
 export function seriePressao(
   lances: Lance[],
@@ -387,4 +388,79 @@ export function seriePressao(
     buckets.push({ min: fim, casa: +casa.toFixed(2), fora: +fora.toFixed(2) });
   }
   return buckets;
+}
+
+/* ============================ L15 ============================ *
+ *
+ * L15 = média de pressão dos últimos 15 minutos, em PESO POR MINUTO JOGADO.
+ *
+ * Usa a MESMA narração, os MESMOS pesos e o MESMO decaimento de recência da
+ * `pressao()`, mas normaliza pelo tempo que a janela realmente durou: aos 5' a
+ * janela de 15 divide por 5, não por 15 (a mesma regra de honestidade do APPM).
+ * O resultado é intensidade de pressão por minuto de cada lado — um gol pesa
+ * como uma sequência inteira, não como uma contagem de ataque.
+ *
+ * A intensidade reusa os cortes publicados da barra APPM (verde ≥ 2, laranja
+ * acima de 3, vermelho acima de 3,9): os dois leem a mesma ideia, quanto o time
+ * está pressionando por minuto. `indiceCasa/indiceFora` normaliza em 0..1
+ * (`L15_ESCALA`, o mesmo teto 4 da barra APPM) para o mapa de calor na UI.
+ *
+ * Sem lance na janela → tudo null/0: a UI mostra "Indisponível", nunca inventa.
+ */
+
+export const JANELA_L15 = JANELA_GRAFICO;
+export const L15_ESCALA = 4;
+
+export type L15 = {
+  janela: number;
+  /** Minutos jogados dentro da janela (divisor usado, nunca o tamanho nominal). */
+  minutos: number;
+  /** Peso de pressão por minuto jogado, por lado. */
+  casa: number;
+  fora: number;
+  total: number;
+  /** Fatia de pressão 0..100 do lado, ou null quando a janela está vazia. */
+  pctCasa: number | null;
+  pctFora: number | null;
+  dominante: Lado | null;
+  nivelCasa: NivelAppm;
+  nivelFora: NivelAppm;
+  /** 0..1 para o heatmap (largura/cor da barra). */
+  indiceCasa: number;
+  indiceFora: number;
+  lances: number;
+};
+
+/** L15 reusa os cortes de intensidade da barra APPM (mesmo significado). */
+export function classificarL15(valor: number | null | undefined): NivelAppm {
+  return classificarAppm(valor);
+}
+
+/**
+ * L15 das duas equipes nos últimos 15 minutos.
+ * Sem lances na janela → `lances: 0`, tudo zerado/null (a UI mostra "Indisponível").
+ */
+export function l15(lances: Lance[], opts: { minuto?: number; janela?: number } = {}): L15 {
+  const janela = opts.janela ?? JANELA_L15;
+  const p = pressao(lances, { minuto: opts.minuto ?? 0, janela });
+  if (!p.lances) {
+    return {
+      janela, minutos: 0, casa: 0, fora: 0, total: 0,
+      pctCasa: null, pctFora: null, dominante: null,
+      nivelCasa: null, nivelFora: null, indiceCasa: 0, indiceFora: 0, lances: 0,
+    };
+  }
+  const ate = opts.minuto && opts.minuto > 0 ? opts.minuto : lances.reduce((m, l) => Math.max(m, l.minuto), 0);
+  const desde = Math.max(0, ate - janela);
+  const minutos = Math.max(1, ate - desde);
+  const casa = +(p.casa / minutos).toFixed(2);
+  const fora = +(p.fora / minutos).toFixed(2);
+  return {
+    janela, minutos, casa, fora, total: +(casa + fora).toFixed(2),
+    pctCasa: p.pctCasa, pctFora: p.pctFora, dominante: p.dominante,
+    nivelCasa: classificarL15(casa), nivelFora: classificarL15(fora),
+    indiceCasa: +Math.min(1, casa / L15_ESCALA).toFixed(2),
+    indiceFora: +Math.min(1, fora / L15_ESCALA).toFixed(2),
+    lances: p.lances,
+  };
 }

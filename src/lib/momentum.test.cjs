@@ -17,6 +17,10 @@ const {
   APPM_JANELAS,
   APPM_JOGO,
   APPM_CORTES,
+  l15,
+  classificarL15,
+  JANELA_L15,
+  L15_ESCALA,
 } = require("./momentum.js");
 
 const casa = { id: "90", name: "Vasco da Gama" };
@@ -258,6 +262,61 @@ const c3 = appm(cedo, { minuto: 3 });
 const j10 = c3.janelas.find((j) => j.janela === 10);
 assert.strictEqual(j10.minutos, 3, "aos 3' a janela de 10 min divide por 3");
 assert.strictEqual(j10.casa, 0.67);
+
+/* ---------- L15: média de pressão dos últimos 15 min (peso/min) ---------- */
+assert.strictEqual(JANELA_L15, 15);
+assert.strictEqual(L15_ESCALA, 4);
+
+/* sem lance → nada inventado */
+const l15Vazio = l15([], { minuto: 20 });
+assert.strictEqual(l15Vazio.lances, 0);
+assert.strictEqual(l15Vazio.casa, 0);
+assert.strictEqual(l15Vazio.fora, 0);
+assert.strictEqual(l15Vazio.minutos, 0);
+assert.strictEqual(l15Vazio.pctCasa, null);
+assert.strictEqual(l15Vazio.nivelCasa, null);
+assert.strictEqual(l15Vazio.indiceCasa, 0);
+
+/* mesma narração/decay de `pressao`, mas normalizada pelos minutos jogados.
+   13': corner 4' (decay .7 → .63) + chute 8' (.833 → 1.33) + amarelo 10' (.9 → .18)
+   + gol 13' (4) = 6.14 → casa/min = 6.14/13 = .47 · fora (chute 9' → .52)/13 = .04 */
+const l = l15(lancesApm, { minuto: 13 });
+assert.strictEqual(l.janela, 15);
+assert.strictEqual(l.minutos, 13);
+assert.strictEqual(l.casa, 0.47);
+assert.strictEqual(l.fora, 0.04);
+assert.strictEqual(l.total, 0.51);
+assert.strictEqual(l.pctCasa, 92);
+assert.strictEqual(l.dominante, "home");
+assert.strictEqual(l.nivelCasa, null, "0,47/min fica abaixo do verde de 2");
+assert.strictEqual(l.indiceCasa, 0.12);
+assert.strictEqual(l.indiceFora, 0.01);
+assert.strictEqual(l.lances, 5);
+
+/* divisor = minutos jogados de verdade, não o tamanho nominal da janela */
+const lCedo = l15(cedo, { minuto: 3 });
+assert.strictEqual(lCedo.minutos, 3, "aos 3' a janela de 15 divide por 3");
+assert.strictEqual(lCedo.casa, 0.82);
+assert.strictEqual(lCedo.fora, 0);
+
+/* intensidade alta vira selo quente (reusa os cortes do APPM) */
+const lQuente = l15(
+  extrairLances(
+    Array.from({ length: 6 }, () => ({ time: { displayValue: "5'" }, play: { type: { type: "goal" }, team: { id: "90" } } })),
+    casa,
+    fora,
+  ),
+  { minuto: 5 },
+);
+assert.strictEqual(lQuente.casa, 4.8); // 6 gols × 4 / 5 min
+assert.strictEqual(lQuente.nivelCasa, "vermelho");
+assert.strictEqual(lQuente.indiceCasa, 1, "satura em 1 no heatmap");
+assert.strictEqual(lQuente.pctCasa, 100);
+
+/* classificarL15 fala a mesma língua do APPM */
+assert.strictEqual(classificarL15(null), null);
+assert.strictEqual(classificarL15(2), "verde");
+assert.strictEqual(classificarL15(3.91), "vermelho");
 assert.strictEqual(c3.janelas.find((j) => j.janela === 0).casa, 0.67);
 
 /* cor aplicada pelo valor real */

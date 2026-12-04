@@ -38,6 +38,23 @@ type CelulaAppm = {
 
 type AppmPayload = { minuto: number; ataques: number; janelas: CelulaAppm[] };
 
+/** L15: média de pressão dos últimos 15 min, em peso/min por lado. */
+type L15Payload = {
+  janela: number;
+  minutos: number;
+  casa: number;
+  fora: number;
+  total: number;
+  pctCasa: number | null;
+  pctFora: number | null;
+  dominante: "home" | "away" | null;
+  nivelCasa: NivelAppm;
+  nivelFora: NivelAppm;
+  indiceCasa: number;
+  indiceFora: number;
+  lances: number;
+};
+
 type Resposta = {
   ok?: boolean;
   vazio?: boolean;
@@ -47,6 +64,8 @@ type Resposta = {
   serie?: { min: number; casa: number; fora: number }[];
   /** APPM: ataques perigosos por minuto (1, 3, 5, 10 e jogo todo). */
   appm?: AppmPayload | null;
+  /** L15: média de pressão dos últimos 15 min (peso/min por lado). */
+  l15?: L15Payload | null;
   /** Probabilidade 1X2 ao vivo, calculada na mesma resposta. */
   prob?: WinProbPayload | null;
   error?: string;
@@ -137,6 +156,70 @@ export function AppmBar({ dados, home, away }: { dados?: AppmPayload | null; hom
       </div>
       <p className="text-[9px] leading-snug text-mut">
         Ataques perigosos por minuto jogado na janela. Cor: verde ≥ 2 · laranja acima de 3 · vermelho acima de 3,9.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Heatmap do L15 — média de pressão dos últimos 15 minutos, em peso/min.
+ *
+ * Escala fixa 0..4 (o mesmo teto da barra APPM), com o preenchimento virando
+ * calor conforme a intensidade sobe: verde (calmo) → âmbar → vermelho (pressão
+ * alta). O gradiente usa as variáveis do tema, então claro/escuro seguem juntos.
+ * Sem lances na janela → "Indisponível", nunca uma barra falsa.
+ */
+export function L15Heat({ dados, home, away }: { dados?: L15Payload | null; home: string; away: string }) {
+  if (!dados || !dados.lances) {
+    return (
+      <div className="space-y-1">
+        <p className="text-[10px] font-bold uppercase tracking-wide text-mut">L15 · pressão média (15 min)</p>
+        <p className="text-[11px] leading-snug text-mut">
+          Indisponível: a fonte ainda não entregou lances desta partida.
+        </p>
+      </div>
+    );
+  }
+
+  const nf = (v: number) => v.toFixed(2).replace(".", ",");
+  const rotulo = (n: NivelAppm) =>
+    n === "vermelho" ? "alta" : n === "laranja" ? "forte" : n === "verde" ? "boa" : "baixa";
+  const corTexto = (n: NivelAppm) =>
+    n === "vermelho" ? "text-danger" : n === "laranja" || n === "verde" ? "text-warn" : "text-mut";
+
+  /* Faixa de calor reusada pelos dois lados. `--acc`→`--warn`→`--danger`. */
+  const gradiente = "linear-gradient(90deg, var(--acc) 0%, var(--acc2) 35%, var(--warn) 70%, var(--danger) 100%)";
+
+  const linha = (nome: string, valor: number, indice: number, nivel: NivelAppm, alinharDireita: boolean) => (
+    <div className="flex items-center gap-2">
+      <span className="w-24 shrink-0 truncate text-[9px] font-bold text-mut" title={nome}>
+        {nome}
+      </span>
+      <div className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-panel2">
+        {/* trilho com o gradiente de calor, revelado pela intensidade */}
+        <div
+          className="h-full rounded-full transition-all"
+          style={{ width: `${Math.max(0, Math.min(1, indice)) * 100}%`, backgroundImage: gradiente }}
+        />
+      </div>
+      <span className={`w-14 shrink-0 font-display text-[10px] font-black ${corTexto(nivel)} ${alinharDireita ? "text-right" : ""}`}>
+        {nf(valor)}/min
+      </span>
+      <span className="w-9 shrink-0 text-[9px] font-bold uppercase text-mut">{rotulo(nivel)}</span>
+    </div>
+  );
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-[10px] font-bold uppercase tracking-wide text-mut">L15 · pressão média (15 min)</p>
+        <span className="text-[9px] font-bold text-mut">{dados.minutos} min jogados</span>
+      </div>
+      {linha(home, dados.casa, dados.indiceCasa, dados.nivelCasa, false)}
+      {linha(away, dados.fora, dados.indiceFora, dados.nivelFora, true)}
+      <p className="text-[9px] leading-snug text-mut">
+        Peso de pressão por minuto na janela de 15 min, com decaimento de recência. Calor: verde ≤ 2 · âmbar até 3,9 ·
+        vermelho acima de 3,9.
       </p>
     </div>
   );
@@ -349,6 +432,11 @@ export function MomentumChart({
       {/* APPM: ataques perigosos por minuto (janelas 1/3/5/10 + jogo) */}
       <div className="rounded-xl border border-line bg-panel2 p-2">
         <AppmBar dados={dados.appm} home={home} away={away} />
+      </div>
+
+      {/* L15: heatmap da pressão média dos últimos 15 min */}
+      <div className="rounded-xl border border-line bg-panel2 p-2">
+        <L15Heat dados={dados.l15} home={home} away={away} />
       </div>
 
       {/* de onde vem a barra */}
