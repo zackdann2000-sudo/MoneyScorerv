@@ -5,6 +5,9 @@ import { VipLock, SourceFoot } from "@/components/ui";
 import { VereditoDoJogo } from "./VereditoCard";
 import H2HPalpiteCard from "@/components/H2HPalpiteCard";
 import PilaresAnalise from "./PilaresAnalise";
+import AlertaEscalacaoSelo from "./AlertaEscalacaoSelo";
+import { alertasDeEscalacao } from "@/lib/alertaEscalacao";
+import type { FatorXgBruto } from "@/lib/hub/fatoresXg";
 import { decomporPilares, oddDoMercado, type MercadoPilarId } from "@/lib/pilares";
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -63,6 +66,21 @@ export default function IaTab({ matchId, league, odds }: { matchId: string; leag
       .catch(() => on && setErr("Falha de conexão com o modelo."));
     return () => { on = false; };
   }, [matchId, league]);
+
+  /* Alerta de escalação: lê a mesma rota fina que a Pré-Live usa (`/insights` só
+     consulta cache do Hub, nenhum fornecedor é chamado). Fetch separado de
+     propósito: se o jogo não foi sincronizado, o selo simplesmente não aparece
+     e a aba continua igual. */
+  const [fatoresEscalacao, setFatoresEscalacao] = useState<FatorXgBruto[] | null>(null);
+  useEffect(() => {
+    let on = true;
+    fetch(`/api/matches/${matchId}/insights`)
+      .then((r) => r.json())
+      .then((j) => { if (on) setFatoresEscalacao(Array.isArray(j?.xgFactors) ? j.xgFactors : []); })
+      .catch(() => on && setFatoresEscalacao([]));
+    return () => { on = false; };
+  }, [matchId]);
+  const alertasEscalacao = alertasDeEscalacao(fatoresEscalacao);
 
   if (!a) return <div className="space-y-2"><div className="skeleton h-8 w-64" /><div className="skeleton h-32" /><div className="skeleton h-48" /><p className="text-[10px] text-mut text-center">🧠 O modelo está processando o histórico das equipes…</p></div>;
 
@@ -165,6 +183,10 @@ export default function IaTab({ matchId, league, odds }: { matchId: string; leag
             .map((g: any) => ({ golsCasa: Number(g.homeScore), golsFora: Number(g.awayScore) }))}
         />
       )}
+
+      {/* Alerta de escalação: vem ANTES dos pilares porque muda a leitura de
+          todos eles. Sem XI confirmado no Hub, o componente devolve null. */}
+      <AlertaEscalacaoSelo alertas={alertasEscalacao} />
 
       {/* Pilares decompostos: por que o modelo chegou neste número. Fica logo
           depois do ajuste de H2H, antes dos mercados. */}

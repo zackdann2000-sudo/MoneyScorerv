@@ -102,6 +102,7 @@ SUITES+=(
   "encryption|src/lib/encryption.test.cjs"
   "fallbackPlayers|src/lib/fallbackPlayers.test.cjs"
   "perfilConfronto|src/lib/perfilConfronto.test.cjs"
+  "alertaEscalacao|src/lib/alertaEscalacao.test.cjs"
 )
 
 # --- 1. Seleciona as suítes -------------------------------------------------
