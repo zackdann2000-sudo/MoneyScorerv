@@ -362,15 +362,24 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
     [status],
   );
 
-  const aoVivo = useMemo(() => base.filter((m) => m.live), [base]);
+  /* Recorte único da tela: dia → modo → principais → busca → liga aberta.
+     Contadores e lista saem da MESMA fonte (`escopo`). Quando o recorte vivia
+     só na lista, o chip "Encerrados" contava o dia inteiro e a lista mostrava
+     apenas a liga aberta — o número do filtro não descrevia o que se via. */
+  const escopo = useMemo(
+    () => (liga ? base.filter((m) => m.league === liga) : base),
+    [base, liga],
+  );
+
+  const aoVivo = useMemo(() => escopo.filter((m) => m.live), [escopo]);
 
   /* Bloco do topo = "o que está rolando agora". Quando ele existe, esses jogos
      saem da lista por liga para não aparecerem duas vezes na mesma tela. */
   const blocoAoVivo = aoVivo.length > 0 && (status === "all" || status === "live") && (mode === "all" || mode === "live");
 
   const lista = useMemo(
-    () => base.filter(passaStatus).filter((m) => (blocoAoVivo ? !m.live : true)),
-    [base, passaStatus, blocoAoVivo],
+    () => escopo.filter(passaStatus).filter((m) => (blocoAoVivo ? !m.live : true)),
+    [escopo, passaStatus, blocoAoVivo],
   );
 
   const ligaAberta = useMemo(() => {
@@ -402,13 +411,13 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
 
   const counts = useMemo(
     () => ({
-      all: base.length,
+      all: escopo.length,
       live: aoVivo.length,
-      post: base.filter((m) => m.finished).length,
-      pre: base.filter((m) => m.state === "pre").length,
-      comEv: base.filter((m) => (m.hub?.pick?.ev ?? -1) > 0).length,
+      post: escopo.filter((m) => m.finished).length,
+      pre: escopo.filter((m) => m.state === "pre").length,
+      comEv: escopo.filter((m) => (m.hub?.pick?.ev ?? -1) > 0).length,
     }),
-    [base, aoVivo],
+    [escopo, aoVivo],
   );
 
   const toggleLeague = (code: string) => {

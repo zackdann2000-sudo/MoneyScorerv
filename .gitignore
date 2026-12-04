@@ -95,3 +95,4 @@ re-apitou/
 
 # Grafo do graphify: cache de extracao e regeneravel (npx @dreamtree-org/graphify . --update)
 graphify-out/cache/
+.gfy-tmp/
