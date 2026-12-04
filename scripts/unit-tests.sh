@@ -103,6 +103,8 @@ SUITES+=(
   "fallbackPlayers|src/lib/fallbackPlayers.test.cjs"
   "perfilConfronto|src/lib/perfilConfronto.test.cjs"
   "alertaEscalacao|src/lib/alertaEscalacao.test.cjs"
+  "desfalqueLambda|src/lib/desfalqueLambda.test.cjs"
+  "mercadoDivergencia|src/lib/mercadoDivergencia.test.cjs"
 )
 
 # --- 1. Seleciona as suítes -------------------------------------------------

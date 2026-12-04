@@ -9,6 +9,7 @@ import { wilson, evOf, attachMarket } from "@/lib/credibility";
 import { eq } from "drizzle-orm";
 import { calcularFrequencia } from "./frequencia";
 import { runModel } from "./model";
+import { desfalquesPorEspnId } from "./hub/queries";
 import { vereditar } from "./vereditoEngine";
 import { forcasDosJogos, getForcasDaLiga } from "./forcaAdversarioDados";
 
@@ -276,7 +277,11 @@ export async function analyzeMatch(match: Match) {
   const sm = await getSummaryRaw(match.league, match.id, match.state).catch(() => null);
   const { normH2H } = await import("./espn");
   const h2h = sm ? normH2H(sm) : { games: [], summary: "" };
-  const analysis = runModel(match.home.name, match.away.name, hh.games, ah.games, 2.65, h2h);
+  /* Desfalques publicados pelo fornecedor (role = sidelined). Falha de banco aqui
+     NÃO derruba a análise: lista vazia → fator 1,00 e nenhum aviso. É a Regra de
+     Ouro do alerta de escalação aplicada ao motor. */
+  const desfalques = await desfalquesPorEspnId(match.id).catch(() => []);
+  const analysis = runModel(match.home.name, match.away.name, hh.games, ah.games, 2.65, h2h, desfalques);
   if (analysis.status === "ok" && analysis.probs) {
     const fav = analysis.probs.home >= analysis.probs.draw && analysis.probs.home >= analysis.probs.away ? "home" : analysis.probs.away >= analysis.probs.draw ? "away" : "draw";
     try {

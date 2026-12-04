@@ -7,6 +7,7 @@
  * Separado de `opportunitiesEngine.ts` (que faz o I/O) para poder ser testado
  * e reusado sem arrastar db/providers.
  */
+import { divergenciaDeMercado, type DivergenciaMercado } from "./mercadoDivergencia";
 
 export type MercadoValor =
   | "home"
@@ -95,6 +96,11 @@ export type TrustScore = {
   rotulo: TrustRotulo;
   /** Componentes normalizados (0..1) — para transparência na UI. */
   partes: { prob: number; ev: number; amostra: number };
+  /**
+   * Leitura do movimento da odd (Pinnacle). Quando ela derruba a nota, `fator`
+   * é < 1 e `aviso` explica por quê. Sem histórico de linha → `sem_dado`.
+   */
+  divergencia: DivergenciaMercado | null;
 };
 
 export const TRUST_PESO_PROB = 0.45;
@@ -121,6 +127,12 @@ export function calcularTrustScore(
   probModelo: number,
   evPct: number,
   amostra: number | null | undefined,
+  /**
+   * Movimento da odd na Pinnacle (abertura → agora). Quando o mercado está
+   * fugindo do nosso lado num longshot com EV grande, a nota é descontada:
+   * um EV que o mercado está abandonando não é edge, é leitura nossa.
+   */
+  movimento?: { abertura?: number | null; atual?: number | null } | null,
 ): TrustScore {
   const p = clamp01((Number(probModelo) - TRUST_PROB_PISO) / (TRUST_PROB_TETO - TRUST_PROB_PISO));
   const e = clamp01(Number(evPct) / TRUST_EV_TETO);
@@ -132,12 +144,25 @@ export function calcularTrustScore(
         ? 0.5 + (n - TRUST_AMOSTRA_MINIMA) * 0.1 // 5 jogos → 0.5 · 10 jogos → 1.0
         : n * 0.1; // amostra curta: 4 → 0.4 · 0 → 0
 
+  /* Divergência de mercado: só existe com odd atual. Sem odd, o módulo devolve
+     `sem_dado` e o fator é 1,00 — a nota segue exatamente como antes. */
+  const divergencia = divergenciaDeMercado(
+    movimento ?? null,
+    Number(probModelo),
+    Number(movimento?.atual),
+  );
+
   const bruto = 10 * (TRUST_PESO_PROB * p + TRUST_PESO_EV * e + TRUST_PESO_AMOSTRA * a);
-  const nota = +(bruto * (n < TRUST_AMOSTRA_MINIMA ? TRUST_PENALIDADE_AMOSTRA : 1)).toFixed(1);
+  const nota = +(
+    bruto *
+    (n < TRUST_AMOSTRA_MINIMA ? TRUST_PENALIDADE_AMOSTRA : 1) *
+    divergencia.fator
+  ).toFixed(1);
   return {
     nota,
     rotulo: nota >= TRUST_CORTE_EXCELENTE ? "Excelente" : nota >= TRUST_CORTE_BOA ? "Boa" : "Cautela",
     partes: { prob: +p.toFixed(3), ev: +e.toFixed(3), amostra: +a.toFixed(3) },
+    divergencia: divergencia.direcao === "sem_dado" ? null : divergencia,
   };
 }
 
@@ -190,6 +215,15 @@ export type OportunidadeValor = MetaJogo & {
   /** Nota de confiança 0–10 (TRUST) e seu rótulo. */
   trust: number;
   trustRotulo: TrustRotulo;
+  /**
+   * Leitura do movimento da odd (Pinnacle) no momento do pick.
+   * `movimentoPct` positivo = odd subiu (mercado saiu do lado); negativo = caiu.
+   * `divergenciaMercado` = `contra` quando a linha fugiu e o TRUST foi descontado.
+   */
+  movimentoPct: number | null;
+  divergenciaMercado: DivergenciaMercado["direcao"] | null;
+  /** Frase pronta explicando o desconto de TRUST (ou o movimento a favor). */
+  avisoMercado: string | null;
   /** Jogos usados pelo modelo (amostra) — base da nota de confiança. */
   amostra: number | null;
   /**
@@ -366,6 +400,12 @@ export function avaliarOportunidades(args: {
   } | null;
   /** Jogos que embasaram o modelo (menor amostra entre casa e fora). */
   amostra?: number | null;
+  /**
+   * Odd de **abertura** da Pinnacle por mercado (a que o ledger gravou quando o
+   * pick nasceu). É a metade que não dá para recuperar depois: o Hub sobrescreve
+   * a cotação. Mercado sem abertura simplesmente não tem leitura de movimento.
+   */
+  aberturas?: Partial<Record<MercadoValor, number | null>> | null;
 }): OportunidadeValor[] {
   const { meta, probs, odds, confianca, fonteOdd } = args;
   const minProb = args.minProb ?? MIN_PROB;
@@ -429,7 +469,10 @@ export function avaliarOportunidades(args: {
     // Odd justa: a mesma odd sem a comissão do mercado (de-vig).
     const justa = oddJustaDe(odd, c.margem ?? null);
     const folgaOddPct = justa ? +((odd / justa.oddJusta - 1) * 100).toFixed(1) : null;
-    const trust = calcularTrustScore(c.prob, evPct, args.amostra ?? null);
+    const trust = calcularTrustScore(c.prob, evPct, args.amostra ?? null, {
+      abertura: args.aberturas?.[c.mercado] ?? null,
+      atual: odd,
+    });
     const porque = `Modelo: ${pct(c.prob)}% de acerto | Odd: ${odd.toFixed(2)} | Valor Esperado: ${evPct >= 0 ? "+" : ""}${evPct.toFixed(1)}% | Stake: ${(stake * 100).toFixed(1)}% da banca`;
     out.push({
       ...meta,
@@ -454,6 +497,9 @@ export function avaliarOportunidades(args: {
       trust: trust.nota,
       trustRotulo: trust.rotulo,
       amostra: args.amostra ?? null,
+      movimentoPct: trust.divergencia?.movimentoPct ?? null,
+      divergenciaMercado: trust.divergencia?.direcao ?? null,
+      avisoMercado: trust.divergencia?.aviso ?? null,
       porque,
     });
   }

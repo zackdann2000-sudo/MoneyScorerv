@@ -74,6 +74,8 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
       "Estrelas",
       "Amostra",
       "Fonte odd",
+      "Movimento da linha %",
+      "Divergência",
       "Por quê",
     ];
     const linhas = lista.map((o) => [
@@ -91,6 +93,8 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
       estrelasDoTrust(o.trust) ?? "",
       o.amostra ?? "",
       o.fonteOdd,
+      o.movimentoPct ?? "",
+      o.divergenciaMercado ?? "",
       o.porque,
     ]);
     const csv = csvComBom(linhasParaCSV(cabecalho, linhas));
@@ -194,6 +198,18 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
                 <FaixaTag faixa={o.faixa} />
                 <OddJustaLinha odd={o.odd} oddJusta={o.oddJusta} margem={o.margemMercado} />
               </div>
+              {/* Divergência de mercado: a linha andou contra o nosso lado e o
+                  TRUST já foi descontado. O aviso vem do servidor
+                  (`lib/mercadoDivergencia`) — aqui só não pode ficar escondido. */}
+              {o.avisoMercado && (
+                <p
+                  className={`mt-1 text-[9px] leading-snug ${
+                    o.divergenciaMercado === "contra" ? "text-danger font-semibold" : "text-mut"
+                  }`}
+                >
+                  {o.avisoMercado}
+                </p>
+              )}
               {o.acertosRecentes && (
                 <div className="mt-1">
                   <SeloAcertos acertosRecentes={o.acertosRecentes} serie={o.serieRecente} />

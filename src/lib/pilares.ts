@@ -31,6 +31,7 @@
  * para deixar explícito: o número existe, o peso no λ não existe.
  */
 import { forcasRelativas, HOME_ADV, AWAY_ADJ, type TeamRates, type Analysis } from "./model";
+import type { AjusteDesfalque } from "./desfalqueLambda";
 
 export type PilarId = "medias" | "hitrate" | "jogador" | "matchup" | "contexto" | "value" | "lesao";
 
@@ -55,7 +56,7 @@ export type Pilar = {
 };
 
 export type Modificador = {
-  id: "ataque" | "adversario" | "mando" | "h2h";
+  id: "ataque" | "adversario" | "mando" | "h2h" | "desfalque";
   rotulo: string;
   fator: number | null;
   detalhe: string;
@@ -93,6 +94,12 @@ export type EntradaPilares = {
   odd: number | null;
   /** Escopo do pilar "Jogador" — nesta tela é sempre análise de jogo. */
   temJogador?: boolean;
+  /**
+   * Ajuste de desfalques que o motor já aplicou ao λ (ver `lib/desfalqueLambda`).
+   * `null`/ausente = nenhum desfalque publicado, e o pilar "Lesão" fica sem base
+   * — nunca inventamos ausência de jogador.
+   */
+  desfalque?: AjusteDesfalque | null;
 };
 
 /* ------------------------------------------------------------------ */
@@ -197,16 +204,26 @@ export function decomporPilares(e: EntradaPilares): Decomposicao {
   const h2hFator = e.h2h?.aplicado && Number.isFinite(e.h2h.fator) && e.h2h.fator > 0 ? e.h2h.fator : null;
   const fContexto = fMando != null ? (h2hFator != null ? fMando * h2hFator : fMando) : h2hFator;
 
+  /* ---- Desfalques: o multiplicador que o motor já aplicou ao λ de cada lado ----
+     No mercado de total os dois lados entram com o mesmo peso, então a leitura é
+     a média geométrica dos dois fatores — mesma convenção do mando e do H2H. */
+  const aj = e.desfalque ?? null;
+  const temDesfalque = !!aj && (aj.fatorCasa < 1 || aj.fatorFora < 1);
+  const fDesfalque = temDesfalque && aj ? geo(aj.fatorCasa, aj.fatorFora) : null;
+  const jogadoresFora = aj?.impactos ?? [];
+
   /* ---- pesos: fatia do desvio logarítmico entre os que entram no λ ---- */
   const entramNoLambda: number[] = [];
   if (fMedias != null) entramNoLambda.push(fMedias);
   if (fMatchup != null) entramNoLambda.push(fMatchup);
   if (fContexto != null) entramNoLambda.push(fContexto);
+  if (fDesfalque != null) entramNoLambda.push(fDesfalque);
   const pesos = pesosLog(entramNoLambda);
   let cursor = 0;
   const pesoMedias = fMedias != null ? pesos[cursor++] ?? null : null;
   const pesoMatchup = fMatchup != null ? pesos[cursor++] ?? null : null;
   const pesoContexto = fContexto != null ? pesos[cursor++] ?? null : null;
+  const pesoDesfalque = fDesfalque != null ? pesos[cursor++] ?? null : null;
 
   /* ---- Value: só existe com odd real do mesmo mercado ---- */
   const prob = merc?.final != null ? merc.final / 100 : null;
@@ -297,12 +314,19 @@ export function decomporPilares(e: EntradaPilares): Decomposicao {
     {
       id: "lesao",
       nome: "Lesão",
-      explicacao: "Quem está fora e o quanto isso muda o jogo.",
-      nota: null,
-      peso: null,
-      fator: null,
-      detalhe: null,
-      motivo: "Sem fonte de desfalques nesta rota.",
+      explicacao: "Quem está fora e o quanto isso muda o ataque do time.",
+      nota: fDesfalque != null ? notaDeFator(fDesfalque) : null,
+      peso: pesoDesfalque,
+      fator: fDesfalque,
+      detalhe: temDesfalque && aj
+        ? [aj.detalheCasa, aj.detalheFora].filter(Boolean).join(" · ")
+        : null,
+      motivo:
+        fDesfalque != null
+          ? null
+          : jogadoresFora.length
+            ? "Desfalques publicados sem participação em gol: o ataque não muda."
+            : "Nenhum desfalque publicado para este jogo.",
     },
   ];
 
@@ -338,6 +362,14 @@ export function decomporPilares(e: EntradaPilares): Decomposicao {
       rotulo: "×H2H",
       fator: h2hFator,
       detalhe: "Ajuste do confronto direto sobre o total esperado, limitado a −15%/+10%.",
+    });
+  }
+  if (fDesfalque != null) {
+    modificadores.push({
+      id: "desfalque",
+      rotulo: "×Desfalque",
+      fator: fDesfalque,
+      detalhe: `Ataque reduzido por desfalque publicado (${jogadoresFora.length} jogador${jogadoresFora.length === 1 ? "" : "es"}). Teto de 18% por lado.`,
     });
   }
 

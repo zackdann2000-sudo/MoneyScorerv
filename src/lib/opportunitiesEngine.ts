@@ -22,6 +22,10 @@ import { runModel, type Analysis } from "@/lib/model";
 import { vereditar, type Veredito } from "@/lib/vereditoEngine";
 import { forcasDosJogos, getForcasDaLiga } from "@/lib/forcaAdversarioDados";
 import { ancorasPinnaclePorEspnId, oddsDoValueBet, type AncoraMapa } from "@/lib/oddsPinnacle";
+import { desfalquesPorEspnId } from "@/lib/hub/queries";
+import { db } from "@/db";
+import { valueBetHistory } from "@/db/schema";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { montarPainelCamadas, type PainelCamadas } from "@/lib/camadas";
 import { filtroLigasPrincipais } from "@/lib/mainLeagues";
 import { getXgOficial, getXgOficialCache } from "@/lib/xgOfficial";
@@ -109,6 +113,40 @@ function horaSP(iso: string): string {
   return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 }
 
+/**
+ * Odd de ABERTURA da Pinnacle por mercado, lida do ledger de picks.
+ *
+ * `value_bet_history.odd_abertura` é gravada no instante em que o pick nasce e
+ * nunca é sobrescrita (`onConflictDoNothing`). É, portanto, a única memória de
+ * linha de abertura que existe — o Hub guarda só a cotação atual.
+ *
+ * Devolve `null` (não `{}`) quando o jogo nunca foi registrado: assim o motor
+ * sabe que não há leitura de movimento, em vez de ver um mapa vazio.
+ * Falha de banco aqui não derruba a análise: o TRUST segue sem desconto.
+ */
+async function aberturasDoLedger(matchId: string): Promise<Partial<Record<MercadoValor, number | null>> | null> {
+  if (!matchId) return null;
+  try {
+    const rows = await db
+      .select({ mercado: valueBetHistory.mercado, abertura: valueBetHistory.oddAbertura })
+      .from(valueBetHistory)
+      .where(and(eq(valueBetHistory.matchId, matchId), isNotNull(valueBetHistory.oddAbertura)));
+    if (!rows.length) return null;
+    const mapa: Partial<Record<MercadoValor, number | null>> = {};
+    for (const r of rows) {
+      /* Fica a abertura MAIS ANTIGA: é ela que representa "onde a linha abriu". */
+      const odd = Number(r.abertura);
+      if (!Number.isFinite(odd) || odd <= 1.01) continue;
+      const chave = String(r.mercado) as MercadoValor;
+      const atual = mapa[chave];
+      if (atual == null || odd > atual) mapa[chave] = odd;
+    }
+    return Object.keys(mapa).length ? mapa : null;
+  } catch {
+    return null;
+  }
+}
+
 async function analisarJogo(
   m: Match,
   opts: Required<Pick<OportunidadesOpts, "minProb" | "oddMin" | "oddMax" | "usarApiFootball">> & {
@@ -158,7 +196,10 @@ async function analisarJogo(
     homeForcas: forcas ? forcasDosJogos(hh.games, forcas) : undefined,
     awayForcas: forcas ? forcasDosJogos(ah.games, forcas) : undefined,
   });
-  const model = runModel(m.home.name, m.away.name, hh.games, ah.games, 2.65, { games: h2h.games });
+  /* Desfalques publicados (role = sidelined), lidos só do que o sync já gravou.
+     Banco fora ou jogo não sincronizado → lista vazia → fator 1,00, sem aviso. */
+  const desfalques = await desfalquesPorEspnId(m.id).catch(() => []);
+  const model = runModel(m.home.name, m.away.name, hh.games, ah.games, 2.65, { games: h2h.games }, desfalques);
   if (model.status !== "ok" || !model.probs) return null;
 
   /* ODDS: SÓ Pinnacle — ver `oddsPinnacle.ts`. A ESPN/API-Football continuam no
@@ -171,6 +212,11 @@ async function analisarJogo(
   const ancora: AncoraMapa = await ancorasPinnaclePorEspnId(m.id).catch(() => ({}));
   const odds = oddsDoValueBet(ancora);
   const fonteOdd = odds ? "Pinnacle" : "—";
+
+  /* Abertura da Pinnacle por mercado: a odd que o ledger gravou quando este pick
+     nasceu. É a base da divergência de mercado (`lib/mercadoDivergencia`).
+     Sem linha no ledger → `null`, e o TRUST não sofre desconto nenhum. */
+  const aberturas = await aberturasDoLedger(m.id);
 
   const meta: MetaJogo = {
     matchId: m.id,
@@ -193,6 +239,7 @@ async function analisarJogo(
     fonteOdd,
     // Amostra = menor histórico entre os dois times, o que limita a confiança real.
     amostra: Math.min(model.sample?.home ?? 0, model.sample?.away ?? 0),
+    aberturas,
     minProb: opts.minProb,
     oddMin: opts.oddMin,
     oddMax: opts.oddMax,

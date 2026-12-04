@@ -137,6 +137,7 @@ export default function IaTab({ matchId, league, odds }: { matchId: string; leag
     leagueAvg: a.sample?.leagueAvg ?? null,
     rates: a.rates ?? null,
     h2h: a.h2hAjuste ?? null,
+    desfalque: a.desfalques ?? null,
     mercado: mercadoPilar,
     odd: oddDoMercado(mercadoPilar?.id ?? null, odds),
     temJogador: false,
@@ -171,6 +172,20 @@ export default function IaTab({ matchId, league, odds }: { matchId: string; leag
             <BrainCircuit size={10} /> Confronto direto ajustou o modelo
           </p>
           <p className="text-[9px] text-mut leading-snug mt-0.5">{a.h2hAjuste.texto}</p>
+        </div>
+      )}
+
+      {/* Desfalque: só aparece quando o motor realmente mexeu no λ de ataque.
+          Sem lista `sidelined` publicada, o bloco não existe (Regra de Ouro). */}
+      {a.desfalques && (
+        <div className="rounded-xl border border-danger/40 bg-danger/10 px-2.5 py-1.5">
+          <p className="text-[10px] font-bold text-danger flex items-center gap-1">
+            <BrainCircuit size={10} /> Desfalque ajustou o ataque
+            <span className="ml-auto tabular-nums text-mut">
+              ×{(a.desfalques.fatorCasa as number).toFixed(2)} casa · ×{(a.desfalques.fatorFora as number).toFixed(2)} fora
+            </span>
+          </p>
+          <p className="text-[9px] text-mut leading-snug mt-0.5">{a.desfalques.aviso}</p>
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import { JANELA_FORMA, JANELA_H2H, ajusteH2H, mediaPonderada, type AjusteH2H } from "./formaRecente";
 import { getWeightedAverage, FORM_JANELA } from "./formWeight";
+import { ajusteDeDesfalques, type AjusteDesfalque, type DesfalqueJogador } from "./desfalqueLambda";
 
 /**
  * Estrutura de um jogo do histórico que este motor consome.
@@ -234,16 +235,33 @@ export type Analysis = {
   factors: string[];
   /** Cruzamento do H2H (últimos 7) com a expectativa dos últimos 10 jogos. */
   h2hAjuste: AjusteH2H | null;
+  /**
+   * Ajuste de desfalques sobre o λ de ataque (`null` = nenhum desfalque publicado).
+   * Fica no resultado para a tela poder abrir a conta, do mesmo jeito que o H2H.
+   */
+  desfalques: AjusteDesfalque | null;
   rates: { home: TeamRates; away: TeamRates };
   narrative: { resumo: string; mandante: string; visitante: string; decisivos: string[]; cenarios: string[]; conclusao: string; alerta: string | null; mercados: string[] };
   updatedAt: string;
 };
 
-export function runModel(homeName: string, awayName: string, homeGames: HistGame[], awayGames: HistGame[], leagueAvgGoals = 2.65, h2h?: { games: any[] }): Analysis {
+export function runModel(
+  homeName: string,
+  awayName: string,
+  homeGames: HistGame[],
+  awayGames: HistGame[],
+  leagueAvgGoals = 2.65,
+  h2h?: { games: any[] },
+  /**
+   * Desfalques publicados (role = sidelined). Opcional de propósito: quem chama
+   * sem lista continua com o comportamento anterior, fator 1,00 e sem aviso.
+   */
+  desfalques?: DesfalqueJogador[] | null,
+): Analysis {
   const rh = teamRates(homeGames), ra = teamRates(awayGames);
   const base: Analysis = {
     status: "dados_insuficientes", model_type: "nenhum", sample: { home: rh.games, away: ra.games, leagueAvg: leagueAvgGoals },
-    lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null,
+    lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null, desfalques: null,
     rates: { home: rh, away: ra },
     narrative: { resumo: "Análise em processamento. O histórico recente deste confronto ainda está sendo indexado pelo modelo.", mandante: "", visitante: "", decisivos: [], cenarios: [], conclusao: "", alerta: null, mercados: [] },
     updatedAt: new Date().toISOString(),
@@ -271,6 +289,18 @@ export function runModel(homeName: string, awayName: string, homeGames: HistGame
   if (h2hAjuste.aplicado) {
     lh = Math.max(0.1, lh * h2hAjuste.fator);
     la = Math.max(0.1, la * h2hAjuste.fator);
+  }
+
+  /* ---------- Desfalques publicados (quem não joga) ----------
+     O peso do desfalque entra DEPOIS do H2H e ANTES da grade: o λ que gera a
+     grade de placares já é o λ com o time desfalcado, então toda probabilidade
+     publicada (1X2, over, btts, placar) sai coerente com essa informação.
+     A conta mora em `lib/desfalqueLambda` (pura, testada à parte). */
+  const ajusteDesfalque = ajusteDeDesfalques(desfalques);
+  const temDesfalque = ajusteDesfalque.fatorCasa < 1 || ajusteDesfalque.fatorFora < 1;
+  if (temDesfalque) {
+    lh = Math.max(0.1, Math.min(4.5, lh * ajusteDesfalque.fatorCasa));
+    la = Math.max(0.1, Math.min(4.2, la * ajusteDesfalque.fatorFora));
   }
 
   const MAX = GRADE_MAX;
@@ -305,6 +335,7 @@ export function runModel(homeName: string, awayName: string, homeGames: HistGame
   ];
   if (h2hAjuste.aplicado) factors.push(h2hAjuste.texto);
   else if (h2h?.games?.length) factors.push(`${h2hAjuste.texto} (${h2h.games.length} confrontos no histórico).`);
+  if (temDesfalque) factors.push(ajusteDesfalque.aviso ?? "Desfalques ajustaram o ataque.");
 
   const fav = pH >= pD && pH >= pA ? "home" : pA >= pD ? "away" : "draw";
   const avgCornersH = avg(homeGames.map((g) => g.corners)), avgCornersA = avg(awayGames.map((g) => g.corners));
@@ -334,6 +365,7 @@ export function runModel(homeName: string, awayName: string, homeGames: HistGame
     status: "ok", model_type: fallback ? "fallback_simples" : "dc-poisson-1.0",
     sample: { home: rh.games, away: ra.games, leagueAvg: leagueAvgGoals },
     h2hAjuste,
+    desfalques: temDesfalque ? ajusteDesfalque : null,
     lambdaHome: +lh.toFixed(2), lambdaAway: +la.toFixed(2),
     xg: { home: rh.xgF, away: ra.xgF, coverage: Math.min(rh.xgCoverage, ra.xgCoverage), fonte: rh.xgFonte === "api-football" && ra.xgFonte === "api-football" ? "api-football" : rh.xgFonte ?? ra.xgFonte },
     probs: { home: +pH.toFixed(4), draw: +pD.toFixed(4), away: +pA.toFixed(4), over05: +pOver(0.5).toFixed(4), over15: +pOver(1.5).toFixed(4), over25: +pOver(2.5).toFixed(4), under25: +pOver(2.5) <= 1 ? +(1 - pOver(2.5)).toFixed(4) : 0, btts: +btts.toFixed(4), homeScore: +homeScores.toFixed(4), awayScore: +awayScores.toFixed(4), cleanSheetHome: +csHome.toFixed(4), cleanSheetAway: +csAway.toFixed(4) },
