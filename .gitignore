@@ -91,6 +91,7 @@ replica/
 # KB do recon (skill reverse-engineering-saas) — inteligência competitiva interna.
 # Não é código do produto: fica fora do versionamento, como o replica/.
 re-apitou/
+replica/sokkerpro/
 .rea_*
 
 # Grafo do graphify: cache de extracao e regeneravel (npx @dreamtree-org/graphify . --update)
