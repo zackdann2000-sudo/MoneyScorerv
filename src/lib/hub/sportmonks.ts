@@ -13,6 +13,7 @@ import type { LineupPayload, LineupPlayerInput, OddsWrite, RawFixture } from "./
  *  - fixtures por data                       -> OK
  *  - odds pré-jogo (`/odds/pre-match/...`)   -> OK, com dezenas de casas
  *  - escalação (`?include=lineups.player`)   -> OK (o endpoint /lineups/... NÃO existe)
+ *  - desfalques (`?include=sidelined.player`) -> OK, com o motivo em `sidelined.type`
  *  - `/statistics/fixture/{id}`              -> 404 no plano atual
  *
  * Regras do arquivo:
@@ -260,10 +261,35 @@ type SmLineupRow = {
 };
 
 /**
+ * Linha de `sidelined` do Sportmonks: quem está fora e por quê.
+ *
+ * `type` só vem com o include `sidelined.type` — sem ele a informação existe,
+ * mas chega sem o motivo, e o selo do app perde a linha "Hamstring Injury".
+ */
+type SmSidelinedRow = {
+  participant_id?: number | null;
+  player_id?: number | null;
+  type_id?: number | null;
+  type?: { name?: string | null; developer_name?: string | null } | null;
+  player?: {
+    id?: number;
+    display_name?: string;
+    name?: string;
+    position?: { name?: string } | null;
+    jersey_number?: number | string | null;
+  } | null;
+};
+
+/**
  * Escalação de um jogo do Sportmonks.
  *
- * Endpoint correto: `/fixtures/{id}?include=lineups.player;formations;participants`.
+ * Endpoint correto: `/fixtures/{id}?include=lineups.player;sidelined.player;sidelined.type;formations;participants`.
  * (`/lineups/fixture/{id}` responde 404 neste plano — não existe no v3.)
+ *
+ * `sidelined` é a lista de desfalques do PRÓPRIO jogo (lesão/suspensão), com o
+ * motivo em `type.name`. Ela não vem dentro de `lineups`: são coleções distintas,
+ * e por isso precisava de include separado — sem ele, o banco nunca recebia
+ * uma linha com `role = 'sidelined'` e o alerta de escalação ficava sem fonte.
  *
  * O lado de cada jogador vem do `participants` do PRÓPRIO payload (quem é home),
  * nunca de um id externo: assim a função funciona para fixture que nasceu na
@@ -274,12 +300,15 @@ type SmLineupRow = {
  */
 export async function smLineupsForFixture(sportmonksFixtureId: string | number): Promise<LineupPayload | null> {
   const payload = await smGet<any>(
-    `/fixtures/${sportmonksFixtureId}?include=lineups.player;formations;participants`,
+    `/fixtures/${sportmonksFixtureId}?include=lineups.player;sidelined.player;sidelined.type;formations;participants`,
     60_000,
   );
   const fixture = payload?.data;
   const rows: SmLineupRow[] = Array.isArray(fixture?.lineups) ? fixture.lineups : [];
-  if (!rows.length) return null;
+  const desfalques: SmSidelinedRow[] = Array.isArray(fixture?.sidelined) ? fixture.sidelined : [];
+  /* Jogo sem escalação E sem desfalque não tem nada a gravar. Um dos dois basta:
+     a lista de desfalques vale sozinha (é o que alimenta o alerta). */
+  if (!rows.length && !desfalques.length) return null;
 
   const participantes: any[] = Array.isArray(fixture?.participants) ? fixture.participants : [];
   const mandante = participantes.find((p) => String(p?.meta?.location || "").toLowerCase() === "home");
@@ -318,6 +347,32 @@ export async function smLineupsForFixture(sportmonksFixtureId: string | number):
 
   const xiHome = home.filter((p) => p.role === "xi").length;
   const xiAway = away.filter((p) => p.role === "xi").length;
+
+  /* Desfalques: entram com `role = 'sidelined'` e o motivo em `injuryType`.
+     Quem já apareceu em `lineups` (titular ou banco) NÃO é duplicado — o índice
+     único é (fixture, time, jogador, papel), então o mesmo cara poderia entrar
+     duas vezes e a escalação passaria a mentir sobre ele. */
+  const jaEscalados = new Set([...home, ...away].map((p) => p.externalId));
+  for (const s of desfalques) {
+    const nome = String(s.player?.display_name || s.player?.name || "").trim();
+    if (!nome) continue;
+    const externalId = String(s.player?.id ?? s.player_id ?? "");
+    if (externalId && jaEscalados.has(externalId)) continue;
+    const teamId = Number(s.participant_id ?? 0);
+    const motivo = String(s.type?.name || s.type?.developer_name || "").trim() || null;
+    const item: LineupPlayerInput = {
+      externalId: externalId || nome,
+      name: nome,
+      role: "sidelined",
+      position: s.player?.position?.name ?? null,
+      shirtNumber: s.player?.jersey_number != null ? Number(s.player.jersey_number) : null,
+      isCaptain: false,
+      formationPosition: null,
+      injuryType: motivo,
+    };
+    (lado(teamId) === "home" ? home : away).push(item);
+  }
+
   return {
     confirmed: xiHome >= 11 && xiAway >= 11,
     home: { formation: formacaoPorLado("home"), players: home },
