@@ -8,7 +8,7 @@
  * jogador não joga, e ele vai apostar com base nisso.
  */
 const assert = require("node:assert/strict");
-const { alertasDeEscalacao, alertaPrincipal } = require("./alertaEscalacao.js");
+const { alertasDeEscalacao, alertaPrincipal, alertasDeDesfalques, mesclarAlertas } = require("./alertaEscalacao.js");
 
 let ok = 0;
 const t = (nome, fn) => {
@@ -148,6 +148,65 @@ t("devolve o topo da lista", () => {
 t("sem dado → null (nunca um alerta vazio)", () => {
   assert.equal(alertaPrincipal([]), null);
   assert.equal(alertaPrincipal(null), null);
+});
+
+console.log("alertasDeDesfalques · lista `sidelined` do fornecedor");
+
+t("lista vazia ou ausente → nenhum alerta", () => {
+  assert.deepEqual(alertasDeDesfalques([]), []);
+  assert.deepEqual(alertasDeDesfalques(null), []);
+  assert.deepEqual(alertasDeDesfalques(undefined), []);
+});
+
+t("desfalque sem nome não vira alerta", () => {
+  assert.deepEqual(alertasDeDesfalques([{ jogador: "  ", lado: "casa" }]), []);
+  assert.deepEqual(alertasDeDesfalques([{ jogador: null, lado: "casa" }]), []);
+});
+
+t("desfalque com nome vira selo, com o motivo quando existe", () => {
+  const [a] = alertasDeDesfalques([{ jogador: "Arrascaeta", lado: "casa", motivo: "Knock" }]);
+  assert.equal(a.texto, "Alerta de Escalação: Arrascaeta fora");
+  assert.match(a.detalhe, /Knock/);
+  assert.equal(a.lado, "casa");
+});
+
+t("sem estatística a gravidade fica média, sem inventar produção", () => {
+  const [a] = alertasDeDesfalques([{ jogador: "X", lado: "fora" }]);
+  assert.equal(a.gravidade, "media");
+  assert.doesNotMatch(a.detalhe, /gol/);
+});
+
+t("com produção alta a gravidade sobe para alta", () => {
+  const [a] = alertasDeDesfalques([{ jogador: "Craque", lado: "casa", gols: 9, assistencias: 7 }]);
+  assert.equal(a.gravidade, "alta");
+  assert.match(a.detalhe, /9 gols e 7 assistências na temporada/);
+});
+
+console.log("mesclarAlertas · as duas fontes juntas");
+
+t("mesmo jogador nas duas fontes entra uma vez só", () => {
+  const daLista = alertasDeDesfalques([{ jogador: "Arrascaeta", lado: "casa", gols: 9, assistencias: 7 }]);
+  const doMotor = alertasDeEscalacao([fator()]);
+  const juntos = mesclarAlertas(daLista, doMotor);
+  assert.equal(juntos.length, 1);
+  assert.equal(juntos[0].jogador, "Arrascaeta");
+  assert.equal(juntos[0].impactoPct, 16.2); // ficou a versão com peso no xG
+});
+
+t("fontes diferentes somam", () => {
+  const daLista = alertasDeDesfalques([{ jogador: "Lateral", lado: "fora" }]);
+  const doMotor = alertasDeEscalacao([fator()]);
+  assert.equal(mesclarAlertas(daLista, doMotor).length, 2);
+});
+
+t("nenhuma das duas fontes → lista vazia (Regra de Ouro)", () => {
+  assert.deepEqual(mesclarAlertas([], [], null, undefined), []);
+});
+
+t("mesmo nome em lados opostos não é duplicata", () => {
+  const a = alertasDeDesfalques([{ jogador: "Silva", lado: "casa" }]);
+  const b = alertasDeDesfalques([{ jogador: "Silva", lado: "fora" }]);
+  assert.equal(mesclarAlertas(a, b).length, 2);
 });
 
 console.log(`\n${ok} asserção(ões) verde(s)`);

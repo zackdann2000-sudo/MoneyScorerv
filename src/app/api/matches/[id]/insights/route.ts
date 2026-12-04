@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hubInsightsPorEspnId } from "@/lib/hub/queries";
+import { hubInsightsPorEspnId, desfalquesPorEspnId } from "@/lib/hub/queries";
+import { alertasDeDesfalques, alertasDeEscalacao, mesclarAlertas } from "@/lib/alertaEscalacao";
 import { getUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,11 @@ export const dynamic = "force-dynamic";
  * `/hub/[id]` mostra. Jogo não sincronizado ou banco fora do ar → 200 com
  * `found: false` e listas vazias, para a Pré-Live não quebrar e exibir
  * "dados indisponíveis" em vez de inventar número.
+ *
+ * ALERTA DE ESCALAÇÃO: o mesmo payload carrega `alertaEscalacao`, montado de
+ * duas fontes independentes — a lista de desfalques publicada (`sidelined`) e o
+ * fator "craque fora/banco" que o motor já gravou. Uma delas bastando, o selo
+ * aparece; nenhuma das duas = lista vazia, e a UI não desenha nada.
  *
  * ACESSO: é conteúdo do produto (padrões, fatores de xG e o relatório IA), então
  * segue a mesma regra de `/props`: só conta ativa/admin. O corpo do 402/403 já
@@ -38,13 +44,25 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
         xg: null,
         labInsights: [],
         xgFactors: [],
+        alertaEscalacao: [],
         relatorio: null,
       },
       { status: user ? 402 : 403 },
     );
   }
 
-  const r = await hubInsightsPorEspnId(id);
+  const [r, desfalques] = await Promise.all([
+    hubInsightsPorEspnId(id),
+    desfalquesPorEspnId(id),
+  ]);
+
+  /* As duas fontes são independentes de propósito: a lista `sidelined` é o que o
+     fornecedor publicou, o fator é o que o motor concluiu. Nenhuma das duas é
+     obrigatória. */
+  const alertaEscalacao = mesclarAlertas(
+    alertasDeDesfalques(desfalques),
+    alertasDeEscalacao(r.xgFactors),
+  );
 
   return NextResponse.json({
     found: r.labInsights.length > 0 || r.xgFactors.length > 0,
@@ -53,6 +71,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     xg: r.xg,
     labInsights: r.labInsights,
     xgFactors: r.xgFactors,
+    alertaEscalacao,
     relatorio: r.relatorio,
   });
 }

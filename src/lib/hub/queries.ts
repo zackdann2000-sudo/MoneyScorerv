@@ -14,6 +14,9 @@ import {
   hubValueBet,
   hubXgFactor,
   hubFixtureSource,
+  hubLineupPlayer,
+  hubPlayer,
+  hubPlayerStat,
   type HubAnalysisSummary,
   type HubH2H,
   type HubLabInsight,
@@ -26,6 +29,7 @@ import { prioridadeCasa, casaVisivel } from "./casas";
 import { resultadoPublico } from "./resolver";
 import { preferirAnalise } from "./amostra";
 import { gerarRelatorio, type RelatorioIA } from "./aiReport";
+import type { LinhaDesfalque } from "../alertaEscalacao";
 import { DEMO_GAMES, demoProbabilities, demoValue, type DemoGame } from "./demo";
 
 /**
@@ -1176,5 +1180,69 @@ export async function hubGameDetail(id: number): Promise<HubDetail | null> {
   } catch {
     // Banco fora: se o id existe na massa de demonstração, ainda abrimos a tela.
     return demoDetail(id);
+  }
+}
+
+/**
+ * Desfalques publicados para um jogo da ESPN.
+ *
+ * Lê só o que o sync já gravou: `hub_lineup_player` com `role = 'sidelined'` —
+ * ou seja, o fornecedor disse que o jogador está fora. Sem linha, lista vazia
+ * (e a UI não mostra selo nenhum: é a Regra de Ouro do alerta de escalação).
+ *
+ * A produção da temporada entra quando existe em `hub_player_stat`, apenas para
+ * o selo poder dizer por que aquele nome importa. Sem estatística o alerta sai
+ * igual — só não alega que o jogador é decisivo.
+ *
+ * Jogo não sincronizado ou banco fora → lista vazia, nunca exceção.
+ */
+export async function desfalquesPorEspnId(externalId: string): Promise<LinhaDesfalque[]> {
+  try {
+    const fixtureId = await fixtureIdPorEspnId(externalId);
+    if (fixtureId == null) return [];
+
+    const [fixture] = await db
+      .select({ home: hubFixture.homeTeamId, away: hubFixture.awayTeamId, season: hubFixture.seasonId })
+      .from(hubFixture)
+      .where(eq(hubFixture.id, fixtureId))
+      .limit(1);
+    if (!fixture) return [];
+
+    const rows = await db
+      .select({
+        playerId: hubLineupPlayer.playerId,
+        name: hubPlayer.name,
+        teamId: hubLineupPlayer.teamId,
+        motivo: hubLineupPlayer.injuryType,
+      })
+      .from(hubLineupPlayer)
+      .leftJoin(hubPlayer, eq(hubPlayer.id, hubLineupPlayer.playerId))
+      .where(and(eq(hubLineupPlayer.fixtureId, fixtureId), eq(hubLineupPlayer.role, "sidelined")));
+
+    if (!rows.length) return [];
+
+    const ids = rows.map((r) => r.playerId).filter((v): v is number => v != null);
+    const stats = ids.length && fixture.season
+      ? await db
+          .select({ playerId: hubPlayerStat.playerId, goals: hubPlayerStat.goals, assists: hubPlayerStat.assists })
+          .from(hubPlayerStat)
+          .where(and(inArray(hubPlayerStat.playerId, ids), eq(hubPlayerStat.seasonId, fixture.season)))
+      : [];
+    const porJogador = new Map(stats.map((s) => [s.playerId, s]));
+
+    return rows
+      .filter((r) => String(r.name ?? "").trim() !== "")
+      .map((r) => {
+        const st = r.playerId != null ? porJogador.get(r.playerId) : undefined;
+        return {
+          jogador: String(r.name).trim(),
+          lado: (r.teamId === fixture.away ? "fora" : "casa") as "casa" | "fora",
+          motivo: r.motivo ?? null,
+          gols: st?.goals ?? null,
+          assistencias: st?.assists ?? null,
+        };
+      });
+  } catch {
+    return [];
   }
 }

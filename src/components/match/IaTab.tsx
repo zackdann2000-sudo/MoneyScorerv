@@ -6,8 +6,7 @@ import { VereditoDoJogo } from "./VereditoCard";
 import H2HPalpiteCard from "@/components/H2HPalpiteCard";
 import PilaresAnalise from "./PilaresAnalise";
 import AlertaEscalacaoSelo from "./AlertaEscalacaoSelo";
-import { alertasDeEscalacao } from "@/lib/alertaEscalacao";
-import type { FatorXgBruto } from "@/lib/hub/fatoresXg";
+import type { AlertaEscalacao } from "@/lib/alertaEscalacao";
 import { decomporPilares, oddDoMercado, type MercadoPilarId } from "@/lib/pilares";
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -70,17 +69,20 @@ export default function IaTab({ matchId, league, odds }: { matchId: string; leag
   /* Alerta de escalação: lê a mesma rota fina que a Pré-Live usa (`/insights` só
      consulta cache do Hub, nenhum fornecedor é chamado). Fetch separado de
      propósito: se o jogo não foi sincronizado, o selo simplesmente não aparece
-     e a aba continua igual. */
-  const [fatoresEscalacao, setFatoresEscalacao] = useState<FatorXgBruto[] | null>(null);
+     e a aba continua igual.
+
+     O alerta vem pronto da rota (duas fontes cruzadas no servidor: lista
+     `sidelined` + fator do motor). Queda de rede ou jogo fora do Hub → lista
+     vazia, nunca um palpite sobre escalação. */
+  const [alertasEscalacao, setAlertasEscalacao] = useState<AlertaEscalacao[]>([]);
   useEffect(() => {
     let on = true;
     fetch(`/api/matches/${matchId}/insights`)
       .then((r) => r.json())
-      .then((j) => { if (on) setFatoresEscalacao(Array.isArray(j?.xgFactors) ? j.xgFactors : []); })
-      .catch(() => on && setFatoresEscalacao([]));
+      .then((j) => { if (on) setAlertasEscalacao(Array.isArray(j?.alertaEscalacao) ? j.alertaEscalacao : []); })
+      .catch(() => on && setAlertasEscalacao([]));
     return () => { on = false; };
   }, [matchId]);
-  const alertasEscalacao = alertasDeEscalacao(fatoresEscalacao);
 
   if (!a) return <div className="space-y-2"><div className="skeleton h-8 w-64" /><div className="skeleton h-32" /><div className="skeleton h-48" /><p className="text-[10px] text-mut text-center">🧠 O modelo está processando o histórico das equipes…</p></div>;
 

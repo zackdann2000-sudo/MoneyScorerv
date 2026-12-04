@@ -119,11 +119,7 @@ export function alertasDeEscalacao(fatores: FatorXgBruto[] | null | undefined): 
     if (!anterior || candidato.impactoPct > anterior.impactoPct) porJogador.set(chave, candidato);
   }
 
-  return [...porJogador.values()].sort(
-    (a, b) => Number(b.gravidade === "alta") - Number(a.gravidade === "alta") ||
-      b.impactoPct - a.impactoPct ||
-      b.participacoes - a.participacoes,
-  );
+  return ordenar([...porJogador.values()]);
 }
 
 function detalheDoAlerta(p: {
@@ -148,4 +144,100 @@ function detalheDoAlerta(p: {
 /** Só o alerta que merece o topo da tela (o resto fica na lista). */
 export function alertaPrincipal(fatores: FatorXgBruto[] | null | undefined): AlertaEscalacao | null {
   return alertasDeEscalacao(fatores)[0] ?? null;
+}
+
+/* -------------------------------------------------------------------------- *
+ * Fonte 2: a própria linha de escalação (`hub_lineup_player`, role = sidelined)
+ *
+ * O fator de xG é a leitura do motor, e ela só existe quando o jogador tem
+ * estatística de temporada no banco. A linha da escalação é o FATO do
+ * fornecedor: "este jogador está fora deste jogo". Quando a primeira não existe
+ * (hoje ela quase nunca existe), é esta que sustenta o selo — e continua sem
+ * inventar nada: sem `sidelined` publicado, a lista sai vazia.
+ * -------------------------------------------------------------------------- */
+
+export type LinhaDesfalque = {
+  jogador: string;
+  lado: "casa" | "fora";
+  /** Motivo publicado pelo fornecedor (ex.: "Knock", "Suspended"). */
+  motivo?: string | null;
+  gols?: number | null;
+  assistencias?: number | null;
+};
+
+/**
+ * Desfalques a partir das linhas de escalação do fornecedor.
+ *
+ * Não exige XI completo: a lista de desfalques é publicada à parte do XI, e
+ * condicionar uma à outra esconderia informação que existe. O que falta, falta —
+ * quem chama passa só o que veio do banco.
+ */
+export function alertasDeDesfalques(desfalques: LinhaDesfalque[] | null | undefined): AlertaEscalacao[] {
+  if (!Array.isArray(desfalques) || !desfalques.length) return [];
+
+  const porJogador = new Map<string, AlertaEscalacao>();
+
+  for (const d of desfalques) {
+    const nome = typeof d?.jogador === "string" ? d.jogador.trim() : "";
+    if (!nome) continue; /* Regra de Ouro */
+
+    const gols = Math.max(0, num(d.gols) ?? 0);
+    const assistencias = Math.max(0, num(d.assistencias) ?? 0);
+    const participacoes = gols + assistencias;
+    const motivo = typeof d.motivo === "string" ? d.motivo.trim() : "";
+    const lado: "casa" | "fora" = d.lado === "fora" ? "fora" : "casa";
+
+    const pedacos: string[] = [];
+    if (motivo) pedacos.push(motivo);
+    if (participacoes > 0) {
+      pedacos.push(`${arred(gols, 0)} gol${arred(gols, 0) === 1 ? "" : "s"} e ${arred(assistencias, 0)} assistência${arred(assistencias, 0) === 1 ? "" : "s"} na temporada`);
+    }
+
+    const candidato: AlertaEscalacao = {
+      lado,
+      jogador: nome,
+      situacao: "fora",
+      gols: arred(gols, 0),
+      assistencias: arred(assistencias, 0),
+      participacoes: arred(participacoes, 0),
+      impactoPct: 0,
+      gravidade: participacoes >= MIN_PARTICIPACOES_ALTA ? "alta" : "media",
+      texto: `Alerta de Escalação: ${nome} fora`,
+      detalhe: pedacos.length ? pedacos.join(" · ") : "Desfalque confirmado pelo fornecedor de escalações.",
+    };
+
+    const chave = `${lado}|${nome.toLowerCase()}`;
+    const anterior = porJogador.get(chave);
+    if (!anterior || candidato.participacoes > anterior.participacoes) porJogador.set(chave, candidato);
+  }
+
+  return ordenar([...porJogador.values()]);
+}
+
+/** Junta duas fontes sem duplicar jogador (mesmo lado). */
+export function mesclarAlertas(...listas: (AlertaEscalacao[] | null | undefined)[]): AlertaEscalacao[] {
+  const porJogador = new Map<string, AlertaEscalacao>();
+  for (const lista of listas) {
+    for (const a of lista ?? []) {
+      const chave = `${a.lado}|${a.jogador.toLowerCase()}`;
+      const anterior = porJogador.get(chave);
+      /* Fica o alerta com mais evidência: mais participações e, no empate,
+         o que tem peso no xG (fonte 1). */
+      const melhor =
+        !anterior ||
+        a.participacoes > anterior.participacoes ||
+        (a.participacoes === anterior.participacoes && a.impactoPct > anterior.impactoPct);
+      if (melhor) porJogador.set(chave, a);
+    }
+  }
+  return ordenar([...porJogador.values()]);
+}
+
+function ordenar(lista: AlertaEscalacao[]): AlertaEscalacao[] {
+  return lista.sort(
+    (a, b) =>
+      Number(b.gravidade === "alta") - Number(a.gravidade === "alta") ||
+      b.participacoes - a.participacoes ||
+      b.impactoPct - a.impactoPct,
+  );
 }
