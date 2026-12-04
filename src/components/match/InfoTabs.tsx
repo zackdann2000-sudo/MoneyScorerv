@@ -16,6 +16,7 @@ import { MomentumChart, PressureBadge } from "@/components/match/MomentumChart";
 import WinProbChart from "@/components/match/WinProbChart";
 import type { WinProbPayload } from "@/lib/winProb";
 import { minutoDoRelogio } from "@/lib/momentum";
+import { estaAoVivo, estaEncerrado } from "@/lib/listaStatus";
 import BlocoAnalises from "./BlocoAnalises";
 import { JANELA_H2H, mediaSimples } from "@/lib/formaRecente";
 import type { ContextoH2H } from "@/lib/blocoAnalises";
@@ -107,8 +108,8 @@ export function LiveTab({
    * probabilidade e o momentum em minutos atrás do cronômetro.
    */
   const minutoAoVivo = useMemo(
-    () => (d.match?.live ? minutoDoRelogio(d.match?.clock) : null),
-    [d.match?.live, d.match?.clock],
+    () => (estaAoVivo(d.match) ? minutoDoRelogio(d.match?.clock) : null),
+    [d.match?.live, d.match?.liveState, d.match?.state, d.match?.clock],
   );
 
   const V_COLOR: Record<string, string> = { MANTER: "bg-acc text-black", COBRIR: "bg-warn text-black", MUDAR: "bg-away text-black", SAIR: "bg-danger text-white" };
@@ -578,7 +579,7 @@ export function StatsTab({ d, matchId, league }: { d: any; matchId: string; leag
               <Crest src={d.match.home.logo} size={18} />
               {d.match.home.short || d.match.home.name}
             </span>
-            {d.match.live && <LiveBadge clock={d.match.clock} />}
+            {estaAoVivo(d.match) && <LiveBadge clock={d.match.clock} />}
             <span className="flex items-center gap-1.5 text-[11px] font-bold text-away">
               {d.match.away.short || d.match.away.name}
               <Crest src={d.match.away.logo} size={18} />
@@ -587,7 +588,7 @@ export function StatsTab({ d, matchId, league }: { d: any; matchId: string; leag
           {d.stats.map((s: any) => (
             <StatCompareRow key={s.key} label={s.label} home={s.home} away={s.away} />
           ))}
-          <SourceFoot fonte={d.match?.finished ? "ESPN" : "ESPN ao vivo"} extra="Acesso gratuito" />
+          <SourceFoot fonte={estaEncerrado(d.match) ? "ESPN" : "ESPN ao vivo"} extra="Acesso gratuito" />
         </div>
       )}
 

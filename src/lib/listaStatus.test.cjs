@@ -1,9 +1,13 @@
 /* Suíte: recorte de status da grade (contador do chip × lista renderizada). */
 const {
   estadoDoJogo,
+  estadoDoHub,
   normalizarStatus,
   passaStatus,
   contarStatus,
+  estaAoVivo,
+  estaEncerrado,
+  estaAgendado,
   FILTROS_STATUS,
 } = require("./listaStatus.js");
 
@@ -77,6 +81,41 @@ ok("3 encerrados contam 3 (o bug antigo dava 0)", contarStatus(soEncerrados).pos
 /* Nenhum jogo pode aparecer em dois recortes. */
 const soma2 = FILTROS_STATUS.live(jogos[0]) && FILTROS_STATUS.post(jogos[0]);
 ok("jogo não entra em dois chips", soma2 === false);
+
+/* ---- vocabulário do hub (liveState) → pre | in | post ---- */
+ok("FT é post", estadoDoHub("FT") === "post");
+ok("AET é post", estadoDoHub("AET") === "post");
+/* BUG do detalhe: FT_PEN/PEN ficavam em aberto (só FT/AET eram checados). */
+ok("FT_PEN é post", estadoDoHub("FT_PEN") === "post");
+ok("PEN é post", estadoDoHub("PEN") === "post");
+ok("INPLAY_2ND_HALF é in", estadoDoHub("INPLAY_2ND_HALF") === "in");
+ok("HT é in", estadoDoHub("HT") === "in");
+ok("PEN_LIVE é in", estadoDoHub("PEN_LIVE") === "in");
+ok("NS é pre", estadoDoHub("NS") === "pre");
+ok("POSTPONED é pre", estadoDoHub("POSTPONED") === "pre");
+ok("liveState vazio é pre", estadoDoHub("") === "pre");
+ok("liveState nulo é pre", estadoDoHub(null) === "pre");
+
+/* ---- as três leituras do detalhe são os MESMOS predicados do chip ---- */
+ok("estaAoVivo é FILTROS_STATUS.live", estaAoVivo === FILTROS_STATUS.live);
+ok("estaEncerrado é FILTROS_STATUS.post", estaEncerrado === FILTROS_STATUS.post);
+ok("estaAgendado é FILTROS_STATUS.pre", estaAgendado === FILTROS_STATUS.pre);
+
+/* O detalhe aceita os DOIS formatos (payload da grade e linha do hub) e nunca
+   responde "ao vivo" e "encerrado" para o mesmo jogo. */
+const doHub = { liveState: "FT_PEN" };
+ok("detalhe: pênaltis é encerrado", estaEncerrado(doHub) === true && estaAoVivo(doHub) === false, doHub);
+const daGrade = { state: "in" };
+ok("detalhe: grade ao vivo", estaAoVivo(daGrade) === true && estaEncerrado(daGrade) === false, daGrade);
+for (const j of [...jogos, { liveState: "FT_PEN" }, { liveState: "INPLAY_1ST_HALF" }, null, undefined]) {
+  ok("nunca ao vivo E encerrado", !(estaAoVivo(j) && estaEncerrado(j)), j);
+  ok("sempre exatamente um recorte", [estaAoVivo(j), estaEncerrado(j), estaAgendado(j)].filter(Boolean).length === 1, j);
+}
+
+/* Detalhe e grade concordam no mesmo jogo: o que o chip conta é o que o
+   detalhe mostra como "ENCERRADO". */
+const detalheConcorda = jogos.filter((m) => estaEncerrado(m)).length === contarStatus(jogos).post;
+ok("detalhe × chip contam igual", detalheConcorda, { detalhe: jogos.filter((m) => estaEncerrado(m)).length, chip: contarStatus(jogos).post });
 
 if (falhas === 0) console.log("listaStatus: OK");
 else process.exit(1);

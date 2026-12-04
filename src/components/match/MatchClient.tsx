@@ -15,6 +15,7 @@ import { H2HRealTab } from "./H2HTab";
 import PropsTab from "./PropsTab";
 import StatsJogoTab from "./StatsJogoTab";
 import { TendenciasTab } from "./TendenciasTab";
+import { estaAgendado, estaAoVivo, estaEncerrado } from "@/lib/listaStatus";
 
 const TABS = [
   { id: "oportunidades", label: "OPORTUNIDADES" },
@@ -74,15 +75,20 @@ export default function MatchClient({ id, league }: { id: string; league: string
     fetch(`/api/matches/${id}/strategy?league=${league}`).then((r) => r.json()).then((j) => { setSpec(j); setSpecLoading(false); }).catch(() => setSpecLoading(false));
   }, [id, league]);
   useEffect(() => {
-    if (!d?.match?.live) return;
+    if (!estaAoVivo(d?.match)) return;
     const t = setInterval(() => load(true), 40000);
     return () => clearInterval(t);
-  }, [d?.match?.live, load]);
+  }, [d?.match?.live, d?.match?.liveState, d?.match?.state, load]);
 
   const m = d?.match;
-  /* Jogo encerrado: a aba LIVE passa a se chamar RESUMO, e os componentes de
-     análise recebem a flag para não falarem em "ao vivo" nem mostrar FIRE. */
-  const encerrado = !!m?.finished;
+  /* Status do jogo vindo da MESMA fonte da grade (`@/lib/listaStatus`): o
+     detalhe diz "ENCERRADO" exatamente quando a Home mostra o jogo encerrado.
+     Antes esta tela checava `m.finished` cru, o hub checava `liveState === "FT"
+     || "AET"` e a grade olhava `m.state` — três respostas para a mesma pergunta,
+     e um jogo decidido nos pênaltis aparecia em aberto aqui. */
+  const aoVivo = estaAoVivo(m);
+  const encerrado = estaEncerrado(m);
+  const agendado = estaAgendado(m);
   const saveBell = () => {
     setFlags(flags);
     if (m) {
@@ -102,7 +108,7 @@ export default function MatchClient({ id, league }: { id: string; league: string
   );
   if (!d) return <div className="space-y-2"><div className="skeleton h-44" /><div className="skeleton h-10" /><div className="skeleton h-72" /></div>;
 
-  const score = m.state === "pre" ? new Date(m.date).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : `${m.home.score ?? 0} - ${m.away.score ?? 0}`;
+  const score = agendado ? new Date(m.date).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : `${m.home.score ?? 0} - ${m.away.score ?? 0}`;
 
   return (
     <div>
@@ -125,10 +131,10 @@ export default function MatchClient({ id, league }: { id: string; league: string
             <FavStar team={{ id: m.home.id, name: m.home.name, league, logo: m.home.logo }} />
           </div>
           <div className="text-center px-1">
-            <p className={`font-display font-bold text-5xl tabular-nums ${m.live ? "text-danger" : ""}`}>{score}</p>
+            <p className={`font-display font-bold text-5xl tabular-nums ${aoVivo ? "text-danger" : ""}`}>{score}</p>
             <div className="mt-1 flex justify-center">
-              {m.live ? <LiveBadge clock={m.clock} /> : (
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${m.finished ? "bg-panel2 text-mut" : "bg-acc/15 text-acc"}`}>{m.finished ? "ENCERRADO" : "AGENDADO"}</span>
+              {aoVivo ? <LiveBadge clock={m.clock} /> : (
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${encerrado ? "bg-panel2 text-mut" : "bg-acc/15 text-acc"}`}>{encerrado ? "ENCERRADO" : "AGENDADO"}</span>
               )}
             </div>
             {d.odds?.home && (

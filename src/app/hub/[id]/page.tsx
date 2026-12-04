@@ -10,6 +10,7 @@ import OddsMultiCasa from "@/components/hub/OddsMultiCasa";
 import AiReport from "@/components/hub/AiReport";
 import { gerarRelatorio } from "@/lib/hub/aiReport";
 import { hubGameDetail, type HubDetail } from "@/lib/hub/queries";
+import { estadoDoHub } from "@/lib/listaStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,8 @@ const quando = (d: Date) => {
 const nomeSelecao = (selection: string, d: HubDetail) =>
   selection === "Home" ? d.home.name : selection === "Away" ? d.away.name : selection === "Draw" ? "Empate" : selection;
 
-const AO_VIVO = new Set(["INPLAY_1ST_HALF", "HT", "INPLAY_2ND_HALF", "ET", "PEN_LIVE"]);
+/* O vocabulário de estados do hub (FT, INPLAY_*, HT…) agora vive só em
+   `@/lib/listaStatus` — a lista de "ao vivo" era local e divergia. */
 
 const tomForma = (r: string) =>
   r === "V" ? "bg-acc text-black" : r === "E" ? "bg-warn text-black" : r === "D" ? "bg-danger text-white" : "bg-panel2 text-mut";
@@ -111,8 +113,12 @@ export default async function HubGamePage({ params }: Props) {
   const d = await hubGameDetail(jogoId);
   if (!d) notFound();
 
-  const aoVivo = AO_VIVO.has(d.liveState);
-  const encerrado = d.liveState === "FT" || d.liveState === "AET";
+  /* Status do jogo pela mesma fonte da grade: `liveState` do hub ("FT",
+     "INPLAY_2ND_HALF", "NS"…) vira pre | in | post em `@/lib/listaStatus`.
+     O check antigo (FT || AET) esquecia FT_PEN/PEN — pênaltis é jogo decidido. */
+  const estado = estadoDoHub(d.liveState);
+  const aoVivo = estado === "in";
+  const encerrado = estado === "post";
   const mostraPlacar = aoVivo || encerrado;
   const p = d.probabilities;
   const maiorPlacar = d.topScores.length ? Math.max(...d.topScores.map((s) => s.probability)) : 0;
