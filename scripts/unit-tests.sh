@@ -101,6 +101,7 @@ SUITES+=(
   "shareImage|src/lib/shareImage.test.cjs"
   "encryption|src/lib/encryption.test.cjs"
   "fallbackPlayers|src/lib/fallbackPlayers.test.cjs"
+  "perfilConfronto|src/lib/perfilConfronto.test.cjs"
 )
 
 # --- 1. Seleciona as suítes -------------------------------------------------

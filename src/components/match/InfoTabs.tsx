@@ -21,6 +21,7 @@ import BlocoAnalises from "./BlocoAnalises";
 import { JANELA_H2H, mediaSimples } from "@/lib/formaRecente";
 import type { ContextoH2H } from "@/lib/blocoAnalises";
 import TeamStatsTab from "./TeamStatsTab";
+import PerfilConfronto from "./PerfilConfronto";
 import LineupPitch from "@/components/Lineup";
 import ElencoBaseCard from "@/components/ElencoBase";
 import Last10Matrix from "@/components/Last10";
@@ -560,12 +561,23 @@ export function StatsTab({ d, matchId, league }: { d: any; matchId: string; leag
       </div>
 
       {view === "time" && (
-        <TeamStatsTab
-          matchId={matchId}
-          league={league}
-          home={d.match.home}
-          away={d.match.away}
-        />
+        <>
+          {/* Raio-X Tático: médias dos últimos 10 jogos nas 5 APIs, com
+              "Indisponível" onde nenhuma delas publica. Fica acima do
+              comparativo da partida porque é leitura de contexto. */}
+          <PerfilConfronto
+            matchId={matchId}
+            league={league}
+            home={d.match.home}
+            away={d.match.away}
+          />
+          <TeamStatsTab
+            matchId={matchId}
+            league={league}
+            home={d.match.home}
+            away={d.match.away}
+          />
+        </>
       )}
 
       {view === "jogadores" && (

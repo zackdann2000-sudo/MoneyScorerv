@@ -54,6 +54,13 @@ type JogoCompacto = {
   oppFouls: number | null;
   oppYellow: number | null;
   oppOffsides: number | null;
+  /** Defesas de goleiro e desarmes — alimentam o Raio-X Tático (perfilConfronto).
+   *  Ficam `null` quando o fornecedor não publicou; linha antiga que não tinha
+   *  esses campos simplesmente não os traz, e a UI mostra "Indisponível". */
+  saves?: number | null;
+  oppSaves?: number | null;
+  tackles?: number | null;
+  oppTackles?: number | null;
 };
 
 /** Chave estável do cache: uma linha por time × liga. */
@@ -87,6 +94,10 @@ export function compactar(g: HistGame): JogoCompacto {
     oppFouls: g.oppFouls ?? null,
     oppYellow: g.oppYellow ?? null,
     oppOffsides: g.oppOffsides ?? null,
+    saves: g.saves ?? null,
+    oppSaves: g.oppSaves ?? null,
+    tackles: g.tackles ?? null,
+    oppTackles: g.oppTackles ?? null,
   };
 }
 
