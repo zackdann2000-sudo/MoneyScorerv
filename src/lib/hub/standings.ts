@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, notInArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, notInArray } from "drizzle-orm";
 import { db } from "@/db";
 import { hubLeague, hubSeason, hubStanding, hubTeam } from "@/db/hub-schema";
 import { ensureSeason, upsertLeague, upsertTeam } from "./identity";
@@ -330,6 +330,20 @@ export async function resolverLigaId(entrada: string): Promise<number | null> {
     .where(and(eq(hubLeague.source, "footballdata"), eq(hubLeague.externalRef, codigoFd)))
     .limit(1);
   if (porFd) return porFd.id;
+
+  /* 2b. mesmo externalRef em QUALQUER fornecedor.
+
+     Só faz diferença quando a liga existe apenas na ESPN (Brasileirão, MLS,
+     Eerste Divisie…): sem este passo o código "bra.1" — que é o padrão da tela
+     de classificação — voltava `null` e a página dizia "sem tabela" mesmo com
+     centenas de jogos finalizados no banco. O passo do FD vem antes de
+     propósito: é o fornecedor do retrato oficial. */
+  const [porRef] = await db
+    .select({ id: hubLeague.id })
+    .from(hubLeague)
+    .where(inArray(hubLeague.externalRef, [...new Set([bruto, bruto.toUpperCase(), codigoFd])]))
+    .limit(1);
+  if (porRef) return porRef.id;
 
   // 3. slug exato
   const [porSlug] = await db.select({ id: hubLeague.id }).from(hubLeague).where(eq(hubLeague.slug, bruto)).limit(1);

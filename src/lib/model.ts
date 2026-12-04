@@ -145,6 +145,14 @@ export function forcasRelativas(rh: TeamRates, ra: TeamRates, leagueHalf: number
   return { atkH, defA, atkA, defH };
 }
 const pois = (k: number, l: number) => (Math.pow(l, k) * Math.exp(-l)) / fact(k);
+/**
+ * P(X = k) para X ~ Poisson(λ) — a pmf do motor, exportada.
+ *
+ * Existe para que quem monta uma grade própria (a tabela de justiça, em
+ * `lib/hub/justica.ts`) use a MESMA conta de fatorial daqui em vez de
+ * reescrever a fórmula e divergir no último dígito.
+ */
+export const poissonPmf = pois;
 /** P(X > linha) para X ~ Poisson(lambda). */
 export function caudaPoisson(linha: number, lambda: number): number {
   if (!(lambda > 0)) return 0;

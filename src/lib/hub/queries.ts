@@ -972,7 +972,7 @@ async function formasRecentes(homeId: number, awayId: number, before: Date): Pro
 }
 
 /** xG publicado pelo fornecedor no contexto da partida ("real"), se existir. */
-function xgDoContexto(stats: HubMatchStats | null): { home: number; away: number } | null {
+export function xgDoContexto(stats: HubMatchStats | null): { home: number; away: number } | null {
   if (!stats) return null;
   for (const [label, v] of Object.entries(stats)) {
     if (!/x\s*g|expected\s*goals|gols\s*esperados/i.test(label)) continue;

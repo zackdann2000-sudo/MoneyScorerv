@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, Info, RefreshCw, Table2, TriangleAlert, Trophy } from "lucide-react";
+import { ArrowLeft, Info, RefreshCw, Scale, Table2, TriangleAlert, Trophy } from "lucide-react";
 import TabelaClassificacao, { LegendaZonas } from "@/components/hub/TabelaClassificacao";
+import TabelaJustica, { LegendaJustica } from "@/components/hub/TabelaJustica";
 import { lerClassificacao, ligasComRetrato, resolverLigaId } from "@/lib/hub/standings";
+import { lerTabelaJustica, ligasComJogos } from "@/lib/hub/justicaDados";
 import { zonasDaLiga } from "@/lib/hub/zonas";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
   description: "Tabela de classificação por competição, com zonas de Champions, acesso e rebaixamento e a regra de desempate aplicada.",
 };
 
-type Props = { searchParams: Promise<{ league?: string; liga?: string; stage?: string; season?: string }> };
+type Props = { searchParams: Promise<{ league?: string; liga?: string; stage?: string; season?: string; tab?: string }> };
 
 const dataBR = (d: Date | null) => {
   if (!d) return null;
@@ -40,6 +42,11 @@ export default async function ClassificacaoPage({ searchParams }: Props) {
   let erroLeitura: string | null = null;
   try {
     ligas = await ligasComRetrato();
+    /* Sem retrato oficial gravado (sync atrasado ou liga que só existe na ESPN),
+       o seletor ficaria vazio e a tela não abriria nenhuma competição — nem a de
+       justiça, que NÃO depende do retrato. Nesse caso listamos quem tem jogo
+       finalizado no banco, que é exatamente o que o motor consegue recalcular. */
+    if (ligas.length === 0) ligas = await ligasComJogos();
   } catch (e) {
     erroLeitura = e instanceof Error ? e.message : String(e);
   }
@@ -60,6 +67,35 @@ export default async function ClassificacaoPage({ searchParams }: Props) {
       erroLeitura = e instanceof Error ? e.message : String(e);
     }
   }
+
+  /* ── 1b. Aba: classificação oficial (retrato) ou justiça (xPts/xGDiff) ── */
+  const aba: "classificacao" | "justica" = sp.tab === "justica" ? "justica" : "classificacao";
+
+  /* A tabela de justiça é CALCULADA dos jogos do banco — não depende do
+     retrato oficial, que pode não existir para a competição. Por isso ela
+     funciona mesmo quando `hub_standing` está vazio. */
+  let justica: Awaited<ReturnType<typeof lerTabelaJustica>> = null;
+  if (aba === "justica" && !erroLeitura && leagueId) {
+    try {
+      justica = await lerTabelaJustica(leagueId, {
+        seasonId: dados?.seasonId ?? null,
+        stageName: dados?.stageName ?? null,
+        times: dados?.rows.map((r) => ({ teamId: r.teamId, teamName: r.teamName, teamLogo: r.teamLogo, pontos: r.points })),
+      });
+    } catch (e) {
+      erroLeitura = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  const hrefDaAba = (destino: "classificacao" | "justica", over: { league?: string; stage?: string } = {}) => {
+    const p = new URLSearchParams();
+    p.set("league", over.league ?? alvo);
+    const stage = over.stage ?? sp.stage;
+    if (stage) p.set("stage", stage);
+    if (sp.season) p.set("season", sp.season);
+    if (destino === "justica") p.set("tab", "justica");
+    return `/hub/classificacao?${p.toString()}`;
+  };
 
   const ligaAtual = ligas.find((l) => l.id === leagueId) ?? null;
   const zonas = dados
@@ -82,15 +118,70 @@ export default async function ClassificacaoPage({ searchParams }: Props) {
         <div className="min-w-0">
           <h1 className="font-display font-bold text-[22px] leading-tight">Classificação</h1>
           <p className="text-[11px] text-mut">
-            Retrato gravado no banco · {dados ? `${dados.rows.length} times` : "sem tabela"}
-            {dados?.seasonKey ? ` · temporada ${dados.seasonKey}` : ""}
-            {dados && totalJogos === 0 ? " · nenhuma rodada disputada" : ""}
+            {aba === "justica" ? (
+              <>
+                Calculada dos resultados no banco · {justica ? `${justica.jogos.toLocaleString("pt-BR")} jogos` : "sem jogos"}
+                {dados?.seasonKey ? ` · temporada ${dados.seasonKey}` : ""}
+              </>
+            ) : (
+              <>
+                Retrato gravado no banco · {dados ? `${dados.rows.length} times` : "sem tabela"}
+                {dados?.seasonKey ? ` · temporada ${dados.seasonKey}` : ""}
+                {dados && totalJogos === 0 ? " · nenhuma rodada disputada" : ""}
+              </>
+            )}
           </p>
         </div>
         <Link href="/hub" className="ml-auto text-[11px] font-bold text-acc shrink-0 self-center inline-flex items-center gap-1">
           <ArrowLeft size={12} /> Hub
         </Link>
       </div>
+
+      {/* ── Abas: retrato oficial × tabela de justiça do motor ── */}
+      <div className="mt-2 flex gap-1.5" role="tablist" aria-label="Tipo de tabela">
+        {([
+          ["classificacao", "Classificação"],
+          ["justica", "Justiça (xPts)"],
+        ] as const).map(([id, rotulo]) => {
+          const on = aba === id;
+          return (
+            <Link
+              key={id}
+              href={hrefDaAba(id)}
+              role="tab"
+              aria-selected={on}
+              className={`flex-1 h-8 rounded-lg border text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 ${
+                on ? "border-acc text-acc bg-acc/10" : "border-line text-mut"
+              }`}
+            >
+              {id === "justica" ? <Scale size={12} /> : <Table2 size={12} />}
+              {rotulo}
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* ── Aba JUSTIÇA: xPoints/xGDiff recalculados pelo Poisson/Dixon-Coles ── */}
+      {aba === "justica" && !erroLeitura && (
+        justica ? (
+          <>
+            <div className="mt-2">
+              <TabelaJustica tabela={justica} />
+            </div>
+            <LegendaJustica tabela={justica} />
+          </>
+        ) : (
+          <div className="mt-3 rounded-xl border border-line bg-panel p-6 text-center">
+            <Scale size={22} className="mx-auto text-mut mb-2" />
+            <p className="font-display font-bold">Sem jogos finalizados para esta competição</p>
+            <p className="text-[11px] text-mut mt-1 leading-relaxed">
+              A tabela de justiça é calculada a partir dos resultados já gravados. Enquanto o job não gravar jogos
+              finalizados de <span className="font-bold text-ink">{alvo}</span>, ela não existe — e não é preenchida com
+              média de liga.
+            </p>
+          </div>
+        )
+      )}
 
       {/* ── Seletor de competição: só ligas com retrato gravado ── */}
       {ligas.length > 1 && (
@@ -100,7 +191,7 @@ export default async function ClassificacaoPage({ searchParams }: Props) {
             return (
               <Link
                 key={l.id}
-                href={`/hub/classificacao?league=${encodeURIComponent(l.externalRef || l.id)}`}
+                href={hrefDaAba(aba, { league: l.externalRef || l.id.toString() })}
                 className={`shrink-0 px-2.5 h-7 rounded-full border text-[10px] font-bold inline-flex items-center ${
                   on ? "border-acc text-acc bg-acc/10" : "border-line text-mut"
                 }`}
@@ -122,7 +213,7 @@ export default async function ClassificacaoPage({ searchParams }: Props) {
               {dados.stages.filter(Boolean).map((s) => (
                 <Link
                   key={s}
-                  href={`/hub/classificacao?league=${encodeURIComponent(ligaAtual?.externalRef || alvo)}&stage=${encodeURIComponent(s)}`}
+                  href={hrefDaAba(aba, { stage: s })}
                   className={`px-2 h-6 rounded-full border text-[10px] font-bold inline-flex items-center ${
                     s === dados?.stageName ? "border-acc text-acc" : "border-line text-mut"
                   }`}
@@ -145,7 +236,7 @@ export default async function ClassificacaoPage({ searchParams }: Props) {
         </div>
       )}
 
-      {!erroLeitura && !dados && (
+      {aba === "classificacao" && !erroLeitura && !dados && (
         <div className="mt-3 rounded-xl border border-line bg-panel p-6 text-center">
           <Table2 size={22} className="mx-auto text-mut mb-2" />
           <p className="font-display font-bold">
@@ -173,7 +264,7 @@ export default async function ClassificacaoPage({ searchParams }: Props) {
       )}
 
       {/* ── Tabela de copa sem fase de grupos ── */}
-      {dados && dados.rows.length === 0 && (
+      {aba === "classificacao" && dados && dados.rows.length === 0 && (
         <div className="mt-3 rounded-xl border border-line bg-panel p-6 text-center">
           <Info size={22} className="mx-auto text-mut mb-2" />
           <p className="font-display font-bold">Competição de mata-mata</p>
@@ -184,7 +275,7 @@ export default async function ClassificacaoPage({ searchParams }: Props) {
       )}
 
       {/* ── A tabela ── */}
-      {dados && dados.rows.length > 0 && (
+      {aba === "classificacao" && dados && dados.rows.length > 0 && (
         <>
           <div className="mt-2">
             <TabelaClassificacao rows={dados.rows} zonas={zonas} />
