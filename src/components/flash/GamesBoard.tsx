@@ -9,6 +9,7 @@ import DateStrip7 from "@/components/DateStrip7";
 import { hojeYmd } from "@/lib/semana";
 import { isMainLeague, isMainLeagueCode } from "@/lib/mainLeagues";
 import LeagueFilterPill, { usePrincipaisLigas } from "@/components/LeagueFilter";
+import { contarStatus, normalizarStatus, passaStatus as recortaStatus, type StatusFiltro } from "@/lib/listaStatus";
 
 /* =============================================================================
    GRADE DE JOGOS — lista do dia.
@@ -76,7 +77,6 @@ export type ListaInicial = {
   err: string;
 };
 
-type StatusFiltro = "all" | "live" | "post" | "pre";
 type Esporte = "football" | "nba" | "tennis";
 
 const ESPORTES: Array<{ id: Esporte; label: string }> = [
@@ -140,14 +140,18 @@ const chaveDe = (esporte: string, data: string) => `${esporte}:${data}`;
 const ymdValido = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 function mapear(j: { matches?: Row[]; cards?: Array<Record<string, unknown>> } | null, esporte: Esporte): Row[] {
-  if (esporte === "football") return (j?.matches || []) as Row[];
+  /* Toda linha passa por `normalizarStatus` UMA vez, aqui: `state`, `live` e
+     `finished` saem coerentes entre si. É o que garante que o chip (que conta
+     pelo estado) e o card (que pinta "Enc." por `finished`) leiam o mesmo dado
+     mesmo quando o fornecedor manda só `state` ou só `finished`. */
+  if (esporte === "football") return ((j?.matches || []) as Row[]).map((m) => normalizarStatus(m));
   return (j?.cards || []).map((c) => {
     const card = c as unknown as Row;
-    return {
+    return normalizarStatus({
       id: String(card.id), league: card.league, leagueName: card.leagueName, country: card.country,
       flag: card.flag, date: card.date, state: card.state, clock: card.clock, live: card.live,
       finished: card.finished, status: card.status, home: card.home, away: card.away, hub: null,
-    };
+    } as Row);
   });
 }
 
@@ -357,10 +361,11 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
     return list;
   }, [rows, mode, favorites, q, soPrincipais]);
 
-  const passaStatus = useCallback(
-    (m: Row) => (status === "all" ? true : status === "live" ? m.live : status === "post" ? m.finished : m.state === "pre"),
-    [status],
-  );
+  /* Recorte de status: a MESMA função (`@/lib/listaStatus`) que alimenta os
+     contadores abaixo. Antes a lista usava `m.finished` e o contador de
+     "Agenda" usava `m.state`, então um payload sem uma das flags fazia o chip
+     mostrar 0 com a lista cheia. */
+  const passaStatus = useCallback((m: Row) => recortaStatus(m, status), [status]);
 
   /* Recorte único da tela: dia → modo → principais → busca → liga aberta.
      Contadores e lista saem da MESMA fonte (`escopo`). Quando o recorte vivia
@@ -371,7 +376,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
     [base, liga],
   );
 
-  const aoVivo = useMemo(() => escopo.filter((m) => m.live), [escopo]);
+  const aoVivo = useMemo(() => escopo.filter((m) => recortaStatus(m, "live")), [escopo]);
 
   /* Bloco do topo = "o que está rolando agora". Quando ele existe, esses jogos
      saem da lista por liga para não aparecerem duas vezes na mesma tela. */
@@ -409,15 +414,15 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
     );
   }, [visiveis, favLeagues]);
 
+  /* Contadores dos chips: `contarStatus` conta pelo mesmo estado que a lista
+     recorta, sobre o MESMO `escopo` (dia → modo → principais → busca → liga
+     aberta). Se a lista tem 3 encerrados, o chip mostra 3. */
   const counts = useMemo(
     () => ({
-      all: escopo.length,
-      live: aoVivo.length,
-      post: escopo.filter((m) => m.finished).length,
-      pre: escopo.filter((m) => m.state === "pre").length,
+      ...contarStatus(escopo),
       comEv: escopo.filter((m) => (m.hub?.pick?.ev ?? -1) > 0).length,
     }),
-    [escopo, aoVivo],
+    [escopo],
   );
 
   const toggleLeague = (code: string) => {
