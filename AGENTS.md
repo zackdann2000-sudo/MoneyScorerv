@@ -132,3 +132,23 @@ graphify merge <dirA> <dirB> ...  # one-shot merge of built project graphs (--ou
   may already be available. Otherwise run `graphify <path> --mcp` — same underlying logic,
   tool-call interface instead of stdout.
 <!-- <<< graphify <<< -->
+
+<!-- >>> politicas-locais >>> -->
+## Limites do ambiente (Termux/Android) — não negociável
+
+Este projeto roda em Termux no Android, com RAM e CPU limitadas. Regras que qualquer
+sessão futura deve respeitar, mesmo que o usuário peça o contrário:
+
+- **Não compilar Rust** neste ambiente. Nenhum `cargo build`, `cargo install`, `rustup`
+  toolchain ou crate com build nativo.
+- **Não reabrir o Craft Anything (Rust).** Tentativa de compilação foi abortada após 55 min
+  e considerada inviável aqui. Decisão encerrada — ver `docs/ENGENHARIA_REVERSA.md`,
+  seção "Craft Anything (Rust) — descartado".
+- **Nada de builds pesados** no geral: sem `next build`, sem compilar fonte no
+  `pip install` (usar wheel), sem `jadx` no APK inteiro, sem loop de rede longo.
+  Processos caros rodam em background com log e teto de memória.
+- O arsenal de engenharia reversa já disponível (Radare2, Frida, Obscura, Apktool, Jadx)
+  é suficiente para os alvos do projeto. Não instalar alternativas que exijam compilação.
+- Se uma tarefa parecer exigir um build pesado, **diga que é inviável e proponha
+  alternativa** em vez de tentar.
+<!-- <<< politicas-locais <<< -->
