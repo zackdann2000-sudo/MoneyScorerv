@@ -14,6 +14,7 @@ import PaywallCard from "@/components/PaywallCard";
 import FiltrosOportunidades, { useFiltroOportunidades } from "@/components/FiltrosOportunidades";
 import { OPORTUNIDADES_GRATIS } from "@/lib/oportunidadeFiltros";
 import { PorqueValor } from "@/components/ValorEsperado";
+import ConfiraAConta from "@/components/ConfiraAConta";
 import { FaixaTag, OddJustaLinha, SeloAcertos, TrustEstrelas, TrustNota, estrelasDoTrust } from "@/components/FaixaRisco";
 import { csvComBom, linhasParaCSV, nomeArquivoCSV } from "@/lib/csv";
 import type { OportunidadeValor } from "@/lib/opportunitiesEngine";
@@ -218,6 +219,17 @@ export default function OportunidadesLista({ oportunidades }: { oportunidades: O
               <p className="mt-1 text-[10px] font-semibold text-mut tabular-nums">
                 <PorqueValor probModelo={o.probModelo} odd={o.odd} evPct={o.evPct} />
               </p>
+              {/* A conta aberta: odd, probabilidade implícita, nossa
+                  probabilidade e EV, com a fórmula de cada linha. É a versão
+                  local do "mostramos a conta" — o concorrente publica o %
+                  sem dizer de onde veio. */}
+              <ConfiraAConta
+                odd={o.odd}
+                probModelo={o.probModelo}
+                oddJusta={o.oddJusta}
+                margemMercado={o.margemMercado}
+                fonteOdd={o.fonteOdd}
+              />
             </li>
           ))}
         </ul>

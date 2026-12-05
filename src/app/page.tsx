@@ -172,21 +172,23 @@ export default async function LandingPage() {
 
         <div className="relative">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-acc/40 bg-acc/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-acc">
-            <Sparkles className="h-3 w-3" /> análise quantitativa · pré-jogo e ao vivo
+            <Sparkles className="h-3 w-3" /> a conta aberta · pré-jogo e ao vivo
           </span>
 
           <h1 className="mt-4 text-3xl font-black leading-[1.05] text-txt sm:text-5xl">
-            A odd é a pergunta.
+            EV real, sem achismo.
             <br />
             <span className="bg-gradient-to-r from-acc via-acc to-good bg-clip-text text-transparent">
-              A probabilidade é a resposta.
+              Mostramos a conta.
             </span>
           </h1>
 
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-mut sm:text-base">
-            Modelo estatístico próprio, xG, props por jogador, combinada com EV e alertas de gol no
-            seu celular. Você vê o número, a amostra e o motivo — antes e durante o jogo.{" "}
-            <span className="font-bold text-txt">Sem promessa de lucro, sem palpite sem base.</span>
+            Odd é o que a casa cobra. Preço é o que a probabilidade vale — e a diferença é o EV.
+            Aqui você vê a odd da Pinnacle, a nossa probabilidade e a fórmula que liga as duas,
+            linha por linha. Quando não há dado, a tela diz{' '}
+            <span className="font-bold text-txt">sem dados</span>: a gente não preenche o buraco
+            com número inventado.
           </p>
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -201,7 +203,7 @@ export default async function LandingPage() {
               href="/edge"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-panel2 px-5 py-3.5 text-sm font-bold text-txt transition-colors hover:border-acc/50 hover:text-acc sm:text-sm"
             >
-              Ver picks de hoje
+              Ver os picks de hoje e a conta de cada um
             </Link>
           </div>
 
@@ -210,13 +212,13 @@ export default async function LandingPage() {
               <Check className="h-3.5 w-3.5 text-good" /> 1 análise grátis por dia, sem cartão
             </span>
             <span className="inline-flex items-center gap-1">
-              <Check className="h-3.5 w-3.5 text-good" /> probabilidades explicadas
+              <Check className="h-3.5 w-3.5 text-good" /> a conta aberta em cada pick
             </span>
             <span className="inline-flex items-center gap-1">
-              <Check className="h-3.5 w-3.5 text-good" /> alertas de gol ao vivo
+              <Check className="h-3.5 w-3.5 text-good" /> Pinnacle como âncora única
             </span>
             <span className="inline-flex items-center gap-1">
-              <Check className="h-3.5 w-3.5 text-good" /> histórico aberto
+              <Check className="h-3.5 w-3.5 text-good" /> histórico aberto, inclusive o red
             </span>
           </div>
         </div>

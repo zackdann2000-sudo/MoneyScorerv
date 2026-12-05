@@ -4,6 +4,7 @@ import { AlarmClock, Lock, Sparkles } from "lucide-react";
 import { montarMercadosEsperados, temAlgumNumero, type MercadoEsperado, type ProbsCard } from "@/lib/mercadosEsperados";
 import type { MercadoProb } from "@/lib/mercadosPoisson";
 import { useOddsFormat } from "@/context/OddsFormatContext";
+import ConfiraAConta from "@/components/ConfiraAConta";
 
 type Team = { id: string; name: string };
 
@@ -38,10 +39,10 @@ function evClasse(ev: number | null): string {
   return ev > 0 ? "text-acc" : "text-mut";
 }
 
+/** Prefixo de sinal e 1 casa para o EV. */
 const fmtEv = (ev: number | null) => (ev == null ? null : `${ev > 0 ? "+" : ""}${ev.toFixed(1)}%`);
 
-/** Rótulo curto de cada grupo de mercado. */
-const GRUPO_ROTULO: Record<MercadoEsperado["grupo"], string> = {
+/** Rótulo curto de cada grupo de mercado. */const GRUPO_ROTULO: Record<MercadoEsperado["grupo"], string> = {
   "1x2": "Resultado final (1X2)",
   gols: "Gols",
   gols_1t: "1º tempo",
@@ -79,6 +80,11 @@ function LinhaMercado({ l }: { l: MercadoEsperado }) {
           {l.ev != null && <span className={`ml-1 ${evClasse(l.ev)}`}>{fmtEv(l.ev)}</span>}
         </span>
       </div>
+      {/* Só quando há odd E probabilidade: sem os dois não existe conta para
+          conferir, e a lib devolveria `null`. */}
+      {l.odd != null && l.prob != null && (
+        <ConfiraAConta odd={l.odd} probModelo={l.prob} />
+      )}
     </div>
   );
 }
