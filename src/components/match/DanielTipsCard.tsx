@@ -1,0 +1,197 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Trophy, ChevronDown, ShieldCheck } from "lucide-react";
+import type { Candidato, MelhorApostaTime } from "@/lib/danielTipsScore";
+
+/**
+ * CARD "DANIEL TIPS SCORE" — a Top 1 oportunidade do jogo.
+ *
+ * Regra de ouro na tela: o card só existe se o servidor devolveu um candidato
+ * com amostra suficiente (`matchup.top`). Sem isso, ele DIZ que não há base —
+ * não mostra pick vazio, não arredonda, não escolhe a "menos ruim".
+ *
+ * Fonte do número: `lib/danielTipsScore.ts` (puro), alimentado pela MESMA carga
+ * de histórico do Raio-X (`team_history_cache`). Nenhuma chamada nova.
+ */
+
+type Resposta = {
+  matchup?: {
+    top: Candidato | null;
+    alternativas: Candidato[];
+    amostra: { casa: number; fora: number; h2h: number };
+    semAmostra: string[];
+    melhor?: { casa: MelhorApostaTime | null; fora: MelhorApostaTime | null };
+  };
+  match?: { home: { name: string; short?: string }; away: { name: string; short?: string } };
+  error?: string;
+};
+
+const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+
+/** Bolinhas antigo → recente: verde bateu, escuro não bateu. */
+function Serie({ serie }: { serie: (0 | 1)[] }) {
+  return (
+    <div className="flex gap-[3px]" aria-hidden>
+      {serie.map((v, i) => (
+        <span
+          key={i}
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ background: v ? "var(--acc)" : "color-mix(in srgb, var(--ink) 18%, transparent)" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Selo({ pct }: { pct: number }) {
+  const elite = pct >= 85;
+  return (
+    <span
+      className="text-[9px] font-extrabold uppercase tracking-widest px-1.5 py-0.5 rounded-full"
+      style={{
+        background: elite ? "color-mix(in srgb, var(--acc) 20%, transparent)" : "color-mix(in srgb, var(--ink) 8%, transparent)",
+        color: elite ? "var(--acc)" : "var(--mut)",
+      }}
+    >
+      {elite ? "Elite" : pct >= 75 ? "Forte" : "Ok"}
+    </span>
+  );
+}
+
+export default function DanielTipsCard({ matchId, league }: { matchId: string; league: string }) {
+  const [d, setD] = useState<Resposta | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [aberto, setAberto] = useState(false);
+
+  useEffect(() => {
+    let on = true;
+    fetch(`/api/matches/${matchId}/perfil-confronto?league=${league}`)
+      .then((r) => r.json())
+      .then((j: Resposta) => {
+        if (!on) return;
+        if (j.error) setErro(j.error);
+        else setD(j);
+      })
+      .catch(() => on && setErro("sem conexão"));
+    return () => {
+      on = false;
+    };
+  }, [matchId, league]);
+
+  if (erro) return null;
+
+  if (!d) {
+    return (
+      <div className="glass rounded-3xl p-4">
+        <div className="skeleton h-4 w-32 rounded-lg mb-2" />
+        <div className="skeleton h-8 w-3/4 rounded-lg" />
+      </div>
+    );
+  }
+
+  const m = d.matchup;
+  const top = m?.top ?? null;
+
+  /* Sem base suficiente: o card existe para DIZER isso. */
+  if (!top) {
+    return (
+      <div className="glass-card rounded-3xl p-4">
+        <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-mut">
+          <Trophy size={12} /> Daniel Tips Score
+        </p>
+        <p className="mt-1.5 text-sm font-bold text-ink">Sem oportunidade com base suficiente</p>
+        <p className="text-[11px] text-mut mt-0.5">
+          Nenhuma das seis métricas tem 5 jogos de amostra nos dois lados. Preferimos não publicar a inventar.
+        </p>
+      </div>
+    );
+  }
+
+  const escopo = top.escopo === "jogo" ? "no jogo" : top.escopo === "casa" ? d.match?.home?.short || d.match?.home?.name : d.match?.away?.short || d.match?.away?.name;
+  const rotulo = `${top.rotulo} · Mais de ${fmt(top.linha)}`;
+
+  return (
+    <section className="relative overflow-hidden rounded-3xl glass-card p-0.5" aria-label="Daniel Tips Score">
+      {/* borda luminosa sutil — some no tema claro para não virar ruído */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            "radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 60%)",
+        }}
+      />
+      <div className="relative rounded-[22px] p-4">
+        <div className="flex items-start justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-acc">
+            <Trophy size={13} /> Daniel Tips Score
+          </p>
+          <Selo pct={top.pct} />
+        </div>
+
+        <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-ink">{rotulo}</h3>
+
+        <p className="mt-1 text-[11px] text-mut">
+          {top.acertos} de {top.amostra} jogos · {escopo} · média {fmt(top.media)} por jogo
+        </p>
+
+        <div className="mt-3 flex items-end justify-between gap-3">
+          <div>
+            <p className="font-display text-3xl font-extrabold leading-none text-ink tabular-nums">
+              {top.pct}
+              <span className="text-base align-super">%</span>
+            </p>
+            <p className="text-[9px] font-bold uppercase tracking-widest text-mut mt-0.5">acerto observado</p>
+          </div>
+          <div className="text-right">
+            <Serie serie={top.serie} />
+            <p className="text-[9px] text-mut mt-1">antigo → recente</p>
+          </div>
+        </div>
+
+        {top.h2h && (
+          <p className="mt-2 flex items-center gap-1 text-[10px] font-bold text-acc2">
+            <ShieldCheck size={11} /> H2H confirma: {top.h2h.acertos}/{top.h2h.amostra} confrontos passaram a linha
+          </p>
+        )}
+
+        {m && m.alternativas.length > 0 && (
+          <>
+            <button
+              onClick={() => setAberto((v) => !v)}
+              aria-expanded={aberto}
+              className="mt-3 flex w-full items-center justify-between rounded-xl border border-line/70 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-mut transition-colors hover:text-ink"
+            >
+              {aberto ? "Ocultar" : `${m.alternativas.length} alternativas`}
+              <ChevronDown size={13} className={`transition-transform ${aberto ? "rotate-180" : ""}`} />
+            </button>
+
+            {aberto && (
+              <ul className="mt-1.5 divide-y divide-line/40">
+                {m.alternativas.map((c, i) => (
+                  <li key={`${c.metrica}-${c.escopo}-${c.linha}-${i}`} className="flex items-center justify-between gap-2 py-1.5">
+                    <span className="min-w-0">
+                      <span className="block truncate text-[11px] font-bold text-ink">
+                        {c.rotulo} · +{fmt(c.linha)}
+                      </span>
+                      <span className="block text-[9px] text-mut">
+                        {c.escopo === "jogo" ? "jogo" : c.escopo === "casa" ? "casa" : "fora"} · média {fmt(c.media)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-[11px] font-extrabold tabular-nums text-ink">
+                      {c.acertos}/{c.amostra}
+                      <span className="ml-1 text-[9px] font-bold text-mut">{c.pct}%</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
+        <p className="mt-3 text-[9px] leading-relaxed text-mut/80">
+          Frequência observada dos últimos 10 jogos — não é previsão nem garantia. Mínimo de 5 jogos por métrica.
+        </p>
+      </div>
+    </section>
+  );
+}

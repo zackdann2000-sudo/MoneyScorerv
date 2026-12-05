@@ -5,6 +5,7 @@ import { MoveHorizontal, BarChart3, ListOrdered } from "lucide-react";
 import { Crest, SourceFoot, Modal } from "@/components/ui";
 import { GoalsBars } from "@/components/charts";
 import PickDoDiaCountdown from "./PickDoDiaCountdown";
+import DanielTipsCard from "./DanielTipsCard";
 import OddsCards from "./OddsCards";
 
 type Team = { id: string; name: string; logo: string };
@@ -96,6 +97,9 @@ export default function OppTab({ matchId, league, home, away, odds, oddsSource }
           <button onClick={() => setView("desapitos")} className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold ${view === "desapitos" ? "bg-acc text-black" : "text-mut"}`}>DESAPITOS</button>
         </div>
       </div>
+
+      {/* Daniel Tips Score — a Top 1 do JOGO (independe do lado escolhido abaixo) */}
+      <DanielTipsCard matchId={matchId} league={league} />
 
       {/* seletor de time */}
       <div className="grid grid-cols-2 gap-2 mb-3">

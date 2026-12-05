@@ -125,3 +125,38 @@ input:focus, select:focus { border-color: var(--acc) !important; }
 select option { background: var(--panel); color: var(--ink); }
 
 .vip-blur { filter: blur(6px); pointer-events: none; user-select: none; }
+/* ============================== glass (premium) ==============================
+   Usado SÓ nos cards de destaque (Daniel Tips Score, melhor aposta do Raio-X).
+   Deliberadamente contido: blur 10px e uma sombra curta. Vidro fosco em lista
+   longa de dados custa GPU no celular e derruba o contraste do texto — o app
+   continua chapado onde o número importa mais que o efeito.
+   ========================================================================== */
+.glass-card {
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--panel) 78%, transparent),
+      color-mix(in srgb, var(--panel2) 92%, transparent));
+  border: 1px solid color-mix(in srgb, var(--acc) 26%, var(--line));
+  box-shadow: 0 8px 24px -18px rgba(0, 0, 0, .9), inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+}
+.glass {
+  background: color-mix(in srgb, var(--panel) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, var(--line));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+[data-theme="light"] .glass-card {
+  background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(242,246,239,.94));
+  border-color: color-mix(in srgb, var(--acc) 22%, var(--line));
+  box-shadow: 0 10px 26px -22px rgba(16, 35, 26, .55), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+[data-theme="light"] .glass { background: rgba(255, 255, 255, .7); }
+
+/* Barra de progresso com gradiente sutil (a mesma em ambos os temas). */
+.bar-grad {
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--acc) 70%, transparent),
+    var(--acc));
+}

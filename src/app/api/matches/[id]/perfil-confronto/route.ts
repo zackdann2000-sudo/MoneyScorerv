@@ -17,8 +17,9 @@
  * tela escreve "Indisponível". Nada de zero inventado.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { getSummaryRaw, matchFromSummary } from "@/lib/espn";
+import { getSummaryRaw, matchFromSummary, normH2H } from "@/lib/espn";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
+import { danielTipsScore, melhorApostaDoTime } from "@/lib/danielTipsScore";
 import {
   historicoDoConfronto,
   metaAmostra,
@@ -82,6 +83,22 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
         state: m.state,
       },
       perfil,
+      /**
+       * Matchup Engine (Daniel Tips Score). Sai da MESMA carga de histórico do
+       * Raio-X — nenhuma chamada extra de fornecedor. Quando um time não tem
+       * 5 jogos, o mercado simplesmente não aparece (`top` pode vir `null`).
+       */
+      matchup: {
+        ...danielTipsScore({
+          casa: hist.casa.jogos,
+          fora: hist.fora.jogos,
+          h2h: normH2H(sm).games,
+        }),
+        melhor: {
+          casa: melhorApostaDoTime(hist.casa.jogos),
+          fora: melhorApostaDoTime(hist.fora.jogos),
+        },
+      },
       /** De onde veio cada lado e há quanto tempo — o selo de procedência. */
       fontes: { casa: metaAmostra(hist.casa), fora: metaAmostra(hist.fora) },
       nomesFonte: NOME_FONTE,

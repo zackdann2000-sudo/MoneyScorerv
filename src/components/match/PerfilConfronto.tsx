@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Crest } from "@/components/ui";
 import { NOME_FONTE, type GrupoPerfil, type LadoMetrica, type PerfilConfronto, type ResolucaoMetrica } from "@/lib/perfilConfronto";
+import type { MelhorApostaTime } from "@/lib/danielTipsScore";
 
 /**
  * PERFIL DO CONFRONTO — Raio-X Tático multi-API.
@@ -23,9 +24,46 @@ type Team = { id?: string; name: string; short?: string; logo?: string };
 type Resposta = {
   match?: { home: Team; away: Team };
   perfil?: PerfilConfronto;
+  /** Matchup Engine: melhor aposta de cada lado (frequência, não média). */
+  matchup?: {
+    melhor?: { casa: MelhorApostaTime | null; fora: MelhorApostaTime | null };
+  };
   fontes?: { casa: { fonte: string; jogos: number; origem: string }; fora: { fonte: string; jogos: number; origem: string } };
   error?: string;
 };
+
+/**
+ * Melhor aposta de UM lado — o Raio-X deixando de só mostrar média.
+ * "8/10 jogos" é frequência observada; a média fica ao lado como contexto.
+ * Sem candidato (amostra < 5), a linha diz isso em vez de sumir sem explicação.
+ */
+function MelhorAposta({ nome, aposta }: { nome: string; aposta: MelhorApostaTime | null | undefined }) {
+  if (!aposta) {
+    return (
+      <div className="rounded-xl border border-line/70 px-2.5 py-1.5">
+        <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut truncate">{nome}</p>
+        <p className="text-[10px] text-mut/80">Sem base de 5 jogos para apontar a melhor linha.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-xl border border-acc/30 bg-acc/[0.06] px-2.5 py-1.5">
+      <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut truncate">{nome}</p>
+      <p className="mt-0.5 text-[11px] font-extrabold text-ink leading-tight">
+        Mais de {fmt(aposta.linha)} {aposta.rotulo.toLowerCase()}
+      </p>
+      <div className="mt-1 flex items-center gap-1.5">
+        <div className="h-1 flex-1 rounded-full bg-panel2 overflow-hidden">
+          <div className="h-full rounded-full bar-grad transition-all" style={{ width: `${aposta.pct}%` }} />
+        </div>
+        <span className="text-[9px] font-bold tabular-nums text-acc shrink-0">
+          {aposta.acertos}/{aposta.amostra}
+        </span>
+      </div>
+      <p className="text-[9px] text-mut mt-0.5">média {fmt(aposta.media)} por jogo</p>
+    </div>
+  );
+}
 
 const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 
@@ -175,6 +213,18 @@ export default function PerfilConfronto({ matchId, league, home, away }: { match
           {p.amostra > 0 && ` · amostra de até ${p.amostra} jogos`}
         </p>
       </div>
+
+      {d.matchup?.melhor && (
+        <div className="glass-card rounded-2xl p-2.5">
+          <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut mb-1.5">
+            Melhor aposta de cada lado · últimos 10 jogos
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <MelhorAposta nome={casa.short || casa.name} aposta={d.matchup.melhor.casa} />
+            <MelhorAposta nome={fora.short || fora.name} aposta={d.matchup.melhor.fora} />
+          </div>
+        </div>
+      )}
 
       {p.grupos.map((g) => (
         <GrupoBloco key={g.id} g={g} />

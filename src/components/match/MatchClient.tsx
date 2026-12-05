@@ -19,6 +19,10 @@ import { estaAgendado, estaAoVivo, estaEncerrado } from "@/lib/listaStatus";
 
 const TABS = [
   { id: "oportunidades", label: "OPORTUNIDADES" },
+  /* PROPS subiu para 2º: é a aba que o usuário paga para ver e estava no fim.
+     O conteúdo é o Top 3 por mercado (gols, assistências, finalizações, chutes
+     no gol, cartões) já calculado em `playerPropsEngine`. */
+  { id: "props", label: "PROPS" },
   { id: "mercados", label: "MERCADOS" },
   { id: "combo", label: "COMBO" },
   { id: "prelive", label: "PRÉ LIVE" },
@@ -26,7 +30,6 @@ const TABS = [
   { id: "h2h", label: "H2H" },
   { id: "h2hreal", label: "H2H REAL" },
   { id: "jogadores", label: "JOGADORES" },
-  { id: "props", label: "PROPS" },
   { id: "estatisticas", label: "ESTATÍSTICAS" },
   { id: "tendencias", label: "TENDÊNCIAS" },
   { id: "cantos-cartoes", label: "CANTOS & CARTÕES" },

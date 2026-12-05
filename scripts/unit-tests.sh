@@ -102,6 +102,7 @@ SUITES+=(
   "encryption|src/lib/encryption.test.cjs"
   "fallbackPlayers|src/lib/fallbackPlayers.test.cjs"
   "perfilConfronto|src/lib/perfilConfronto.test.cjs"
+  "danielTipsScore|src/lib/danielTipsScore.test.cjs"
   "alertaEscalacao|src/lib/alertaEscalacao.test.cjs"
   "desfalqueLambda|src/lib/desfalqueLambda.test.cjs"
   "mercadoDivergencia|src/lib/mercadoDivergencia.test.cjs"

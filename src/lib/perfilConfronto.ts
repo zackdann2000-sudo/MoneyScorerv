@@ -309,3 +309,17 @@ export function perfilDoConfronto(
     fontes: PRIORIDADE_FONTES.filter((f) => usadas.has(f)),
   };
 }
+
+/* ===================== melhor aposta por time (Task 2) =====================
+   O Raio-X acima mostra MÉDIA. O Matchup Engine mostra FREQUÊNCIA: quantos
+   dos últimos jogos passaram uma linha. A conta (escada de linhas, piso de
+   amostra de 5, nada de zero inventado) mora num módulo só —
+   `danielTipsScore.ts` — e é reexportada aqui para quem já lê o perfil.
+   Reexport, não cópia: duas implementações dariam dois números na mesma tela.
+   ========================================================================= */
+export {
+  melhorApostaDoTime,
+  MIN_JOGOS_MATCHUP,
+  PISO_ACERTO,
+  type MelhorApostaTime,
+} from "./danielTipsScore";
