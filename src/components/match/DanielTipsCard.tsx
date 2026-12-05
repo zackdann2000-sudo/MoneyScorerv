@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Trophy, ChevronDown, ShieldCheck } from "lucide-react";
 import type { Candidato, MelhorApostaTime } from "@/lib/danielTipsScore";
+import type { MercadoEdge } from "@/lib/edgeReal";
 
 /**
  * CARD "DANIEL TIPS SCORE" — a Top 1 oportunidade do jogo.
@@ -22,6 +23,8 @@ type Resposta = {
     semAmostra: string[];
     melhor?: { casa: MelhorApostaTime | null; fora: MelhorApostaTime | null };
   };
+  /** Modelo (Dixon-Coles) × odd da Pinnacle, mercado a mercado. */
+  edge?: { mercados: MercadoEdge[]; fonteOdd: string; nota: string; modelo: string | null };
   match?: { home: { name: string; short?: string }; away: { name: string; short?: string } };
   error?: string;
 };
@@ -55,6 +58,91 @@ function Selo({ pct }: { pct: number }) {
     >
       {elite ? "Elite" : pct >= 75 ? "Forte" : "Ok"}
     </span>
+  );
+}
+
+/**
+ * "VS MERCADO" — o edge real, aberto.
+ *
+ * Três linhas por mercado, na ordem em que a conta acontece:
+ *   odd da Pinnacle → implícita (1/odd) → probabilidade do nosso modelo → edge.
+ *
+ * Aparece MESMO quando o Daniel Tips Score não tem base de frequência: são
+ * cálculos independentes (frequência × modelo × preço). Sem odd da Pinnacle,
+ * o bloco diz que não há referência — não mostra edge zero.
+ */
+function VsMercado({ edge }: { edge?: { mercados: MercadoEdge[]; fonteOdd: string; nota: string } }) {
+  const [aberto, setAberto] = useState(false);
+  const lista = edge?.mercados ?? [];
+  const melhor = lista[0] ?? null;
+  const resto = lista.slice(1);
+
+  if (!edge) return null;
+
+  if (!melhor) {
+    return (
+      <div className="mt-3 rounded-2xl border border-line/70 px-2.5 py-2">
+        <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut">VS Mercado · edge real</p>
+        <p className="mt-1 text-[10px] text-mut">
+          Sem odd da Pinnacle para este jogo — sem preço de referência, não há edge a mostrar.
+        </p>
+      </div>
+    );
+  }
+
+  const linha = (m: MercadoEdge, destaque?: boolean) => (
+    <li key={m.id} className={`rounded-xl px-2 py-1.5 ${destaque ? "bg-acc/[0.07] border border-acc/30" : "border border-transparent"}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`text-[11px] font-bold ${destaque ? "text-ink" : "text-mut"}`}>{m.rotulo}</span>
+        <span className={`text-[11px] font-extrabold tabular-nums ${m.edgePP >= 0 ? "text-acc" : "text-danger/80"}`}>
+          {m.edgePP >= 0 ? "+" : ""}
+          {m.edgePP} p.p.
+        </span>
+      </div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] text-mut tabular-nums">
+        <span>
+          {edge.fonteOdd} <span className="font-bold text-ink/80">@{m.odd.toFixed(2)}</span> · implícita {m.implicita}%
+        </span>
+        <span className="text-mut/50">·</span>
+        <span>
+          Modelo <span className="font-bold text-ink/80">{m.probModelo}%</span>
+        </span>
+        {m.divergencia.aviso && <span className="text-warn">· linha em fuga</span>}
+      </div>
+    </li>
+  );
+
+  return (
+    <div className="mt-3 rounded-2xl border border-line/70 px-2.5 py-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut">VS Mercado · edge real</p>
+        <span className="rounded-full bg-acc/15 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-widest text-acc">
+          {edge.fonteOdd}
+        </span>
+      </div>
+
+      <ul className="mt-1">
+        {linha(melhor, true)}
+        {aberto && resto.map((m) => linha(m))}
+      </ul>
+
+      {resto.length > 0 && (
+        <button
+          onClick={() => setAberto((v) => !v)}
+          aria-expanded={aberto}
+          className="mt-1 flex w-full items-center justify-between rounded-lg px-2 py-1 text-[9px] font-extrabold uppercase tracking-widest text-mut transition-colors hover:text-ink"
+        >
+          {aberto ? "Ocultar mercados" : `Ver os ${resto.length} outros mercados`}
+          <ChevronDown size={12} className={`transition-transform ${aberto ? "rotate-180" : ""}`} />
+        </button>
+      )}
+
+      {aberto && melhor.divergencia.aviso && (
+        <p className="mt-1 px-2 text-[9px] leading-snug text-warn">{melhor.divergencia.aviso}</p>
+      )}
+
+      <p className="mt-1.5 px-2 text-[9px] leading-relaxed text-mut/70">{edge.nota}</p>
+    </div>
   );
 }
 
@@ -104,6 +192,7 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
         <p className="text-[11px] text-mut mt-0.5">
           Nenhuma das seis métricas tem 5 jogos de amostra nos dois lados. Preferimos não publicar a inventar.
         </p>
+        <VsMercado edge={d.edge} />
       </div>
     );
   }
@@ -246,6 +335,8 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
             )}
           </>
         )}
+
+        <VsMercado edge={d.edge} />
 
         <p className="mt-3 text-[9px] leading-relaxed text-mut/80">
           Frequência observada dos últimos 10 jogos — não é previsão nem garantia. Mínimo de 5 jogos por métrica.

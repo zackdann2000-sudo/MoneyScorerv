@@ -20,6 +20,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSummaryRaw, matchFromSummary, normH2H } from "@/lib/espn";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 import { danielTipsScore, melhorApostaDoTime } from "@/lib/danielTipsScore";
+import { runModel } from "@/lib/model";
+import { ancorasPinnaclePorEspnId, MAPA_ANCORA_VALOR, type AncoraMapa } from "@/lib/oddsPinnacle";
+import { chaveAncora } from "@/lib/comboBuilder";
+import { mercadosComEdge, NOTA_METODO, type ProbsModelo } from "@/lib/edgeReal";
 import {
   historicoDoConfronto,
   metaAmostra,
@@ -73,6 +77,49 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       JANELA_PADRAO,
     );
 
+    /*
+     * EDGE REAL (VS Mercado).
+     *
+     * O modelo roda sobre o histórico que JÁ está carregado (cache de 12h) e a
+     * odd vem do Hub (Pinnacle). Nenhuma chamada nova de fornecedor esportivo:
+     * o único custo extra é a leitura de `hub_bookmaker_odd`.
+     *
+     * Sem odd da Pinnacle o mercado não entra (`mercadosComEdge` filtra) e sem
+     * modelo (histórico curto) a lista vem vazia — a UI diz "sem referência",
+     * nunca mostra 0% de edge.
+     */
+    const probs = (() => {
+      try {
+        const a = runModel(
+          m.home.name,
+          m.away.name,
+          [...hist.casa.jogos],
+          [...hist.fora.jogos],
+          2.65,
+          normH2H(sm),
+          null,
+        );
+        return a.status === "ok" && a.probs ? (a.probs as ProbsModelo) : null;
+      } catch {
+        return null;
+      }
+    })();
+
+    const ancoras: AncoraMapa = await ancorasPinnaclePorEspnId(id).catch((): AncoraMapa => ({}));
+    const oddDe = (mercadoId: keyof typeof MAPA_ANCORA_VALOR): number | null => {
+      const alvo = MAPA_ANCORA_VALOR[mercadoId];
+      if (!alvo) return null;
+      const v = ancoras[chaveAncora(alvo.market, alvo.selection)];
+      return Number.isFinite(v) && v > 1.01 ? v : null;
+    };
+    const odds: Partial<Record<keyof ProbsModelo, number | null>> = {
+      home: oddDe("home"),
+      draw: oddDe("draw"),
+      away: oddDe("away"),
+      over25: oddDe("over25"),
+      btts: oddDe("btts"),
+    };
+
     return NextResponse.json({
       match: {
         id: m.id,
@@ -83,6 +130,13 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
         state: m.state,
       },
       perfil,
+      /** Modelo × Pinnacle, mercado a mercado. `mercados: []` = sem referência. */
+      edge: {
+        mercados: mercadosComEdge(probs, odds),
+        fonteOdd: "Pinnacle",
+        nota: NOTA_METODO,
+        modelo: probs ? "dc-poisson-1.0" : null,
+      },
       /**
        * Matchup Engine (Daniel Tips Score). Sai da MESMA carga de histórico do
        * Raio-X — nenhuma chamada extra de fornecedor. Quando um time não tem
