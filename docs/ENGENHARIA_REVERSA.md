@@ -12,6 +12,9 @@ Ambiente validado neste dispositivo. Este documento é a instrução de uso **pa
 | `frida-ps/-trace/-ls-devices/-discover` | 17.2.14 | vem no pacote `frida` |
 | `r2pm` | incluso no radare2 | — |
 | `r2mcp` (MCP server) | 1.9.0 | `r2pm -Uci r2mcp` |
+| `java` (JVM) | OpenJDK **21.0.13.1** (padrão) + 17.0.21.1 instalado | `pkg install openjdk-17` → jadx trouxe o 21 |
+| `apktool` | 3.0.3 (`3.0.3-dirty`) | `pkg install apktool` |
+| `jadx` | 1.5.7 — **último recurso**, ver seção jadx | `pkg install jadx` |
 
 Reprodução completa:
 
@@ -28,6 +31,58 @@ pkg install frida frida-python -y  # NÃO usar: pip install frida
 > `AbhiTheModder/frida-python-android` com `FRIDA_CORE_DEVKIT` apontando para o devkit do release.
 
 **frida-server NÃO está instalado** (proposital). Ver seção Frida.
+
+## Java + apktool — via principal para DEX
+
+`apktool` é a **primeira** ferramenta a tentar em qualquer APK: é leve, determinístico e
+não tem pico de memória. Faz `resources.arsc`, `AndroidManifest.xml` e smali.
+
+```bash
+apktool -version                                  # 3.0.3-dirty
+apktool d -f -o replica/<app>/analysis/apktool app.apk     # sem -s/-r = smali + recursos
+apktool d -f -s -o out app.apk                    # pula smali, só recursos (rápido)
+```
+
+Uso no fluxo de análise:
+
+1. `AndroidManifest.xml` legível → permissões, activities, receivers, `exported`.
+2. `res/values/strings.xml` → chaves de API, URLs, mensagens de erro internas.
+3. `smali*/` → lógica quando o alvo é ofuscado mas não compilado em `.so`.
+4. `apktool b` + `apksigner` só com confirmação explícita (regra 5).
+
+JDK: `apktool` roda no Java padrão do Termux (hoje 21). O `openjdk-17` continua instalado em
+`$PREFIX/lib/jvm/java-17-openjdk` caso algum jar exija 17.
+
+## jadx — último recurso (limite de RAM)
+
+`jadx` **existe** no repo do Termux (1.5.7, `Depends: openjdk-21`), então não é preciso
+baixar zip do GitHub. Funciona — mas o custo de memória é alto neste aparelho (3.8 GB total,
+~1.1–1.9 GB disponível). Medido aqui no APK real de 64 MB:
+
+| Execução | Pico RSS | Resultado |
+|---|---|---|
+| `jadx` no APK inteiro (7 dex), sem limite | **1465 MB** | não estourou, mas travou em 11% após 200 s, swapping pesado |
+| `jadx -Xmx900m` em **1 dex de 3.6 MB** | **511 MB** | completou em ~90 s, 2125 `.java`, exit 3 (4 erros de 1464 classes) |
+
+Conclusão: **jadx no APK inteiro é o que trava o Termux** (não é OOM, é swap). Regras:
+
+1. Como regra, use `apktool` e `r2 -a dalvik`. Só chame `jadx` se precisar de Java legível.
+2. **Nunca** rode `jadx` no APK inteiro. Extraia o dex e vá um por vez com teto de heap:
+   ```bash
+   unzip -o app.apk 'classes*.dex' -d dex/
+   JAVA_OPTS="-Xmx900m" jadx -d out --no-res --no-imports dex/classes7.dex
+   ```
+3. Rode sempre em background com log (`nohup ... &`), nunca em foreground.
+4. `exit 3` ("finished with errors") é **normal** em app ofuscado: conta classes ilegíveis,
+   não falha do decompile. Só as classes afetadas ficam de fora.
+5. Em APK grande / quando precisar de cobertura total: **fazer em um PC**. No celular é
+   último recurso.
+
+Filtro rápido do resultado (evita abrir 2000 arquivos):
+
+```bash
+grep -rlE 'https?://|api[_-]?key|Bearer' out/sources | head -30
+```
 
 ## radare2 — análise estática de APK
 
@@ -163,11 +218,17 @@ estiver indisponível na sessão, `r2` via bash cobre 100% dos casos.
 4. Antes de reportar um achado estático, confirmar com uma segunda via
    (`izzq` + `unzip|strings`) — falso positivo em JS bundle minificado é comum.
 5. Nunca executar `frida-server`, nunca repackar APK sem pedir confirmação explícita.
-6. Dizer o que foi checado e o que não foi.
+6. `jadx` nunca no APK inteiro (trava por swap); um dex por vez com `-Xmx900m`, em background.
+7. Dizer o que foi checado e o que não foi.
 
 ## Verificado / não verificado
 
 - Verificado: versões, `r2` em APK real de 64 MB (`iI`, `izz`), `frida --version`,
   `frida-python` importável, `r2mcp` respondendo JSON-RPC, config MCP válida.
-- Não verificado: hook Frida em app de terceiro (exige root ou gadget), `pdf`/`axt` em
+- Verificado (2026-12-04): `pkg install openjdk-17 apktool` (JDK 21.0.13.1 padrão, apktool
+  3.0.3-dirty), `apktool -version`, `jadx --version` (1.5.7, já no repo do Termux).
+  Medição real de RAM do `jadx` no APK de 64 MB (1465 MB sem teto, 511 MB com
+  `-Xmx900m` em 1 dex) conforme tabela da seção jadx.
+- Não verificado: `apktool b` (rebuild) + `apksigner` neste device; `jadx --export-gradle`;
+  hook Frida em app de terceiro (exige root ou gadget), `pdf`/`axt` em
   `.so` do alvo atual (nenhum `.so` extraído até agora).
