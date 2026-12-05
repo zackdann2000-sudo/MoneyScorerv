@@ -211,4 +211,45 @@ test("melhorApostaDoTime é null com histórico curto", () => {
   assert.equal(D.melhorApostaDoTime(serie(4, "fouls", 13)), null);
 });
 
+/* ----------------------------- credibilidade ----------------------------- */
+
+test("IC de Wilson acompanha o percentual (9/10 não é 90% cravado)", () => {
+  const W = require("./wilson.js");
+  const ic = W.wilsonPct(9, 10);
+  assert.ok(ic);
+  assert.equal(ic.low, 60); // 0.596
+  assert.equal(ic.high, 98); // 0.982
+  assert.equal(W.wilsonPct(0, 0), null);
+});
+
+test("candidato carrega o IC calculado da própria amostra", () => {
+  const casa = [...serie(9, "yellow", 3), ...serie(1, "yellow", 1)];
+  const r = D.danielTipsScore({ casa, fora: [] });
+  assert.ok(r.top.ic);
+  assert.equal(r.top.ic.low, 60);
+  assert.equal(r.top.ic.high, 98);
+  assert.ok(r.top.ic.low < r.top.pct && r.top.ic.high > r.top.pct);
+});
+
+/* ---------------------------- transparência ------------------------------ */
+
+test("candidato expõe TODAS as linhas da escada (antídoto do cherry-picking)", () => {
+  const vals = [...serie(3, "corners", 9), ...serie(7, "corners", 4)];
+  const c = D.candidatosDoTime(vals, "casa").find((x) => x.metrica === "escanteios");
+  assert.ok(c);
+  assert.equal(c.linhas.length, 5); // escada de escanteios tem 5 degraus
+  assert.deepEqual(
+    c.linhas.map((l) => l.linha),
+    [3.5, 4.5, 5.5, 6.5, 7.5],
+  );
+  // a escolhida é a mais alta que passa; as acima dela aparecem como "baixo"
+  const escolhida = c.linhas.find((l) => l.linha === c.linha);
+  assert.ok(escolhida.passa);
+  assert.ok(c.linhas.filter((l) => l.linha > c.linha).every((l) => !l.passa));
+});
+
+test("avaliarLinhas devolve vazio com amostra curta (não inventa linha)", () => {
+  assert.deepEqual(D.avaliarLinhas([5, 5, 5, 5], "escanteios"), []);
+});
+
 console.log(`\n${ok} verificação(ões) passaram`);

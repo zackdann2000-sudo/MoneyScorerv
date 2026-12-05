@@ -62,6 +62,7 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
   const [d, setD] = useState<Resposta | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aberto, setAberto] = useState(false);
+  const [linhasAbertas, setLinhasAbertas] = useState(false);
 
   useEffect(() => {
     let on = true;
@@ -141,6 +142,13 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
               <span className="text-base align-super">%</span>
             </p>
             <p className="text-[9px] font-bold uppercase tracking-widest text-mut mt-0.5">acerto observado</p>
+            {/* O freio: com 10 jogos, 80% pode ser 49%. Mostrar o IC é o que
+                diferencia este card de uma promessa de tipster. */}
+            {top.ic && (
+              <p className="mt-1 text-[10px] font-semibold text-mut tabular-nums">
+                IC 95%: {top.ic.low}–{top.ic.high}%
+              </p>
+            )}
           </div>
           <div className="text-right">
             <Serie serie={top.serie} />
@@ -152,6 +160,57 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
           <p className="mt-2 flex items-center gap-1 text-[10px] font-bold text-acc2">
             <ShieldCheck size={11} /> H2H confirma: {top.h2h.acertos}/{top.h2h.amostra} confrontos passaram a linha
           </p>
+        )}
+
+        {/* Transparência da escada: por que 5.5 e não 6.5. */}
+        {top.linhas.length > 0 && (
+          <>
+            <button
+              onClick={() => setLinhasAbertas((v) => !v)}
+              aria-expanded={linhasAbertas}
+              className="mt-2 flex w-full items-center justify-between rounded-xl border border-line/70 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-mut transition-colors hover:text-ink"
+            >
+              {linhasAbertas ? "Ocultar linhas" : "Ver todas as linhas"}
+              <ChevronDown size={13} className={`transition-transform ${linhasAbertas ? "rotate-180" : ""}`} />
+            </button>
+            {linhasAbertas && (
+              <ul className="mt-1.5 space-y-1">
+                {top.linhas.map((l) => {
+                  const escolhida = l.linha === top.linha;
+                  return (
+                    <li
+                      key={l.linha}
+                      className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1 ${
+                        escolhida ? "bg-acc/10 border border-acc/40" : "border border-transparent"
+                      }`}
+                    >
+                      <span className={`text-[11px] font-bold tabular-nums ${escolhida ? "text-ink" : "text-mut"}`}>
+                        Mais de {fmt(l.linha)}
+                      </span>
+                      <span className="flex items-center gap-2 shrink-0">
+                        <span className="text-[10px] tabular-nums text-mut">
+                          {l.acertos}/{l.amostra}
+                        </span>
+                        <span
+                          className={`text-[10px] font-extrabold tabular-nums w-9 text-right ${
+                            l.passa ? "text-acc" : "text-danger/80"
+                          }`}
+                        >
+                          {l.pct}%
+                        </span>
+                        <span className="text-[9px] w-8 text-right text-mut/70">{l.passa ? "ok" : "baixo"}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {linhasAbertas && (
+              <p className="mt-1 text-[9px] text-mut/70">
+                A linha escolhida é a mais alta que mantém 70% de acerto — não a que daria o maior número.
+              </p>
+            )}
+          </>
         )}
 
         {m && m.alternativas.length > 0 && (

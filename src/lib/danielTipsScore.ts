@@ -26,6 +26,7 @@
  */
 import type { HistGame } from "./espn";
 import { calcularFrequencia } from "./frequencia";
+import { wilsonPct } from "./wilson";
 
 /* ============================== contratos ============================== */
 
@@ -59,10 +60,21 @@ export type Candidato = {
   amostra: number;
   /** 0..100 (inteiro). */
   pct: number;
+  /**
+   * Intervalo de Wilson 95% em pontos percentuais (inteiros).
+   * É o freio contra vender ruído como sinal: 80% em 10 jogos tem piso ~49%.
+   */
+  ic: { low: number; high: number } | null;
   /** Média por jogo da métrica na amostra (1 casa). */
   media: number;
   /** 0/1 antigo → recente, para as bolinhas da UI. */
   serie: (0 | 1)[];
+  /**
+   * TODAS as linhas da escada com o que cada uma daria (inclusive as que não
+   * batem o piso). É o antídoto contra cherry-picking: o usuário vê que 5.5
+   * foi escolhida porque 6.5 caiu, não porque deu mais vontade.
+   */
+  linhas: LinhaAvaliada[];
   /** Confirmação de H2H — só existe em mercado de gol. Nunca altera `pct`. */
   h2h?: { acertos: number; amostra: number } | null;
 };
@@ -184,6 +196,44 @@ function mediaDe(valores: readonly number[]): number {
 }
 
 /**
+ * Uma linha da escada já avaliada.
+ * `passa` = bateu `PISO_ACERTO` (é o que decide se pode ser publicada).
+ */
+export type LinhaAvaliada = {
+  linha: number;
+  acertos: number;
+  amostra: number;
+  pct: number;
+  passa: boolean;
+};
+
+/**
+ * Avalia TODAS as linhas da escada para uma amostra.
+ *
+ * Devolve `[]` quando a amostra tem menos de `minimo` valores — quem chama não
+ * recebe lista vazia por acaso, recebe vazio por falta de base.
+ */
+export function avaliarLinhas(
+  valores: readonly (number | null | undefined)[],
+  metrica: MetricaMatchup,
+  escada: readonly number[] = ESCADA[metrica],
+  minimo: number = MIN_JOGOS_MATCHUP,
+): LinhaAvaliada[] {
+  const limpos = valores.filter((v): v is number => v != null && Number.isFinite(v));
+  if (limpos.length < minimo) return [];
+  return escada.map((linha) => {
+    const f = calcularFrequencia(limpos, linha, "over", { minAmostra: minimo });
+    return {
+      linha,
+      acertos: f.hit,
+      amostra: f.n,
+      pct: f.pct ?? 0,
+      passa: f.n > 0 && f.hit / f.n >= PISO_ACERTO,
+    };
+  });
+}
+
+/**
  * Melhor linha de uma métrica numa amostra de valores.
  *
  * Devolve `null` quando: a amostra tem menos de `MIN_JOGOS_MATCHUP` valores, ou
@@ -194,27 +244,34 @@ export function melhorLinha(
   metrica: MetricaMatchup,
   escada: readonly number[] = ESCADA[metrica],
   minimo: number = MIN_JOGOS_MATCHUP,
-): { linha: number; acertos: number; amostra: number; pct: number; media: number; serie: (0 | 1)[] } | null {
+): {
+  linha: number;
+  acertos: number;
+  amostra: number;
+  pct: number;
+  media: number;
+  serie: (0 | 1)[];
+  linhas: LinhaAvaliada[];
+} | null {
   const limpos = valores.filter((v): v is number => v != null && Number.isFinite(v));
   if (limpos.length < minimo) return null;
 
-  let melhor: { linha: number; acertos: number; amostra: number; pct: number; media: number; serie: (0 | 1)[] } | null =
-    null;
-  for (const linha of escada) {
-    const f = calcularFrequencia(limpos, linha, "over", { minAmostra: minimo });
-    if (f.pct == null) continue;
-    if (f.hit / f.n < PISO_ACERTO) continue;
-    // escada é crescente: a última que passa é a mais exigente (e a melhor).
-    melhor = {
-      linha,
-      acertos: f.hit,
-      amostra: f.n,
-      pct: f.pct,
-      media: mediaDe(limpos),
-      serie: f.serie,
-    };
-  }
-  return melhor;
+  const todas = avaliarLinhas(limpos, metrica, escada, minimo);
+  const viaveis = todas.filter((l) => l.passa);
+  if (!viaveis.length) return null;
+
+  // escada é crescente: a última viável é a mais exigente (e a melhor).
+  const best = viaveis[viaveis.length - 1];
+  const f = calcularFrequencia(limpos, best.linha, "over", { minAmostra: minimo });
+  return {
+    linha: best.linha,
+    acertos: best.acertos,
+    amostra: best.amostra,
+    pct: best.pct,
+    media: mediaDe(limpos),
+    serie: f.serie,
+    linhas: todas,
+  };
 }
 
 /** Todos os candidatos de um lado ("casa"/"fora") para as 6 métricas. */
@@ -230,7 +287,14 @@ export function candidatosDoTime(
     const valores = amostra.map(CAMPO_TIME[metrica]);
     const m = melhorLinha(valores, metrica);
     if (!m) continue;
-    out.push({ metrica, rotulo: ROTULO_TIME[metrica], escopo, direcao: "over", ...m });
+    out.push({
+      metrica,
+      rotulo: ROTULO_TIME[metrica],
+      escopo,
+      direcao: "over",
+      ...m,
+      ic: wilsonPct(m.acertos, m.amostra),
+    });
   }
   return out;
 }
@@ -253,7 +317,14 @@ export function candidatosDoJogo(
     ];
     const m = melhorLinha(valores, metrica, ESCADA_JOGO[metrica], MIN_JOGOS_MATCHUP * 2);
     if (!m) continue;
-    out.push({ metrica, rotulo: ROTULO_JOGO[metrica], escopo: "jogo", direcao: "over", ...m });
+    out.push({
+      metrica,
+      rotulo: ROTULO_JOGO[metrica],
+      escopo: "jogo",
+      direcao: "over",
+      ...m,
+      ic: wilsonPct(m.acertos, m.amostra),
+    });
   }
   return out;
 }

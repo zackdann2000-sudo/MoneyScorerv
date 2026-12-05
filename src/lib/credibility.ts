@@ -3,19 +3,12 @@ import { db } from "@/db";
 import { pickLedger, picks } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
-/** Intervalo de Wilson 95% para uma proporção. Não é odd e não é garantia. */
-export function wilson(hits: number, n: number, z = 1.96) {
-  if (n <= 0) return null;
-  const p = hits / n;
-  const z2 = z * z;
-  const den = 1 + z2 / n;
-  const centre = p + z2 / (2 * n);
-  const margin = z * Math.sqrt((p * (1 - p) + z2 / (4 * n)) / n);
-  return {
-    low: Math.max(0, Math.round(((centre - margin) / den) * 1000) / 1000),
-    high: Math.min(1, Math.round(((centre + margin) / den) * 1000) / 1000),
-  };
-}
+/**
+ * Intervalo de Wilson 95% — a conta mora em `./wilson` (módulo puro) porque
+ * componentes de cliente precisam dela sem arrastar `db`/`espn` para o bundle.
+ * Reexportado aqui para não quebrar quem já chama `credibility.wilson`.
+ */
+export { wilson, wilsonPct, type IntervaloWilson } from "./wilson";
 
 export function lineNumber(linha: string) {
   const n = parseFloat(String(linha).replace("+", "").replace(",", "."));
