@@ -134,7 +134,8 @@ Expo/EAS (OTA), MLKit (barcode), Sportmonks (imagens), Vercel (`x-vercel-forward
 
 ## 8. Limites e próximos passos
 
-- Recon **estático**: nada de payloads, nada de chaves.
+- Recon **estático**: nada de payloads. Chaves de SDK encontradas em recursos estão na §10
+  (são chaves públicas de cliente, não segredos de servidor).
 - Para integração: replicar apenas o **fluxo** (auth Bearer + versionamento + billing via
   nosso Stripe), **sem** reusar dados/marca do app.
 - Próximo passo sugerido: capturar 5–10 requests reais no aparelho para documentar o JSON de
@@ -144,3 +145,55 @@ Expo/EAS (OTA), MLKit (barcode), Sportmonks (imagens), Vercel (`x-vercel-forward
 
 Este documento é mapeamento de **interoperabilidade** a partir de um APK já instalado pelo
 usuário. Não usar endpoints/marca/conteúdo de terceiros em produção sem autorização.
+
+## 10. Delta — `apktool d -f -s` (recursos legíveis)
+
+Varredura feita com `apktool 3.0.3` (`-s`, sem smali) sobre o APK de 64 MB. Decode completo em
+45 s, exit 0. **Não** alterou nada que já estava nas §2–5; o que segue é só o que o bundle
+Hermes não mostrava (string table do `resources.arsc`).
+
+### URLs em `res/`
+
+Zero URLs reais. O `grep` de `https?://` em todo `res/` devolve apenas namespaces XML
+(`schemas.android.com/apk/res/android`, `.../aapt`, `.../res-auto`, `.../tools`). Ou seja: a
+superfície de rede continua vindo **só** do `index.android.bundle` — nada escondido em recurso.
+
+### Chaves de cliente (públicas por design)
+
+Em `res/values/strings.xml`:
+
+| Chave | Valor | Observação |
+|---|---|---|
+| `google_api_key` | `AIzaSyBVuykuwAE7XX39dOSolt1SEiYPexdnbE8` | chave Android do Firebase (restringível por package+SHA-1) |
+| `google_crash_reporting_api_key` | idêntico ao acima | mesmo valor reaproveitado |
+| `default_web_client_id` | `116588524940-mb4fa5tpu0n4d8e324o4faklh2a0end2.apps.googleusercontent.com` | client OAuth web → project number `116588524940` |
+
+Nenhuma chave **de servidor** (`sk_live_`, service account, JWT) em `res/` nem no bundle.
+Nenhum `EXPO_PUBLIC_*`/`SPORTMONKS_*` interpolado no bundle — os valores entram por runtime
+config, então a base `api.sportsalert.ai` é o único host próprio hardcoded.
+
+### Config Expo/OTA (manifest)
+
+- `expo.modules.updates.EXPO_UPDATE_URL` = `https://u.expo.dev/4dc7854f-6799-43b5-8582-3af8f62fd01b`
+  (project id `4dc7854f-…`), `EXPO_UPDATES_CHECK_ON_LAUNCH=ALWAYS`, `LAUNCH_WAIT_MS=0`.
+- `assets/app.config`: nome `Sports Alert`, slug `sports-alert`, versão `1.3.7`,
+  `runtimeVersion.policy=appVersion`, `newArchEnabled=true`, 11 locales.
+- `assets/app.manifest`: `commitTime 1793473752055`; bundle `index.android.bundle` = 5.8 MB.
+
+### Deep links e permissões (manifest)
+
+- Schemes: `sportsalert`, `exp+sports-alert`, `https` (+ `alertadeportiva.com` como host).
+- Fora das permissões padrão: `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`,
+  `USE_BIOMETRIC`/`USE_FINGERPRINT`, `AD_ID` + `ACCESS_ADSERVICES_*`,
+  `BIND_GET_INSTALL_REFERRER_SERVICE` (AppsFlyer/Play install referrer), `BILLING`,
+  e uma permissão própria `com.sportsalert.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
+
+### Como reproduzir (e limpar)
+
+```bash
+apktool d -f -s -o "$TMPDIR/apk_sa" .rea_sports/com.sportsalert.app.apk   # ~45 s
+# ... greps ...
+rm -rf "$TMPDIR/apk_sa" "$TMPDIR/apktool.log"
+```
+
+Saída foi gerada em `$TMPDIR`, **nunca** dentro do projeto — nada a limpar no repo.
