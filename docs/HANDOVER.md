@@ -4,8 +4,10 @@ Documento de handover. Explica **o que é**, **como está montado**, **quais reg
 não podem ser quebradas** e **onde ainda falta obra**. Se você é a próxima pessoa
 a mexer neste repositório, leia isto antes do primeiro commit.
 
-Última atualização: véspera do lançamento (GTM), após a entrega de win-prob ao
-vivo, Combo IA, alertas de gol, GA4 e checklist de produção.
+Última atualização: **2026-12-05 — estado final**. Após win-prob ao vivo, Combo IA,
+alertas de gol, GA4, checklist de produção, Screener, Validador de backtest, Raio-X
+tático e "Confira a conta". O projeto está **encerrado nesta fase**: o que falta está
+listado em §4.1 e as limitações do ambiente em §8.
 
 ---
 
@@ -30,14 +32,14 @@ engines (puras)        model, winProb, mercadosPoisson, playerPropsEngine,
   ↓                    blocoAnalises, h2hPalpite, comboBuilder, alertDiff,
                        veredito, duelosEngine, stripePolicy, trialPolicy…
   ↓
-src/app/api/* (77)     rotas finas: cache + rate limit + validação + engine
+src/app/api/* (97)     rotas finas: cache + rate limit + validação + engine
   ↓
-UI (46 páginas)        App Router, Tailwind, componentes por aba de jogo
+UI (59 páginas)        App Router, Tailwind, componentes por aba de jogo
 ```
 
 **Regra de camada:** engine não importa banco nem `fetch`. Toda lógica de decisão
 existe em `src/lib` com teste em `src/lib/*.test.cjs` — é o que permite rodar a
-suíte inteira (37 arquivos) sem rede, sem banco e sem build.
+suíte inteira (71 suítes) sem rede, sem banco e sem build.
 
 ### 2.1 APIs em cascata (por que o app não "quebra")
 
@@ -138,6 +140,11 @@ Se `cobertura: "vazia"`, o `/jogos` vai abrir sem partidas — esse é o alarme.
 | Combo IA (backend + UI) | ✅ pronto | até 3 perfis; EV oculto em correlação |
 | Alertas gol/kickoff | ✅ código pronto | **agendamento depende de cron-job.org** (Hobby não aceita 1/min) |
 | Track Record | ✅ pronto | KPIs no topo, empty state, aviso de amostra pequena |
+| **Screener avançado** (`/screener`) | ✅ pronto | filtro por jogador/time, métrica, janela 3/5/10 jogos e taxa mínima. Devolve **frequência observada**, nunca previsão |
+| **Validador** (`/validador`) | ✅ pronto | "como o modelo teria performado neste recorte": liga + mercado + janela, banca de 100 e stake 1 un., só ledger liquidado |
+| **Raio-X tático** (aba do jogo) | ✅ pronto | perfil do confronto multi-API (últimos 10 jogos, Ataque/Defesa/Disciplina). Métrica que nenhuma fonte entregou mostra "Indisponível", nunca `0` |
+| **Confira a conta** | ✅ pronto | aritmética do pick aberta passo a passo (odd → implícito → modelo → EV), refazível no papel; `null` quando falta dado |
+| Detector / Oportunidades / Duelos | ✅ pronto | recortes de EV e confrontos individuais sobre a mesma base |
 | Pagamentos | ⏸️ standby | código pronto e testado; `VENDAS_ATIVAS = false`, UI sem checkout |
 | Analytics de funil | ✅ pronto | depende da env `NEXT_PUBLIC_GA_ID` |
 | PWA + push web | ✅ pronto | clique no push abre a partida (`data.gs`) |
@@ -170,6 +177,21 @@ Se `cobertura: "vazia"`, o `/jogos` vai abrir sem partidas — esse é o alarme.
    backlog se um dia comprarmos uma **API de odds históricas** (Pinnacle ou
    agregador com preço de fechamento por mercado); até lá, o EV continua
    calculado apenas sobre a odd da Pinnacle do momento, que é dado real.
+9. **xG real com cobertura completa** — hoje o xG entra no λ vindo de ESPN e
+   API-Football, com `xgCoverage` por time (fração da janela que tinha xG). Quando a
+   cobertura é baixa, o modelo **cai para gols puros** em vez de inventar número, e a UI
+   mostra "sem dados". Pendente: feed de xG por jogo **e por jogador** para subir a
+   cobertura (hoje concentrada nas ligas grandes) e abrir caminho para props com xG.
+   Custo: é o item que mais muda a qualidade da análise — e o único que exige
+   contrato novo de dados.
+10. **Novas ligas** — `fallbackSync.ts` cobre **19 ligas** (`bra.1/2`, `eng.1/2`,
+   `esp.1`, `ita.1`, `ger.1/2`, `fra.1/2`, `por.1`, `ned.1`, `bel.1`, `tur.1`, `mex.1`,
+   `usa.1`…), com o import de jogadores travado em
+   `ESPERADO = { jogadores: 15200, naoVerificados: 1069, times: 760 }` — se as contagens
+   mudarem, o import **para e reporta** em vez de adivinhar. Expansão (ex.: segundonas,
+   Ásia, Escandinávia, feminino) exige: mapa de times confiável, ajuste de `ESPERADO`
+   e `MAPEAMENTO_LIGAS` em `fiveDollar.ts`, e validação de que a Pinnacle cobre o 1X2
+   daquela liga — sem isso o EV não existe e a liga entra órfã.
 
 ## 5. Rodar e validar
 
@@ -180,7 +202,7 @@ npx drizzle-kit push           # schema
 npm run dev                    # http://localhost:3000
 
 npx tsc --noEmit               # tipos (é o gate usado em toda entrega)
-./scripts/unit-tests.sh        # 37 suítes puras, sem rede e sem banco
+./scripts/unit-tests.sh        # 71 suítes puras, sem rede e sem banco
 ./scripts/unit-tests.sh alerta # filtra por nome
 ```
 
@@ -212,3 +234,28 @@ Convenções do projeto:
 
 Se uma mudança futura quebrar qualquer linha desta lista, ela quebra o produto —
 não é preferência de estilo.
+
+---
+
+## 8. Limitações do ambiente (Termux/Android)
+
+O desenvolvimento roda em **Termux no Android**, com RAM e CPU limitadas. A política
+completa está versionada em [`AGENTS.md`](../AGENTS.md), seção
+"Limites do ambiente (Termux/Android)" — leia antes de tentar instalar qualquer coisa.
+Resumo:
+
+| Limite | Consequência prática |
+|---|---|
+| **Não compilar Rust** (`cargo`, `rustup`, crates nativos) | inviável neste device; nenhuma decisão do projeto depende disso |
+| **Craft Anything (Rust) está descartado** | tentativa abortada após 55 min; ver `docs/ENGENHARIA_REVERSA.md` |
+| **Sem `next build` local** | o gate é `npx tsc --noEmit` + `./scripts/unit-tests.sh`; build acontece na Vercel |
+| **Sem compilar fonte no `pip install`** | usar wheel; sem toolchain C/Rust |
+| **`jadx` nunca no APK inteiro** | trava por swap: um dex por vez com `-Xmx900m`, em background |
+| **Nada de loop de rede longo** | processos caros rodam em background, com log e teto de memória |
+
+Arsenal de engenharia reversa disponível e suficiente para os alvos do projeto:
+**Radare2 6.2.6 · Frida 17.2.14 (+ r2mcp) · Obscura · Apktool 3.0.3 · Jadx 1.5.7 · JDK 21**.
+
+Se uma tarefa parecer exigir um build pesado, **diga que é inviável e proponha
+alternativa** — não tente "só mais uma vez".
+
