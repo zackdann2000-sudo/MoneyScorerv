@@ -205,6 +205,10 @@ test("melhorApostaDoTime devolve a melhor do time (formato do Raio-X)", () => {
   assert.equal(b.acertos, 8);
   assert.equal(b.amostra, 10);
   assert.equal(b.pct, 80);
+  // o Raio-X mostra o IC no tooltip ⓘ — ele precisa vir do motor, não da UI
+  assert.ok(b.ic);
+  assert.equal(b.ic.low, 49); // 8/10 → 0.490
+  assert.equal(b.ic.high, 94); // 0.943
 });
 
 test("melhorApostaDoTime é null com histórico curto", () => {

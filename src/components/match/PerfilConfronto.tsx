@@ -33,6 +33,51 @@ type Resposta = {
 };
 
 /**
+ * ⓘ de credibilidade — o IC de Wilson sem poluir o número.
+ *
+ * Desktop: abre no hover/focus. Mobile: abre no toque (não existe hover).
+ * O tooltip é `pointer-events-none` para não roubar o toque que o fecharia.
+ */
+function InfoIC({ acertos, amostra, ic }: { acertos: number; amostra: number; ic: { low: number; high: number } | null }) {
+  const [aberto, setAberto] = useState(false);
+  if (!ic) return null;
+  return (
+    <span className="relative inline-flex shrink-0">
+      <button
+        type="button"
+        aria-label={`Intervalo de confiança de 95%: ${ic.low}% a ${ic.high}%, em ${amostra} jogos`}
+        aria-expanded={aberto}
+        onMouseEnter={() => setAberto(true)}
+        onMouseLeave={() => setAberto(false)}
+        onFocus={() => setAberto(true)}
+        onBlur={() => setAberto(false)}
+        onClick={(e) => {
+          e.stopPropagation();
+          setAberto((v) => !v);
+        }}
+        className="grid h-4 w-4 place-items-center rounded-full text-[9px] font-bold text-mut/80 transition-colors hover:text-acc focus-visible:text-acc focus-visible:outline-none"
+      >
+        i
+      </button>
+      {aberto && (
+        <span
+          role="tooltip"
+          className="pointer-events-none absolute bottom-full right-0 z-20 mb-1.5 w-max max-w-[190px] rounded-lg border border-line bg-panel2 px-2 py-1.5 text-left shadow-lg"
+        >
+          <span className="block text-[9px] font-extrabold uppercase tracking-widest text-mut">IC 95%</span>
+          <span className="block text-[11px] font-bold tabular-nums text-ink">
+            {ic.low}% – {ic.high}%
+          </span>
+          <span className="mt-0.5 block text-[9px] leading-snug text-mut">
+            {acertos} de {amostra} jogos. O acerto real fica nesta faixa — não no ponto.
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
  * Melhor aposta de UM lado — o Raio-X deixando de só mostrar média.
  * "8/10 jogos" é frequência observada; a média fica ao lado como contexto.
  * Sem candidato (amostra < 5), a linha diz isso em vez de sumir sem explicação.
@@ -56,9 +101,11 @@ function MelhorAposta({ nome, aposta }: { nome: string; aposta: MelhorApostaTime
         <div className="h-1 flex-1 rounded-full bg-panel2 overflow-hidden">
           <div className="h-full rounded-full bar-grad transition-all" style={{ width: `${aposta.pct}%` }} />
         </div>
-        <span className="text-[9px] font-bold tabular-nums text-acc shrink-0">
+        <span className="text-[9px] font-bold tabular-nums text-mut shrink-0">
           {aposta.acertos}/{aposta.amostra}
         </span>
+        <span className="text-[10px] font-extrabold tabular-nums text-acc shrink-0">{aposta.pct}%</span>
+        <InfoIC acertos={aposta.acertos} amostra={aposta.amostra} ic={aposta.ic ?? null} />
       </div>
       <p className="text-[9px] text-mut mt-0.5">média {fmt(aposta.media)} por jogo</p>
     </div>

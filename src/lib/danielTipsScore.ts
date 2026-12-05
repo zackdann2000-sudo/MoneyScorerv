@@ -98,6 +98,8 @@ export type MelhorApostaTime = {
   acertos: number;
   amostra: number;
   pct: number;
+  /** IC de Wilson 95% em pontos percentuais — vai no tooltip do Raio-X. */
+  ic: { low: number; high: number } | null;
   media: number;
 };
 
@@ -411,6 +413,7 @@ export function melhorApostaDoTime(
     acertos: melhor.acertos,
     amostra: melhor.amostra,
     pct: melhor.pct,
+    ic: wilsonPct(melhor.acertos, melhor.amostra),
     media: melhor.media,
   };
 }
