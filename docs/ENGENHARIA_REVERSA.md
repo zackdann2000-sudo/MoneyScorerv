@@ -232,3 +232,9 @@ estiver indisponível na sessão, `r2` via bash cobre 100% dos casos.
 - Não verificado: `apktool b` (rebuild) + `apksigner` neste device; `jadx --export-gradle`;
   hook Frida em app de terceiro (exige root ou gadget), `pdf`/`axt` em
   `.so` do alvo atual (nenhum `.so` extraído até agora).
+
+## Craft Anything (Rust) — descartado
+
+Tentativa de compilação do Craft Anything (Rust) abortada após 55 min. Inviável no
+Termux/Android devido ao alto consumo de memória e tempo de CPU. O arsenal atual
+(Radare2, Frida, Obscura, Apktool, Jadx) é suficiente.
