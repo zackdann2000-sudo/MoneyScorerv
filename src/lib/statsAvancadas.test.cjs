@@ -41,12 +41,12 @@ const teste = (nome, fn) => {
 
 /* ------------------------------------------------------------------ ESPN --- */
 
-/** Boxscore REAL (Everton 20 finalizações) — sem nenhuma métrica avançada. */
+/** Boxscore REAL (Everton x Fulham, eng.1, event 401879212) — sem métrica avançada. */
 const ESPN_REAL = {
   boxscore: {
     teams: [
       {
-        team: { id: "171" },
+        team: { id: "368" },
         statistics: [
           { name: "foulsCommitted", displayValue: "5" },
           { name: "wonCorners", displayValue: "11" },
@@ -59,14 +59,16 @@ const ESPN_REAL = {
         ],
       },
       {
-        team: { id: "359" },
+        team: { id: "370" },
         statistics: [
           { name: "foulsCommitted", displayValue: "12" },
-          { name: "saves", displayValue: "2" },
-          { name: "totalShots", displayValue: "8" },
-          { name: "shotsOnTarget", displayValue: "3" },
-          { name: "totalTackles", displayValue: "14" },
-          { name: "interceptions", displayValue: "5" },
+          { name: "wonCorners", displayValue: "5" },
+          { name: "saves", displayValue: "4" },
+          { name: "totalShots", displayValue: "15" },
+          { name: "shotsOnTarget", displayValue: "6" },
+          { name: "totalPasses", displayValue: "484" },
+          { name: "totalTackles", displayValue: "9" },
+          { name: "interceptions", displayValue: "11" },
         ],
       },
     ],
@@ -74,17 +76,17 @@ const ESPN_REAL = {
 };
 
 teste("ESPN: desarmes/interceptações/defesas saem do boxscore real", () => {
-  const s = statsAvancadasEspn(ESPN_REAL, "171");
+  const s = statsAvancadasEspn(ESPN_REAL, "368");
   assert.strictEqual(s.home.desarmes, 9);
   assert.strictEqual(s.home.interceptacoes, 9);
   assert.strictEqual(s.home.defesas, 4);
-  assert.strictEqual(s.away.desarmes, 14);
-  assert.strictEqual(s.away.interceptacoes, 5);
-  assert.strictEqual(s.away.defesas, 2);
+  assert.strictEqual(s.away.desarmes, 9);
+  assert.strictEqual(s.away.interceptacoes, 11);
+  assert.strictEqual(s.away.defesas, 4);
 });
 
 teste("ESPN: métrica que a fonte não manda é null, nunca 0", () => {
-  const s = statsAvancadasEspn(ESPN_REAL, "171");
+  const s = statsAvancadasEspn(ESPN_REAL, "368");
   assert.strictEqual(s.home.xg, null);
   assert.strictEqual(s.home.xgOt, null);
   assert.strictEqual(s.home.finalizacoesNaTrave, null);
@@ -93,9 +95,10 @@ teste("ESPN: métrica que a fonte não manda é null, nunca 0", () => {
 });
 
 teste("ESPN: lado certo quando o mandante NÃO é o primeiro do boxscore", () => {
-  const s = statsAvancadasEspn(ESPN_REAL, "359");
-  assert.strictEqual(s.home.desarmes, 14);
-  assert.strictEqual(s.away.desarmes, 9);
+  const s = statsAvancadasEspn(ESPN_REAL, "370");
+  assert.strictEqual(s.home.desarmes, 9, "Fulham: 9 desarmes");
+  assert.strictEqual(s.home.interceptacoes, 11, "Fulham: 11 interceptações");
+  assert.strictEqual(s.away.interceptacoes, 9, "Everton: 9 interceptações");
 });
 
 /** Payload com os nomes avançados (para o dia em que a fonte publicar). */
