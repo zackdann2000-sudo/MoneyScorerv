@@ -1,0 +1,57 @@
+[
+  {
+    "id": 19873731,
+    "localTeam": "Viking",
+    "visitorTeam": "Feyenoord",
+    "prediction": "O15",
+    "bestOddProbability": 87,
+    "predictionOddValue": "1.11",
+    "odd1": "2.50",
+    "oddx": "3.80",
+    "odd2": "2.62"
+  },
+  {
+    "id": 19873732,
+    "localTeam": "Villarreal",
+    "visitorTeam": "Sabah",
+    "prediction": "12",
+    "bestOddProbability": 78,
+    "predictionOddValue": "1.10",
+    "odd1": "1.16",
+    "oddx": "7.50",
+    "odd2": "15.00"
+  },
+  {
+    "id": 19872590,
+    "localTeam": "FC Barcelona",
+    "visitorTeam": "Manchester City",
+    "prediction": "12",
+    "bestOddProbability": 81,
+    "predictionOddValue": "1.18",
+    "odd1": "2.00",
+    "oddx": "4.50",
+    "odd2": "3.00"
+  },
+  {
+    "id": 19872625,
+    "localTeam": "Aston Villa",
+    "visitorTeam": "Paris Saint Germain",
+    "prediction": "O15",
+    "bestOddProbability": 85,
+    "predictionOddValue": "1.14",
+    "odd1": "3.60",
+    "oddx": "4.20",
+    "odd2": "1.85"
+  },
+  {
+    "id": 19872630,
+    "localTeam": "Manchester United",
+    "visitorTeam": "RB Leipzig",
+    "prediction": "O15",
+    "bestOddProbability": 86,
+    "predictionOddValue": "1.10",
+    "odd1": "2.00",
+    "oddx": "4.33",
+    "odd2": "3.10"
+  }
+]

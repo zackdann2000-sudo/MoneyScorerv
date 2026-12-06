@@ -1,0 +1,342 @@
+{
+  "bestOddProbability": 87,
+  "date": "2026-12-08T00:00:00Z",
+  "dateTime": "2026-12-08T17:45:00Z",
+  "events": [],
+  "fixtureOdd": {
+    "cornerOver105": "2.12",
+    "cornerOver85": "1.34",
+    "cornerOver95": "1.64",
+    "cornerUnder105": "1.61",
+    "cornerUnder85": "2.88",
+    "cornerUnder95": "2.07",
+    "odd1": "2.50",
+    "odd12": "1.25",
+    "odd1x": "1.50",
+    "odd2": "2.62",
+    "oddGG_1stHalf": "3.00",
+    "oddGG_2ndHalf": "2.20",
+    "oddGoal": "1.33",
+    "oddNG_1stHalf": "1.36",
+    "oddNG_2ndHalf": "1.61",
+    "oddNoGoal": "3.25",
+    "oddOver05HT": "1.20",
+    "oddOver05_2ndHalf": "1.11",
+    "oddOver15": "1.11",
+    "oddOver15HT": "1.90",
+    "oddOver15_2ndHalf": "1.53",
+    "oddOver25": "1.40",
+    "oddOver35": "1.90",
+    "oddUnder05HT": "4.33",
+    "oddUnder05_2ndHalf": "6.50",
+    "oddUnder15": "6.50",
+    "oddUnder15HT": "1.80",
+    "oddUnder15_2ndHalf": "2.37",
+    "oddUnder25": "3.00",
+    "oddUnder35": "1.90",
+    "oddx": "3.80",
+    "oddx2": "1.50"
+  },
+  "fixtureOddResult": {},
+  "id": 19873731,
+  "league": {
+    "country": {
+      "cloudFlagUrl": "https://bm-assets.ams3.digitaloceanspaces.com/countries/europe1.png",
+      "id": 41,
+      "leagues": [],
+      "name": "Europe"
+    },
+    "currentSeasonId": 28155,
+    "id": 2,
+    "isImportant": true,
+    "logoUrl": "https://cdn.sportmonks.com/images/soccer/leagues/2/2.png",
+    "name": "Champions League"
+  },
+  "localTeam": {
+    "id": 321,
+    "logoPath": "https://cdn.sportmonks.com/images/soccer/teams/1/321.png",
+    "name": "Viking"
+  },
+  "localTeamPosition": 27,
+  "odd1": "2.50",
+  "odd12": "1.25",
+  "odd1x": "1.50",
+  "odd2": "2.62",
+  "oddGoal": "1.33",
+  "oddNoGoal": "3.25",
+  "oddOver25": "1.40",
+  "oddUnder25": "3.00",
+  "oddx": "3.80",
+  "oddx2": "1.50",
+  "prediction": "O15",
+  "predictionOddValue": "1.11",
+  "probability": {
+    "AT_over_0_5": 63,
+    "AT_over_1_5": 35,
+    "AT_over_2_5": 17,
+    "AT_under_0_5": 37,
+    "AT_under_1_5": 65,
+    "AT_under_2_5": 83,
+    "HT_over_0_5": 83,
+    "HT_over_1_5": 61,
+    "HT_over_2_5": 35,
+    "HT_under_0_5": 17,
+    "HT_under_1_5": 39,
+    "HT_under_2_5": 65,
+    "away": 25,
+    "away_ht": 27,
+    "btts": 66,
+    "btts_no": 34,
+    "correctScores": "{\"0-0\":3.32,\"0-1\":3.84,\"0-2\":2.34,\"0-3\":1.15,\"1-0\":6.08,\"1-1\":8.08,\"1-2\":5.64,\"1-3\":2.58,\"2-0\":6.42,\"2-1\":9.24,\"2-2\":6.42,\"2-3\":3.49,\"3-0\":5.04,\"3-1\":5.95,\"3-2\":4.3,\"3-3\":2.47,\"4-0\":2.07,\"4-1\":1.93,\"4-2\":1.8,\"4-3\":1.66,\"5-0\":1.52,\"5-1\":1.38,\"5-2\":1.24,\"5-3\":1.11,\"5-4\":0.97,\"6-0\":0.83,\"6-1\":0.69,\"6-2\":0.55,\"6-3\":0.41,\"6-4\":0.28,\"6-5\":0.14,\"0-4\":0.81,\"1-4\":0.75,\"2-4\":0.7,\"3-4\":0.64,\"0-5\":0.59,\"1-5\":0.54,\"2-5\":0.48,\"3-5\":0.43,\"4-5\":0.38,\"0-6\":0.32,\"1-6\":0.27,\"2-6\":0.21,\"3-6\":0.16,\"4-6\":0.11,\"5-6\":0.05,\"4-4\":0.31,\"5-5\":0.21,\"6-6\":0.1}",
+    "draw": 21,
+    "draw_away": 46,
+    "draw_ht": 34,
+    "fixutreId": 19873731,
+    "gg_2nd_half": 44,
+    "gg_ht": 32,
+    "home": 54,
+    "home_away": 79,
+    "home_draw": 75,
+    "home_ht": 39,
+    "multigoal": "{\"1-2\":26.76,\"1-3\":47.83,\"1-4\":65.66,\"2-3\":37.91,\"1-5\":78.24,\"2-4\":55.74,\"1-6\":86.28,\"2-5\":68.32,\"3-4\":38.9,\"2-6\":76.36,\"3-5\":51.48,\"3-6\":59.52,\"4-6\":38.45,\"5-6\":20.62}",
+    "ng_2nd_half": 56,
+    "ng_ht": 68,
+    "over105Corner": 46,
+    "over85Corner": 77,
+    "over95Corner": 61,
+    "over_0_5": 97,
+    "over_0_5_2nd_half": 93,
+    "over_0_5_ht": 87,
+    "over_1_5": 87,
+    "over_1_5_2nd_half": 64,
+    "over_1_5_ht": 53,
+    "over_2_5": 70,
+    "over_3_5": 49,
+    "over_4_5": 31,
+    "scores": {
+      "entry": [
+        {
+          "key": "1-0",
+          "value": 6.08
+        },
+        {
+          "key": "1-1",
+          "value": 8.08
+        },
+        {
+          "key": "1-2",
+          "value": 5.64
+        },
+        {
+          "key": "3-0",
+          "value": 5.04
+        },
+        {
+          "key": "1-3",
+          "value": 2.58
+        },
+        {
+          "key": "3-1",
+          "value": 5.95
+        },
+        {
+          "key": "3-2",
+          "value": 4.3
+        },
+        {
+          "key": "5-0",
+          "value": 1.52
+        },
+        {
+          "key": "1-4",
+          "value": 0.75
+        },
+        {
+          "key": "3-3",
+          "value": 2.47
+        },
+        {
+          "key": "5-1",
+          "value": 1.38
+        },
+        {
+          "key": "1-5",
+          "value": 0.54
+        },
+        {
+          "key": "5-2",
+          "value": 1.24
+        },
+        {
+          "key": "3-4",
+          "value": 0.64
+        },
+        {
+          "key": "1-6",
+          "value": 0.27
+        },
+        {
+          "key": "5-3",
+          "value": 1.11
+        },
+        {
+          "key": "3-5",
+          "value": 0.43
+        },
+        {
+          "key": "5-4",
+          "value": 0.97
+        },
+        {
+          "key": "3-6",
+          "value": 0.16
+        },
+        {
+          "key": "5-5",
+          "value": 0.21
+        },
+        {
+          "key": "5-6",
+          "value": 0.05
+        },
+        {
+          "key": "0-0",
+          "value": 3.32
+        },
+        {
+          "key": "0-1",
+          "value": 3.84
+        },
+        {
+          "key": "0-2",
+          "value": 2.34
+        },
+        {
+          "key": "2-0",
+          "value": 6.42
+        },
+        {
+          "key": "0-3",
+          "value": 1.15
+        },
+        {
+          "key": "2-1",
+          "value": 9.24
+        },
+        {
+          "key": "2-2",
+          "value": 6.42
+        },
+        {
+          "key": "4-0",
+          "value": 2.07
+        },
+        {
+          "key": "0-4",
+          "value": 0.81
+        },
+        {
+          "key": "2-3",
+          "value": 3.49
+        },
+        {
+          "key": "4-1",
+          "value": 1.93
+        },
+        {
+          "key": "0-5",
+          "value": 0.59
+        },
+        {
+          "key": "4-2",
+          "value": 1.8
+        },
+        {
+          "key": "6-0",
+          "value": 0.83
+        },
+        {
+          "key": "2-4",
+          "value": 0.7
+        },
+        {
+          "key": "0-6",
+          "value": 0.32
+        },
+        {
+          "key": "4-3",
+          "value": 1.66
+        },
+        {
+          "key": "6-1",
+          "value": 0.69
+        },
+        {
+          "key": "2-5",
+          "value": 0.48
+        },
+        {
+          "key": "6-2",
+          "value": 0.55
+        },
+        {
+          "key": "2-6",
+          "value": 0.21
+        },
+        {
+          "key": "4-4",
+          "value": 0.31
+        },
+        {
+          "key": "6-3",
+          "value": 0.41
+        },
+        {
+          "key": "4-5",
+          "value": 0.38
+        },
+        {
+          "key": "6-4",
+          "value": 0.28
+        },
+        {
+          "key": "4-6",
+          "value": 0.11
+        },
+        {
+          "key": "6-5",
+          "value": 0.14
+        },
+        {
+          "key": "6-6",
+          "value": 0.1
+        }
+      ]
+    },
+    "under105Corner": 54,
+    "under85Corner": 23,
+    "under95Corner": 39,
+    "under_0_5": 3,
+    "under_0_5_2nd_half": 7,
+    "under_0_5_ht": 13,
+    "under_1_5": 13,
+    "under_1_5_2nd_half": 36,
+    "under_1_5_ht": 47,
+    "under_2_5": 30,
+    "under_3_5": 51,
+    "under_4_5": 69
+  },
+  "seasonId": 28155,
+  "stageId": 77484090,
+  "stageName": "League Stage",
+  "stats": [],
+  "timeStatus": "NS",
+  "timestamp": 1796751900,
+  "trends": [],
+  "visitorTeam": {
+    "id": 73,
+    "logoPath": "https://cdn.sportmonks.com/images/soccer/teams/9/73.png",
+    "name": "Feyenoord"
+  },
+  "visitorTeamPosition": 32
+}
