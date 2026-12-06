@@ -102,3 +102,16 @@ Nada aqui se autoninstala ou se autoatualiza.
 
 As skills e rules ficam em `~/.free-pi/`, **fora** do repositório do projeto: só a
 documentação e o ponteiro no `AGENTS.md` são versionados.
+
+## Estado: modo manutenção definitivo
+
+A integração ECC está **encerrada**. Não há atualização automática, hook, plugin ou
+processo em background ligado a ela. Regras para sessões futuras:
+
+- Não re-clonar/atualizar o ECC sem pedido explícito; um `cp -R` novo **restaura** as
+  28 skills podadas e as 190 não portáveis.
+- Skills: `~/.free-pi/agent/skills/` (120). Rules: `~/.free-pi/agent/rules/ecc/` (leitura
+  sob demanda, ponteiro no `AGENTS.md`). Nada fora dessas duas pastas.
+- Não instalar plugins/hooks do ECC, não rodar `install.sh` do repositório.
+- Se uma skill do ECC conflitar com a prática do projeto, a prática do projeto vence —
+  apague a skill em vez de adaptar o projeto.
