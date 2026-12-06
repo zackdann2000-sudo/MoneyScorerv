@@ -23,7 +23,7 @@ Rejeitado pelo mesmo motivo: `agents/` (roster multiagente do Claude Code), `hoo
 
 | Item | Caminho | Qtd |
 |---|---|---|
-| Skills ECC | `~/.free-pi/agent/skills/` | 85 (95 no total com as 10 já existentes) |
+| Skills ECC | `~/.free-pi/agent/skills/` | 79 (89 no total com as 10 já existentes) |
 | Rules common | `~/.free-pi/agent/rules/ecc/common/` | 10 arquivos (`agents`, `code-review`, `coding-style`, `development-workflow`, `git-workflow`, `hooks`, `patterns`, `performance`, `security`, `testing`) |
 | Rules TypeScript | `~/.free-pi/agent/rules/ecc/typescript/` | 5 arquivos (`coding-style`, `hooks`, `patterns`, `security`, `testing`) |
 | Backup da fonte | — | pasta temporária `~/ecc-temp` removida |
@@ -46,9 +46,9 @@ ler cada arquivo.
 
 Cada skill instalada adiciona `name` + `description` + caminho ao system prompt de
 toda sessão (as instruções completas só são lidas quando a skill é ativada).
-Medido: ~39,8 KB ≈ ~10k tokens com as 138 skills originais; ~34,8 KB após a primeira
-poda; **~27,5 KB ≈ ~6,9k tokens** permanentes após a segunda (95 skills). Total do
-desperdício removido: ~12,3 KB, ~3,1k tokens por sessão.
+Medido: ~39,8 KB ≈ ~10k tokens com as 138 skills originais → ~34,8 KB (1ª poda) →
+~27,5 KB (2ª poda) → **~26,0 KB ≈ ~6,5k tokens** permanentes após o corte final
+(89 skills). Removidos ~13,8 KB / ~3,6k tokens de descritores inúteis por sessão.
 
 ## Podas de linguagens
 
@@ -88,12 +88,18 @@ Removidas as 25 skills restantes fora do stack (120 → 95):
 Critério final: o projeto é Next.js + TypeScript + React + Postgres + Prisma; tudo que
 não serve a esse stack não ocupa contexto.
 
-Ainda presentes, vizinhos do stack (mantidos, ~1k tokens): `bun-runtime`, `vite-patterns`,
+### Rodada 3 — corte final (6 skills)
+
+Removidos os últimos vizinhos de stack (95 → 89): `bun-runtime`, `vite-patterns`,
 `react-native-patterns`, `mysql-patterns`, `redis-patterns`, `clickhouse-io`.
+
+Critério final: núcleo **Next.js + React + TypeScript + Postgres + Prisma + Tailwind**.
+O que não serve a esse núcleo não ocupa contexto. Nenhum pacote de linguagem ou
+runtime alternativo sobrou no diretório de skills.
 
 ## Verificação feita
 
-- 95 diretórios em `~/.free-pi/agent/skills/`, todos com `SKILL.md` (85 do ECC +
+- 89 diretórios em `~/.free-pi/agent/skills/`, todos com `SKILL.md` (79 do ECC +
   10 pré-existentes: apk-reverse, design-taste-frontend, graphify, gstack, hyperframes,
   hyperframes-cli, hyperframes-registry, ponytail, remotion-to-hyperframes,
   reverse-engineering-saas — intactas).
@@ -106,9 +112,9 @@ Ainda presentes, vizinhos do stack (mantidos, ~1k tokens): `bun-runtime`, `vite-
   `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `remotion-to-hyperframes`.
   Neste caso os dois lados têm o **mesmo conteúdo** (duplicata pré-existente, não
   causada por esta integração); o Pi mantém a primeira descoberta e emite aviso.
-- `npx tsc --noEmit` no projeto: exit 0, nenhum erro (rodado após as duas podas).
-- `npm run test:unit`: **84 suítes verdes, 0 falhas** (após a segunda poda).
-- **Não verificado**: boot de uma sessão interativa free-pi com 95 skills (o CLI não
+- `npx tsc --noEmit` no projeto: exit 0, nenhum erro (rodado após cada uma das três podas).
+- `npm run test:unit`: **84 suítes verdes, 0 falhas** (após a segunda e após a terceira poda).
+- **Não verificado**: boot de uma sessão interativa free-pi com 89 skills (o CLI não
   tem modo headless; `--mode rpc` não existe no free-pi). A primeira sessão real vai
   confirmar se aparece algum aviso de skill.
 
@@ -127,8 +133,8 @@ A integração ECC está **encerrada**. Não há atualização automática, hook
 processo em background ligado a ela. Regras para sessões futuras:
 
 - Não re-clonar/atualizar o ECC sem pedido explícito; um `cp -R` novo **restaura** as
-  53 skills podadas e as 190 não portáveis.
-- Skills: `~/.free-pi/agent/skills/` (95). Rules: `~/.free-pi/agent/rules/ecc/` (leitura
+  59 skills podadas e as 190 não portáveis.
+- Skills: `~/.free-pi/agent/skills/` (89). Rules: `~/.free-pi/agent/rules/ecc/` (leitura
   sob demanda, ponteiro no `AGENTS.md`). Nada fora dessas duas pastas.
 - Não instalar plugins/hooks do ECC, não rodar `install.sh` do repositório.
 - Se uma skill do ECC conflitar com a prática do projeto, a prática do projeto vence —
