@@ -1,0 +1,43 @@
+{
+ "kind": "match",
+ "id": "07b0082b-1481-4a88-9085-9ec1b9f63b0f",
+ "slug": "brco-gre-pal-2026-12-06",
+ "title": "GrÃªmio FBPA vs. SE Palmeiras",
+ "league": "Copa do Brasil",
+ "startTime": "2026-12-06T19:00:00+00:00",
+ "imageUrl": null,
+ "regions": [
+  "lusophone"
+ ],
+ "sports": [
+  "Soccer"
+ ],
+ "volume": 13867,
+ "home": "GrÃªmio FBPA",
+ "away": "SE Palmeiras",
+ "codes": [
+  "GRE",
+  "PAL"
+ ],
+ "logos": [
+  {
+   "src": "https://crneqlurjsqncfhnguiz.supabase.co/storage/v1/object/public/team-logos/3269661-dc75f8023e.webp",
+   "kind": "crest"
+  },
+  {
+   "src": "https://crneqlurjsqncfhnguiz.supabase.co/storage/v1/object/public/team-logos/3269668-c303f64da1.webp",
+   "kind": "crest"
+  }
+ ],
+ "colors": [
+  "#5b4287",
+  "#be9134"
+ ],
+ "field": "soccer",
+ "game": null,
+ "result": null,
+ "markets": null,
+ "why": null,
+ "locked": true,
+ "kickoff": "Sun 04:00 PM"
+}

@@ -1,0 +1,105 @@
+{
+ "kind": "match",
+ "id": "79323599-f8bd-4452-bdc3-5a1736203ec0",
+ "slug": "por-rio-cas-2026-12-06",
+ "title": "Rio Ave FC vs. Casa Pia AC",
+ "league": "Primeira Liga",
+ "startTime": "2026-12-06T15:30:00+00:00",
+ "imageUrl": null,
+ "regions": [
+  "lusophone"
+ ],
+ "sports": [
+  "Soccer"
+ ],
+ "volume": 17170,
+ "home": "Rio Ave FC",
+ "away": "Casa Pia AC",
+ "codes": [
+  "RIO",
+  "CAS"
+ ],
+ "logos": [
+  {
+   "src": "https://crneqlurjsqncfhnguiz.supabase.co/storage/v1/object/public/team-logos/118508-aa7adfea0d.webp",
+   "kind": "crest"
+  },
+  {
+   "src": "https://crneqlurjsqncfhnguiz.supabase.co/storage/v1/object/public/team-logos/118514-b0f6e15c84.webp",
+   "kind": "crest"
+  }
+ ],
+ "colors": [
+  "#5b4287",
+  "#3466b0"
+ ],
+ "field": "soccer",
+ "game": null,
+ "result": [
+  {
+   "label": "Rio Ave FC",
+   "probability": 41
+  },
+  {
+   "label": "Draw",
+   "probability": 29
+  },
+  {
+   "label": "Casa Pia AC",
+   "probability": 30
+  }
+ ],
+ "markets": [
+  {
+   "tab": "Result",
+   "line": null,
+   "outcomes": [
+    {
+     "label": "Rio Ave FC",
+     "probability": 41,
+     "side": "home"
+    },
+    {
+     "label": "Draw",
+     "probability": 29,
+     "side": "draw"
+    },
+    {
+     "label": "Casa Pia AC",
+     "probability": 30,
+     "side": "away"
+    }
+   ]
+  },
+  {
+   "tab": "Goals",
+   "line": "2.5 goals",
+   "outcomes": [
+    {
+     "side": "yes",
+     "label": "Over",
+     "probability": 46
+    },
+    {
+     "side": "no",
+     "label": "Under",
+     "probability": 54
+    }
+   ]
+  }
+ ],
+ "why": {
+  "reasons": [
+   "Rio Ave unbeaten in last three meetings, with two wins and one draw versus Casa Pia.",
+   "Both teams struggling defensively this season, conceding far more than scoring in league play.",
+   "Home advantage and slight offensive edge tilt probabilities marginally toward Rio Ave."
+  ],
+  "likelyScore": "1-1",
+  "risk": "Sharp tactical changes, key injury returns or red cards could quickly swing this toward either side or goals."
+ },
+ "lockedTabs": [
+  "Handicap",
+  "BTTS"
+ ],
+ "kickoff": "Sun 12:30 PM"
+}

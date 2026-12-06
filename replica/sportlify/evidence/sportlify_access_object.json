@@ -1,0 +1,17 @@
+{
+ "access": {
+  "signedIn": false,
+  "left": 0,
+  "passUntil": null,
+  "plan": "free",
+  "coins": 0,
+  "variant": "a",
+  "renewsAt": null,
+  "welcome": 0,
+  "daily": 0,
+  "bought": false,
+  "preview": "79323599-f8bd-4452-bdc3-5a1736203ec0",
+  "previewProof": "1797774358734.1smlivKLcWTHe_HK9A4ImHbva-UXbKRdEnsuWny7860"
+ },
+ "_note": "obj 'access' extraido do RSC da pagina do evento; previewProof e token assinado pelo servidor"
+}
