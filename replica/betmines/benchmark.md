@@ -247,3 +247,36 @@ O blend **funciona como amortecedor** (reduz o dano do modelo confiante com amos
 ## 9. Ressalva final sobre os dados do BetMines
 
 Não confirmei se o campo `probability` de um jogo encerrado é o **snapshot pré-jogo** ou uma reavaliação posterior — o payload não marca `modelEndend` corretamente (`matchEndend` vinha `false` até em jogos de 2024). Assumi **snapshot pré-jogo** (o mais generoso com eles, já que o modelo não vê o resultado). Se for reavaliação pós-jogo, o Brier do BetMines seria **ainda pior** — a conclusão de que eles não batem o mercado não muda de direção.
+
+---
+
+## 10. Conclusão final
+
+**BetMines não bate o mercado, e nós ainda não batemos.** Os dois resultados apontam para a mesma verdade: o preço agregado é um adversário duro.
+
+### Números que sustentam a conclusão
+
+| Frente | Amostra | Resultado | Veredito |
+|---|---|---|---|
+| BetMines (produção) × Mercado | 80 jogos | 0,5617 vs **0,5229** | BetMines **pior** que o mercado (Δ +0,039, IC95% [+0,005,+0,073], significativo) |
+| Nosso modelo puro × Mercado | 38 pareados | 0,6171 vs **0,5390** | pior que o mercado (não significativo, n pequeno) |
+| Nosso λ real × Mercado | 14 pareados | 0,5570 vs **0,4853** | pior que o mercado |
+| **Blend (w=0,40) × Modelo puro** | 14 pareados | **0,5059** vs 0,5570 | **Blend melhora o modelo (−0,0511)** — `w` calibrado como amortecedor |
+
+### O que ficou provado
+
+1. **O motor Dixon-Coles é real e independente do mercado** (recon §5: divergência de 11,4 p.p. média contra o preço sem vig).
+2. **O erro do BetMines é de seleção, não de modelo**: eles escolhem a maior probabilidade e ignoram o EV → *edge* negativo em 18/18 jogos, e Brier pior que a odd sem vig.
+3. **O nosso gargalo é amostra, não fórmula.** O blend reduz o dano do modelo confiante com `n≈10` (0,5570 → 0,5059), mas **não cria edge**; a curva é monotônica e o ótimo matemático neste recorte ainda é o mercado.
+4. **Fallback corrigido**: `amostraMinimaParaPublicar` (≥3 jogos por lado) impede o λ neutro repetido de poluir a produção futura.
+
+### Próximo passo — o tempo
+
+Não há mais nada a ajustar por código antes de ter dado. O **cron diário** vai acumular análises com λ real. Quando houver **≥60 jogos pareados com λ real**, rodar de novo:
+
+```bash
+node --env-file=.env replica/betmines/brier_production.mjs
+node --env-file=.env replica/betmines/brier_blend.mjs
+```
+
+Só então um Brier abaixo do mercado é **vitória estatística**, não sorte de 14 jogos. Até lá, o argumento honesto e vendável continua sendo o que **já é verdade hoje**: *"rodamos o motor do BetMines contra a odd sem vig e ele perde do mercado — nós publicamos nossa própria conta."*
