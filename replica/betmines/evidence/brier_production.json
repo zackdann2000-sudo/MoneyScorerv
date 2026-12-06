@@ -1,0 +1,870 @@
+{
+ "n_paired": 38,
+ "n_fallback": 24,
+ "excluindo_fallback": {
+  "n": 14,
+  "production_brier": 0.55702,
+  "market_brier": 0.4853
+ },
+ "outcome_freq": {
+  "H": 22,
+  "D": 8,
+  "A": 8
+ },
+ "mean_books": 5.6,
+ "mean_overround": 1.1172,
+ "production": {
+  "brier": 0.61709,
+  "logloss": 1.02552
+ },
+ "market": {
+  "brier": 0.53899,
+  "logloss": 0.91947
+ },
+ "paired_diff_prod_minus_market": {
+  "mean": 0.0781,
+  "ci95": [
+   -0.00376,
+   0.16035
+  ],
+  "significant": false
+ },
+ "rows": [
+  {
+   "fixture_id": 22,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Hull City",
+   "away": "Brighton & Hove Albion",
+   "score": "2-0",
+   "sportmonks_id": 19722098,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.2723,
+    0.4553,
+    0.2723
+   ],
+   "market": [
+    0.1535696361100355,
+    0.21268058714787122,
+    0.6337497767420933
+   ],
+   "books": 16,
+   "overround": 1.0592220258312095
+  },
+  {
+   "fixture_id": 23,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "FC Augsburg",
+   "away": "FSV Mainz 05",
+   "score": "3-1",
+   "sportmonks_id": 19735113,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.2723,
+    0.4553,
+    0.2723
+   ],
+   "market": [
+    0.36593252704735785,
+    0.24146385691707623,
+    0.392603616035566
+   ],
+   "books": 16,
+   "overround": 1.064009450612644
+  },
+  {
+   "fixture_id": 25,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Liverpool",
+   "away": "Manchester United",
+   "score": "4-0",
+   "sportmonks_id": 19722097,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.2723,
+    0.4553,
+    0.2723
+   ],
+   "market": [
+    0.5611116900454902,
+    0.22460137997878163,
+    0.21428692997572818
+   ],
+   "books": 16,
+   "overround": 1.058811924360777
+  },
+  {
+   "fixture_id": 39,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Sassuolo",
+   "away": "Genoa",
+   "score": "0-2",
+   "sportmonks_id": null,
+   "outcome": "A",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.3591397849462366,
+    0.28172043010752695,
+    0.3591397849462366
+   ],
+   "books": 1,
+   "overround": 1.0627599762307445
+  },
+  {
+   "fixture_id": 33,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Barcelona",
+   "away": "Villarreal",
+   "score": "3-2",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.7847239548062872,
+    0.12759739102541257,
+    0.08767865416830024
+   ],
+   "books": 1,
+   "overround": 1.061944557993066
+  },
+  {
+   "fixture_id": 57,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Chicago Fire FC",
+   "away": "Charlotte FC",
+   "score": "1-2",
+   "sportmonks_id": null,
+   "outcome": "A",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.5735099337748344,
+    0.21324503311258278,
+    0.21324503311258278
+   ],
+   "books": 1,
+   "overround": 1.0830117768565404
+  },
+  {
+   "fixture_id": 31,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Fluminense",
+   "away": "Mirassol",
+   "score": "1-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.5840420393167147,
+    0.2413015794019058,
+    0.17465638128137945
+   ],
+   "books": 1,
+   "overround": 1.0905767603722683
+  },
+  {
+   "fixture_id": 34,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Racing Santander",
+   "away": "Real Sociedad",
+   "score": "3-2",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.30149253731343284,
+    0.2328358208955224,
+    0.4656716417910448
+   ],
+   "books": 1,
+   "overround": 1.063087077938563
+  },
+  {
+   "fixture_id": 56,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Nashville SC",
+   "away": "FC Cincinnati",
+   "score": "0-1",
+   "sportmonks_id": null,
+   "outcome": "A",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.625980545967995,
+    0.19636021336680265,
+    0.1776592406652024
+   ],
+   "books": 1,
+   "overround": 1.0721434458629795
+  },
+  {
+   "fixture_id": 40,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "AC Milan",
+   "away": "Frosinone",
+   "score": "5-1",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.6189130138973399,
+    0.19926623688379172,
+    0.18182074921886834
+   ],
+   "books": 1,
+   "overround": 1.0700238010167094
+  },
+  {
+   "fixture_id": 52,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Criciúma",
+   "away": "Fortaleza",
+   "score": "1-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.49084387389088163,
+    0.28091372474985843,
+    0.22824240135925997
+   ],
+   "books": 1,
+   "overround": 1.0953267162944582
+  },
+  {
+   "fixture_id": 37,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Juventus",
+   "away": "Venezia",
+   "score": "4-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.6949330839810647,
+    0.18678043363917948,
+    0.11828648237975571
+   ],
+   "books": 1,
+   "overround": 1.0580790217020288
+  },
+  {
+   "fixture_id": 32,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Red Bull Bragantino",
+   "away": "Vasco da Gama",
+   "score": "1-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.40488064094179205,
+    0.2660644211903204,
+    0.3290549378678875
+   ],
+   "books": 1,
+   "overround": 1.073853784869302
+  },
+  {
+   "fixture_id": 42,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Paris FC",
+   "away": "Angers",
+   "score": "4-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.7129270570919075,
+    0.1762291601800221,
+    0.11084378272807043
+   ],
+   "books": 1,
+   "overround": 1.062627305331875
+  },
+  {
+   "fixture_id": 35,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Osasuna",
+   "away": "Málaga",
+   "score": "1-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.5188359799055927,
+    0.2652805433980573,
+    0.2158834766963501
+   ],
+   "books": 1,
+   "overround": 1.0648571210227828
+  },
+  {
+   "fixture_id": 38,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Bologna",
+   "away": "Udinese",
+   "score": "1-1",
+   "sportmonks_id": null,
+   "outcome": "D",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.5497352867027088,
+    0.25067929073643525,
+    0.19958542256085607
+   ],
+   "books": 1,
+   "overround": 1.063776213357172
+  },
+  {
+   "fixture_id": 30,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Athletico-PR",
+   "away": "Remo",
+   "score": "4-2",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.6196200177034292,
+    0.21981757770907367,
+    0.1605624045874973
+   ],
+   "books": 1,
+   "overround": 1.0831492211708142
+  },
+  {
+   "fixture_id": 41,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Atalanta",
+   "away": "Internazionale",
+   "score": "4-4",
+   "sportmonks_id": null,
+   "outcome": "D",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.19291798897611492,
+    0.20577918824118924,
+    0.6013028227826959
+   ],
+   "books": 1,
+   "overround": 1.079906204906205
+  },
+  {
+   "fixture_id": 36,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Getafe",
+   "away": "Atlético Madrid",
+   "score": "0-3",
+   "sportmonks_id": null,
+   "outcome": "A",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.15577330318366175,
+    0.23922328703205198,
+    0.6050034097842862
+   ],
+   "books": 1,
+   "overround": 1.0663762879495384
+  },
+  {
+   "fixture_id": 53,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Atlético Goianiense",
+   "away": "Vila Nova",
+   "score": "1-1",
+   "sportmonks_id": null,
+   "outcome": "D",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.5066327457750318,
+    0.2697074323096493,
+    0.22365982191531894
+   ],
+   "books": 1,
+   "overround": 1.0905062739285176
+  },
+  {
+   "fixture_id": 44,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Marseille",
+   "away": "Le Mans",
+   "score": "2-3",
+   "sportmonks_id": null,
+   "outcome": "A",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.6469601601529388,
+    0.19874835428427146,
+    0.15429148556278968
+   ],
+   "books": 1,
+   "overround": 1.0659932634039806
+  },
+  {
+   "fixture_id": 58,
+   "d": "2026-11-23T03:00:00.000Z",
+   "home": "Vancouver Whitecaps",
+   "away": "Real Salt Lake",
+   "score": "2-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.6357994645899245,
+    0.19542467753711365,
+    0.16877585787296182
+   ],
+   "books": 1,
+   "overround": 1.0772760044569705
+  },
+  {
+   "fixture_id": 43,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Lorient",
+   "away": "Stade Rennais",
+   "score": "1-1",
+   "sportmonks_id": null,
+   "outcome": "D",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.3328184198117043,
+    0.27283370461308315,
+    0.3943478755752126
+   ],
+   "books": 1,
+   "overround": 1.0654756707235096
+  },
+  {
+   "fixture_id": 194,
+   "d": "2026-11-22T03:00:00.000Z",
+   "home": "Werder Bremen",
+   "away": "Hamburg SV",
+   "score": "4-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": true,
+   "production": [
+    0.3908,
+    0.2838,
+    0.3253
+   ],
+   "market": [
+    0.3387306904894845,
+    0.3322166387493021,
+    0.32905267076121353
+   ],
+   "books": 1,
+   "overround": 2.8943115707821585
+  },
+  {
+   "fixture_id": 1021,
+   "d": "2026-11-30T03:00:00.000Z",
+   "home": "Lecce",
+   "away": "Atalanta",
+   "score": "1-2",
+   "sportmonks_id": null,
+   "outcome": "A",
+   "fallback": false,
+   "production": [
+    0.5304,
+    0.1876,
+    0.282
+   ],
+   "market": [
+    0.23928957528957534,
+    0.24682625482625487,
+    0.51388416988417
+   ],
+   "books": 1,
+   "overround": 1.063368205241395
+  },
+  {
+   "fixture_id": 1022,
+   "d": "2026-11-30T03:00:00.000Z",
+   "home": "Cagliari",
+   "away": "AC Milan",
+   "score": "0-1",
+   "sportmonks_id": null,
+   "outcome": "A",
+   "fallback": false,
+   "production": [
+    0.3936,
+    0.2037,
+    0.4027
+   ],
+   "market": [
+    0.20056593799558442,
+    0.25137597562113245,
+    0.548058086383283
+   ],
+   "books": 1,
+   "overround": 1.0608279729506847
+  },
+  {
+   "fixture_id": 1020,
+   "d": "2026-11-30T03:00:00.000Z",
+   "home": "Espanyol",
+   "away": "Getafe",
+   "score": "0-0",
+   "sportmonks_id": null,
+   "outcome": "D",
+   "fallback": false,
+   "production": [
+    0.3192,
+    0.2566,
+    0.4242
+   ],
+   "market": [
+    0.483816795522712,
+    0.29208753909265894,
+    0.22409566538462905
+   ],
+   "books": 1,
+   "overround": 1.0599477272517286
+  },
+  {
+   "fixture_id": 1255,
+   "d": "2026-12-01T03:00:00.000Z",
+   "home": "Coventry City",
+   "away": "Ipswich Town",
+   "score": "2-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": false,
+   "production": [
+    0.2746,
+    0.253,
+    0.4724
+   ],
+   "market": [
+    0.40340808588425847,
+    0.2673863165684226,
+    0.3292055975473189
+   ],
+   "books": 17,
+   "overround": 1.0615340075431388
+  },
+  {
+   "fixture_id": 1468,
+   "d": "2026-12-02T03:00:00.000Z",
+   "home": "Hull City",
+   "away": "Nottingham Forest",
+   "score": "1-1",
+   "sportmonks_id": null,
+   "outcome": "D",
+   "fallback": false,
+   "production": [
+    0.4,
+    0.2865,
+    0.3135
+   ],
+   "market": [
+    0.24913210915159706,
+    0.2700379441842108,
+    0.48082994666419226
+   ],
+   "books": 17,
+   "overround": 1.0651541235036448
+  },
+  {
+   "fixture_id": 1473,
+   "d": "2026-12-02T03:00:00.000Z",
+   "home": "Brentford",
+   "away": "Arsenal",
+   "score": "1-1",
+   "sportmonks_id": null,
+   "outcome": "D",
+   "fallback": false,
+   "production": [
+    0.2402,
+    0.272,
+    0.4878
+   ],
+   "market": [
+    0.24738317969398874,
+    0.25982190325777477,
+    0.4927949170482367
+   ],
+   "books": 17,
+   "overround": 1.0617333258917312
+  },
+  {
+   "fixture_id": 1469,
+   "d": "2026-12-02T03:00:00.000Z",
+   "home": "Liverpool",
+   "away": "Sunderland",
+   "score": "2-1",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": false,
+   "production": [
+    0.7612,
+    0.1578,
+    0.081
+   ],
+   "market": [
+    0.7113443026860942,
+    0.17727270417387592,
+    0.11138299314003001
+   ],
+   "books": 17,
+   "overround": 1.0606653886010002
+  },
+  {
+   "fixture_id": 1463,
+   "d": "2026-12-03T03:00:00.000Z",
+   "home": "Red Bull Bragantino",
+   "away": "Fluminense",
+   "score": "2-1",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": false,
+   "production": [
+    0.3872,
+    0.2935,
+    0.3193
+   ],
+   "market": [
+    0.4716981132075471,
+    0.26415094339622636,
+    0.26415094339622636
+   ],
+   "books": 1,
+   "overround": 1.0816326530612246
+  },
+  {
+   "fixture_id": 1471,
+   "d": "2026-12-02T03:00:00.000Z",
+   "home": "AFC Bournemouth",
+   "away": "Brighton & Hove Albion",
+   "score": "0-0",
+   "sportmonks_id": null,
+   "outcome": "D",
+   "fallback": false,
+   "production": [
+    0.2998,
+    0.2763,
+    0.4238
+   ],
+   "market": [
+    0.4325792221162174,
+    0.26394708562155667,
+    0.30347369226222587
+   ],
+   "books": 17,
+   "overround": 1.0634797808892396
+  },
+  {
+   "fixture_id": 1475,
+   "d": "2026-12-02T03:00:00.000Z",
+   "home": "Real Sociedad",
+   "away": "Real Madrid",
+   "score": "0-4",
+   "sportmonks_id": null,
+   "outcome": "A",
+   "fallback": false,
+   "production": [
+    0.2292,
+    0.1652,
+    0.6056
+   ],
+   "market": [
+    0.1613290287509861,
+    0.18551247290300768,
+    0.6531584983460063
+   ],
+   "books": 1,
+   "overround": 1.063209689842491
+  },
+  {
+   "fixture_id": 1477,
+   "d": "2026-12-03T03:00:00.000Z",
+   "home": "New England Revolution",
+   "away": "Philadelphia Union",
+   "score": "2-1",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": false,
+   "production": [
+    0.3061,
+    0.2682,
+    0.4257
+   ],
+   "market": [
+    0.3431839847473785,
+    0.2526215443279314,
+    0.40419447092469013
+   ],
+   "books": 1,
+   "overround": 1.09958071278826
+  },
+  {
+   "fixture_id": 1470,
+   "d": "2026-12-02T03:00:00.000Z",
+   "home": "Manchester City",
+   "away": "Leeds United",
+   "score": "2-0",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": false,
+   "production": [
+    0.4869,
+    0.2454,
+    0.2677
+   ],
+   "market": [
+    0.5705210012857375,
+    0.22860119151234704,
+    0.2008778072019155
+   ],
+   "books": 17,
+   "overround": 1.0619803635098672
+  },
+  {
+   "fixture_id": 1472,
+   "d": "2026-12-02T03:00:00.000Z",
+   "home": "Aston Villa",
+   "away": "Everton",
+   "score": "2-1",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": false,
+   "production": [
+    0.6117,
+    0.208,
+    0.1803
+   ],
+   "market": [
+    0.48081950687937597,
+    0.257067067941602,
+    0.26211342517902214
+   ],
+   "books": 17,
+   "overround": 1.0618291100734718
+  },
+  {
+   "fixture_id": 1467,
+   "d": "2026-12-02T03:00:00.000Z",
+   "home": "Chelsea",
+   "away": "Crystal Palace",
+   "score": "2-1",
+   "sportmonks_id": null,
+   "outcome": "H",
+   "fallback": false,
+   "production": [
+    0.7011,
+    0.1732,
+    0.1258
+   ],
+   "market": [
+    0.595878321165574,
+    0.21304557660550053,
+    0.19107610222892532
+   ],
+   "books": 17,
+   "overround": 1.0608823436586512
+  }
+ ]
+}

@@ -67,6 +67,9 @@ Brier é média de perdas **por jogo**. Testes são **pareados** (mesmos 80 jogo
 | 6 | Nosso DC-strength (ρ=−0,11) | 0,6938 | 1,1525 | 52,3 / 22,9 / 24,8 |
 | 7 | Nosso DC-strength (ρ=−0,06) | 0,6947 | 1,1525 | 52,3 / 22,9 / 24,8 |
 | 8 | Nosso DC-overall10 (ρ=−0,06) | 0,7208 | 1,1792 | 39,4 / 26,0 / 34,6 |
+| 9* | **Nosso DC (Produção)** | **0,6171** (n=38) · **0,5570** (n=14 limpo) | 1,0255 | ver §7 — **amostra diferente, não ranqueável contra os 80** |
+
+> \* A linha 9 usa **outra amostra** (jogos de nov/dez 2026 do nosso banco, n≤38) — **não** os mesmos 80. Não é comparação pareada com BetMines/Mercado. Ver §7 para o porquê e para o resultado correto.
 
 **Acerto do pick (argmax):** Mercado 60,0% · BetMines 58,8%.
 
@@ -110,14 +113,75 @@ Todas as diferenças têm IC que **não cruza zero** → não é ruído amostral
 ## 6. Reproduzir
 
 ```bash
+# 1) BetMines × nosso DC (insumos públicos) × mercado — 80 jogos encerrados
 python3 replica/betmines/brier_benchmark.py 80
-# saída: replica/betmines/evidence/brier_results.json
+#    saída: replica/betmines/evidence/brier_results.json
+
+# 2) nossa PRODUÇÃO × mercado — jogos pareados do banco (n≤38)
+node --env-file=.env replica/betmines/brier_production.mjs
+#    saída: replica/betmines/evidence/brier_production.json
 ```
 
 Sem dependências além da stdlib (urllib, math, json). Faz só `GET` público, com cache em `.rea_betmines/api/_cache.json`.
 
 ---
 
-## 7. Ressalva final sobre os dados do BetMines
+## 7. Teste com o Lambda de Produção — resultado honesto
+
+O pedido era: pegar as probabilidades do nosso motor real em `hub_analysis` **para os mesmos 80 jogos**. Rodei e a resposta é: **não é possível comparar nesses 80 jogos.** Motivos, todos verificados no banco:
+
+### 7.1 Por que não dá nos mesmos 80
+
+| Fato | Evidência |
+|---|---|
+| Nossas análises de produção cobrem **22/11/2026 a 07/12/2026** | `min/max(match_date)` em `hub_analysis` |
+| Os 80 jogos do BetMines são de **2024** (vieram do Web Archive) | ex.: id 19134513 = `2024-10-19` |
+| Overlap de ids é quase nulo: só **4 de 165** fixtures têm `sportmonks_id` (id do BetMines) | `count(sportmonks_id)` |
+| `hub_fixture.source`: 161 ESPN / 4 SportMonks · `sportmonks_id` nulo nos ESPN | |
+
+Ou seja: os dois conjuntos são de **épocas diferentes**. Não existe "produção para os mesmos 80". Fabricar isso seria inventar dados.
+
+### 7.2 O que foi possível medir (pareado e válido)
+
+O que o banco permite é um teste **pareado de verdade**: nosso modelo de produção × mercado **nos mesmos jogos** que temos análises encerradas (nov/dez 2026). Fonte: `hub_prediction` (probs de produção), `hub_bookmaker_odd` (consenso de 5,6 casas, sem vig), `hub_fixture` (resultado). Script: `replica/betmines/brier_production.mjs`.
+
+- **n pareado = 38** (têm produção + mercado + resultado) · mandante 22 · empate 8 · visitante 8 · overround médio 11,7%.
+
+| Conjunto | n | Brier Produção | Brier Mercado | Δ (Prod − Merc) |
+|---|---|---|---|---|
+| Todos | 38 | **0,6171** | **0,5390** | +0,0781 · IC95% [−0,0038, +0,1604] · **não significativo** |
+| Sem fallback | 14 | **0,5570** | **0,4853** | — (n pequeno) |
+
+**Leitura:** no pareado válido, **nossa produção não bate o mercado** (0,617 vs 0,539). A diferença não é estatisticamente significativa (n=38, IC inclui 0), mas a **direção é consistente**: perdemos para o preço. Não é para girar isso.
+
+### 7.3 O achado mais importante: a produção está contaminada por fallback
+
+Rodei um diagnóstico e a causa aparece na hora:
+
+- **24 de 38** análises pareadas (63%) usam o **λ padrão de fallback `1.425 / 1.282`** — idêntico em partidas diferentes. No total, **27 de 165** análises encerradas carregam essa assinatura.
+- Confiança média: 54,5.
+- Tradução: o motor de produção rodou **sem os dados reais por jogo** na maioria dos casos e caiu no default. Um λ genérico não pode acertar nada — o Brier alto (0,617) é, em boa parte, **falha de dados, não do modelo**.
+
+Quando tiramos o fallback (n=14), a produção melhora para **0,5570** — mesmo assim acima do mercado daquele mesmo recorte (0,4853).
+
+### 7.4 Veredito da Regra de Ouro (sem enfeite)
+
+| Pergunta | Resposta honesta |
+|---|---|
+| Produção < 0,5617 (BetMines)? | **Não se pode afirmar.** No número "limpo" dá 0,5570 (numericamente menor), mas é **amostra diferente e n=14** — não é a mesma régua. Comparar seria erro de método. |
+| Produção < 0,5229 (Mercado)? | **Não.** Onde medimos pareado (n=38), a produção está **pior** que o mercado (0,617 vs 0,539). |
+| Ganhamos? | **Ainda não.** E o motivo não é o Dixon-Coles — é que a produção está **sem dados reais** (fallback λ em 63% dos casos). |
+
+**Não vou declarar vitória com número de amostra diferente.** O que o teste definitivo mostrou de verdade: **antes de qualquer marketing de "batemos o mercado", precisamos parar de rodar o motor com λ de fallback.** Consertar o abastecimento de dados é pré-requisito matemático, não detalhe.
+
+### 7.5 Próximo passo real (único que falta)
+
+1. **Eliminar o fallback `1.425/1.282`**: o motor deve *recusar* gerar análise sem dados mínimos (como já fazemos com "sem dados, sem palpite") em vez de emitir um λ default.
+2. Com λ reais em ≥60 jogos pareados, rodar `brier_production.mjs` de novo. Só então o número vira argumento de venda.
+
+
+---
+
+## 8. Ressalva final sobre os dados do BetMines
 
 Não confirmei se o campo `probability` de um jogo encerrado é o **snapshot pré-jogo** ou uma reavaliação posterior — o payload não marca `modelEndend` corretamente (`matchEndend` vinha `false` até em jogos de 2024). Assumi **snapshot pré-jogo** (o mais generoso com eles, já que o modelo não vê o resultado). Se for reavaliação pós-jogo, o Brier do BetMines seria **ainda pior** — a conclusão de que eles não batem o mercado não muda de direção.
