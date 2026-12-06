@@ -37,6 +37,24 @@ export function amostraUtilizavel(amostra: Amostra): boolean {
   return Number(amostra.home) > 0 || Number(amostra.away) > 0;
 }
 
+/** Piso de jogos por lado para o motor publicar (regra do próprio motor: ≥3). */
+export const MIN_JOGOS_MODELO = 3;
+
+/**
+ * Bloqueio do λ de fallback: os DOIS lados precisam de histórico mínimo.
+ *
+ * `amostraUtilizavel` usa OR — basta um lado ter jogo. Isso ainda deixa o outro
+ * lado cair em `MEDIA_LIGA_PADRAO`/`MEDIA_MANDANTE_PADRAO` dentro do
+ * `runHubModel` (`avg(matches) || lh`), produzindo o vetor neutro repetido
+ * 1.425/1.282 que auditamos no banco (27 análises idênticas).
+ *
+ * Aqui exigimos os dois lados com `min` jogos reais. Sem isso, a análise NÃO é
+ * publicada — o job conta como skipped em vez de emitir um número da liga.
+ */
+export function amostraMinimaParaPublicar(amostra: Amostra, min: number = MIN_JOGOS_MODELO): boolean {
+  return Number(amostra.home) >= min && Number(amostra.away) >= min;
+}
+
 /**
  * Resumo salvo sem amostra nenhuma — marcado para ser regerado quando houver dado.
  *

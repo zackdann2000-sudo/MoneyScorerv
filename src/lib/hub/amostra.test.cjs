@@ -7,6 +7,8 @@
 const assert = require("node:assert/strict");
 const {
   amostraUtilizavel,
+  amostraMinimaParaPublicar,
+  MIN_JOGOS_MODELO,
   resumoDeGenerado,
   mediaLiga,
   ESTADOS_FINALIZADOS,
@@ -34,6 +36,19 @@ test("0/0 de histórico não é amostra utilizável", () => {
 test("um lado com histórico já permite publicar", () => {
   assert.equal(amostraUtilizavel({ home: 3, away: 0 }), true);
   assert.equal(amostraUtilizavel({ home: 0, away: 2 }), true);
+});
+
+test("bloqueio do λ de fallback: exige os DOIS lados com amostra mínima", () => {
+  // o vetor neutro nasce quando um lado fica em 0 e cai na média da liga
+  assert.equal(amostraMinimaParaPublicar({ home: 3, away: 0 }), false);
+  assert.equal(amostraMinimaParaPublicar({ home: 0, away: 5 }), false);
+  assert.equal(amostraMinimaParaPublicar({ home: 2, away: 10 }), false); // 2 < 3
+  assert.equal(amostraMinimaParaPublicar({ home: 3, away: 3 }), true);
+  assert.equal(amostraMinimaParaPublicar({ home: 0, away: 0 }), false);
+});
+
+test("MIN_JOGOS_MODELO é 3 (regra do próprio motor)", () => {
+  assert.equal(MIN_JOGOS_MODELO, 3);
 });
 
 test("resumo salvo com 0/0 é marcado como degenerado", () => {

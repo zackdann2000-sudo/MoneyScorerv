@@ -18,12 +18,14 @@ import {
   hubXgFactor,
 } from "@/db/hub-schema";
 import {
+  amostraMinimaParaPublicar,
   amostraUtilizavel,
   assinaturaAnalise,
   ESTADOS_FINALIZADOS,
   mediaLiga,
   MEDIA_LIGA_PADRAO,
   MEDIA_MANDANTE_PADRAO,
+  MIN_JOGOS_MODELO,
   preferirAnalise,
   resumoDeGenerado,
 } from "./amostra";
@@ -307,6 +309,21 @@ export async function generateAnalysis(fixtureId: number, kind: "Preview" | "Fin
   if (!amostraUtilizavel(amostras)) {
     throw new Error(
       `Sem histórico de ${home.teamName} nem de ${away.teamName}: análise não publicada (só existiria a média da liga).`,
+    );
+  }
+
+  /**
+   * BLOQUEIO DO λ DE FALLBACK — os dois lados precisam de amostra mínima.
+   *
+   * O portão acima usa OR: um lado com jogo já libera. O outro lado, sem
+   * histórico, cai em `MEDIA_LIGA_PADRAO/MEDIA_MANDANTE_PADRAO` dentro do
+   * `runHubModel` (`avg(matches) || lh`) e o jogo recebe o vetor neutro
+   * repetido (auditado: λ 1.425/1.282 em 27 análises). Sem os dois lados reais,
+   * não publicamos — melhor "em preparação" que um número que não é do jogo.
+   */
+  if (!amostraMinimaParaPublicar(amostras)) {
+    throw new Error(
+      `Amostra insuficiente (${home.teamName}: ${amostras.home}, ${away.teamName}: ${amostras.away}, mínimo ${MIN_JOGOS_MODELO}) — análise não publicada para não emitir o λ médio da liga.`,
     );
   }
 
