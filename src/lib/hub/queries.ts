@@ -28,6 +28,7 @@ import { rotuloCurto } from "./rotulos";
 import { prioridadeCasa, casaVisivel } from "./casas";
 import { resultadoPublico } from "./resolver";
 import { preferirAnalise } from "./amostra";
+import { estadoDoJogo, type EstadoJogo } from "./estadoJogo";
 import { gerarRelatorio, type RelatorioIA } from "./aiReport";
 import type { LinhaDesfalque } from "../alertaEscalacao";
 import { DEMO_GAMES, demoProbabilities, demoValue, type DemoGame } from "./demo";
@@ -284,10 +285,27 @@ export type HubInsightsCache = {
   labInsights: HubLabInsight[];
   xgFactors: HubDetail["xgFactors"];
   xg: { home: number; away: number } | null;
-  analise: { tipo: "Preview" | "Final"; atualizadoEm: string } | null;
+  analise: HubAnaliseCache | null;
   /** Relatório em linguagem natural montado do MESMO cache (custo zero). */
   relatorio: RelatorioIA | null;
 };
+/**
+ * Rótulo da análise para a UI.
+ *
+ * `tipo` é o que o sync GRAVOU ao gerar a análise e nunca é reescrito; quem
+ * manda no rótulo agora é `estado`, lido de `hub_fixture.live_state` (regra em
+ * `./estadoJogo`, pura e testada). Antes disso, jogo já encerrado continuava
+ * anunciado como "preview" no card "Fatores de xG".
+ */
+export type HubAnaliseCache = {
+  tipo: "Preview" | "Final";
+  atualizadoEm: string;
+  /** "pre" = ainda não começou · "ao-vivo" · "encerrado" (null = indeterminado). */
+  estado: EstadoJogo | null;
+  /** Início do jogo (ISO), para a UI datar no fuso certo. */
+  inicio: string | null;
+};
+
 
 const SEM_INSIGHTS: HubInsightsCache = { fixtureId: null, labInsights: [], xgFactors: [], xg: null, analise: null, relatorio: null };
 
@@ -365,6 +383,7 @@ export async function hubInsightsPorEspnId(externalId: string): Promise<HubInsig
           homeTeamId: hubFixture.homeTeamId,
           awayTeamId: hubFixture.awayTeamId,
           kickoff: hubFixture.matchDate,
+          liveState: hubFixture.liveState,
           homeName: homeT.name,
           awayName: awayT.name,
         })
@@ -461,6 +480,10 @@ export async function hubInsightsPorEspnId(externalId: string): Promise<HubInsig
       analise: {
         tipo: analise.analysisType as "Preview" | "Final",
         atualizadoEm: analise.createdAt.toISOString(),
+        /* O rótulo da UI sai daqui, não do tipo gravado: análise de jogo que já
+           acabou não é mais "preview". */
+        estado: estadoDoJogo(f?.liveState ?? null, f?.kickoff ?? null),
+        inicio: f?.kickoff ? new Date(f.kickoff).toISOString() : null,
       },
       relatorio,
     };

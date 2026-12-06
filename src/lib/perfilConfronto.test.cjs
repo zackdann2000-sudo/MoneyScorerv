@@ -42,6 +42,14 @@ function jogo(i, over = {}) {
       oppYellow: null,
       oppRed: null,
       oppOffsides: null,
+      /* Mercados novos: undefined = "campo não existe no payload" (linha antiga
+         do cache), igual ao que o HistGame real entrega quando falta o dado. */
+      passes: null,
+      oppPasses: null,
+      throwIns: null,
+      oppThrowIns: null,
+      goalKicks: null,
+      oppGoalKicks: null,
     },
     over,
   );
@@ -180,6 +188,64 @@ function jogo(i, over = {}) {
   assert.strictEqual(perfil.amostra, 0);
   assert.deepStrictEqual(perfil.fontes, []);
   assert.ok(perfil.grupos.every((g) => g.indisponivel));
+}
+
+/* ---------------- 10. novos mercados: cartões, passes, laterais, t. meta -- */
+{
+  const jogos = [
+    jogo(0, { yellow: 2, red: 0, passes: 500, throwIns: 20, goalKicks: 8 }),
+    jogo(1, { yellow: 4, red: 1, passes: 420, throwIns: 18, goalKicks: null }),
+    jogo(2, { yellow: 3, red: 0, passes: 480, throwIns: 22, goalKicks: 10 }),
+  ];
+  const cons = [{ fonte: "espn", jogos }];
+
+  assert.strictEqual(P.resolverMetrica(cons, "cartoesAmarelos").media, 3);
+  assert.strictEqual(P.resolverMetrica(cons, "cartoesVermelhos").media, 0.3);
+  assert.strictEqual(P.resolverMetrica(cons, "passes").media, 466.7);
+
+  /* Cartão vermelho zero É um dado (jogo sem expulsão) — só ausência é null. */
+  assert.strictEqual(P.resolverMetrica(cons, "cartoesVermelhos").amostra, 3);
+
+  /* A ESPN não publica laterais/tiros de meta: null, nunca 0. */
+  assert.strictEqual(P.resolverMetrica(cons, "lateraisDeLinha"), null);
+  assert.strictEqual(P.resolverMetrica(cons, "tirosDeMeta"), null);
+
+  /* Sportmonks publica laterais (type 60) — a cascata usa quando existir. */
+  const sm = [
+    jogo(0, { throwIns: 20 }),
+    jogo(1, { throwIns: 25 }),
+    jogo(2, { throwIns: 21 }),
+  ];
+  const r = P.resolverMetrica([...cons, { fonte: "sportmonks", jogos: sm }], "lateraisDeLinha");
+  assert.strictEqual(r.fonte, "sportmonks");
+  assert.strictEqual(r.media, 22);
+}
+
+/* --------- 11. métrica opcional sem dado não vira linha de "Indisponível" -- */
+{
+  const cheios = [jogo(0, { shots: 12 }), jogo(1, { shots: 10 }), jogo(2, { shots: 14 })];
+  const perfil = P.perfilDoConfronto({
+    casa: [{ fonte: "espn", jogos: cheios }],
+    fora: [{ fonte: "espn", jogos: cheios }],
+  });
+  const ids = perfil.grupos.flatMap((g) => g.metricas.map((m) => m.id));
+  assert.ok(!ids.includes("lateraisDeLinha"));
+  assert.ok(!ids.includes("tirosDeMeta"));
+
+  /* Com número de um lado, a linha volta (e a barra fica oculta por não ser
+     comparável, exatamente como em qualquer outra métrica de um lado só). */
+  const comLaterais = [
+    jogo(0, { throwIns: 20 }),
+    jogo(1, { throwIns: 22 }),
+    jogo(2, { throwIns: 24 }),
+  ];
+  const p2 = P.perfilDoConfronto({
+    casa: [{ fonte: "sportmonks", jogos: comLaterais }],
+    fora: [{ fonte: "sportmonks", jogos: comLaterais }],
+  });
+  const laterais = p2.grupos.flatMap((g) => g.metricas).find((m) => m.id === "lateraisDeLinha");
+  assert.strictEqual(laterais.casa.media, 22);
+  assert.strictEqual(laterais.comparavel, true);
 }
 
 console.log("✅ perfilConfronto ok — cascata, amostra mínima e Indisponível sem zero inventado");

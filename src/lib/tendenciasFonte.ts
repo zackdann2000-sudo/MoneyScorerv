@@ -61,6 +61,17 @@ type JogoCompacto = {
   oppSaves?: number | null;
   tackles?: number | null;
   oppTackles?: number | null;
+  /** Passes totais e cartões — "Passes totais", "Cartões amarelos/vermelhos"
+   *  do Raio-X. `yellow`/`red` já existiam; `passes` entrou depois, e linha
+   *  antiga do cache simplesmente não o traz (vira "Indisponível", nunca 0). */
+  passes?: number | null;
+  oppPasses?: number | null;
+  /** Saques de linha e tiros de meta — opcionais: nenhuma fonte atual os
+   *  entrega no histórico por time, mas se entregar não é preciso migrar nada. */
+  throwIns?: number | null;
+  oppThrowIns?: number | null;
+  goalKicks?: number | null;
+  oppGoalKicks?: number | null;
 };
 
 /** Chave estável do cache: uma linha por time × liga. */
@@ -98,6 +109,12 @@ export function compactar(g: HistGame): JogoCompacto {
     oppSaves: g.oppSaves ?? null,
     tackles: g.tackles ?? null,
     oppTackles: g.oppTackles ?? null,
+    passes: g.passes ?? null,
+    oppPasses: g.oppPasses ?? null,
+    throwIns: g.throwIns ?? null,
+    oppThrowIns: g.oppThrowIns ?? null,
+    goalKicks: g.goalKicks ?? null,
+    oppGoalKicks: g.oppGoalKicks ?? null,
   };
 }
 
@@ -262,7 +279,15 @@ export async function carregarHistorico(
   const alvo = Math.max(MIN_AMOSTRA, amostra);
   const emCache = await lerHistorico(league, teamId);
 
-  const fresco = emCache && emCache.idadeMs < TTL_MS && emCache.amostra >= alvo;
+  /* Cache gravado por versão anterior não tem `passes` (o campo é `undefined`,
+     não `null`): o Raio-X mostraria "Passes" indisponível por até 12h mesmo em
+     liga que publica. Regravar uma vez por time conserta isso — linha nova
+     sempre escreve `passes: null` quando a fonte não tem, então o custo é
+     único e não vira loop de refetch. */
+  const versaoAntiga = emCache?.jogos.some((g) => (g as { passes?: number | null }).passes === undefined);
+
+  const fresco =
+    emCache && !versaoAntiga && emCache.idadeMs < TTL_MS && emCache.amostra >= alvo;
   if (fresco && !opts.forcar) {
     return {
       jogos: emCache.jogos,

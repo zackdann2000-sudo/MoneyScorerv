@@ -16,13 +16,19 @@
  * carregado (o cache `team_history_cache`) e devolve números.
  *
  * ------------------------------ AUDITORIA ---------------------------------
- * Fonte         │ Faltas │ F. sofridas │ Imped. │ Final. │ Chutes gol │ Esc. │ Desarmes │ Defesas
- * ──────────────┼────────┼─────────────┼────────┼────────┼────────────┼──────┼──────────┼─────────
- * ESPN          │   ✅   │ ✅ derivado │   ✅   │   ✅   │     ✅     │  ✅  │ ⚠️ raro  │  ⚠️ raro
- * API-Football  │   ✅   │ ✅ derivado │   ✅   │   ✅   │     ✅     │  ✅  │    ❌    │    ✅
- * Sportmonks    │   ✅   │ ✅ derivado │   ✅   │   ❌   │     ❌     │  ❌  │    ✅    │    ❌
- * Bzzoiro       │   ✅   │ ✅ derivado │   ✅   │   ✅   │     ✅     │  ✅  │    ❌    │    ✅
- * Football-Data │   ❌   │     ❌      │   ❌   │   ❌   │     ❌     │  ❌  │    ❌    │    ❌
+ * Fonte         │ Faltas │ F. sofridas │ Imped. │ Final. │ Chutes gol │ Esc. │ Passes │ Amarelos │ Vermelhos │ Desarmes │ Defesas │ Laterais │ T. meta
+ * ──────────────┼────────┼─────────────┼────────┼────────┼────────────┼──────┼────────┼──────────┼───────────┼──────────┼─────────┼──────────┼────────
+ * ESPN          │   ✅   │ ✅ derivado │   ✅   │   ✅   │     ✅     │  ✅  │ ⚠️ liga │    ✅    │    ✅     │ ⚠️ raro  │  ⚠️ raro │    ❌    │   ❌
+ * API-Football  │   ✅   │ ✅ derivado │   ✅   │   ✅   │     ✅     │  ✅  │   ✅   │    ✅    │    ✅     │    ❌    │    ✅    │    ❌    │   ❌
+ * Sportmonks    │   ✅   │ ✅ derivado │   ✅   │   ❌   │     ❌     │  ❌  │   ❌   │    ✅    │    ✅     │    ✅    │    ❌    │    ✅    │   ❌
+ * Bzzoiro       │   ✅   │ ✅ derivado │   ✅   │   ✅   │     ✅     │  ✅  │   ❌   │    ✅    │    ✅     │    ❌    │    ✅    │    ❌    │   ❌
+ * Football-Data │   ❌   │     ❌      │   ❌   │   ❌   │     ❌     │  ❌  │   ❌   │    ❌    │    ❌     │    ❌    │    ❌    │    ❌    │   ❌
+ *
+ *   Saques de linha (laterais) e tiros de meta NÃO existem no histórico por
+ *   time de nenhum dos cinco hoje: a Sportmonks os publica no jogo isolado
+ *   (type 60), não no histórico que este módulo lê. As duas métricas ficam
+ *   declaradas com `opcional: true` — quando nenhum lado tem número elas saem
+ *   do painel em vez de virar duas linhas de "Indisponível" para sempre.
  *
  *   • ESPN: `foulsCommitted`, `offsides`, `totalShots`, `shotsOnTarget`,
  *     `wonCorners`, `saves` (quando a liga publica boxscore completo) e
@@ -69,11 +75,16 @@ export type GrupoId = "ataque" | "defesa" | "disciplina";
 export type MetricaId =
   | "finalizacoes"
   | "chutesNoGol"
+  | "passes"
   | "escanteios"
   | "desarmes"
   | "defesas"
+  | "lateraisDeLinha"
+  | "tirosDeMeta"
   | "faltasCometidas"
   | "faltasSofridas"
+  | "cartoesAmarelos"
+  | "cartoesVermelhos"
   | "impedimentos";
 
 /** Menor amostra que sustenta uma média. Abaixo disso, a métrica some. */
@@ -87,23 +98,37 @@ export const CAPACIDADES: Record<FonteId, readonly MetricaId[]> = {
   espn: [
     "finalizacoes",
     "chutesNoGol",
+    "passes",
     "escanteios",
     "desarmes",
     "defesas",
     "faltasCometidas",
     "faltasSofridas",
+    "cartoesAmarelos",
+    "cartoesVermelhos",
     "impedimentos",
   ],
   "api-football": [
     "finalizacoes",
     "chutesNoGol",
+    "passes",
     "escanteios",
     "defesas",
     "faltasCometidas",
     "faltasSofridas",
+    "cartoesAmarelos",
+    "cartoesVermelhos",
     "impedimentos",
   ],
-  sportmonks: ["desarmes", "faltasCometidas", "faltasSofridas", "impedimentos"],
+  sportmonks: [
+    "desarmes",
+    "lateraisDeLinha",
+    "faltasCometidas",
+    "faltasSofridas",
+    "cartoesAmarelos",
+    "cartoesVermelhos",
+    "impedimentos",
+  ],
   bzzoiro: [
     "finalizacoes",
     "chutesNoGol",
@@ -111,6 +136,8 @@ export const CAPACIDADES: Record<FonteId, readonly MetricaId[]> = {
     "defesas",
     "faltasCometidas",
     "faltasSofridas",
+    "cartoesAmarelos",
+    "cartoesVermelhos",
     "impedimentos",
   ],
   footballdata: [],
@@ -119,13 +146,36 @@ export const CAPACIDADES: Record<FonteId, readonly MetricaId[]> = {
 /** Definição de cada métrica: rótulo, grupo e para que lado o número é "bom". */
 export const METRICAS: Record<
   MetricaId,
-  { label: string; grupo: GrupoId; melhor: "maior" | "menor"; derivada?: boolean; unidade: string }
+  {
+    label: string;
+    grupo: GrupoId;
+    melhor: "maior" | "menor";
+    derivada?: boolean;
+    /** Métrica sem fornecedor conhecido: some do painel quando não há número. */
+    opcional?: boolean;
+    unidade: string;
+  }
 > = {
   finalizacoes: { label: "Finalizações", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
   chutesNoGol: { label: "Chutes no gol", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
+  passes: { label: "Passes totais", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
   escanteios: { label: "Escanteios", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
   desarmes: { label: "Desarmes", grupo: "defesa", melhor: "maior", unidade: "por jogo" },
   defesas: { label: "Defesas de goleiro", grupo: "defesa", melhor: "maior", unidade: "por jogo" },
+  lateraisDeLinha: {
+    label: "Arremessos laterais",
+    grupo: "defesa",
+    melhor: "maior",
+    opcional: true,
+    unidade: "por jogo",
+  },
+  tirosDeMeta: {
+    label: "Tiros de meta",
+    grupo: "defesa",
+    melhor: "maior",
+    opcional: true,
+    unidade: "por jogo",
+  },
   faltasCometidas: { label: "Faltas cometidas", grupo: "disciplina", melhor: "menor", unidade: "por jogo" },
   faltasSofridas: {
     label: "Faltas sofridas",
@@ -134,6 +184,8 @@ export const METRICAS: Record<
     derivada: true,
     unidade: "por jogo",
   },
+  cartoesAmarelos: { label: "Cartões amarelos", grupo: "disciplina", melhor: "menor", unidade: "por jogo" },
+  cartoesVermelhos: { label: "Cartões vermelhos", grupo: "disciplina", melhor: "menor", unidade: "por jogo" },
   impedimentos: { label: "Impedimentos", grupo: "disciplina", melhor: "menor", unidade: "por jogo" },
 };
 
@@ -158,12 +210,17 @@ export const NOME_GRUPO: Record<GrupoId, string> = {
 const CAMPO: Record<MetricaId, (g: HistGame) => number | null> = {
   finalizacoes: (g) => num(g.shots),
   chutesNoGol: (g) => num(g.sot),
+  passes: (g) => num(g.passes),
   escanteios: (g) => num(g.corners),
   desarmes: (g) => num(g.tackles),
   defesas: (g) => num(g.saves),
+  lateraisDeLinha: (g) => num(g.throwIns),
+  tirosDeMeta: (g) => num(g.goalKicks),
   faltasCometidas: (g) => num(g.fouls),
   /* Faltas sofridas = faltas cometidas pelo adversário. Derivado, não inventado. */
   faltasSofridas: (g) => num(g.oppFouls),
+  cartoesAmarelos: (g) => num(g.yellow),
+  cartoesVermelhos: (g) => num(g.red),
   impedimentos: (g) => num(g.offsides),
 };
 
@@ -270,6 +327,16 @@ export function perfilDoConfronto(
   const grupos: GrupoPerfil[] = ORDEM_GRUPOS.map((grupo) => {
     const metricas: LadoMetrica[] = (Object.keys(METRICAS) as MetricaId[])
       .filter((id) => METRICAS[id].grupo === grupo)
+      /* Métrica opcional sem NENHUM dos dois lados não vira linha: ausência de
+         dado não é conteúdo. As demais continuam aparecendo como "Indisponível"
+         porque a ausência delas é informação sobre a fonte. */
+      .filter((id) => {
+        if (!METRICAS[id].opcional) return true;
+        return (
+          resolverMetrica(entrada.casa, id, janela) != null ||
+          resolverMetrica(entrada.fora, id, janela) != null
+        );
+      })
       .map((id) => {
         const casa = resolverMetrica(entrada.casa, id, janela);
         const fora = resolverMetrica(entrada.fora, id, janela);

@@ -24,9 +24,58 @@ export type RespostaInsights = {
   xg?: { home: number; away: number } | null;
   labInsights?: InsightCache[];
   xgFactors?: FatorXgBruto[];
-  analise?: { tipo: string; atualizadoEm: string } | null;
+  /** `estado` = situação real do jogo (pre / ao-vivo / encerrado), lida do
+   *  `hub_fixture.live_state`. `tipo` é o rótulo que o sync gravou e que nunca
+   *  é atualizado depois — por isso ele não decide mais o texto do card. */
+  analise?: {
+    tipo: string;
+    atualizadoEm: string;
+    estado?: "pre" | "ao-vivo" | "encerrado" | null;
+    inicio?: string | null;
+  } | null;
   relatorio?: RelatorioIA | null;
 };
+
+/**
+ * Data em America/Sao_Paulo.
+ *
+ * `toLocaleDateString` sem fuso usa o do aparelho e a data do servidor chega em
+ * UTC (ISO): perto da meia-noite o card datava o dia anterior. Fuso fixo acaba
+ * com isso.
+ */
+function diaBR(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Rótulo do card: o ESTADO DO JOGO manda.
+ *
+ * Antes o texto saía do `tipo` gravado na análise ("Preview"), que o sync nunca
+ * atualiza — jogo encerrado continuava anunciado como "preview · 04/12/2026".
+ */
+function notaAnalise(a: NonNullable<RespostaInsights["analise"]>): string {
+  const quando = a.atualizadoEm ? diaBR(a.atualizadoEm) : "";
+  const rotulo =
+    a.estado === "encerrado"
+      ? "análise final"
+      : a.estado === "ao-vivo"
+        ? "ao vivo"
+        : a.estado === "pre"
+          ? "preview"
+          : a.tipo === "Final"
+            ? "análise final"
+            : "preview";
+  return quando ? `${rotulo} · ${quando}` : rotulo;
+}
 
 function Cabecalho({ icone, titulo, nota }: { icone: React.ReactNode; titulo: string; nota?: string }) {
   return (
@@ -59,9 +108,7 @@ export function InsightsCache({
 
   if (!dados.found) return null;
 
-  const nota = dados.analise
-    ? `${dados.analise.tipo === "Final" ? "análise final" : "preview"} · ${new Date(dados.analise.atualizadoEm).toLocaleDateString("pt-BR")}`
-    : undefined;
+  const nota = dados.analise ? notaAnalise(dados.analise) : undefined;
 
   return (
     <div className="space-y-4">

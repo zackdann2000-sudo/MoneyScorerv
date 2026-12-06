@@ -366,6 +366,13 @@ export type HistGame = {
   tackles?: number | null; oppTackles?: number | null;
   /** Saques de linha (throw-ins) do time e do adversário — null quando a fonte não publica. */
   throwIns?: number | null; oppThrowIns?: number | null;
+  /** Passes TOTAIS do time e do adversário (`totalPasses` da ESPN). A ESPN só
+   *  publica em algumas ligas; nas outras fica `null` e o Raio-X escreve
+   *  "Indisponível" em vez de 0. */
+  passes?: number | null; oppPasses?: number | null;
+  /** Tiros de meta do time e do adversário — nenhum fornecedor atual entrega no
+   *  histórico; campo existe para quando houver. `null` é a resposta correta. */
+  goalKicks?: number | null; oppGoalKicks?: number | null;
   /** xG OFICIAL do time (API-Football) — preenchido fora da ESPN, quando disponível. */
   xgF?: number | null;
   /** xG OFICIAL sofrido (API-Football). */
@@ -532,6 +539,8 @@ async function histDoTime(league: string, teamId: string, n: number): Promise<{ 
       oppYellow: sv("yellowCards", opSide), oppRed: sv("redCards", opSide), oppOffsides: sv("offsides", opSide),
       tackles: sv("totalTackles", mySide), oppTackles: sv("totalTackles", opSide),
       throwIns: null, oppThrowIns: null,
+      passes: sv("totalPasses", mySide), oppPasses: sv("totalPasses", opSide),
+      goalKicks: null, oppGoalKicks: null,
       events: evs.filter((e) => ["goal", "pen", "own", "yellow", "red"].includes(e.type)).map((e) => ({ type: e.type, player: e.player, assist: e.assist, period: e.period, side: e.side, minute: parseInt(String(e.minute).replace(/\D/g, ""), 10) || 0 })),
     });
   }));

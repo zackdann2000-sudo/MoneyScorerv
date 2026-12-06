@@ -65,6 +65,7 @@ SUITES+=(
   "idadeDado|src/lib/idadeDado.test.cjs"
   "particoes|src/lib/apitou/particoes.test.cjs"
   "tiebreak|src/lib/hub/tiebreak.test.cjs"
+  "estadoJogo|src/lib/hub/estadoJogo.test.cjs"
   "amostra|src/lib/hub/amostra.test.cjs"
   "justica|src/lib/hub/justica.test.cjs"
   "casasHub|src/lib/hub/casas.test.cjs"
