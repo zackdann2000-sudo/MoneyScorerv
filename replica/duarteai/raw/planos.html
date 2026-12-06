@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+    <script src="/js/pbr-app-sem-venda.js?v=20261109-play3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PropsBR Plans and Pricing</title>
+<meta name="description" content="PropsBR plans and pricing: sports statistics and analytics subscription. Monthly, quarterly and annual plans.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000; --card: #141414; --card-2: #1c1c1e; --border: #262628;
+  --text: #f5f5f7; --text-2: #9a9aa0; --text-3: #6b6b70; --accent: #d4f56a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.logo { font-weight: 800; font-size: 20px; color: var(--text); text-decoration: none; }
+.logo span { color: var(--accent); }
+.lang { display: flex; gap: 6px; }
+.lang button { background: var(--card-2); color: var(--text-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.lang button.on { color: #000; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+h1 { font-size: 30px; line-height: 1.15; margin: 32px 0 8px; letter-spacing: -0.02em; }
+.sub { color: var(--text-2); margin: 0 0 24px; max-width: 640px; }
+.region { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px; margin-bottom: 20px; }
+.region button { background: none; border: 0; color: var(--text-2); font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.region button.on { background: var(--card-2); color: var(--text); font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.plan { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; }
+.plan.best { border-color: var(--accent); }
+.tag { align-self: flex-start; font-size: 12px; font-weight: 700; color: #000; background: var(--accent); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+.plan h2 { font-size: 18px; margin: 0 0 4px; }
+.price { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 0; }
+.per { color: var(--text-2); font-size: 13px; min-height: 20px; }
+.plan ul { list-style: none; padding: 0; margin: 16px 0 20px; color: var(--text-2); font-size: 14px; }
+.plan li { padding: 4px 0 4px 22px; position: relative; }
+.plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.cta { margin-top: auto; display: block; text-align: center; text-decoration: none; background: var(--accent); color: #000; font-weight: 700; border-radius: 12px; padding: 12px; }
+.plan:not(.best) .cta { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+.pay { color: var(--text-3); font-size: 13px; margin: 14px 0 0; }
+section.info { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+.box h3 { margin: 0 0 6px; font-size: 15px; }
+.box p { margin: 0; color: var(--text-2); font-size: 14px; }
+footer { margin-top: 40px; color: var(--text-3); font-size: 13px; border-top: 1px solid var(--border); padding-top: 18px; }
+footer a { color: var(--text-2); margin-right: 14px; }
+[data-pt], [data-es] { display: none; }
+html[lang="pt-BR"] [data-pt], html[lang="es"] [data-es] { display: revert; }
+html[lang="pt-BR"] [data-en], html[lang="es"] [data-en] { display: none; }
+.r-br { display: none; }
+body.br .r-br { display: revert; }
+body.br .r-intl { display: none; }
+@media (max-width: 760px) {
+  .grid, section.info { grid-template-columns: 1fr; }
+  h1 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/">Props<span>BR</span></a>
+    <div class="lang">
+      <button type="button" id="b-en" onclick="setLang('en')">EN</button>
+      <button type="button" id="b-pt" onclick="setLang('pt')">PT</button>
+      <button type="button" id="b-es" onclick="setLang('es')">ES</button>
+    </div>
+  </header>
+
+  <h1><span data-en>Plans and pricing</span><span data-es>Planes y precios</span><span data-pt>Planos e preços</span></h1>
+  <p class="sub">
+    <span data-en>PropsBR is a sports statistics and analytics web app. One subscription unlocks every sport and every stat. Cancel anytime.</span><span data-es>PropsBR es una app de estadísticas y análisis deportivo. Una suscripción desbloquea todos los deportes y todas las estadísticas. Cancela cuando quieras.</span>
+    <span data-pt>O PropsBR é um app de estatísticas e análise esportiva. Uma assinatura libera todos os esportes e todas as estatísticas. Cancele quando quiser.</span>
+  </p>
+
+  <div class="region" role="tablist">
+    <button type="button" id="r-intl" onclick="setRegion('intl')"><span data-en>International</span><span data-es>Internacional</span><span data-pt>Internacional</span></button>
+    <button type="button" id="r-br" onclick="setRegion('br')"><span data-en>Brazil (BRL)</span><span data-es>Brasil (BRL)</span><span data-pt>Brasil (R$)</span></button>
+  </div>
+
+  <div class="grid">
+    <div class="plan">
+      <h2><span data-en>Monthly</span><span data-es>Mensual</span><span data-pt>Mensal</span></h2>
+      <div class="price plan-price"><span class="r-intl"><span class="cur"></span><span class="num">US$14.90</span></span><span class="r-br">R$69,90</span></div>
+      <div class="per"><span data-en>billed every month</span><span data-es>cobrado cada mes</span><span data-pt>cobrado todo mês</span></div>
+      <ul>
+        <li><span data-en>All sports and leagues</span><span data-es>Todos los deportes y ligas</span><span data-pt>Todos os esportes e ligas</span></li>
+        <li><span data-en>Player and team stats, trends and hit rates</span><span data-es>Estadísticas de jugadores y equipos, tendencias y porcentaje de acierto</span><span data-pt>Estatísticas de jogador e time, tendências e aproveitamento</span></li>
+        <li><span data-en>Live game stats</span><span data-es>Estadísticas en vivo</span><span data-pt>Estatísticas ao vivo</span></li>
+      </ul>
+      <a class="cta" data-plan="monthly" data-cta="plan-monthly" href="/"><span data-en>Subscribe</span><span data-es>Suscribirse</span><span data-pt>Assinar</span></a>
+    </div>
+
+    <div class="plan">
+      <h2><span data-en>Quarterly</span><span data-es>Trimestral</span><span data-pt>Trimestral</span></h2>
+      <div class="price plan-price"><span class="r-intl"><span class="cur"></span><span class="num">US$34.90</span></span><span class="r-br">R$169,90</span></div>
+      <div class="per"><span data-en>every 3 months</span><span data-es>cada 3 meses</span><span data-pt>a cada 3 meses</span><span class="r-br"> ·</span> <span class="r-br">R$56,63/<span data-en>mo</span><span data-es>mes</span><span data-pt>mês</span></span></div>
+      <ul>
+        <li><span data-en>Everything in Monthly</span><span data-es>Todo lo del Mensual</span><span data-pt>Tudo do Mensal</span></li>
+        <li><span data-en>Save about 20%</span><span data-es>Ahorra cerca de 20%</span><span data-pt>Economia de cerca de 20%</span></li>
+      </ul>
+      <a class="cta" data-plan="quarterly" data-cta="plan-quarterly" href="/"><span data-en>Subscribe</span><span data-es>Suscribirse</span><span data-pt>Assinar</span></a>
+    </div>
+
+    <div class="plan best">
+      <span class="tag"><span data-en>Best value</span><span data-es>Mejor valor</span><span data-pt>Melhor custo</span></span>
+      <h2><span data-en>Annual</span><span data-es>Anual</span><span data-pt>Anual</span></h2>
+      <div class="price plan-price"><span class="r-intl"><span class="cur"></span><span class="num">US$119.00</span></span><span class="r-br">R$549,00</span></div>
+      <div class="per"><span data-en>every 12 months</span><span data-es>cada 12 meses</span><span data-pt>a cada 12 meses</span><span class="r-br"> ·</span> <span class="r-br">R$45,75/<span data-en>mo</span><span data-es>mes</span><span data-pt>mês</span></span></div>
+      <ul>
+        <li><span data-en>Everything in Monthly</span><span data-es>Todo lo del Mensual</span><span data-pt>Tudo do Mensal</span></li>
+        <li><span data-en>Save about 33%</span><span data-es>Ahorra cerca de 33%</span><span data-pt>Economia de cerca de 33%</span></li>
+      </ul>
+      <a class="cta" data-plan="annual" data-cta="plan-annual" href="/"><span data-en>Subscribe</span><span data-es>Suscribirse</span><span data-pt>Assinar</span></a>
+    </div>
+  </div>
+
+  <p class="pay">
+    <span class="r-intl"><span data-en>Prices in US dollars or in your local currency. Payment by card, Apple Pay or Google Pay via Stripe. No account needed before paying: enter your email at checkout and open the app right after.</span><span data-es>Precios en dólares o en tu moneda local. Pago con tarjeta, Apple Pay o Google Pay vía Stripe. No necesitas crear cuenta antes de pagar: pon tu correo en el pago y entra a la app al terminar.</span><span data-pt>Preços em dólar ou na sua moeda. Cartão, Apple Pay ou Google Pay via Stripe. Não precisa criar conta antes: informe o e-mail no pagamento e entre no app ao terminar.</span></span>
+    <span class="r-br"><span data-en>Prices in reais (R$). Payment by Pix or card.</span><span data-es>Precios en reales (R$). Pago con Pix o tarjeta.</span><span data-pt>Preços em reais. Pagamento com Pix ou cartão.</span></span>
+  </p>
+
+  <section class="info">
+    <div class="box">
+      <h3><span data-en>What you get</span><span data-es>Qué recibes</span><span data-pt>O que você recebe</span></h3>
+      <p><span data-en>Instant access to the web app at propsbr.app after payment: player and team statistics, recent form, matchup data and trends for NBA, football (soccer), MLB, NFL, NHL, tennis, WNBA and more.</span><span data-es>Acceso inmediato a la app en propsbr.app después del pago: estadísticas de jugadores y equipos, forma reciente, enfrentamientos y tendencias de NBA, fútbol, MLB, NFL, NHL, tenis, WNBA y más.</span><span data-pt>Acesso imediato ao app em propsbr.app depois do pagamento: estatísticas de jogador e time, forma recente, confrontos e tendências de NBA, futebol, MLB, NFL, NHL, tênis, WNBA e mais.</span></p>
+    </div>
+    <div class="box">
+      <h3><span data-en>Informational content only</span><span data-es>Contenido solo informativo</span><span data-pt>Conteúdo só informativo</span></h3>
+      <p><span data-en>PropsBR shows statistics. We do not accept, place or process bets, and we do not hold any user funds.</span><span data-es>PropsBR muestra estadísticas. No aceptamos, realizamos ni procesamos apuestas, y no guardamos dinero de los usuarios.</span><span data-pt>O PropsBR mostra estatísticas. Não aceitamos, fazemos nem processamos apostas, e não guardamos dinheiro de usuários.</span></p>
+    </div>
+    <div class="box">
+      <h3><span data-en>7-day refund</span><span data-es>Reembolso en 7 días</span><span data-pt>Reembolso em 7 dias</span></h3>
+      <p><span data-en>Not happy? Ask for a full refund within 7 days of your purchase.</span><span data-es>¿No te convenció? Pide el reembolso total dentro de los 7 días de tu compra.</span><span data-pt>Não gostou? Peça o reembolso integral em até 7 dias da compra.</span> <a href="/termos.html"><span data-en>Terms</span><span data-es>Términos</span><span data-pt>Termos</span></a></p>
+    </div>
+    <div class="box">
+      <h3><span data-en>Cancel anytime</span><span data-es>Cancela cuando quieras</span><span data-pt>Cancele quando quiser</span></h3>
+      <p><span data-en>Cancel from your account page. You keep access until the end of the period you paid for, and no new charge is made.</span><span data-es>Cancela desde la página de tu cuenta. Mantienes el acceso hasta el final del período pagado y no se hace ningún cobro nuevo.</span><span data-pt>Cancele na página da sua conta. O acesso continua até o fim do período pago e nenhuma nova cobrança é feita.</span></p>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      <a href="/termos.html"><span data-en>Terms</span><span data-es>Términos</span><span data-pt>Termos</span></a>
+      <a href="/privacy.html"><span data-en>Privacy</span><span data-es>Privacidad</span><span data-pt>Privacidade</span></a>
+      <a href="/support.html"><span data-en>Support</span><span data-es>Soporte</span><span data-pt>Suporte</span></a>
+      <a href="mailto:propsbrapp@gmail.com">propsbrapp@gmail.com</a>
+    </p>
+    <p>
+      <span data-en>International sales: PropsBR, LLC · 131 Continental Dr, Suite 305, Newark, DE 19713, USA.</span><span data-es>Ventas internacionales: PropsBR, LLC · 131 Continental Dr, Suite 305, Newark, DE 19713, EE. UU.</span>
+      <span data-pt>Vendas internacionais: PropsBR, LLC · 131 Continental Dr, Suite 305, Newark, DE 19713, EUA.</span><br>
+      <span data-en>Brazil sales:</span><span data-es>Ventas en Brasil:</span><span data-pt>Vendas no Brasil:</span> Lucas Duarte Solutions LTDA · CNPJ 58.441.714/0001-15
+    </p>
+    <p>PropsBR © 2026</p>
+  </footer>
+</div>
+<script>
+(function () {
+  // Idioma: ?lang= > escolha salva (propsbr_lang, a mesma do app) > país do IP > fuso/idioma do aparelho.
+  // Moeda: país do IP (Brasil = R$, resto = internacional), igual ao app.
+  var ES_C = { ES:1, MX:1, AR:1, CO:1, PE:1, VE:1, CL:1, EC:1, GT:1, CU:1, BO:1, DO:1, HN:1, PY:1, SV:1, NI:1, CR:1, PA:1, UY:1, PR:1, GQ:1 };
+  function q(k) { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } }
+  function ok(l) { return l === 'pt' || l === 'en' || l === 'es'; }
+  function salvo() { try { return localStorage.getItem('propsbr_lang'); } catch (e) { return null; } }
+  function chute() {
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Belem|Maceio|Araguaina|Santarem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Eirunepe|Noronha)$/.test(tz)) return 'pt';
+    var nav = (navigator.language || '').toLowerCase();
+    if (nav.indexOf('pt') === 0) return 'pt';
+    if (nav.indexOf('es') === 0) return 'es';
+    return 'en';
+  }
+  function langDoPais(c) { return c === 'BR' ? 'pt' : (ES_C[c] ? 'es' : 'en'); }
+  window.setLang = function (l, salvar) {
+    document.documentElement.lang = l === 'pt' ? 'pt-BR' : l;
+    ['en', 'pt', 'es'].forEach(function (x) { document.getElementById('b-' + x).className = x === l ? 'on' : ''; });
+    if (salvar) { try { localStorage.setItem('propsbr_lang', l); } catch (e) {} }
+  };
+  window.setRegion = function (r) {
+    document.body.classList.toggle('br', r === 'br');
+    document.getElementById('r-br').className = r === 'br' ? 'on' : '';
+    document.getElementById('r-intl').className = r === 'br' ? '' : 'on';
+  };
+  // os botões de idioma salvam a escolha
+  ['en', 'pt', 'es'].forEach(function (x) { document.getElementById('b-' + x).onclick = function () { setLang(x, true); }; });
+
+  var fixo = ok(q('lang')) ? q('lang') : (ok(salvo()) ? salvo() : null);
+  if (ok(q('lang'))) { try { localStorage.setItem('propsbr_lang', q('lang')); } catch (e) {} }
+  var l0 = fixo || chute();
+  setLang(l0);
+  var rq = q('region');
+  setRegion(rq === 'br' || rq === 'intl' ? rq : (l0 === 'pt' && !/^pt-pt/i.test(navigator.language || '') ? 'br' : 'intl'));
+
+  fetch('https://api.duarteai.com/api/geo/country').then(function (r) { return r.json(); }).then(function (g) {
+    var c = g && g.country; if (!c) return;
+    if (!fixo) setLang(langDoPais(c));
+    if (rq !== 'br' && rq !== 'intl') setRegion(c === 'BR' ? 'br' : 'intl');
+  }).catch(function () {});
+})();
+</script>
+<script src="/js/pbr-checkout-direto.js?v=20261105-planos" defer></script>
+</body>
+</html>

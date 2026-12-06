@@ -1,0 +1,21 @@
+HTTP/2 200 
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 93503
+cache-control: no-cache, must-revalidate, max-age=0
+content-disposition: inline
+content-type: text/html; charset=utf-8
+date: Fri, 27 Nov 2026 02:17:35 GMT
+etag: "0d26815fcc20d9e5dc48274be1505011"
+last-modified: Thu, 26 Nov 2026 00:19:12 GMT
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: strict-origin-when-cross-origin
+server: Vercel
+set-cookie: _fbp=fb.1.1795745855601.7349225415; Max-Age=7776000; Path=/; Domain=duarteai.com; Secure; SameSite=Lax
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-vercel-cache: HIT
+x-vercel-id: gru1::wb786-1795745855511-c6e2ce9585a5
+content-length: 91659
+

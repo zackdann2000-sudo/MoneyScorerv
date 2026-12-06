@@ -1,0 +1,42 @@
+feature,area,priority,original,clone,notes
+Gerar N tips por jogo com IA,AI Tips,must,yes,no,S02+S03; 3 niveis Rápidas/Ideal/Completo (~5/7/15s)
+Odd + confiança % por tip,AI Tips,must,yes,no,junto com a analise em texto
+Gestão de banca com stake sugerido,Bankroll,must,yes,no,S04; flat 2% da banca como default
+Salvar pick no histórico,Retention,must,yes,no,um clique; sem isso o loop não fecha
+Histórico com filtro de período,Retention,must,yes,no,S01 filtros hoje/ontem/7d/30d/tudo + data custom
+Gerador de múltiplas por faixa de odd,Multiples,must,yes,no,S05; faixas 3-6x ate 30-100x
+Gating de features por plano,Monetization,must,yes,no,limites de tips/certeiras/multiplas por tier
+Modal de upgrade com 3 tiers,Monetization,must,yes,no,S15; âncora de preço 67 -> 197 -> 297
+Trial de 72h ativado por link,Onboarding,must,yes,no,?trial=72 gravado em localStorage antes do OAuth
+Login social Google e Apple,Onboarding,must,yes,no,Auth0; ~60% dos cadastros do concorrente
+Planos mes/trim/ano com moeda local,Monetization,must,yes,no,US$14.90/34.90/119 e R$69.90/169.90/549
+Entrada manual de pick,Retention,must,yes,no,S17; mantém o usuário no app mesmo sem gerar tip
+Filtro de mercado e casa/fora no card,Discovery,must,yes,no,P02 chips de mercado + CASA/FORA
+Stats de jogador e time com L5/L10,Stats,must,yes,no,base da "evidência" de cada palpite
+Certeira do dia (bilhete unico),AI Tips,should,yes,no,S06; alta probabilidade, um bilhete so
+"Coleções curadas (melhor do dia, top confiança, top vantagem)",Discovery,should,yes,no,P03 chips de curadoria
+Gráficos com histórico visual,Stats,should,yes,no,P05
+Taxa de acerto por linha,Stats,should,yes,no,P06; % de acerto historico por linha/mercado
+H2H e DvP,Stats,should,yes,no,P04 abas H2H/DvP/L5/L10
+Classificação e rankings de time,Stats,should,yes,no,S08+S10
+Lesões e jogadores fora,Stats,should,yes,no,S09; afeta disponibilidade e minuto
+Favoritos de jogador/time,Retention,should,yes,no,S14 com contador no topo
+Indique e ganhe,Growth,should,yes,no,P14; referral com codigo e atribuicao primeiro-toque 90d
+Ativação automática do plano pelo e-mail do checkout,Monetization,should,yes,no,evita suporte manual; o concorrente avisa no modal e no checkout
+Multi-idioma PT/EN/ES,Product,should,yes,no,P01 seletor no topo
+Gestão de assinatura self-serve,Monetization,should,yes,no,cancelar mantendo acesso ate o fim do periodo pago
+Auto-refresh de jogos e status ao vivo,Discovery,should,yes,no,com indicador de ultima atualizacao
+E-book / conteúdo educativo,Growth,could,yes,no,P14; retencao barata
+Feedback e suporte in-app,Ops,could,yes,no,P01 menu
+Seletor de formato de odd (decimal / americano),Product,could,yes,no,1.91 vs +150
+Linhas alternativas e seleção de casa,Stats,could,yes,no,P08; faixas Padrao / Positivas / Azao
+Mercados de 1Q/1H (em breve no concorrente),Stats,could,yes,no,aparece como "Em Breve" no shell
+"Multi-esporte (tenis, LoL, CS2, Dota, WNBA, NCAAB)",Data,could,yes,no,P01 nav; custo alto de feed
+Painel admin,Ops,could,yes,no,S19; so shell publico visto
+Kelly criterion como modo de stake,Bankroll,could,yes,no,S04 oferece flat / por confianca / Kelly
+PWA instalável com splash iOS,Product,could,yes,no,P15; splash por resolucao + apple-touch-icon
+Modelo de IA proprietário,Data,skip,yes,no,é a vantagem deles; meu modelo tem de ser meu
+Feed de odds e stats licenciado,Data,skip,yes,no,terceiro; nao clonavel
+Base de usuários e track record,Data,skip,yes,no,o ativo deles e o historico de acerto
+Programa de afiliados (lotogreen),Growth,skip,yes,no,deal comercial de terceiro
+"Marca e copy (PropsBR, Certeira do Dia, VDT Premium AI)",Legal,skip,yes,no,rebrand obrigatorio na minha versao

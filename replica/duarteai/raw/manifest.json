@@ -1,0 +1,43 @@
+{
+  "name": "PropsBR - Player Props NBA",
+  "short_name": "PropsBR",
+  "description": "Análise completa de Player Props NBA com inteligência artificial. Encontre as melhores props com scoring avançado, projeções e hit rates.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060608",
+  "theme_color": "#060608",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "id": "/",
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["sports"],
+  "lang": "pt-BR",
+  "screenshots": [
+    {
+      "src": "/landing/img/hero-main.png",
+      "sizes": "336x647",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tela principal com props do dia"
+    }
+  ]
+}

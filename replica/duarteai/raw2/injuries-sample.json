@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "total": 126,
+  "source": "ESPN",
+  "sample": {
+    "player_name": "Henri Veesaar",
+    "team_abbreviation": "ATL",
+    "team_name": "ATL",
+    "injury_status": "Out",
+    "injury_type": "Veesaar was diagnosed with a torn right ACL and is expected to miss the 2026-27 season, the Hawks announced Monday. Veesaar suffered the injury during a workout on Sept. 15, and an MRI confirmed the diagnosis. The No. 52 overall pick in the 2026 NBA Draft, Veesaar was expected to spend a lot of time with Atlanta's G League affiliate this season. Reported out for season.",
+    "injury_description": null,
+    "return_date": "2027-07-01",
+    "headline": null,
+    "news": null,
+    "location": null
+  }
+}

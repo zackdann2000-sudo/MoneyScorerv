@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+    <script src="/js/pbr-app-sem-venda.js?v=20261109-play3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PropsBR — Análise Inteligente de Player Props NBA</title>
+<meta name="description" content="Análise completa de Player Props NBA com 21 pilares de confiança. Score de confiança, hit rates, filtros avançados e mais.">
+<script>
+// CAPTURA REF/UTM/FBCLID — landing /landing nao carrega o app principal,
+// salva tracking AQUI antes do user clicar pra propsbr.app/
+(function(){
+  try{
+    var p=new URLSearchParams(window.location.search);
+    var ref=p.get('ref');
+    if(ref){
+      localStorage.setItem('propsbr_ref',ref);
+      localStorage.setItem('propsbr_ref_ts',String(Date.now()));
+      var lid=p.get('lid');if(lid)localStorage.setItem('propsbr_ref_lid',lid);
+      var sl=p.get('sl');if(sl)localStorage.setItem('propsbr_ref_slug',sl);
+      var t=p.get('t');if(t!==null&&['0','24','48','72'].indexOf(t)>=0)localStorage.setItem('propsbr_ref_trial',t);
+    }
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(function(k){
+      var v=p.get(k);if(v)localStorage.setItem('propsbr_'+k,v);
+    });
+  }catch(e){}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --green: #00e676;
+  --green-dim: #00c853;
+  --green-glow: rgba(0, 230, 118, 0.15);
+  --bg-deep: #050507;
+  --bg-main: #0a0b0f;
+  --bg-card: #111218;
+  --bg-card-hover: #161720;
+  --border: #1e2030;
+  --text: #ffffff;
+  --text-dim: #8b8fa3;
+  --text-mid: #c0c4d6;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══ NOISE TEXTURE ═══ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══ GLOW EFFECTS ═══ */
+.glow-top {
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 600px;
+  background: radial-gradient(ellipse, rgba(0,230,118,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══ CONTAINER ═══ */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ═══ NAVIGATION ═══ */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(5, 5, 7, 0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(30, 32, 48, 0.5);
+}
+
+nav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.nav-logo svg { width: 28px; height: 28px; }
+
+.nav-logo span {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.nav-logo .br { color: var(--green); }
+
+.nav-cta {
+  background: var(--green);
+  color: #000;
+  padding: 10px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.nav-cta:hover {
+  background: #33eb91;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0,230,118,0.3);
+}
+
+/* ═══ HERO ═══ */
+.hero {
+  position: relative;
+  padding: 140px 0 80px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,230,118,0.08);
+  border: 1px solid rgba(0,230,118,0.2);
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  margin-bottom: 28px;
+  animation: fadeDown 0.6s ease;
+}
+
+.hero-badge::before { content: '🏀'; }
+
+h1 {
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+  animation: fadeDown 0.6s ease 0.1s both;
+}
+
+h1 .highlight {
+  background: linear-gradient(135deg, var(--green) 0%, #69f0ae 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(16px, 2.2vw, 20px);
+  color: var(--text-dim);
+  max-width: 560px;
+  margin: 0 auto 40px;
+  line-height: 1.6;
+  animation: fadeDown 0.6s ease 0.2s both;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 60px;
+  animation: fadeDown 0.6s ease 0.3s both;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: #000;
+  padding: 16px 36px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s;
+  box-shadow: 0 0 30px rgba(0,230,118,0.2);
+}
+
+.btn-primary:hover {
+  background: #33eb91;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(0,230,118,0.35);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  padding: 16px 36px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  transition: all 0.25s;
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--green);
+}
+
+/* ═══ PHONE MOCKUPS ═══ */
+.hero-phones {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 0 auto;
+  max-width: 700px;
+  animation: fadeUp 0.8s ease 0.4s both;
+}
+
+.phone-frame {
+  background: #000;
+  border-radius: 32px;
+  padding: 8px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.6), 0 0 60px rgba(0,230,118,0.06);
+  flex-shrink: 0;
+  border: 1px solid #222;
+}
+
+.phone-frame img {
+  border-radius: 24px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.phone-frame.main { width: 260px; }
+.phone-frame.secondary { width: 230px; opacity: 0.85; transform: translateY(30px); }
+
+@media (max-width: 680px) {
+  .phone-frame.secondary { display: none; }
+  .phone-frame.main { width: 280px; }
+}
+
+/* ═══ STATS BAR ═══ */
+.stats-bar {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  padding: 48px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 40px 0;
+  flex-wrap: wrap;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--green);
+  letter-spacing: -1px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* ═══ SECTIONS ═══ */
+section {
+  padding: 80px 0;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin-bottom: 16px;
+  line-height: 1.15;
+}
+
+.section-desc {
+  font-size: 17px;
+  color: var(--text-dim);
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+/* ═══ FEATURE ROWS ═══ */
+.feature-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  padding: 60px 0;
+}
+
+.feature-row.reverse .feature-text { order: 2; }
+.feature-row.reverse .feature-visual { order: 1; }
+
+@media (max-width: 768px) {
+  .feature-row {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    text-align: center;
+  }
+  .feature-row.reverse .feature-text { order: 1; }
+  .feature-row.reverse .feature-visual { order: 2; }
+  .section-desc { margin: 0 auto; }
+}
+
+.feature-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.feature-phone {
+  background: #000;
+  border-radius: 28px;
+  padding: 6px;
+  box-shadow: 0 16px 60px rgba(0,0,0,0.5);
+  width: 260px;
+  border: 1px solid #1a1a1a;
+}
+
+.feature-phone img {
+  border-radius: 22px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.feature-list {
+  list-style: none;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 768px) {
+  .feature-list { align-items: center; }
+}
+
+.feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--text-mid);
+  line-height: 1.5;
+}
+
+.feature-list li::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 800;
+  font-size: 14px;
+  background: rgba(0,230,118,0.1);
+  min-width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* ═══ PILLARS GRID ═══ */
+.pillars-section {
+  text-align: center;
+  padding: 80px 0;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 48px;
+}
+
+.pillar-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.pillar-card:hover {
+  border-color: var(--green);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+
+.pillar-icon {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.pillar-name {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.pillar-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ═══ RATINGS ═══ */
+.ratings {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+
+.rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rating-badge .emoji { font-size: 18px; }
+
+/* ═══ PRICING ═══ */
+.pricing {
+  text-align: center;
+  padding: 80px 0;
+}
+
+.price-card {
+  background: var(--bg-card);
+  border: 2px solid var(--green);
+  border-radius: 20px;
+  padding: 48px 40px;
+  max-width: 480px;
+  margin: 40px auto 0;
+  position: relative;
+  box-shadow: 0 0 60px rgba(0,230,118,0.08);
+}
+
+.price-tag {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--green);
+  color: #000;
+  padding: 6px 20px;
+  border-radius: 100px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.price-amount {
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  margin: 20px 0 4px;
+}
+
+.price-amount .currency {
+  font-size: 28px;
+  vertical-align: super;
+  color: var(--green);
+}
+
+.price-period {
+  color: var(--text-dim);
+  font-size: 16px;
+  margin-bottom: 32px;
+}
+
+.price-features {
+  list-style: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+
+.price-features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--text-mid);
+}
+
+.price-features li::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.btn-price {
+  display: block;
+  width: 100%;
+  background: var(--green);
+  color: #000;
+  padding: 18px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 18px;
+  text-align: center;
+  transition: all 0.25s;
+  box-shadow: 0 0 30px rgba(0,230,118,0.2);
+}
+
+.btn-price:hover {
+  background: #33eb91;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(0,230,118,0.35);
+}
+
+/* ═══ FAQ ═══ */
+.faq { padding: 80px 0; }
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+@media (max-width: 768px) {
+  .faq-grid { grid-template-columns: 1fr; }
+}
+
+.faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.faq-q {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.faq-a {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* ═══ FOOTER ═══ */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0;
+  text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--green); }
+
+.footer-copy {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="container">
+    <a href="#" class="nav-logo">
+      <svg viewBox="0 0 28 28" fill="none">
+        <rect x="2" y="14" width="6" height="12" rx="2" fill="#00e676" opacity="0.6"/>
+        <rect x="11" y="8" width="6" height="18" rx="2" fill="#00e676" opacity="0.8"/>
+        <rect x="20" y="2" width="6" height="24" rx="2" fill="#00e676"/>
+      </svg>
+      <span>Props<span class="br">BR</span></span>
+    </a>
+    <a href="https://propsbr.app" class="nav-cta">Assinar agora</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="glow-top"></div>
+  <div class="container">
+    <div class="hero-badge">Análise de Player Props NBA</div>
+    <h1>Aposte com <span class="highlight">dados,</span><br>não com achismo</h1>
+    <p class="hero-sub">21 pilares de confiança analisam cada prop automaticamente. Score de confiança, hit rates, filtros avançados e análise por IA — tudo em tempo real.</p>
+    <div class="hero-buttons">
+      <a href="https://propsbr.app" class="btn-primary">⚡ Assinar por R$ 69,90/mês</a>
+      <a href="#funcionalidades" class="btn-secondary">Ver como funciona</a>
+    </div>
+    <div class="hero-phones">
+      <div class="phone-frame main">
+        <img src="/landing/img/hero-main.png?v=1770150950" alt="PropsBR - Tela principal com props do dia" loading="eager">
+      </div>
+      <div class="phone-frame secondary">
+        <img src="/landing/img/player-detail.png?v=1770150950" alt="PropsBR - Análise detalhada do jogador" loading="eager">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="container">
+  <div class="stats-bar fade-in">
+    <div class="stat">
+      <div class="stat-num">21</div>
+      <div class="stat-label">Pilares de análise</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2.000+</div>
+      <div class="stat-label">Props analisadas/dia</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">5 min</div>
+      <div class="stat-label">Atualização automática</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10+</div>
+      <div class="stat-label">Mercados disponíveis</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURE 1: VISÃO GERAL -->
+<section id="funcionalidades" class="container">
+  <div class="feature-row fade-in">
+    <div class="feature-text">
+      <div class="section-label">Visão geral</div>
+      <div class="section-title">Todas as props do dia<br>em uma tela</div>
+      <p class="section-desc">Veja instantaneamente as melhores props organizadas por confiança. Cada card mostra o score, vantagem sobre a linha, odds e o gráfico dos últimos 10 jogos.</p>
+      <ul class="feature-list">
+        <li>Score de confiança de 0 a 200 pontos</li>
+        <li>Gráfico visual: verde = acertou, vermelho = errou</li>
+        <li>Ranking automático: as melhores aparecem primeiro</li>
+        <li>Botão "Melhor do Dia" e "Top 10" para acesso rápido</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-phone">
+        <img src="/landing/img/hero-scroll.png?v=1770150950" alt="Props do dia" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE 2: ANÁLISE DO JOGADOR -->
+<section class="container">
+  <div class="feature-row reverse fade-in">
+    <div class="feature-text">
+      <div class="section-label">Análise profunda</div>
+      <div class="section-title">Cada jogador com<br>análise completa</div>
+      <p class="section-desc">Clique em qualquer prop e veja o histórico completo: gráfico de desempenho, hit rates por período, confronto direto e filtros avançados de minutos e arremessos.</p>
+      <ul class="feature-list">
+        <li>Hit rates: L5, L10, L20 e temporada inteira</li>
+        <li>Filtros de Minutes, FGA e Pot. AST</li>
+        <li>Gráfico com cada jogo dos últimos meses</li>
+        <li>Média, mínimo e confronto DvP</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-phone">
+        <img src="/landing/img/filters-advanced.png?v=1770150950" alt="Análise do jogador" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE 3: PILARES DE CONFIANÇA -->
+<section class="container">
+  <div class="feature-row fade-in">
+    <div class="feature-text">
+      <div class="section-label">21 pilares</div>
+      <div class="section-title">O sistema que analisa<br>o que você não vê</div>
+      <p class="section-desc">Cada prop passa por 21 pilares de análise calibrados com dados reais. Hit rate, minutos, usage, pace, game script, lesões, altitude, streaks e muito mais.</p>
+      <ul class="feature-list">
+        <li>Score calibrado de 0 a 200 pontos</li>
+        <li>Ratings: ELITE, FORTE, BOM, MÉDIO</li>
+        <li>Barra de progresso visual para cada pilar</li>
+        <li>Dados atualizados a cada 5 minutos</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-phone">
+        <img src="/landing/img/confidence-pillars.png?v=1770150950" alt="21 pilares de confiança" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE 4: COMPARTILHAR -->
+<section class="container">
+  <div class="feature-row reverse fade-in">
+    <div class="feature-text">
+      <div class="section-label">Compartilhar</div>
+      <div class="section-title">Análise por IA com<br>um toque</div>
+      <p class="section-desc">Gere uma análise escrita por inteligência artificial e compartilhe como imagem. Perfeito para enviar no grupo ou salvar antes de apostar.</p>
+      <ul class="feature-list">
+        <li>Análise textual gerada por IA</li>
+        <li>Salvar como imagem com marca PropsBR</li>
+        <li>Compartilhar direto no Telegram ou WhatsApp</li>
+        <li>Gráfico + dados + análise em uma imagem</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-phone">
+        <img src="/landing/img/share-analysis.png?v=1770150950" alt="Compartilhar análise" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE 5: Q1 PROPS -->
+<section class="container">
+  <div class="feature-row fade-in">
+    <div class="feature-text">
+      <div class="section-label">Mercados especiais</div>
+      <div class="section-title">Props de Q1, combos<br>e mais mercados</div>
+      <p class="section-desc">Além de pontos, assistências e rebotes, analise props de primeiro quarto, Pts+Reb+Ast, Pts+Ast, 3 bolas, steals e turnovers com o mesmo nível de profundidade.</p>
+      <ul class="feature-list">
+        <li>PTS 1Q, AST 1Q e mais mercados de Q1</li>
+        <li>Combos: PRA, P+A, P+R, R+A</li>
+        <li>3PM, STL, BLK, TO, Spread e Total</li>
+        <li>Busca por jogador ou time</li>
+      </ul>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-phone">
+        <img src="/landing/img/q1-props.png?v=1770150950" alt="Props de primeiro quarto" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS SECTION -->
+<section class="pillars-section container fade-in">
+  <div class="section-label">Sistema de análise</div>
+  <div class="section-title">21 pilares analisam cada prop</div>
+  <p class="section-desc" style="margin: 0 auto;">Cada pilar tem peso calibrado com base em estudos de analytics profissional da NBA.</p>
+
+  <div class="pillars-grid">
+    <div class="pillar-card"><div class="pillar-icon">🎯</div><div class="pillar-name">Hit Rate L3/L5/L10</div><div class="pillar-desc">Acertou nos últimos jogos?</div></div>
+    <div class="pillar-card"><div class="pillar-icon">⏱️</div><div class="pillar-name">Minutos</div><div class="pillar-desc">Minutos projetados vs média</div></div>
+    <div class="pillar-card"><div class="pillar-icon">📊</div><div class="pillar-name">Usage Rate</div><div class="pillar-desc">Volume de participação</div></div>
+    <div class="pillar-card"><div class="pillar-icon">🏃</div><div class="pillar-name">Pace</div><div class="pillar-desc">Ritmo do jogo</div></div>
+    <div class="pillar-card"><div class="pillar-icon">🛡️</div><div class="pillar-name">DVP / Matchup</div><div class="pillar-desc">Defesa do adversário</div></div>
+    <div class="pillar-card"><div class="pillar-icon">📈</div><div class="pillar-name">Projeção vs Linha</div><div class="pillar-desc">Quanto a projeção passa da linha</div></div>
+    <div class="pillar-card"><div class="pillar-icon">🎲</div><div class="pillar-name">Game Script</div><div class="pillar-desc">Spread e cenário do jogo</div></div>
+    <div class="pillar-card"><div class="pillar-icon">🏥</div><div class="pillar-name">Injury Boost</div><div class="pillar-desc">Impacto de lesões no time</div></div>
+    <div class="pillar-card"><div class="pillar-icon">💰</div><div class="pillar-name">Expected Value</div><div class="pillar-desc">EV calculado com odds</div></div>
+    <div class="pillar-card"><div class="pillar-icon">🔥</div><div class="pillar-name">Streak</div><div class="pillar-desc">Sequência atual do jogador</div></div>
+    <div class="pillar-card"><div class="pillar-icon">🏠</div><div class="pillar-name">Casa / Fora</div><div class="pillar-desc">Desempenho por mando</div></div>
+    <div class="pillar-card"><div class="pillar-icon">⛰️</div><div class="pillar-name">Altitude</div><div class="pillar-desc">Efeito Denver (1.600m)</div></div>
+  </div>
+
+  <div class="ratings">
+    <div class="rating-badge"><span class="emoji">🔥</span> ELITE 80+</div>
+    <div class="rating-badge"><span class="emoji">⭐</span> FORTE 70-79</div>
+    <div class="rating-badge"><span class="emoji">✅</span> BOM 60-69</div>
+    <div class="rating-badge"><span class="emoji">⚠️</span> MÉDIO 50-59</div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="preco" class="pricing">
+  <div class="container fade-in">
+    <div class="section-label">Preço</div>
+    <div class="section-title">Invista em análise,<br>não em achismo</div>
+    <p class="section-desc" style="margin: 0 auto;">Acesso completo a todas as funcionalidades por menos de R$2 por dia.</p>
+
+    <div class="price-card">
+      <div class="price-tag">MAIS POPULAR</div>
+      <div class="price-amount"><span class="currency">R$</span> 69,90</div>
+      <div class="price-period">por mês · cancele quando quiser</div>
+      <ul class="price-features">
+        <li>Acesso a todas as 2.000+ props do dia</li>
+        <li>21 pilares de confiança detalhados</li>
+        <li>Análise por IA de cada prop</li>
+        <li>Props de Q1, combos e mercados especiais</li>
+        <li>Filtros avançados e busca por jogador</li>
+        <li>Compartilhar análise como imagem</li>
+        <li>Props fixadas com tracking de win rate</li>
+        <li>Atualizações a cada 5 minutos</li>
+      </ul>
+      <a href="https://propsbr.app/props-finder" class="btn-price">⚡ Assinar agora</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="container fade-in">
+    <div style="text-align:center;">
+      <div class="section-label">Perguntas frequentes</div>
+      <div class="section-title">Dúvidas?</div>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-q">O que é o PropsBR?</div>
+        <div class="faq-a">É uma plataforma de análise de player props NBA que usa 21 pilares de dados para calcular um score de confiança para cada prop disponível nas casas de apostas.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Como funciona o score de confiança?</div>
+        <div class="faq-a">Cada prop é analisada por 21 pilares (hit rate, minutos, usage, matchup, pace, etc). O score vai de 0 a 200 e indica a força da recomendação. ELITE (80+) são as mais fortes.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Com que frequência os dados atualizam?</div>
+        <div class="faq-a">A cada 5 minutos automaticamente. Novos jogos, lesões e mudanças de odds são incorporados em tempo real.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Posso cancelar a qualquer momento?</div>
+        <div class="faq-a">Sim. Sem contrato, sem multa. Cancele pelo próprio app a qualquer momento. Seu acesso continua até o final do período pago.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Quais mercados estão disponíveis?</div>
+        <div class="faq-a">Pontos, assistências, rebotes, 3 bolas, steals, blocks, turnovers, combos (PRA, P+A, P+R, R+A), props de Q1, spread e total do jogo.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Funciona no celular?</div>
+        <div class="faq-a">Sim! O PropsBR é 100% responsivo e otimizado para celular. Basta acessar pelo navegador, sem necessidade de baixar app.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-links">
+      <a href="https://t.me/duartebet_contato" target="_blank">📩 Telegram @duartebet_contato</a>
+      <a href="https://propsbr.app">Assinar</a>
+      <a href="#funcionalidades">Funcionalidades</a>
+    </div>
+    <p class="footer-copy">© 2026 PropsBR. Todos os direitos reservados. Aposte com responsabilidade.<br>LUCAS DUARTE SOLUTIONS LTDA · CNPJ 58.441.714/0001-15</p>
+  </div>
+</footer>
+
+<!-- SCROLL ANIMATION -->
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+<!-- AFFILIATE UTM PASSTHROUGH -->
+<script>
+(function() {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (!ref) return;
+
+    // Build query string to pass through to app
+    const passParams = new URLSearchParams();
+    passParams.set('ref', ref);
+    ['t', 'utm_source', 'utm_medium', 'utm_campaign', 'lid'].forEach(k => {
+        if (params.has(k)) passParams.set(k, params.get(k));
+    });
+    const qs = passParams.toString();
+
+    // Update all CTA links pointing to propsbr.app
+    document.querySelectorAll('a[href*="propsbr.app"]').forEach(a => {
+        const url = new URL(a.href);
+        url.search = qs;
+        a.href = url.toString();
+    });
+})();
+</script>
+
+</body>
+</html>
