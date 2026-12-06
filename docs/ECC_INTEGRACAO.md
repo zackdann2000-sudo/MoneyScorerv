@@ -23,7 +23,7 @@ Rejeitado pelo mesmo motivo: `agents/` (roster multiagente do Claude Code), `hoo
 
 | Item | Caminho | Qtd |
 |---|---|---|
-| Skills ECC | `~/.free-pi/agent/skills/` | 110 (120 no total com as 10 já existentes) |
+| Skills ECC | `~/.free-pi/agent/skills/` | 85 (95 no total com as 10 já existentes) |
 | Rules common | `~/.free-pi/agent/rules/ecc/common/` | 10 arquivos (`agents`, `code-review`, `coding-style`, `development-workflow`, `git-workflow`, `hooks`, `patterns`, `performance`, `security`, `testing`) |
 | Rules TypeScript | `~/.free-pi/agent/rules/ecc/typescript/` | 5 arquivos (`coding-style`, `hooks`, `patterns`, `security`, `testing`) |
 | Backup da fonte | — | pasta temporária `~/ecc-temp` removida |
@@ -46,10 +46,13 @@ ler cada arquivo.
 
 Cada skill instalada adiciona `name` + `description` + caminho ao system prompt de
 toda sessão (as instruções completas só são lidas quando a skill é ativada).
-Medido: inicialmente ~39,8 KB ≈ ~10k tokens com as 138 skills; após a poda (abaixo),
-~34,8 KB ≈ **~8,7k tokens** permanentes.
+Medido: ~39,8 KB ≈ ~10k tokens com as 138 skills originais; ~34,8 KB após a primeira
+poda; **~27,5 KB ≈ ~6,9k tokens** permanentes após a segunda (95 skills). Total do
+desperdício removido: ~12,3 KB, ~3,1k tokens por sessão.
 
-## Poda de linguagens (rodada 1)
+## Podas de linguagens
+
+### Rodada 1 — 28 skills removidas
 
 Removidas 28 skills das famílias de linguagem que o projeto não usa (148 → 120):
 
@@ -69,17 +72,31 @@ Removidas 28 skills das famílias de linguagem que o projeto não usa (148 → 1
 Mantido: TypeScript/JS, React/Next/Vite, Node/Bun, SQL (postgres, mysql, prisma,
 redis, clickhouse), testes, segurança, revisão, arquitetura, planejamento e docs.
 
-### Segunda poda sugerida (NÃO executada)
+### Rodada 2 — 25 skills removidas
 
-Sobraram 25 skills fora do stack estrito: Python/Django/FastAPI/PyTorch/ML (11),
-Java/Spring/Quarkus/JPA/MyBatis (9), Rust (2), Angular/Vue/Nuxt (3). Cerca de
-~1,8k tokens. Ficaram porque não estavam na lista explícita de remoção; se quiser
-cortar, é um `rm -rf` das pastas correspondentes em `~/.free-pi/agent/skills/`.
+Removidas as 25 skills restantes fora do stack (120 → 95):
+
+- **Python/Django/FastAPI/PyTorch/ML (11)** — `python-patterns`, `python-testing`,
+  `pytorch-patterns`, `ml-adoption-playbook`, `django-celery`, `django-patterns`,
+  `django-security`, `django-tdd`, `django-verification`, `fastapi-patterns`
+- **Java/Spring/Quarkus/JPA/MyBatis (9)** — `jpa-patterns`, `mybatis-patterns`,
+  `quarkus-patterns`, `quarkus-security`, `quarkus-tdd`, `quarkus-verification`,
+  `springboot-patterns`, `springboot-security`, `springboot-tdd`, `springboot-verification`
+- **Rust (2)** — `rust-patterns`, `rust-testing`
+- **Angular/Vue/Nuxt (3)** — `angular-developer`, `vue-patterns`, `nuxt4-patterns`
+
+Critério final: o projeto é Next.js + TypeScript + React + Postgres + Prisma; tudo que
+não serve a esse stack não ocupa contexto.
+
+Ainda presentes, vizinhos do stack (mantidos, ~1k tokens): `bun-runtime`, `vite-patterns`,
+`react-native-patterns`, `mysql-patterns`, `redis-patterns`, `clickhouse-io`.
 
 ## Verificação feita
 
-- 120 diretórios em `~/.free-pi/agent/skills/`, todos com `SKILL.md` (110 do ECC +
-  10 pré-existentes).
+- 95 diretórios em `~/.free-pi/agent/skills/`, todos com `SKILL.md` (85 do ECC +
+  10 pré-existentes: apk-reverse, design-taste-frontend, graphify, gstack, hyperframes,
+  hyperframes-cli, hyperframes-registry, ponytail, remotion-to-hyperframes,
+  reverse-engineering-saas — intactas).
 - Validador de frontmatter rodado sobre as 148 originais: `name` válido (a-z0-9,
   hífens, ≤64), `description` presente e ≤1024 caracteres, **nenhum nome duplicado**.
   A poda removeu pastas inteiras, sem editar frontmatter.
@@ -89,8 +106,9 @@ cortar, é um `rm -rf` das pastas correspondentes em `~/.free-pi/agent/skills/`.
   `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `remotion-to-hyperframes`.
   Neste caso os dois lados têm o **mesmo conteúdo** (duplicata pré-existente, não
   causada por esta integração); o Pi mantém a primeira descoberta e emite aviso.
-- `npx tsc --noEmit` no projeto: exit 0, nenhum erro.
-- **Não verificado**: boot de uma sessão interativa free-pi com 120 skills (o CLI não
+- `npx tsc --noEmit` no projeto: exit 0, nenhum erro (rodado após as duas podas).
+- `npm run test:unit`: **84 suítes verdes, 0 falhas** (após a segunda poda).
+- **Não verificado**: boot de uma sessão interativa free-pi com 95 skills (o CLI não
   tem modo headless; `--mode rpc` não existe no free-pi). A primeira sessão real vai
   confirmar se aparece algum aviso de skill.
 
@@ -109,8 +127,8 @@ A integração ECC está **encerrada**. Não há atualização automática, hook
 processo em background ligado a ela. Regras para sessões futuras:
 
 - Não re-clonar/atualizar o ECC sem pedido explícito; um `cp -R` novo **restaura** as
-  28 skills podadas e as 190 não portáveis.
-- Skills: `~/.free-pi/agent/skills/` (120). Rules: `~/.free-pi/agent/rules/ecc/` (leitura
+  53 skills podadas e as 190 não portáveis.
+- Skills: `~/.free-pi/agent/skills/` (95). Rules: `~/.free-pi/agent/rules/ecc/` (leitura
   sob demanda, ponteiro no `AGENTS.md`). Nada fora dessas duas pastas.
 - Não instalar plugins/hooks do ECC, não rodar `install.sh` do repositório.
 - Se uma skill do ECC conflitar com a prática do projeto, a prática do projeto vence —
