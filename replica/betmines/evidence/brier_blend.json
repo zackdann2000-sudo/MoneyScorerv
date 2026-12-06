@@ -1,0 +1,52 @@
+{
+ "n_real_lambda": 14,
+ "outcome_freq": {
+  "H": 7,
+  "D": 4,
+  "A": 3
+ },
+ "regra_blend_w_modelo_amostra_curta": 0.4,
+ "brier_curva_w": [
+  {
+   "w": 0,
+   "brier": 0.4853
+  },
+  {
+   "w": 0.2,
+   "brier": 0.49426
+  },
+  {
+   "w": 0.3,
+   "brier": 0.49975
+  },
+  {
+   "w": 0.4,
+   "brier": 0.50591
+  },
+  {
+   "w": 0.5,
+   "brier": 0.51275
+  },
+  {
+   "w": 0.6,
+   "brier": 0.52026
+  },
+  {
+   "w": 0.7,
+   "brier": 0.52844
+  },
+  {
+   "w": 0.8,
+   "brier": 0.53729
+  },
+  {
+   "w": 1,
+   "brier": 0.55702
+  }
+ ],
+ "headline": {
+  "modelo_puro_w1": 0.55702,
+  "blend_regra_w0_4": 0.50591,
+  "mercado_puro_w0": 0.4853
+ }
+}

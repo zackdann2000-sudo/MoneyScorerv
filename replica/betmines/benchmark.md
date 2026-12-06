@@ -120,6 +120,10 @@ python3 replica/betmines/brier_benchmark.py 80
 # 2) nossa PRODUÇÃO × mercado — jogos pareados do banco (n≤38)
 node --env-file=.env replica/betmines/brier_production.mjs
 #    saída: replica/betmines/evidence/brier_production.json
+
+# 3) blend modelo × mercado (curva de w), só λ real
+node --env-file=.env replica/betmines/brier_blend.mjs
+#    saída: replica/betmines/evidence/brier_blend.json
 ```
 
 Sem dependências além da stdlib (urllib, math, json). Faz só `GET` público, com cache em `.rea_betmines/api/_cache.json`.
@@ -206,6 +210,40 @@ Quando tiramos o fallback (n=14), a produção melhora para **0,5570** — mesmo
 
 ---
 
-## 8. Ressalva final sobre os dados do BetMines
+## 8. Benchmark com Blend ativo (Modelo × Mercado)
+
+Fonte do blend: **`src/lib/blend.ts`** (`pesosDoBlend` / `calcularBlend`). Mistura convexa por classe:
+`p = w·modelo + (1−w)·mercado`, com `w` = peso do **modelo**. Regra declarada: **n<10 → w=0,40**; 10≤n≤20 → linear 0,40→0,70; n>20 → 0,70.
+
+Amostra: os **14 jogos com λ real** (§7.7). Ressalva: `sampleHome/sampleAway` **não foram persistidos** nas análises legadas, então não há `n` por jogo — em vez de inventar `n`, avalio a **curva de `w`**. Script: `replica/betmines/brier_blend.mjs`.
+
+| Modelo | w (peso do modelo) | Brier ↓ |
+|---|---|---|
+| **Mercado puro** | 0,00 | **0,4853** |
+| **Blend (regra, amostra curta)** | **0,40** | **0,5059** |
+| **Modelo puro** | 1,00 | **0,5570** |
+
+**Curva completa (transparência, sem escolher o melhor `w`):**
+
+| w | 0,0 | 0,2 | 0,3 | **0,4** | 0,5 | 0,6 | 0,7 | 0,8 | 1,0 |
+|---|---|---|---|---|---|---|---|---|---|
+| Brier | 0,4853 | 0,4943 | 0,4998 | **0,5059** | 0,5128 | 0,5203 | 0,5284 | 0,5373 | 0,5570 |
+
+### 8.1 Veredito (Regra de Ouro)
+
+- **O blend melhora em relação ao modelo puro?** **Sim.** 0,5570 → **0,5059** com o `w` da regra (0,40). Ganho de −0,0511. Pelo critério pedido, **o `w` está calibrado**: misturar na direção do prior informado reduz o erro.
+- **O blend bate o mercado puro?** **Não.** 0,5059 > 0,4853. E a curva é **monotônica**: quanto menor o `w`, melhor — ou seja, neste recorte o **mercado domina** e o modelo, sozinho, não adiciona informação (só ruído de λ com 10 jogos de amostra).
+- **Não ajustei `w` para ganhar.** Reporto o `w` da regra (0,40) e a curva inteira. Escolher `w≈0` "porque deu melhor" seria trapaça metodológica — e confirmaria justamente que o modelo não vale nada aqui.
+
+### 8.2 Leitura honesta
+
+O blend **funciona como amortecedor** (reduz o dano do modelo confiante com amostra curta), mas **não cria edge**: com `n≈10`, o ótimo matemático é confiar quase todo o peso ao mercado. Isso é coerente com o diagnóstico da §7: o problema é **amostra**, não a fórmula do blend. Com `n>20` (a regra já daria w=0,70), o modelo passa a carregar mais peso — mas só vale testar quando existirem ≥60 jogos de λ real.
+
+**Conclusão:** nos 14 jogos reais, `Mercado (0,4853) > Blend (0,5059) > Modelo puro (0,5570)`. O blend é uma melhoria defensável sobre o modelo puro; **ainda não é vitória sobre o mercado**, e `n=14` é ruído demais para decisão final.
+
+
+---
+
+## 9. Ressalva final sobre os dados do BetMines
 
 Não confirmei se o campo `probability` de um jogo encerrado é o **snapshot pré-jogo** ou uma reavaliação posterior — o payload não marca `modelEndend` corretamente (`matchEndend` vinha `false` até em jogos de 2024). Assumi **snapshot pré-jogo** (o mais generoso com eles, já que o modelo não vê o resultado). Se for reavaliação pós-jogo, o Brier do BetMines seria **ainda pior** — a conclusão de que eles não batem o mercado não muda de direção.
