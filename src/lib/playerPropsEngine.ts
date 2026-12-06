@@ -201,6 +201,14 @@ export type PropCalculada = {
   media: number | null;
   /** Média usada no Poisson (com blend H2H, quando existe). */
   lambda: number | null;
+  /** λ final depois da calibração por xG (`lib/playerPropsEngine`). */
+  lambdaCalibrado: number | null;
+  /** De onde veio o λ publicado: xG individual, prior do time ou média crua. */
+  fonteLambda: "xg_individual" | "xg_time" | "media_jogador";
+  /** `true` quando o xG realmente moveu o λ (não só decorou o card). */
+  lambdaCalibradoAplicado: boolean;
+  /** Frase pronta sobre a origem do λ (para o card/relatório). */
+  lambdaMotivo: string;
   mediaH2H: number | null;
   probOver: number;
   probUnder: number;
@@ -221,14 +229,110 @@ export const MIN_AMOSTRA = 3;
 /** Probabilidade mínima para entrar nos cards (evita "0%" como sugestão). */
 export const MIN_PROB = 0.2;
 
+/* ============================================================
+   CALIBRAÇÃO POR xG (individual × time)
+   ============================================================ */
+
+/** Peso do xG individual quando ele existe (60% xG, 40% média observada). */
+export const PESO_XG_INDIVIDUAL = 0.6;
+/**
+ * Peso do prior do time quando NÃO há xG individual: bem menor, porque
+ * `xgTime × share` é uma inferência, não uma medição do jogador.
+ */
+export const PESO_XG_TIME = 0.35;
+/**
+ * Teto de segurança do λ calibrado, em múltiplos da média observada.
+ * Existe para que um xG absurdo da fonte não transforme um reserva em artilheiro.
+ */
+export const TETO_XG_SOBRE_MEDIA = 2.5;
+
+export type ContextoXg = {
+  /** xG por jogo do PRÓPRIO jogador (fonte: API/props). `null` = não existe. */
+  xgJogadorJogo?: number | null;
+  /** xG por jogo do TIME (soma do time na mesma janela). */
+  xgTimeJogo?: number | null;
+  /**
+   * Fração do output do time que é do jogador (0..1). Sem ela o xG do time não
+   * pode ser convertido em λ do jogador — e aí não se inventa: usa a média.
+   */
+  shareJogador?: number | null;
+};
+
+/**
+ * Calibração do λ de um prop: xG individual, prior do time, ou média crua.
+ *
+ * Regra, nesta ordem:
+ *   1. `xgJogadorJogo` válido → λ = 60% xG do jogador + 40% média observada;
+ *   2. sem xG individual, mas com `xgTimeJogo` e `shareJogador` válidos →
+ *      λ = 35% (xgTime × share) + 65% média observada (prior mais fraco);
+ *   3. nada disso → λ = média observada do jogador. **Nunca** inventa xG.
+ *
+ * O λ final fica limitado a `TETO_XG_SOBRE_MEDIA` × a média observada.
+ */
+export function calibrarLambdaComXg(
+  mediaObservada: number,
+  ctx?: ContextoXg | null,
+): { lambda: number; fonte: "xg_individual" | "xg_time" | "media_jogador"; aplicado: boolean; motivo: string } {
+  const media = Number(mediaObservada);
+  if (!Number.isFinite(media) || media < 0) {
+    return { lambda: 0, fonte: "media_jogador", aplicado: false, motivo: "Média observada inválida." };
+  }
+  const num = (v: unknown): number | null => {
+    const n = Number(v);
+    return v != null && Number.isFinite(n) && n >= 0 ? n : null;
+  };
+  const teto = Math.max(media * TETO_XG_SOBRE_MEDIA, media + 0.01);
+  const clamp = (v: number) => Math.min(teto, Math.max(0, v));
+
+  const xgJ = num(ctx?.xgJogadorJogo);
+  if (xgJ != null && media > 0) {
+    const lambda = clamp(PESO_XG_INDIVIDUAL * xgJ + (1 - PESO_XG_INDIVIDUAL) * media);
+    return {
+      lambda: +lambda.toFixed(4),
+      fonte: "xg_individual",
+      aplicado: true,
+      motivo: `xG individual ${xgJ.toFixed(2)}/jogo com peso ${Math.round(PESO_XG_INDIVIDUAL * 100)}%.`,
+    };
+  }
+
+  const xgT = num(ctx?.xgTimeJogo);
+  const share = num(ctx?.shareJogador);
+  if (xgT != null && share != null && share > 0 && share <= 1 && media > 0) {
+    const prior = xgT * share;
+    const lambda = clamp(PESO_XG_TIME * prior + (1 - PESO_XG_TIME) * media);
+    return {
+      lambda: +lambda.toFixed(4),
+      fonte: "xg_time",
+      aplicado: true,
+      motivo: `Sem xG individual: xG do time ${xgT.toFixed(2)}/jogo × ${(share * 100).toFixed(0)}% de share, peso ${Math.round(PESO_XG_TIME * 100)}%.`,
+    };
+  }
+
+  return {
+    lambda: +media.toFixed(4),
+    fonte: "media_jogador",
+    aplicado: false,
+    motivo: "Sem xG individual nem xG do time: média observada do jogador (nada foi estimado).",
+  };
+}
+
+/**
+ * Mercados que a calibração de xG pode tocar: gols e finalizações/chutes ao
+ * alvo. Cartões, assistências e defesas continuam na média (xG não os explica).
+ */
+export const MERCADOS_CALIBRAVEIS: ReadonlySet<StatKey> = new Set<StatKey>(["gols", "chutesNoGol", "finalizacoes"]);
+
 /**
  * Calcula um prop para um jogador/mercado.
  * `h2h` = valores do jogador nos jogos contra este adversário (opcional).
+ * `ctxXg` = xG do jogador e/ou do time (opcional). Sem ele o resultado é
+ * exatamente o de antes: a calibração por xG só age quando há xG de verdade.
  */
 export function calcularProp(
   jogador: JogadorAmostra,
   mercado: Mercado,
   h2h: (number | null | undefined)[] = [],
+  ctxXg?: ContextoXg | null,
 ): PropCalculada | null {
   if (mercado.posicoes && !mercado.posicoes.includes(jogador.posicao)) return null;
 
@@ -243,6 +347,17 @@ export function calcularProp(
 
   const mediaH2H = h2h.length ? mediaPonderada(h2h, pesosRecencia(h2h.length)) : null;
   const lambda = mediaH2H == null ? media : media * (1 - PESO_H2H) + mediaH2H * PESO_H2H;
+
+  /* ---------- CALIBRAÇÃO POR xG ----------
+     Só nos mercados que o xG explica (gols, finalizações, chutes ao alvo).
+     O λ do xG entra DEPOIS do H2H e ANTES do Poisson, então probOver e
+     probUnder saem coerentes com o número publicado. Sem xG na fonte, o
+     `calibrarLambdaComXg` devolve a própria média e diz por quê. */
+  const calibravel = MERCADOS_CALIBRAVEIS.has(mercado.stat);
+  const calib = calibravel
+    ? calibrarLambdaComXg(lambda, ctxXg)
+    : { lambda: +lambda.toFixed(4), fonte: "media_jogador" as const, aplicado: false, motivo: "Mercado não é explicado por xG." };
+  const lambdaFinal = calib.lambda;
 
   const cv = coefVariacao(disponiveis, media);
   const fatorAmostra = Math.min(1, amostra / 8);
@@ -264,9 +379,13 @@ export function calcularProp(
     linha: mercado.linha,
     media: +media.toFixed(3),
     lambda: +lambda.toFixed(3),
+    lambdaCalibrado: +lambdaFinal.toFixed(3),
+    fonteLambda: calib.fonte,
+    lambdaCalibradoAplicado: calib.aplicado,
+    lambdaMotivo: calib.motivo,
     mediaH2H: mediaH2H == null ? null : +mediaH2H.toFixed(3),
-    probOver: poissonOver(lambda, mercado.linha),
-    probUnder: poissonUnder(lambda, mercado.linha),
+    probOver: poissonOver(lambdaFinal, mercado.linha),
+    probUnder: poissonUnder(lambdaFinal, mercado.linha),
     amostra,
     desvio: +cv.toFixed(3),
     confianca: +confianca.toFixed(3),

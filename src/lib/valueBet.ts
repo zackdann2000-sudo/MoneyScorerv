@@ -8,6 +8,7 @@
  * e reusado sem arrastar db/providers.
  */
 import { divergenciaDeMercado, type DivergenciaMercado } from "./mercadoDivergencia";
+import { calcularBlend } from "./blend";
 
 export type MercadoValor =
   | "home"
@@ -185,6 +186,20 @@ export type OportunidadeValor = MetaJogo & {
   linha: number | null;
   /** Probabilidade do modelo (0..1). */
   probModelo: number;
+  /**
+   * Probabilidade DEPOIS do blend modelo × mercado (`lib/blend`): é o número que
+   * decide o pick (edge, EV, stake, Trust). Igual a `probModelo` quando o blend
+   * não se aplica (sem amostra informada ou sem odd de par).
+   */
+  probBlend: number;
+  /** Probabilidade justa do mercado (de-vig) usada no blend; `null` sem par. */
+  probMercadoJusta: number | null;
+  /** Fatia do modelo e do mercado no blend (0..1 cada). */
+  pesosBlend: { modelo: number; mercado: number };
+  /** `false` quando o pick foi decidido só pelo modelo. */
+  blendAplicado: boolean;
+  /** Frase pronta explicando o peso usado (para a UI/relatório). */
+  blendMotivo: string;
   /** Probabilidade implícita da odd (1/odd). */
   probImplicita: number;
   odd: number;
@@ -460,20 +475,37 @@ export function avaliarOportunidades(args: {
     const odd = Number(c.odd);
     if (!Number.isFinite(odd) || odd <= 1) continue;
     if (odd < oddMin || odd > oddMax) continue;
-    if (c.prob < minProb) continue;
+
+    /* ---------- BLEND MODELO × MERCADO (lib/blend) ----------
+       A probabilidade justa do mercado (`probJusta`, de-vig) é o prior mais
+       informado que existe. Com amostra curta o motor fica mais perto dela e
+       com amostra cheia mais perto do próprio número — regra fixa e auditável,
+       não um ajuste manual. A probabilidade EFETIVA (`p`) é a que passa nos
+       filtros e gera edge/EV/stake; `probModelo` continua publicada crua para
+       a tela poder abrir a conta.
+
+       Mercado sem os dois lados (ex.: BTTS só com "sim") não tem prob justa:
+       aí o prior é 1/odd e o blend usa esse valor, declarando no motivo. */
+    const justaDoCandidato = oddJustaDe(odd, c.margem ?? null);
+    const probMercado = justaDoCandidato?.probJusta ?? +(1 / odd).toFixed(4);
+    const blend = calcularBlend(c.prob, probMercado, args.amostra ?? null);
+    if (!(blend.p > 0) || !(blend.p < 1)) continue;
+    const p = blend.p;
+    if (p < minProb) continue;
+
     const probImplicita = 1 / odd;
-    const valor = c.prob - probImplicita;
+    const valor = p - probImplicita;
     if (valor <= 0) continue;
-    const evPct = +((c.prob * odd - 1) * 100).toFixed(1);
-    const stake = stakeSugerida(c.prob, odd);
+    const evPct = +((p * odd - 1) * 100).toFixed(1);
+    const stake = stakeSugerida(p, odd);
     // Odd justa: a mesma odd sem a comissão do mercado (de-vig).
-    const justa = oddJustaDe(odd, c.margem ?? null);
+    const justa = justaDoCandidato;
     const folgaOddPct = justa ? +((odd / justa.oddJusta - 1) * 100).toFixed(1) : null;
-    const trust = calcularTrustScore(c.prob, evPct, args.amostra ?? null, {
+    const trust = calcularTrustScore(p, evPct, args.amostra ?? null, {
       abertura: args.aberturas?.[c.mercado] ?? null,
       atual: odd,
     });
-    const porque = `Modelo: ${pct(c.prob)}% de acerto | Odd: ${odd.toFixed(2)} | Valor Esperado: ${evPct >= 0 ? "+" : ""}${evPct.toFixed(1)}% | Stake: ${(stake * 100).toFixed(1)}% da banca`;
+    const porque = `Modelo: ${pct(p)}% de acerto | Odd: ${odd.toFixed(2)} | Valor Esperado: ${evPct >= 0 ? "+" : ""}${evPct.toFixed(1)}% | Stake: ${(stake * 100).toFixed(1)}% da banca`;
     out.push({
       ...meta,
       chave: `${meta.matchId}:${c.mercado}`,
@@ -481,6 +513,11 @@ export function avaliarOportunidades(args: {
       rotulo: c.rotulo,
       linha: c.linha,
       probModelo: +c.prob.toFixed(4),
+      probBlend: +p.toFixed(4),
+      probMercadoJusta: +probMercado.toFixed(4),
+      pesosBlend: { modelo: blend.pesos.modelo, mercado: blend.pesos.mercado },
+      blendAplicado: blend.aplicado,
+      blendMotivo: blend.pesos.motivo,
       probImplicita: +probImplicita.toFixed(4),
       odd: +odd.toFixed(2),
       valor: +valor.toFixed(4),
@@ -493,7 +530,7 @@ export function avaliarOportunidades(args: {
       margemMercado: c.margem ?? null,
       folgaOddPct,
       ehValorOdd: justa ? odd > justa.oddJusta : false,
-      faixa: faixaRisco(odd, c.prob),
+      faixa: faixaRisco(odd, p),
       trust: trust.nota,
       trustRotulo: trust.rotulo,
       amostra: args.amostra ?? null,

@@ -109,6 +109,10 @@ SUITES+=(
   "desfalqueLambda|src/lib/desfalqueLambda.test.cjs"
   "mercadoDivergencia|src/lib/mercadoDivergencia.test.cjs"
   "contaDoPick|src/lib/contaDoPick.test.cjs"
+  "decay|src/lib/decay.test.cjs"
+  "blend|src/lib/blend.test.cjs"
+  "rhoOtimo|src/lib/rhoOtimo.test.cjs"
+  "propsXg|src/lib/propsXg.test.cjs"
 )
 
 # --- 1. Seleciona as suítes -------------------------------------------------

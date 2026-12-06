@@ -1,5 +1,6 @@
-import { JANELA_FORMA, JANELA_H2H, ajusteH2H, mediaPonderada, type AjusteH2H } from "./formaRecente";
-import { getWeightedAverage, FORM_JANELA } from "./formWeight";
+import { JANELA_FORMA, JANELA_H2H, ajusteH2H, mediaPonderada, pesoDaPosicao, type AjusteH2H } from "./formaRecente";
+import { FORM_JANELA } from "./formWeight";
+import { mediaPonderadaComPesos, pesosDeJogo, type OpcoesDecaimento } from "./decay";
 import { ajusteDeDesfalques, type AjusteDesfalque, type DesfalqueJogador } from "./desfalqueLambda";
 
 /**
@@ -60,22 +61,31 @@ export type TeamRates = {
   cardsAvg: number | null; cornersAvg: number | null;
 };
 
-export function teamRates(games: HistGame[]): TeamRates {
+export function teamRates(games: HistGame[], opcoesDecaimento?: OpcoesDecaimento): TeamRates {
   const n = games.length;
   if (!n) return { games: 0, gfAvg: 0, gaAvg: 0, gfHome: 0, gaHome: 0, gfAway: 0, gaAway: 0, formPts: 0, csRate: 0, scoredRate: 0, weightedGf: 0, weightedGa: 0, xgF: null, xgA: null, xgCoverage: 0, weightedGfXg: 0, weightedGaXg: 0, xgFonte: null, cardsAvg: null, cornersAvg: null };
   const sum = (f: (g: HistGame) => number, arr = games) => arr.reduce((s, g) => s + f(g), 0);
   const home = games.filter((g) => g.home), away = games.filter((g) => !g.home);
+  /* DECAIMENTO TEMPORAL (lib/decay): o peso de cada jogo cai pela metade a cada
+     `MEIA_VIDA_DIAS` (60) de idade. Amostra toda na mesma data → todos os pesos
+     iguais → o resultado é a média aritmética exata de antes. É o que permite
+     ligar isso sem mexer em nenhum número já publicado. */
+  const pesosTempo = pesosDeJogo(games, opcoesDecaimento);
   // Peso da forma recente: 1.5 nos 3 últimos jogos, 1.0 do 4º ao 7º e 0.5 do
   // 8º ao 10º (janela de 10). Substitui a média chapada da temporada — é o que
   // faz uma sequência de vitórias elevar a chance de marcar. Ver lib/formWeight.
+  // O peso final de cada jogo da janela é FORMA × DECAIMENTO: posição na série
+  // e idade real do jogo, nessa ordem de prioridade.
   const janela = games.slice(0, FORM_JANELA);
-  const ponderadaGf = getWeightedAverage(janela.map((g) => g.gf));
-  const ponderadaGa = getWeightedAverage(janela.map((g) => g.ga));
+  const pesosJanela = janela.map((_, i) => pesoDaPosicao(i) * (pesosTempo[i] ?? 1));
+  const ponderadaGf = mediaPonderadaComPesos(janela.map((g) => g.gf), pesosJanela).media;
+  const ponderadaGa = mediaPonderadaComPesos(janela.map((g) => g.ga), pesosJanela).media;
   // xG: média ponderada só sobre os jogos que tinham xG (nunca inventa número).
-  const wAvgXg = (vals: (number | null)[]): number | null => {
-    const v = vals.filter((x): x is number => x != null && Number.isFinite(x));
-    return v.length ? getWeightedAverage(v) : null;
-  };
+  const wAvgXg = (vals: (number | null)[]): number | null => mediaPonderadaComPesos(vals, pesosJanela).media;
+  // Média de uma série ao longo de TODO o histórico recebido, com decaimento.
+  // `casas = null`: estas médias já saíam sem arredondamento e seguem assim.
+  const wAvg = (vals: readonly (number | null | undefined)[]): number =>
+    mediaPonderadaComPesos(vals, pesosTempo, null).media ?? 0;
   const xgOficial = janela.some((g) => g.xgF != null);
   const xgF = xgOficial ? wAvgXg(janela.map((g) => g.xgF ?? null)) : wAvgXg(janela.map((g) => g.xgEst ?? null));
   const xgA = xgOficial ? wAvgXg(janela.map((g) => g.xgA ?? null)) : wAvgXg(janela.map((g) => g.oppXgEst ?? null));
@@ -101,12 +111,23 @@ export function teamRates(games: HistGame[]): TeamRates {
   const weightedGfXg = xgF != null ? +(K_GOALS * gfBase + K_XG * xgF).toFixed(4) : gfBase;
   const weightedGaXg = xgA != null ? +(K_GOALS * gaBase + K_XG * xgA).toFixed(4) : gaBase;
   const pts = sum((g) => (g.res === "V" ? 3 : g.res === "E" ? 1 : 0));
+  /* Recortes casa/fora também usam os pesos decaídos, na ordem original de
+     `games` — por isso o mapa por índice em vez de um filter (o filter perde a
+     correspondência com `pesosTempo`). */
+  const lado = (ehCasa: boolean, campo: "gf" | "ga"): number => {
+    const vals: number[] = [], pes: number[] = [];
+    games.forEach((g, i) => {
+      if (g.home !== ehCasa) return;
+      vals.push(g[campo]);
+      pes.push(pesosTempo[i] ?? 1);
+    });
+    if (!vals.length) return wAvg(games.map((g) => g[campo]));
+    return mediaPonderadaComPesos(vals, pes, null).media ?? 0;
+  };
   return {
-    games: n, gfAvg: sum((g) => g.gf) / n, gaAvg: sum((g) => g.ga) / n,
-    gfHome: home.length ? sum((g) => g.gf, home) / home.length : sum((g) => g.gf) / n,
-    gaHome: home.length ? sum((g) => g.ga, home) / home.length : sum((g) => g.ga) / n,
-    gfAway: away.length ? sum((g) => g.gf, away) / away.length : sum((g) => g.gf) / n,
-    gaAway: away.length ? sum((g) => g.ga, away) / away.length : sum((g) => g.ga) / n,
+    games: n, gfAvg: wAvg(games.map((g) => g.gf)), gaAvg: wAvg(games.map((g) => g.ga)),
+    gfHome: lado(true, "gf"), gaHome: lado(true, "ga"),
+    gfAway: lado(false, "gf"), gaAway: lado(false, "ga"),
     formPts: pts / (3 * n), csRate: games.filter((g) => g.ga === 0).length / n, scoredRate: games.filter((g) => g.gf > 0).length / n,
     weightedGf: gfBase,
     weightedGa: gaBase,
@@ -257,8 +278,14 @@ export function runModel(
    * sem lista continua com o comportamento anterior, fator 1,00 e sem aviso.
    */
   desfalques?: DesfalqueJogador[] | null,
+  /**
+   * Relógio e meia-vida do decaimento temporal (lib/decay). Opcional: quem
+   * chama sem nada usa o agora e `MEIA_VIDA_DIAS` (60). Passar `agora` fixo é
+   * o que torna o resultado reprodutível em teste e em relatório.
+   */
+  opcoesDecaimento?: OpcoesDecaimento,
 ): Analysis {
-  const rh = teamRates(homeGames), ra = teamRates(awayGames);
+  const rh = teamRates(homeGames, opcoesDecaimento), ra = teamRates(awayGames, opcoesDecaimento);
   const base: Analysis = {
     status: "dados_insuficientes", model_type: "nenhum", sample: { home: rh.games, away: ra.games, leagueAvg: leagueAvgGoals },
     lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null, desfalques: null,

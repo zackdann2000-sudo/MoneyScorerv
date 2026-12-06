@@ -15,6 +15,7 @@
     "seo:check": "tsx scripts/seo-check.ts",
     "rho:impacto": "tsx scripts/rho-impacto.ts",
     "rho:brier": "tsx scripts/rho-brier.ts",
+    "rho:otimo": "tsx scripts/rho-otimo.ts",
     "hub:status": "tsx scripts/hub-status.ts",
     "hub:justica": "tsx scripts/justica-tabela.ts",
     "debug:team-stats": "tsx scripts/debug-team-stats.ts",
