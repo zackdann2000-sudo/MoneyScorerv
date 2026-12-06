@@ -23,7 +23,7 @@ export type HistGame = {
   oppXgEst: number | null;
   xgF?: number | null;
   xgA?: number | null;
-  xgFonte?: "api-football" | null;
+  xgFonte?: "api-football" | "espn" | null;
   corners: number | null;
   oppCorners: number | null;
   yellow: number | null;
@@ -90,7 +90,14 @@ export function teamRates(games: HistGame[], opcoesDecaimento?: OpcoesDecaimento
   const xgOficial = janela.some((g) => g.xgF != null);
   const xgF = xgOficial ? wAvgXg(janela.map((g) => g.xgF ?? null)) : wAvgXg(janela.map((g) => g.xgEst ?? null));
   const xgA = xgOficial ? wAvgXg(janela.map((g) => g.xgA ?? null)) : wAvgXg(janela.map((g) => g.oppXgEst ?? null));
-  const xgFonte: TeamRates["xgFonte"] = xgOficial ? "api-football" : xgF != null ? "espn" : null;
+  /* Rótulo da fonte: se algum jogo da janela veio da API-Football, é ela a
+     referência; senão o xG disponível é o do boxscore da ESPN. */
+  const fonteXg = janela.some((g) => g.xgFonte === "api-football")
+    ? "api-football"
+    : janela.some((g) => g.xgFonte === "espn")
+      ? "espn"
+      : null;
+  const xgFonte: TeamRates["xgFonte"] = xgOficial ? (fonteXg ?? "espn") : xgF != null ? "espn" : null;
   const xgCoverage = janela.length
     ? janela.filter((g) => (xgOficial ? g.xgF != null : g.xgEst != null)).length / janela.length
     : 0;

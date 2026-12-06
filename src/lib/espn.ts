@@ -1,4 +1,5 @@
 import { fetchJson } from "./cache";
+import { statsAvancadasEspn } from "./statsAvancadas";
 
 export const LEAGUES = [
   { code: "bra.1", name: "Brasileirão Série A", country: "Brasil", flag: "🇧🇷", priority: 1 },
@@ -442,12 +443,14 @@ export type HistGame = {
   duelsWon?: number | null;
   errorsToShot?: number | null;
   goalsPrevented?: number | null;
-  /** xG OFICIAL do time (API-Football) — preenchido fora da ESPN, quando disponível. */
+  /** xG OFICIAL do time — do boxscore da ESPN quando a liga publica
+   *  (`expectedGoals`) ou da API-Football na cascata (`xgFonte` diz qual). */
   xgF?: number | null;
-  /** xG OFICIAL sofrido (API-Football). */
+  /** xG OFICIAL sofrido (mesma origem de `xgF`). */
   xgA?: number | null;
-  /** Fonte do xG oficial aplicado neste histórico. */
-  xgFonte?: "api-football" | null;
+  /** Fonte do xG oficial aplicado neste histórico (`espn` quando o boxscore da
+   *  própria ESPN publica `expectedGoals`; `api-football` quando veio da cascata). */
+  xgFonte?: "api-football" | "espn" | null;
   events: { type: string; player: string; assist?: string; period: number; side: string; minute: number }[];
 };
 
@@ -588,6 +591,9 @@ async function histDoTime(league: string, teamId: string, n: number): Promise<{ 
      */
     const pct = (v: number | null): number | null => (v == null ? null : v <= 1 ? +(v * 100).toFixed(1) : v);
     const mySide = isHome ? "home" : "away", opSide = isHome ? "away" : "home";
+    /* Estatísticas avançadas (xG, xGOT, trave, terço final, gols evitados). Sai do
+       MESMO boxscore já baixado; métrica que a liga não publica vem `null`. */
+    const avanc = statsAvancadasEspn(sm, m.home.id);
     const htGoals = evs.filter((e) => e.period === 1 && ["goal", "pen", "own"].includes(e.type));
     /* 1º tempo — fonte primária é o linescore do schedule (`m.ht`), que existe
        mesmo para ligas cujo summary não publica keyEvents. O summary só assume
@@ -632,18 +638,24 @@ async function histDoTime(league: string, teamId: string, n: number): Promise<{ 
       crosses: sv("totalCrosses", mySide),
       interceptions: sv("interceptions", mySide),
       clearances: sv("totalClearance", mySide),
-      /* Sem fornecedor no histórico: declarados para a UI mostrar
-         "Indisponível" com nome próprio (ver CAPACIDADES em perfilConfronto). */
+      /* Métricas que ainda não têm fornecedor no histórico ficam declaradas para
+         a UI escrever "Indisponível" (ver CAPACIDADES em perfilConfronto) — e
+         passam a vir preenchidas quando o boxscore traz o número. */
       shotsInsideBox: null,
       shotsOutsideBox: null,
-      xgOtF: null,
-      xgOtA: null,
+      xgOtF: avanc[mySide].xgOt,
+      xgOtA: avanc[opSide].xgOt,
       bigChances: null,
-      hitWoodwork: null,
-      finalThirdPasses: null,
+      hitWoodwork: avanc[mySide].finalizacoesNaTrave,
+      finalThirdPasses: avanc[mySide].passesTercoFinal,
       duelsWon: null,
       errorsToShot: null,
-      goalsPrevented: null,
+      goalsPrevented: avanc[mySide].golsEvitados,
+      /* xG do próprio boxscore, quando a liga publica — a cascata da API-Football
+         sobrescreve depois e aí `xgFonte` vira "api-football". */
+      xgF: avanc[mySide].xg,
+      xgA: avanc[opSide].xg,
+      xgFonte: avanc[mySide].xg != null ? "espn" : null,
       events: evs.filter((e) => ["goal", "pen", "own", "yellow", "red"].includes(e.type)).map((e) => ({ type: e.type, player: e.player, assist: e.assist, period: e.period, side: e.side, minute: parseInt(String(e.minute).replace(/\D/g, ""), 10) || 0 })),
     });
   }));

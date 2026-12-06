@@ -4,6 +4,7 @@ import { fetchJson } from "@/lib/cache";
 import { getKey } from "@/lib/keys";
 import { hubFixture, hubPlayer, hubPlayerStat } from "@/db/hub-schema";
 import { slugify } from "./identity";
+import { statsAvancadasSportmonks, type SmStatLinha, type StatsAvancadas } from "@/lib/statsAvancadas";
 import type { LineupPayload, LineupPlayerInput, OddsWrite, RawFixture } from "./types";
 
 /**
@@ -378,6 +379,37 @@ export async function smLineupsForFixture(sportmonksFixtureId: string | number):
     home: { formation: formacaoPorLado("home"), players: home },
     away: { formation: formacaoPorLado("away"), players: away },
   };
+}
+
+/* ===== estatísticas de time ===== */
+
+/**
+ * Estatísticas AVANÇADAS de um fixture do Sportmonks (xG, xGOT, trave, terço
+ * final, desarmes, interceptações, defesas, gols evitados).
+ *
+ * Endpoint: `/fixtures/{id}?include=statistics.type` — o include `type` é
+ * obrigatório, é dele que sai o NOME da estatística. O parse é PURO e mora em
+ * `src/lib/statsAvancadas.ts`; aqui só escolhemos os campos do payload.
+ *
+ * Métrica que este plano não publica volta `null` — o consumidor mostra
+ * "Indisponível" em vez de 0.
+ */
+export function smStatsAvancadas(
+  payload: any,
+  params: { casaId?: number | string | null; foraId?: number | string | null } = {},
+): StatsAvancadas {
+  const fixture = payload?.data ?? payload;
+  const linhas: SmStatLinha[] = Array.isArray(fixture?.statistics) ? fixture.statistics : [];
+  return statsAvancadasSportmonks(linhas, params);
+}
+
+/** Busca o fixture e devolve as estatísticas avançadas (rede + cache 60s). */
+export async function smStatsAvancadasDoFixture(
+  sportmonksFixtureId: string | number,
+  params: { casaId?: number | string | null; foraId?: number | string | null } = {},
+): Promise<StatsAvancadas> {
+  const payload = await smGet<any>(`/fixtures/${sportmonksFixtureId}?include=statistics.type`, 60_000);
+  return smStatsAvancadas(payload, params);
 }
 
 /* ===== placar ao vivo ===== */
