@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Win Rate não é Lucro — Tipstop vs DANIEL TIPS</title>
+<style>
+  :root{
+    --bg:#0b0c0e; --panel:#14161a; --panel-2:#1b1e23;
+    --line:#2a2e35; --line-soft:#212429;
+    --ink:#f2f4f7; --muted:#9aa3af; --dim:#6b7480;
+    --neg:#ff5d5d; --pos:#3ddc97; --accent:#e8b644;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    padding:0 20px 80px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  .top{padding:56px 0 0;border-bottom:1px solid var(--line);padding-bottom:36px}
+  .kicker{
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--dim);margin:0 0 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center
+  }
+  .kicker b{color:var(--accent);font-weight:600}
+  .kicker span{color:var(--line)}
+  h1{
+    font-size:clamp(30px,5.4vw,54px);line-height:1.06;letter-spacing:-.025em;
+    margin:0 0 22px;font-weight:700;max-width:20ch
+  }
+  h1 em{font-style:normal;color:var(--neg)}
+  .lede{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:62ch;margin:0}
+
+  /* ---------- equation strip ---------- */
+  .eq{
+    margin:36px 0 0;padding:22px 24px;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;font-family:var(--mono);font-size:clamp(13px,2.1vw,17px);
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--muted)
+  }
+  .eq .n{color:var(--ink);font-weight:600}
+  .eq .bad{color:var(--neg);font-weight:700}
+  .eq .op{color:var(--dim)}
+
+  /* ---------- section ---------- */
+  section{padding:56px 0 0}
+  h2{
+    font-size:12px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;
+    color:var(--dim);font-weight:600;margin:0 0 22px;
+    display:flex;align-items:center;gap:12px
+  }
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---------- side by side ---------- */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.duo{grid-template-columns:1fr}}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 24px;
+    position:relative;overflow:hidden
+  }
+  .card.bad{border-color:#4a2b2b;background:linear-gradient(180deg,#1a1315,#14161a)}
+  .card.good{border-color:#1f4a3a;background:linear-gradient(180deg,#101a16,#14161a)}
+  .card .tag{
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    padding:5px 9px;border-radius:5px;display:inline-block;margin-bottom:18px;
+    border:1px solid var(--line)
+  }
+  .card.bad .tag{color:var(--neg);border-color:#5a3131;background:#20161a}
+  .card.good .tag{color:var(--pos);border-color:#235c47;background:#0e1f19}
+  .card h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+  .card .sub{color:var(--dim);font-size:13px;margin:0 0 22px;font-family:var(--mono)}
+
+  .rows{display:flex;flex-direction:column;gap:1px;background:var(--line-soft);border-radius:10px;overflow:hidden;margin-bottom:18px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 16px;background:var(--panel-2)}
+  .row .k{color:var(--muted);font-size:13.5px}
+  .row .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:16px}
+  .v.neg{color:var(--neg)} .v.pos{color:var(--pos)} .v.warn{color:var(--accent)}
+  .verdict{font-size:14px;color:var(--muted);margin:0;border-top:1px solid var(--line-soft);padding-top:16px}
+  .verdict strong{color:var(--ink)}
+
+  /* ---------- bar chart ---------- */
+  .chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 24px 20px}
+  .bar{margin-bottom:26px}
+  .bar:last-child{margin-bottom:6px}
+  .bar .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;gap:12px}
+  .bar .lbl .t{font-size:14px;color:var(--muted)}
+  .bar .lbl .t b{color:var(--ink);font-weight:600}
+  .bar .lbl .n{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:700}
+  .track{height:22px;background:var(--panel-2);border-radius:5px;overflow:hidden;position:relative}
+  .fill{height:100%;border-radius:5px;transition:none}
+  .fill.actual{background:linear-gradient(90deg,#8f2f2f,#ff5d5d)}
+  .fill.gate{background:repeating-linear-gradient(135deg,#3a3222,#3a3222 6px,#4a4029 6px,#4a4029 12px)}
+  .fill.room{background:linear-gradient(90deg,#2a6b52,#3ddc97)}
+  .gapnote{
+    font-family:var(--mono);font-size:12.5px;color:var(--accent);margin-top:10px;
+    padding-left:2px;display:flex;align-items:center;gap:7px
+  }
+  .gapnote::before{content:"";width:14px;height:1px;background:var(--accent);display:inline-block}
+  .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim);padding-top:12px;border-top:1px solid var(--line-soft);margin-top:18px}
+
+  /* ---------- recovery viz ---------- */
+  .recovery{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.recovery{grid-template-columns:1fr}}
+  .legend{display:flex;align-items:center;gap:9px;margin:20px 0 8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--dim);text-transform:uppercase}
+  .legend .sw{width:12px;height:12px;border-radius:3px;flex:none}
+  .sw.loss{background:var(--neg)}
+  .sw.win{background:#2f5c47;border:1px solid #3d7a5f}
+  .sw.part{background:repeating-linear-gradient(135deg,#2f5c47,#2f5c47 3px,transparent 3px,transparent 6px);border:1px dashed #3d7a5f}
+  .dots{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+  .dot{width:15px;height:15px;border-radius:3px}
+  .dot.win{background:#2f5c47;border:1px solid #3d7a5f}
+  .dot.part{background:repeating-linear-gradient(135deg,#2f5c47,#2f5c47 3px,transparent 3px,transparent 6px);border:1px dashed #3d7a5f}
+  .dot.loss{background:var(--neg)}
+  .recovery .num{font-family:var(--mono);font-size:clamp(30px,6vw,44px);font-weight:700;line-height:1;margin:0 0 6px;letter-spacing:-.02em}
+  .recovery .num.neg{color:var(--neg)} .recovery .num.pos{color:var(--pos)}
+  .recovery p{color:var(--muted);font-size:14px;margin:0}
+
+  /* ---------- math block ---------- */
+  .math{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 0;overflow:hidden}
+  .math .item{display:grid;grid-template-columns:auto 1fr;gap:18px;padding:20px 24px;border-bottom:1px solid var(--line-soft)}
+  .math .item:last-child{border-bottom:0}
+  .math .idx{font-family:var(--mono);font-size:12px;color:var(--dim);padding-top:4px}
+  .math .body h4{margin:0 0 8px;font-size:15.5px;font-weight:600}
+  .math .body p{margin:0;color:var(--muted);font-size:14.5px;max-width:64ch}
+  .math code{
+    font-family:var(--mono);font-size:13.5px;background:var(--panel-2);border:1px solid var(--line-soft);
+    padding:2px 7px;border-radius:5px;color:var(--ink);white-space:nowrap;display:inline-block;margin:6px 0
+  }
+  .math code .c-neg{color:var(--neg)} .math code .c-pos{color:var(--pos)} .math code .c-dim{color:var(--dim)}
+
+  /* ---------- footer ---------- */
+  .foot{margin-top:56px;padding-top:26px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+  .foot p{margin:0 0 10px}
+  .foot .src{font-family:var(--mono);font-size:12px;line-height:1.9}
+  .foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+  .foot a:hover{color:var(--ink)}
+  .disc{padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:22px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="kicker">
+      Inteligência competitiva <span>/</span> <b>clean-room</b> <span>/</span> 06 dez 2026
+    </p>
+    <h1>82,7% de acerto.<br>E ainda assim, <em>lucro negativo</em>.</h1>
+    <p class="lede">
+      O Tipstop publica alta taxa de acerto como prova de qualidade do modelo.
+      Os três números que eles mesmos publicam, multiplicados, dão prejuízo.
+      Não é opinião sobre o produto deles — é aritmética sobre a página de
+      desempenho deles.
+    </p>
+
+    <div class="eq">
+      <span class="n">82,7%</span><span class="op">acerto</span>
+      <span class="op">×</span>
+      <span class="n">1,19</span><span class="op">odd média</span>
+      <span class="op">−</span>
+      <span class="n">1</span>
+      <span class="op">=</span>
+      <span class="bad">−1,59%</span><span class="op">de ROI por aposta</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Lado a lado</h2>
+    <div class="duo">
+
+      <div class="card bad">
+        <span class="tag">Como é hoje</span>
+        <h3>Tipstop</h3>
+        <p class="sub">XGBoost otimizado para acerto</p>
+        <div class="rows">
+          <div class="row"><span class="k">Taxa de acerto</span><span class="v">82,70%</span></div>
+          <div class="row"><span class="k">Odd média</span><span class="v">1,19</span></div>
+          <div class="row"><span class="k">Acerto necessário p/ empatar</span><span class="v warn">84,03%</span></div>
+          <div class="row"><span class="k">Distância do equilíbrio</span><span class="v neg">−1,33 p.p.</span></div>
+          <div class="row"><span class="k">ROI por aposta</span><span class="v neg">−1,59%</span></div>
+        </div>
+        <p class="verdict">
+          Em 90 dias, <strong>1.548 seleções</strong>. Acertaram 1.280.
+          Precisariam de <strong>1.301</strong>. Faltaram <strong>21 vitórias</strong>
+          para apenas empatar.
+        </p>
+      </div>
+
+      <div class="card good">
+        <span class="tag">Como medimos</span>
+        <h3>DANIEL TIPS</h3>
+        <p class="sub">Dixon-Coles + EV real + IC de Wilson</p>
+        <div class="rows">
+          <div class="row"><span class="k">Métrica-objetivo</span><span class="v">EV</span></div>
+          <div class="row"><span class="k">Filtro de entrada</span><span class="v">edge &gt; 0</span></div>
+          <div class="row"><span class="k">Acerto exigido</span><span class="v">depende da odd</span></div>
+          <div class="row"><span class="k">Incerteza</span><span class="v">IC Wilson 95%</span></div>
+          <div class="row"><span class="k">Prova de habilidade</span><span class="v pos">CLV vs Pinnacle</span></div>
+        </div>
+        <p class="verdict">
+          Não perseguimos acerto nem odd baixa. Perseguimos <strong>preço errado</strong>:
+          probabilidade estimada acima da probabilidade que a odd está pagando.
+          Acerto é consequência; <strong>EV é o critério</strong>.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>A margem que não existe</h2>
+    <div class="chart">
+      <div class="bar">
+        <div class="lbl">
+          <span class="t"><b>Acerto real</b> — Tipstop, 90 dias</span>
+          <span class="n" style="color:var(--neg)">82,70%</span>
+        </div>
+        <div class="track"><div class="fill actual" style="width:82.70%"></div></div>
+      </div>
+
+      <div class="bar">
+        <div class="lbl">
+          <span class="t"><b>Portão de equilíbrio</b> — mínimo para ROI zero</span>
+          <span class="n" style="color:var(--accent)">84,03%</span>
+        </div>
+        <div class="track"><div class="fill gate" style="width:84.03%"></div></div>
+      </div>
+
+      <div class="gapnote">1,33 p.p. faltando = 21 vitórias em 1.548 apostas = −1,59% de ROI</div>
+
+      <div class="bar" style="margin-top:34px">
+        <div class="lbl">
+          <span class="t"><b>Portão de equilíbrio</b> — a uma odd de 2,10</span>
+          <span class="n" style="color:var(--pos)">47,62%</span>
+        </div>
+        <div class="track"><div class="fill room" style="width:47.62%"></div></div>
+      </div>
+
+      <div class="scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    </div>
+    <p style="color:var(--muted);font-size:14.5px;margin:18px 0 0;max-width:72ch">
+      Aqui está o ponto que o número de acerto esconde: <strong style="color:var(--ink)">odd baixa
+      não reduz risco — ela comprime a margem</strong>. A 1,19 o preço já está colado no topo
+      da faixa de probabilidade, então qualquer erro do modelo come o lucro inteiro. A 2,10
+      você só precisa acertar metade das vezes.
+    </p>
+  </section>
+
+  <section>
+    <h2>O custo de cada erro</h2>
+    <div class="recovery">
+      <div class="card">
+        <p class="num neg">5,26</p>
+        <p><strong style="color:var(--ink)">acertos para pagar uma derrota</strong> — a odd 1,19.</p>
+        <div class="legend"><span class="sw loss"></span>derrota −1,00u <span class="sw win" style="margin-left:10px"></span>acerto +0,19u</div>
+        <div class="dots" id="dots-a"></div>
+      </div>
+      <div class="card">
+        <p class="num pos">0,91</p>
+        <p><strong style="color:var(--ink)">acerto para pagar uma derrota</strong> — a odd 2,10.</p>
+        <div class="legend"><span class="sw loss"></span>derrota −1,00u <span class="sw win" style="margin-left:10px"></span>acerto +1,10u</div>
+        <div class="dots" id="dots-b"></div>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:14.5px;margin:18px 0 0;max-width:72ch">
+      A 1,19 cada acerto rende <code style="font-family:var(--mono);color:var(--ink)">+0,19u</code>
+      e cada erro devolve <code style="font-family:var(--mono);color:var(--ink)">−1,00u</code>.
+      Uma sequência de 5 acertos e 1 erro ainda fecha negativa. É por isso que
+      "acerta quase sempre" convive, sem contradição, com prejuízo no fim do ano.
+    </p>
+  </section>
+
+  <section>
+    <h2>A matemática, aberta</h2>
+    <div class="math">
+
+      <div class="item">
+        <div class="idx">01</div>
+        <div class="body">
+          <h4>Valor esperado de uma aposta</h4>
+          <p>O único número que importa no longo prazo.</p>
+          <code>EV = (p × odd) − 1</code>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="idx">02</div>
+        <div class="body">
+          <h4>Acerto mínimo para empatar (breakeven)</h4>
+          <p>Quanto você <em>precisa</em> acertar a uma dada odd. Não é opinião: é a inversa da odd.</p>
+          <code>p<sub>min</sub> = 1 ÷ odd <span class="c-dim">→ 1 ÷ 1,19 = </span><span class="c-neg">84,03%</span></code>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="idx">03</div>
+        <div class="body">
+          <h4>Onde o Tipstop cai</h4>
+          <p>Acerto publicado contra o portão exigido pela própria odd média.</p>
+          <code>0,827 × 1,19 − 1 = <span class="c-neg">−1,59%</span></code>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="idx">04</div>
+        <div class="body">
+          <h4>Odd justa para 82,7% de acerto</h4>
+          <p>O preço que tornaria o acerto deles neutro. O mercado paga menos.</p>
+          <code>1 ÷ 0,827 = <span class="c-dim">1,2092</span> <span class="c-dim">vs. pago</span> 1,19</code>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="idx">05</div>
+        <div class="body">
+          <h4>A assimetria do risco</h4>
+          <p>Ganho e perda não têm o mesmo tamanho quando a odd é baixa.</p>
+          <code>ganho +0,19u <span class="c-dim">/</span> perda −1,00u <span class="c-dim">→</span> <span class="c-neg">1 ÷ 0,19 = 5,26</span></code>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="idx">06</div>
+        <div class="body">
+          <h4>O que procuramos em vez disso</h4>
+          <p>Probabilidade estimada acima da probabilidade implícita no preço, com folga que sobrevive ao intervalo de confiança.</p>
+          <code>52% <span class="c-dim">estimado vs.</span> 47,6% <span class="c-dim">implícito em</span> 2,10 <span class="c-dim">→ EV</span> <span class="c-pos">+9,2%</span></code>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="disc">
+      <strong style="color:var(--ink)">Nota de honestidade.</strong>
+      O Tipstop é explícito sobre o método (XGBoost, odds como sinal complementar) e
+      publica que sua promessa é "taxa de acerto, não retorno financeiro". Eles não
+      escondem nada — apenas medem em uma régua que esconde o resultado econômico.
+      Haveria reprovação aqui se estas linhas dissessem que o produto deles não presta.
+      Não dizem: dizem que alta taxa de acerto, isolada, não é evidência de lucro.
+    </div>
+    <p class="src">
+      Fonte dos números do Tipstop: página pública de desempenho, janela de 90 dias,
+      atualizada em 06/12/2026.<br>
+      <a href="https://tipstop.co/pt/desempenho-palpites-futebol">tipstop.co/pt/desempenho-palpites-futebol</a><br>
+      Método declarado: <a href="https://tipstop.co/pt/metodo/palpites-tipstop">tipstop.co/pt/metodo/palpites-tipstop</a>
+    </p>
+    <p style="margin-top:16px">
+      DANIEL TIPS · artefato interno de posicionamento · gerado a partir de
+      <code style="font-family:var(--mono);color:var(--muted)">replica/tipstop/recon.md</code>
+    </p>
+  </div>
+
+</div>
+
+<script>
+  // Odd 1,19: 1 derrota (-1,00u) e 5,26 acertos (+0,19u cada) para compensar.
+  // Odd 2,10: 1 derrota (-1,00u) e 0,91 acerto (+1,10u) para compensar.
+  (function(){
+    function build(el, wins, partial) {
+      var loss = document.createElement('span');
+      loss.className = 'dot loss';
+      loss.title = 'derrota −1,00u';
+      el.appendChild(loss);
+      var sep = document.createElement('span');
+      sep.style.width = '9px';
+      el.appendChild(sep);
+      for (var i = 0; i < wins; i++) {
+        var w = document.createElement('span');
+        w.className = 'dot win';
+        w.title = 'acerto';
+        el.appendChild(w);
+      }
+      if (partial) {
+        var p = document.createElement('span');
+        p.className = 'dot part';
+        p.title = 'acerto parcial — falta para fechar a conta';
+        el.appendChild(p);
+      }
+    }
+    build(document.getElementById('dots-a'), 5, true);   // 5 cheios + 1 parcial = 5,26
+    build(document.getElementById('dots-b'), 0, true);   // 0,91 → 1 parcial
+  })();
+</script>
+</body>
+</html>
