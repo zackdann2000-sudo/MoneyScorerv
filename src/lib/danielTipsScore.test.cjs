@@ -215,6 +215,15 @@ test("melhorApostaDoTime é null com histórico curto", () => {
   assert.equal(D.melhorApostaDoTime(serie(4, "fouls", 13)), null);
 });
 
+test("melhorApostaDoTime carrega o escopo do lado (casa/fora)", () => {
+  const jogos = [...serie(8, "fouls", 13), ...serie(2, "fouls", 8)];
+  // o mesmo número, mas o rótulo diz de quem é: casa (padrão) e fora.
+  assert.equal(D.melhorApostaDoTime(jogos).rotulo, "Faltas cometidas");
+  const fora = D.melhorApostaDoTime(jogos, 10, "fora");
+  assert.ok(fora);
+  assert.equal(fora.pct, 80, "o escopo não muda a conta, só o lado");
+});
+
 /* ----------------------------- credibilidade ----------------------------- */
 
 test("IC de Wilson acompanha o percentual (9/10 não é 90% cravado)", () => {

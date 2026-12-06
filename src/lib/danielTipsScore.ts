@@ -398,12 +398,17 @@ export function danielTipsScore(entrada: EntradaMatchup): DanielTipsScore {
 /**
  * Melhor aposta de UM time (o Raio-X individual). Mesmas 6 métricas, mesmo
  * piso de amostra, mesma escada — só o escopo muda.
+ *
+ * `escopo` é o lado do time NO JOGO que está sendo analisado ("casa" ou
+ * "fora"). Ele não muda a conta (a amostra é a mesma janela de 10 jogos); muda
+ * só o rótulo que a tela usa para dizer de quem é o número.
  */
 export function melhorApostaDoTime(
   jogos: readonly HistGame[],
   janela = 10,
+  escopo: "casa" | "fora" = "casa",
 ): MelhorApostaTime | null {
-  const melhor = candidatosDoTime(jogos, "casa", janela).sort(ordenar)[0];
+  const melhor = candidatosDoTime(jogos, escopo, janela).sort(ordenar)[0];
   if (!melhor) return null;
   return {
     metrica: melhor.metrica,

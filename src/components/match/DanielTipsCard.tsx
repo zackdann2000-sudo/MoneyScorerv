@@ -28,6 +28,13 @@ type Resposta = {
   edge?: { mercados: MercadoEdge[]; fonteOdd: string; nota: string; modelo: string | null };
   /** Risco de rotação (trap game). `null`/ausente = nenhum dos dois lados rotaciona. */
   rotacao?: AjusteRotacao | null;
+  /**
+   * O QUE MAIS ACONTECE NO CONFRONTO — as 3 métricas mais frequentes no H2H
+   * (`lib/h2hEngine.analiseH2H`). `null` = H2H curto demais; a seção não aparece.
+   */
+  h2h?: { id: string; rotulo: string; acertos: number; total: number; pct: number }[] | null;
+  /** Quantos confrontos diretos entraram na conta. */
+  h2hJogos?: number;
   match?: { home: { name: string; short?: string }; away: { name: string; short?: string } };
   error?: string;
 };
@@ -223,6 +230,109 @@ function VsMercado({ edge }: { edge?: { mercados: MercadoEdge[]; fonteOdd: strin
   );
 }
 
+/**
+ * ÚLTIMOS 10 JOGOS — o que cada time costuma fazer.
+ *
+ * Uma linha por lado, com a métrica mais consistente do time na janela e o IC
+ * de Wilson 95% (o mesmo `wilsonPct` do motor). O IC é o freio: 8/10 tem piso
+ * perto de 49%, e o card diz isso em vez de vender 80% como certeza.
+ */
+function MelhorPorTime({
+  casa,
+  fora,
+  nomeCasa,
+  nomeFora,
+}: {
+  casa?: MelhorApostaTime | null;
+  fora?: MelhorApostaTime | null;
+  nomeCasa?: string;
+  nomeFora?: string;
+}) {
+  const lados = [
+    { nome: nomeCasa || "Mandante", a: casa ?? null },
+    { nome: nomeFora || "Visitante", a: fora ?? null },
+  ];
+  if (!lados.some((l) => l.a)) return null;
+
+  return (
+    <div className="mt-3 rounded-2xl border border-line/70 px-2.5 py-2">
+      <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut">
+        Últimos 10 · o que cada time costuma fazer
+      </p>
+      <ul className="mt-1 divide-y divide-line/40">
+        {lados.map((l) => (
+          <li key={l.nome} className="flex items-center justify-between gap-2 py-1.5">
+            <span className="min-w-0">
+              <span className="block truncate text-[11px] font-bold text-ink">{l.nome}</span>
+              {l.a ? (
+                <span className="block truncate text-[9px] text-mut">
+                  {l.a.rotulo} · mais de {fmt(l.a.linha)} · média {fmt(l.a.media)}
+                </span>
+              ) : (
+                <span className="block text-[9px] text-mut/70">Sem 5 jogos com esta métrica — não publicamos.</span>
+              )}
+            </span>
+            {l.a && (
+              <span className="shrink-0 text-right">
+                <span className="block text-[11px] font-extrabold tabular-nums text-ink">
+                  {l.a.acertos}/{l.a.amostra}
+                  <span className="ml-1 text-[10px] font-bold text-acc">{l.a.pct}%</span>
+                </span>
+                {l.a.ic && (
+                  <span className="block text-[9px] tabular-nums text-mut/70">
+                    IC 95%: {l.a.ic.low}–{l.a.ic.high}%
+                  </span>
+                )}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * CONFRONTO DIRETO — as 3 coisas que mais acontecem no H2H.
+ *
+ * Cada linha é contagem de jogos reais (`acertos/total`). Sem H2H suficiente a
+ * função do motor devolve `null` e esta seção simplesmente não existe.
+ */
+function H2HInsights({
+  jogos,
+  total,
+}: {
+  jogos?: { id: string; rotulo: string; acertos: number; total: number; pct: number }[] | null;
+  total?: number;
+}) {
+  if (!jogos?.length) return null;
+  return (
+    <div className="mt-3 rounded-2xl border border-line/70 px-2.5 py-2">
+      <p className="flex items-center justify-between gap-2 text-[9px] font-extrabold uppercase tracking-widest text-mut">
+        <span>Confronto direto · o que mais acontece</span>
+        {total != null && total > 0 && <span className="text-mut/60">{total} jogos</span>}
+      </p>
+      <ul className="mt-1 space-y-1">
+        {jogos.map((h, i) => (
+          <li key={h.id} className="flex items-center gap-2">
+            <span className="w-3 shrink-0 text-[9px] font-extrabold tabular-nums text-mut/60">{i + 1}</span>
+            <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-ink">{h.rotulo}</span>
+            <span className="shrink-0 text-[10px] tabular-nums text-mut">
+              {h.acertos}/{h.total}
+            </span>
+            <span className="w-8 shrink-0 text-right text-[10px] font-extrabold tabular-nums text-acc">
+              {h.pct}%
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-[9px] leading-relaxed text-mut/70">
+        Frequência nos confrontos diretos — histórico, não previsão.
+      </p>
+    </div>
+  );
+}
+
 export default function DanielTipsCard({ matchId, league }: { matchId: string; league: string }) {
   const [d, setD] = useState<Resposta | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -270,6 +380,13 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
           Nenhuma das seis métricas tem 5 jogos de amostra nos dois lados. Preferimos não publicar a inventar.
         </p>
         <AlertaRotacao rotacao={d.rotacao} casa={d.match?.home?.name} fora={d.match?.away?.name} />
+        <MelhorPorTime
+          casa={m?.melhor?.casa ?? null}
+          fora={m?.melhor?.fora ?? null}
+          nomeCasa={d.match?.home?.short || d.match?.home?.name}
+          nomeFora={d.match?.away?.short || d.match?.away?.name}
+        />
+        <H2HInsights jogos={d.h2h} total={d.h2hJogos} />
         <VsMercado edge={d.edge} />
       </div>
     );
@@ -332,6 +449,16 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
         {/* Trap game: o time pode entrar misto. O aviso vem antes das
             alternativas porque muda qual mercado faz sentido. */}
         <AlertaRotacao rotacao={d.rotacao} casa={d.match?.home?.name} fora={d.match?.away?.name} />
+
+        {/* HIERARQUIA DO RAIO-X: o veredito já é o topo deste card. Abaixo dele
+            vem o que cada time costuma fazer e, na base, o confronto direto. */}
+        <MelhorPorTime
+          casa={m?.melhor?.casa ?? null}
+          fora={m?.melhor?.fora ?? null}
+          nomeCasa={d.match?.home?.short || d.match?.home?.name}
+          nomeFora={d.match?.away?.short || d.match?.away?.name}
+        />
+        <H2HInsights jogos={d.h2h} total={d.h2hJogos} />
 
         {/* Transparência da escada: por que 5.5 e não 6.5. */}
         {top.linhas.length > 0 && (

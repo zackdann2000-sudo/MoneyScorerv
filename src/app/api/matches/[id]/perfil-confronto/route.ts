@@ -24,6 +24,7 @@ import { runModel } from "@/lib/model";
 import { ancorasPinnaclePorEspnId, MAPA_ANCORA_VALOR, type AncoraMapa } from "@/lib/oddsPinnacle";
 import { chaveAncora } from "@/lib/comboBuilder";
 import { mercadosComEdge, NOTA_METODO, type ProbsModelo } from "@/lib/edgeReal";
+import { analiseH2H } from "@/lib/h2hEngine";
 import {
   historicoDoConfronto,
   metaAmostra,
@@ -77,6 +78,18 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     const perfil = perfilDoConfronto(
       { casa: conjunto(hist.casa), fora: conjunto(hist.fora) },
       JANELA_PADRAO,
+    );
+
+    /* H2H normalizado UMA vez: o motor do Daniel Tips confirma os mercados de
+       gol com ele e o bloco "o que mais acontece no confronto" sai do mesmo
+       objeto — duas leituras do mesmo confronto não podem divergir. */
+    const h2h = normH2H(sm);
+    const h2hInsights = analiseH2H(
+      (h2h.games || []).map((g: any) => ({
+        golsCasa: Number(g.homeScore),
+        golsFora: Number(g.awayScore),
+        data: g.date,
+      })),
     );
 
     /*
@@ -169,13 +182,21 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
         ...danielTipsScore({
           casa: hist.casa.jogos,
           fora: hist.fora.jogos,
-          h2h: normH2H(sm).games,
+          h2h: h2h.games,
         }),
         melhor: {
-          casa: melhorApostaDoTime(hist.casa.jogos),
-          fora: melhorApostaDoTime(hist.fora.jogos),
+          casa: melhorApostaDoTime(hist.casa.jogos, JANELA_PADRAO, "casa"),
+          fora: melhorApostaDoTime(hist.fora.jogos, JANELA_PADRAO, "fora"),
         },
       },
+      /**
+       * O QUE MAIS ACONTECE NO CONFRONTO — as 3 métricas mais frequentes nos
+       * últimos 10 confrontos diretos (`lib/h2hEngine`). `null` = H2H curto
+       * demais para publicar, e a seção de baixo do card não é desenhada.
+       */
+      h2h: h2hInsights,
+      /** Resumo do confronto (placar comum, médias) — só quando existe. */
+      h2hJogos: h2h.games?.length ?? 0,
       /** Risco de rotação (trap game): `null` quando nenhum dos dois lados rotaciona. */
       rotacao: ajusteRot.aviso ? ajusteRot : null,
       /** De onde veio cada lado e há quanto tempo — o selo de procedência. */

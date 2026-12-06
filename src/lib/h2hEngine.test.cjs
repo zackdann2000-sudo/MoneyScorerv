@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { resumirH2H, divergenciaPlacar, MIN_H2H_CONFIAVEL } = require("./h2hEngine.js");
+const { resumirH2H, divergenciaPlacar, analiseH2H, MIN_H2H_CONFIAVEL } = require("./h2hEngine.js");
 
 /* ---------- vazio / sem dado → null (regra de ouro) ---------- */
 assert.strictEqual(resumirH2H(null), null);
@@ -101,5 +101,76 @@ assert.ok(d.evPct > 40);
 assert.strictEqual(divergenciaPlacar(repetido.placarComum, 1.1).rotulo, "evitar");
 // mercado no preço justo (~1.33) → neutro
 assert.strictEqual(divergenciaPlacar(repetido.placarComum, 1.4).rotulo, "neutro");
+
+/* ============ analiseH2H — o que mais acontece no confronto ============ */
+
+// sem H2H suficiente → null (nunca lista vazia fingindo análise)
+assert.strictEqual(analiseH2H(null), null);
+assert.strictEqual(analiseH2H(undefined), null);
+assert.strictEqual(analiseH2H([]), null);
+assert.strictEqual(analiseH2H([{ golsCasa: 1, golsFora: 0 }]), null, `${MIN_H2H_CONFIAVEL} confrontos é o mínimo`);
+assert.strictEqual(
+  analiseH2H([
+    { golsCasa: 1, golsFora: 0 },
+    { golsCasa: 1, golsFora: 1 },
+  ]),
+  null,
+  "2 confrontos ainda não sustentam insight",
+);
+// placar inválido não vira dado
+assert.strictEqual(analiseH2H([{ golsCasa: NaN, golsFora: 1 }, { golsCasa: 1, golsFora: 1 }]), null);
+
+/* 10 confrontos: over 1.5 em todos, ambas marcam em 6, over 2.5 em 4. */
+const h2hDez = [
+  { golsCasa: 2, golsFora: 1 }, // 3 gols · btts · over2.5
+  { golsCasa: 1, golsFora: 1 }, // 2 · btts
+  { golsCasa: 3, golsFora: 1 }, // 4 · btts · over2.5
+  { golsCasa: 2, golsFora: 0 }, // 2 · sem btts
+  { golsCasa: 1, golsFora: 2 }, // 3 · btts · over2.5
+  { golsCasa: 1, golsFora: 1 }, // 2 · btts
+  { golsCasa: 4, golsFora: 0 }, // 4 · sem btts · over2.5
+  { golsCasa: 1, golsFora: 0 }, // 1 · sem btts · sem over1.5
+  { golsCasa: 2, golsFora: 2 }, // 4 · btts · over2.5
+  { golsCasa: 1, golsFora: 1 }, // 2 · btts
+];
+const insights = analiseH2H(h2hDez);
+assert.ok(Array.isArray(insights));
+assert.strictEqual(insights.length, 3, "devolve exatamente as 3 mais frequentes");
+assert.strictEqual(insights[0].id, "over15");
+assert.strictEqual(insights[0].rotulo, "Over 1.5 gols");
+assert.strictEqual(insights[0].acertos, 9);
+assert.strictEqual(insights[0].total, 10);
+assert.strictEqual(insights[0].pct, 90);
+// a segunda/terceira são as mais frequentes depois dela, em ordem decrescente
+assert.ok(insights[1].pct <= insights[0].pct && insights[2].pct <= insights[1].pct, "ordem decrescente");
+assert.ok(insights.every((i) => i.pct >= 0 && i.pct <= 100 && i.total >= MIN_H2H_CONFIAVEL));
+
+// cartões só entram quando TODOS os jogos têm o dado; com 1 buraco, sai da lista
+const comCartoes = h2hDez.map((g) => ({ ...g, cartoes: 6 }));
+const comCartoesInsight = analiseH2H(comCartoes, 3);
+assert.ok(comCartoesInsight.some((i) => i.id === "cartoes45"), "cartões com dado em 10/10 entram");
+const meioCartoes = h2hDez.map((g, i) => ({ ...g, cartoes: i < 5 ? 6 : null }));
+const comMeioCartoes = analiseH2H(meioCartoes, 10);
+const cartoes5 = comMeioCartoes.find((i) => i.id === "cartoes45");
+assert.ok(cartoes5, "5 de 10 com dado já sustenta o mercado (piso é 3)");
+assert.strictEqual(cartoes5.total, 5, "o total publicado é o nº de jogos COM o dado, não 10");
+assert.strictEqual(cartoes5.acertos, 5);
+
+// com menos de 3 jogos tendo cartões, o mercado sai da lista
+const doisCartoes = h2hDez.map((g, i) => ({ ...g, cartoes: i < 2 ? 6 : null }));
+assert.ok(
+  !analiseH2H(doisCartoes, 10).some((i) => i.id.startsWith("cartoes")),
+  "cartões com dado em 2/10 não entram",
+);
+
+// limite respeitado e determinístico
+assert.strictEqual(analiseH2H(h2hDez, 1).length, 1);
+assert.deepStrictEqual(analiseH2H(h2hDez), analiseH2H(h2hDez), "mesma entrada, mesmo resultado");
+
+// só 3 confrontos já é analisável (piso do MIN_H2H_CONFIAVEL), mas plataforma
+// diz que é pouco: o número existe, com total = 3.
+const tres = analiseH2H(h2hDez.slice(0, 3));
+assert.ok(tres && tres.length === 3);
+assert.strictEqual(tres[0].total, 3);
 
 console.log(`✅ h2hEngine ok — ${r.total} jogos, over1.5 ${r.over15.pct}%, placar comum ${repetido.placarComum.placar} ${repetido.placarComum.vezes}x`);

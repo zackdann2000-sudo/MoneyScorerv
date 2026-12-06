@@ -5,6 +5,7 @@ import { hubLinhasPorEspnIds, type HubLinhaLista } from "@/lib/hub/queries";
 import { resolveSelection, resultadoPublico } from "@/lib/hub/resolver";
 import { frequenciaDoPick, type FrequenciaSelo } from "@/lib/frequencia";
 import { lerHistoricosEmLote } from "@/lib/tendenciasFonte";
+import { danielTipsScore } from "@/lib/danielTipsScore";
 
 /* =============================================================================
    UM DIA DA GRADE — fonte única da lista de jogos.
@@ -16,9 +17,29 @@ import { lerHistoricosEmLote } from "@/lib/tendenciasFonte";
    mesmo pecado do `attachStrategies`, só que mais difícil de ver.
    ========================================================================== */
 
+/**
+ * BADGE DE OPORTUNIDADE da lista — a Top 1 do Daniel Tips Score daquele jogo.
+ *
+ * O número é o mesmo motor do card do detalhe (`lib/danielTipsScore`), rodando
+ * sobre o histórico que o cache por liga já trouxe. Nenhuma chamada nova de
+ * fornecedor: quem não tem 5 jogos em cache simplesmente não ganha badge.
+ */
+export type InsightDoJogo = {
+  /** "Over 8.5 escanteios" / "Gols na partida" — já legível. */
+  rotulo: string;
+  linha: number;
+  /** 0..100. */
+  pct: number;
+  acertos: number;
+  amostra: number;
+  escopo: "casa" | "fora" | "jogo";
+};
+
 /** Partida da grade + o snapshot do hub (probabilidade, melhor odd, EV). */
 export type PartidaDaLista = Match & {
   hub: (HubLinhaLista & { frequencia?: FrequenciaSelo | null }) | null;
+  /** Top 1 do Daniel Tips Score. `null` = sem base para publicar. */
+  insight?: InsightDoJogo | null;
 };
 
 export type CoberturaHub = {
@@ -27,6 +48,8 @@ export type CoberturaHub = {
   comOdd: number;
   /** Quantos jogos saíram com selo de frequência histórica ("9/10 vence"). */
   comFrequencia: number;
+  /** Quantos jogos saíram com badge de oportunidade (Top 1 do Daniel Tips). */
+  comInsight: number;
   green: number;
   red: number;
 };
@@ -80,19 +103,23 @@ function completarResultado(m: Match, hub: HubLinhaLista): HubLinhaLista["result
 }
 
 /**
- * Anexa o selo de frequência histórica ("9/10 vence") ao pick de cada jogo.
+ * Anexa à grade os sinais que dependem do HISTÓRICO dos times, lendo uma única
+ * vez o cache por liga:
+ *
+ *   1. selo "9/10" do pick (`frequenciaDoPick`);
+ *   2. badge de oportunidade — a Top 1 do Daniel Tips Score do jogo.
  *
  * Custo: UMA query de cache por LIGA presente no dia (`lerHistoricosEmLote`),
  * nunca uma por jogo e nunca uma chamada a fornecedor. Time sem histórico no
- * cache fica sem selo — o card continua exatamente como é hoje.
+ * cache fica sem selo e sem badge — o card continua como é hoje.
  *
- * De quem é o histórico: do visitante quando o pick é dele (`Away`); do
- * mandante em todo o resto (totais do jogo, ambas marcam, dupla chance, empate).
+ * De quem é o histórico: do visitante quando o pick é dele (`Away`); do mandante
+ * em todo o resto (totais do jogo, ambas marcam, dupla chance, empate). O badge,
+ * que é do jogo, usa os DOIS lados e exige 5 jogos de cada (regra do motor).
  */
-async function anexarFrequencias(matches: PartidaDaLista[]): Promise<PartidaDaLista[]> {
+async function anexarSinaisDosTimes(matches: PartidaDaLista[]): Promise<PartidaDaLista[]> {
   const porLiga = new Map<string, string[]>();
   for (const m of matches) {
-    if (!m.hub?.pick) continue;
     const lista = porLiga.get(m.league) ?? [];
     lista.push(m.home.id, m.away.id);
     porLiga.set(m.league, lista);
@@ -107,13 +134,35 @@ async function anexarFrequencias(matches: PartidaDaLista[]): Promise<PartidaDaLi
   );
 
   return matches.map((m) => {
+    const daLiga = cache.get(m.league);
+    const jogosCasa = daLiga?.get(m.home.id) ?? [];
+    const jogosFora = daLiga?.get(m.away.id) ?? [];
+
+    /* Badge: o MESMO motor do card do detalhe, sem odd e sem EV — só a
+       frequência observada. Sem 5 jogos dos dois lados, `top` vem `null` e o
+       badge não aparece (nada é inventado). */
+    const top = danielTipsScore({ casa: jogosCasa, fora: jogosFora }).top;
+    const insight: InsightDoJogo | null = top
+      ? {
+          rotulo: top.rotulo,
+          linha: top.linha,
+          pct: top.pct,
+          acertos: top.acertos,
+          amostra: top.amostra,
+          escopo: top.escopo,
+        }
+      : null;
+
     const pick = m.hub?.pick;
-    if (!pick || !m.hub) return m;
+    if (!pick || !m.hub) return { ...m, insight };
     const lado: "casa" | "fora" = pick.selecao === "Away" ? "fora" : "casa";
-    const timeId = lado === "fora" ? m.away.id : m.home.id;
-    const jogos = cache.get(m.league)?.get(timeId) ?? [];
+    const jogos = lado === "fora" ? jogosFora : jogosCasa;
     const selo = frequenciaDoPick(jogos, pick.mercado, pick.selecao);
-    return selo ? { ...m, hub: { ...m.hub, frequencia: { ...selo, lado } } } : m;
+    return {
+      ...m,
+      insight,
+      hub: selo ? { ...m.hub, frequencia: { ...selo, lado } } : m.hub,
+    };
   });
 }
 
@@ -175,9 +224,9 @@ export async function carregarDia(
     return { ...m, hub: hub ? { ...hub, resultado: completarResultado(m, hub) } : null };
   });
 
-  /* Selo "9/10" do card: cache do histórico, uma query por liga. Falha de cache
-     nunca derruba a lista — os jogos seguem sem selo. */
-  const comSelo = await anexarFrequencias(comHub).catch(() => comHub);
+  /* Selo "9/10" e badge de oportunidade: cache do histórico, uma query por
+     liga. Falha de cache nunca derruba a lista — os jogos seguem sem selo. */
+  const comSelo = await anexarSinaisDosTimes(comHub).catch(() => comHub);
 
   if (opts.alertar && (liveOnly || comSelo.some((m) => m.live))) scanLiveAlertaSafe();
   const matches = liveOnly ? comSelo.filter((m) => m.live) : comSelo;
@@ -202,6 +251,7 @@ export async function carregarDia(
       comAnalise: comSelo.filter((m) => m.hub?.pick).length,
       comOdd: comSelo.filter((m) => m.hub?.pick?.odd != null).length,
       comFrequencia: comSelo.filter((m) => m.hub?.frequencia).length,
+      comInsight: comSelo.filter((m) => m.insight).length,
       green: liquidados.filter((m) => m.hub?.resultado === "green").length,
       red: liquidados.filter((m) => m.hub?.resultado === "red").length,
     },

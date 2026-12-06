@@ -63,6 +63,12 @@ type Row = {
   home: Equipe;
   away: Equipe;
   hub?: HubLinha | null;
+  /**
+   * Badge de oportunidade: a Top 1 do Daniel Tips Score, calculada no servidor
+   * sobre o cache de histórico dos dois times. `null`/ausente = sem base → o
+   * badge NÃO aparece (nunca inventamos número para preencher a linha).
+   */
+  insight?: { rotulo: string; linha: number; pct: number; acertos: number; amostra: number; escopo: "casa" | "fora" | "jogo" } | null;
 };
 
 /** Lista já resolvida no SERVIDOR (SSR) — semeia o cache e mata o skeleton. */
@@ -734,6 +740,8 @@ function LinhaJogo({
   const pick = m.hub?.pick ?? null;
   /* Selo "9/10": frequência do pick no histórico do time, calculada no servidor. */
   const freq = m.hub?.frequencia ?? null;
+  /* Badge de oportunidade: Top 1 do Daniel Tips (motor do card do detalhe). */
+  const insight = m.insight ?? null;
   const ev = pick?.ev ?? null;
   const odd = pick?.odd ?? null;
   const evPositivo = ev != null && ev > 0;
@@ -843,6 +851,25 @@ function LinhaJogo({
         <div className="pointer-events-none flex min-h-[20px] items-center gap-1.5 pb-2 pl-[46px] pr-2 text-[11px] text-mut-dim">
           <BrainCircuit size={12} aria-hidden className="shrink-0" />
           <span className="truncate">Sem análise do modelo para este jogo.</span>
+        </div>
+      )}
+
+      {/* BADGE DE OPORTUNIDADE — a "aposta de ouro" do jogo, já na lista.
+          É a Top 1 do Daniel Tips Score: frequência observada nos últimos 10
+          jogos dos dois times, sem odd e sem promessa. Sem base → sem badge. */}
+      {insight && (
+        <div className="pointer-events-none flex min-h-[20px] items-center pb-[7px] pl-[46px] pr-2">
+          <span
+            className="inline-flex max-w-full items-center gap-1 rounded border border-warn/30 bg-warn/10 px-1.5 py-[1px] text-xs font-extrabold leading-4 text-warn"
+            title={`Top 1 do Daniel Tips Score: ${insight.rotulo} +${odd2(insight.linha)} em ${insight.acertos} de ${insight.amostra} jogos (${insight.pct}%). Escopo: ${insight.escopo === "jogo" ? "o jogo" : insight.escopo === "casa" ? "mandante" : "visitante"}.`}
+            aria-label={`Melhor oportunidade: ${insight.rotulo} mais de ${insight.linha}, ${insight.pct}% de acerto observado`}
+          >
+            <span aria-hidden>🔥</span>
+            <span className="truncate">
+              Melhor: {insight.rotulo} +{odd2(insight.linha)}
+            </span>
+            <b className="shrink-0 tabular-nums">{insight.pct}%</b>
+          </span>
         </div>
       )}
 

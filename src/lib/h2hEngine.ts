@@ -182,3 +182,86 @@ export function divergenciaPlacar(
     rotulo: evPct >= 10 ? "valor" : evPct >= 0 ? "neutro" : "evitar",
   };
 }
+
+/* ===================== O QUE MAIS ACONTECE NO CONFRONTO ===================== */
+
+/**
+ * UM mercado do confronto direto com a frequência observada.
+ *
+ * `acertos`/`total` são contagem de jogos reais — nunca estimativa. `total` é o
+ * número de confrontos que TINHAM aquele dado, que pode ser menor que o total de
+ * confrontos (ex.: cartões sem fonte em jogo antigo).
+ */
+export type InsightH2H = {
+  /** Chave estável para a UI/testes (`over15`, `btts`, `cartoes45`…). */
+  id: string;
+  /** Nome legível ("Over 1.5 gols"). */
+  rotulo: string;
+  acertos: number;
+  total: number;
+  /** 0..100, arredondado. */
+  pct: number;
+};
+
+/** Catálogo de métricas do confronto, na ordem em que são avaliadas. */
+const MERCADOS_H2H: ReadonlyArray<{
+  id: string;
+  rotulo: string;
+  saiu: (g: H2HJogoReal) => boolean;
+  /** O jogo tem o dado necessário? Sem isto a métrica não concorre. */
+  temDado: (g: H2HJogoReal) => boolean;
+}> = [
+  { id: "over15", rotulo: "Over 1.5 gols", saiu: (g) => g.golsCasa + g.golsFora > 1.5, temDado: () => true },
+  { id: "over25", rotulo: "Over 2.5 gols", saiu: (g) => g.golsCasa + g.golsFora > 2.5, temDado: () => true },
+  { id: "over35", rotulo: "Over 3.5 gols", saiu: (g) => g.golsCasa + g.golsFora > 3.5, temDado: () => true },
+  { id: "btts", rotulo: "Ambas marcam", saiu: (g) => g.golsCasa > 0 && g.golsFora > 0, temDado: () => true },
+  { id: "cleanSheet", rotulo: "Alguém sem sofrer gol", saiu: (g) => g.golsCasa === 0 || g.golsFora === 0, temDado: () => true },
+  { id: "cartoes45", rotulo: "Cartões Over 4.5", saiu: (g) => (g.cartoes as number) > 4.5, temDado: (g) => valido(g.cartoes) },
+  { id: "cartoes35", rotulo: "Cartões Over 3.5", saiu: (g) => (g.cartoes as number) > 3.5, temDado: (g) => valido(g.cartoes) },
+  { id: "escanteios95", rotulo: "Escanteios Over 9.5", saiu: (g) => (g.escanteios as number) > 9.5, temDado: (g) => valido(g.escanteios) },
+  { id: "escanteios85", rotulo: "Escanteios Over 8.5", saiu: (g) => (g.escanteios as number) > 8.5, temDado: (g) => valido(g.escanteios) },
+  { id: "faltas215", rotulo: "Faltas Over 21.5", saiu: (g) => (g.faltas as number) > 21.5, temDado: (g) => valido(g.faltas) },
+];
+
+/**
+ * AS 3 COISAS QUE MAIS ACONTECEM no confronto direto.
+ *
+ * Recebe os últimos confrontos (idealmente 10) e devolve os três mercados de
+ * maior frequência observada, do mais frequente para o menos frequente. Empate
+ * de frequência desempata pela amostra maior (mais jogos com o dado) e depois
+ * pela ordem de `MERCADOS_H2H` — resultado determinístico, sem sorteio.
+ *
+ * Devolve `null` quando não há pelo menos `MIN_H2H_CONFIAVEL` confrontos com
+ * placar, ou quando nenhum mercado tem essa base. Nunca devolve lista vazia
+ * fingindo análise.
+ */
+export function analiseH2H(
+  jogos: H2HJogoReal[] | null | undefined,
+  limite = 3,
+): InsightH2H[] | null {
+  if (!Array.isArray(jogos)) return null;
+  const limpos = jogos
+    .slice(0, 10)
+    .filter((g) => g && valido(Number(g.golsCasa)) && valido(Number(g.golsFora)));
+  if (limpos.length < MIN_H2H_CONFIAVEL) return null;
+
+  const avaliados: InsightH2H[] = [];
+  for (const m of MERCADOS_H2H) {
+    const comDado = limpos.filter((g) => m.temDado(g));
+    /* Amostra curta não vira insight: mesma régua do resto do produto. */
+    if (comDado.length < MIN_H2H_CONFIAVEL) continue;
+    const acertos = comDado.filter((g) => m.saiu(g)).length;
+    avaliados.push({
+      id: m.id,
+      rotulo: m.rotulo,
+      acertos,
+      total: comDado.length,
+      pct: Math.round((acertos / comDado.length) * 100),
+    });
+  }
+  if (!avaliados.length) return null;
+
+  const ordem = new Map(MERCADOS_H2H.map((m, i) => [m.id, i]));
+  avaliados.sort((a, b) => b.pct - a.pct || b.total - a.total || (ordem.get(a.id) ?? 0) - (ordem.get(b.id) ?? 0));
+  return avaliados.slice(0, Math.max(1, limite));
+}
