@@ -15,6 +15,8 @@ Ambiente validado neste dispositivo. Este documento é a instrução de uso **pa
 | `java` (JVM) | OpenJDK **21.0.13.1** (padrão) + 17.0.21.1 instalado | `pkg install openjdk-17` → jadx trouxe o 21 |
 | `apktool` | 3.0.3 (`3.0.3-dirty`) | `pkg install apktool` |
 | `jadx` | 1.5.7 — **último recurso**, ver seção jadx | `pkg install jadx` |
+| `jq` | 1.8.2 | `pkg install jq` |
+| `js-beautify` (+ `css-beautify`, `html-beautify`) | 2.0.3 | `npm install -g js-beautify` |
 
 Reprodução completa:
 
@@ -209,6 +211,48 @@ Uso recomendado: **MCP para exploração interativa** (abrir → seek → disasm
 via `r2 -q -c` para receitas determinísticas e reprodutíveis** (as receitas acima). Se o MCP
 estiver indisponível na sessão, `r2` via bash cobre 100% dos casos.
 
+## Formatação e inspeção de payload (jq + js-beautify)
+
+Duas ferramentas leves, sem dependência nativa, para ler saída de API e bundle JS.
+
+| Ferramenta | Versão | Origem |
+|---|---|---|
+| `jq` | 1.8.2 | `pkg install jq -y` (traz `oniguruma`) |
+| `js-beautify` | 2.0.3 | `npm install -g js-beautify` (instala também `css-beautify` e `html-beautify`) |
+
+### jq — JSON de API, HAR, config
+
+```bash
+curl -s https://api.exemplo.com/jogos | jq .              # indentado
+curl -s https://api.exemplo.com/jogos | jq -c '.[0]'      # uma linha, compacto
+curl -s URL | jq 'keys'                                   # topo do objeto
+curl -s URL | jq '.[] | {id, nome}'                       # projeção (economiza contexto)
+curl -s URL | jq '.. | objects | select(has("api_key"))'  # caça de credencial
+jq -r '.access_token' token.json                          # sem aspas, para usar em shell
+```
+
+Regra prática: **sempre** `jq -c` ou uma projeção quando o payload passa de ~50 linhas —
+um dump cru de API no terminal queima contexto sem informar nada.
+
+### js-beautify — bundle JS minificado, respostas .js, CSS/HTML
+
+```bash
+js-beautify pacote.js -o pacote.pretty.js     # desminifica para arquivo (preferir)
+js-beautify -r arquivo.js                    # sobrescreve no lugar
+js-beautify bundle.js | grep -n 'fetch('      # pipe, quando o arquivo é pequeno
+curl -s https://site/app.js | js-beautify | head -80
+css-beautify -r app.css
+html-beautify -r page.html
+js-beautify --indent-size 2 --wrap-line-length 0 arquivo.js
+```
+
+Cuidado: desminificar **não** desobfusca. Nomes continuam `a`, `b`, `c`; ofuscação real
+(ex.: javascript-obfuscator com string array) continua ilegível. A segunda via de
+confirmação continua valendo (`grep` no cru + `strings`/`izzq` em binário).
+
+Se o arquivo é grande, redirecione para `replica/<app>/analysis/` e leia por faixa com
+`sed -n`, em vez de imprimir tudo.
+
 ## Regras para o agente (não negociáveis)
 
 1. Contexto cirúrgico: um alvo por vez, `timeout` em tudo, saída sempre filtrada.
@@ -232,6 +276,10 @@ estiver indisponível na sessão, `r2` via bash cobre 100% dos casos.
 - Não verificado: `apktool b` (rebuild) + `apksigner` neste device; `jadx --export-gradle`;
   hook Frida em app de terceiro (exige root ou gadget), `pdf`/`axt` em
   `.so` do alvo atual (nenhum `.so` extraído até agora).
+- Verificado (jq/js-beautify): `pkg install jq -y` → jq 1.8.2; `npm install -g js-beautify`
+  → 2.0.3, binários `js-beautify`, `css-beautify`, `html-beautify` em
+  `/data/data/com.termux/files/usr/bin/`; `jq -c '.b'` e `js-beautify` sobre um `.js`
+  de teste produziram a saída esperada.
 
 ## Craft Anything (Rust) — descartado
 
