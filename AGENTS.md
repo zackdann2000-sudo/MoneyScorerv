@@ -152,3 +152,23 @@ sessão futura deve respeitar, mesmo que o usuário peça o contrário:
 - Se uma tarefa parecer exigir um build pesado, **diga que é inviável e proponha
   alternativa** em vez de tentar.
 <!-- <<< politicas-locais <<< -->
+
+<!-- >>> ecc-rules >>> -->
+## Regras ECC (contexto sob demanda, instalação manual)
+
+As rules do ECC não são carregadas automaticamente — leia o arquivo relevante antes de
+trabalho que ele cobre (veja `docs/ECC_INTEGRACAO.md`):
+
+- `~/.free-pi/agent/rules/ecc/typescript/coding-style.md` + `patterns.md` — antes de
+  escrever ou refatorar TS/React.
+- `~/.free-pi/agent/rules/ecc/typescript/security.md` — antes de mexer em auth, API
+  routes, chaves ou entrada de usuário.
+- `~/.free-pi/agent/rules/ecc/typescript/testing.md` — antes de adicionar/alterar testes.
+- `~/.free-pi/agent/rules/ecc/common/code-review.md` — ao revisar um diff.
+- `~/.free-pi/agent/rules/ecc/common/git-workflow.md` — antes de commit/branch/PR.
+- `~/.free-pi/agent/rules/ecc/common/security.md` + `performance.md` — em auditoria ou
+  em qualquer coisa sensível a latência.
+
+Não leia a pasta inteira: 890 linhas, ~25k tokens. Um arquivo por vez, só o que a
+tarefa pede.
+<!-- <<< ecc-rules <<< -->
