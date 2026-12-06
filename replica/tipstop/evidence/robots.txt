@@ -1,0 +1,49 @@
+User-Agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+Allow: /_next/static/
+Disallow: /api/
+Disallow: /*/api/
+Disallow: /mobile/web/
+Disallow: /payment/
+Disallow: /_next/
+Disallow: /data/
+Disallow: /account/
+Disallow: /*?_rsc=
+Disallow: /*&_rsc=
+
+User-Agent: OAI-SearchBot
+User-Agent: ChatGPT-User
+User-Agent: GPTBot
+User-Agent: Claude-SearchBot
+User-Agent: Claude-User
+User-Agent: ClaudeBot
+User-Agent: PerplexityBot
+User-Agent: Perplexity-User
+User-Agent: Google-Extended
+User-Agent: Applebot-Extended
+User-Agent: CCBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+Allow: /_next/static/
+Disallow: /api/
+Disallow: /*/api/
+Disallow: /mobile/web/
+Disallow: /payment/
+Disallow: /_next/
+Disallow: /data/
+Disallow: /account/
+Disallow: /*?_rsc=
+Disallow: /*&_rsc=
+
+User-Agent: Bytespider
+User-Agent: Amazonbot
+User-Agent: meta-externalagent
+User-Agent: ExaSearchBot
+User-Agent: SemrushBot
+User-Agent: AhrefsBot
+User-Agent: MJ12bot
+User-Agent: DotBot
+Disallow: /
+
+Sitemap: https://tipstop.co/sitemap.xml

@@ -1,0 +1,34 @@
+# Tipstop
+
+> Sports betting analysis platform with expert tips, live odds comparison, and match statistics across 30+ sports and 5,000+ competitions worldwide.
+
+## About
+
+Tipstop is a sports betting companion that provides:
+- Statistical match analysis and predictions
+- Live odds comparison across bookmakers
+- Screener tool for filtering matches by performance indicators
+- Bankroll tracking and management
+- Community features for sharing tips
+
+## Key Pages
+
+- [Homepage](https://tipstop.co/en): live scores, predictions and odds across all sports (French: [tipstop.co/fr](https://tipstop.co/fr))
+- [Predictions](https://tipstop.co/en/tips/football/today): today's football tips with statistical match analysis
+- [Screener](https://tipstop.co/en/screener): filter matches by performance indicators
+- [Pricing](https://tipstop.co/en/pricing): subscription plans and features
+- [Mobile app](https://tipstop.co/en/app): the free Tipstop app for Android and iOS, with its features, store ratings, store links and FAQ (French: [tipstop.co/fr/application](https://tipstop.co/fr/application))
+- [Community](https://tipstop.co/en/community): shared tips and tipster rankings
+
+## Sports Covered
+
+Football, Tennis, Basketball, Handball, Rugby, Volleyball, Hockey, American Football, and 20+ more sports.
+
+## Languages
+
+Available in: English, French, Spanish, German, Italian, Portuguese.
+
+## Contact
+
+- [Website](https://tipstop.co): main site
+- [Support](mailto:support@tipstop.co): customer support email

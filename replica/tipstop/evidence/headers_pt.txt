@@ -1,0 +1,25 @@
+HTTP/2 200 
+date: Sun, 06 Dec 2026 21:49:03 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+vary: Accept-Encoding
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+link: </llms.txt>; rel="describedby"; type="text/plain"
+link: </_next/static/media/e4af272ccee01ff0-s.p.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </icons/logo-light.svg>; rel=preload; as="image", </_next/static/css/7d1e4ca907ef8b35.css>; rel=preload; as="style", </_next/static/css/8dd1df537b71b6a5.css>; rel=preload; as="style", </_next/static/css/121bf4095d2368a6.css>; rel=preload; as="style"
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://widget.enetscores.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://tipstop.co https://eapi.enetpulse.com https://geapi.enetpulse.com https://widget.enetscores.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; frame-src 'self' https://widget.enetscores.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+x-tipstop-lang: pt
+x-powered-by: Next.js
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate
+x-cache-status: STALE
+last-modified: Sun, 06 Dec 2026 21:49:03 GMT
+cf-cache-status: EXPIRED
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=8cQrwKUHrJhhq2POhpBZFoC1WWaW6nr7ICG9CwfAOCwe2W2JqXW1lfOpR5yF0IxOW8PvgqPocvH5iiVHpQvqREF7exJgdlNMR6PsPO9nDc1B0pUxdn%2BPUW116mPfxKK2bNbBNkO3BwE%3D"}]}
+cf-ray: a65e7f89aae1535f-GRU
+alt-svc: h3=":443"; ma=86400
+
