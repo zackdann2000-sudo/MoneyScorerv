@@ -180,6 +180,30 @@ Quando tiramos o fallback (n=14), a produção melhora para **0,5570** — mesmo
 2. Com λ reais em ≥60 jogos pareados, rodar `brier_production.mjs` de novo. Só então o número vira argumento de venda.
 
 
+### 7.6 Correção aplicada no motor (bloqueio do λ de fallback)
+
+**Causa-raiz encontrada:** `src/lib/hub/amostra.ts::amostraUtilizavel` usa **OR** — basta um lado ter jogo. O outro lado, sem histórico, cai em `MEDIA_LIGA_PADRAO`/`MEDIA_MANDANTE_PADRAO` dentro do `runHubModel` (`avg(matches) || lh`) e emite o vetor neutro repetido **1.425/1.282**.
+
+**Fix (surgical):** nova função `amostraMinimaParaPublicar()` em `src/lib/hub/amostra.ts`, exigindo **os dois lados com ≥ `MIN_JOGOS_MODELO` (=3) jogos reais** — o mesmo piso que o próprio motor já documenta. Em `src/lib/hub/analysis.ts`, `generateAnalysis` agora **recusa publicar** (`throw` → job *skipped*, UI "em preparação") quando a regra falha, em vez de emitir o λ médio. Testes: 12 asserções verdes em `amostra.test.cjs`; `tsc --noEmit` = 0. Commit `fix(engine): bloqueio de fallback generico no lambda`.
+
+**Limite honesto:** a correção impede poluição **futura**; ela **não** reescreve as 24 análises de fallback já gravadas como legado no banco. Por isso, re-rodar `brier_production.mjs` devolve **exatamente o mesmo recorte** — só os 14 jogos com λ real entram.
+
+### 7.7 Resultado com a regra ativa (só λ real)
+
+| Conjunto | n | Brier Produção | Brier Mercado | Δ (Prod − Merc) |
+|---|---|---|---|---|
+| **Só λ real (sem fallback)** | **14** | **0,5570** | **0,4853** | **+0,0717** |
+
+**Não atingimos n≥60:** o banco tem apenas **14** jogos pareados com λ real (não-fallback). Chegar a 60 exige **regerar** as análises com dados reais por jogo (job de sincronização, precisa de rede/dados) — não é reproduzível offline. Não vou inflar a amostra reetiquetando fallback como real.
+
+### 7.8 Veredito com λ real e ajuste sugerido
+
+- **Produção real (0,5570) < Mercado (0,4853)?** **Não.** Perdemos por **+0,0717** de Brier no recorte real (n=14).
+- **Não ganhamos** — nem do mercado, nem é possível afirmar contra o BetMines (0,5617) por amostra diferente.
+
+**Ajuste que os números pedem (não tuning cego, diagnóstico):** mesmo com λ real, o modelo está **mais confiante que o preço** em amostra de 10 jogos — é o mesmo erro de "λ de insumo fino" da §4. O ajuste natural, já previsto na arquitetura do projeto (**blend de mercado**), é **ancorar a probabilidade do modelo na odd sem vig**: uma mistura convexa `p_final = w·p_modelo + (1−w)·p_mercado` com **w ≈ 0,6–0,7** (modelo ainda decide, mercado corrige o excesso de confiança). Refazer a medição com ≥60 jogos de λ real antes de fixar o `w`.
+
+
 ---
 
 ## 8. Ressalva final sobre os dados do BetMines
