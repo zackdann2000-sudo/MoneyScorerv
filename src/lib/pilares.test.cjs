@@ -199,6 +199,52 @@ t("H2H não aplicado não polui os modificadores", () => {
   assert.ok(!d.modificadores.some((x) => x.id === "h2h"));
 });
 
+/* Rotação (trap game): o fator que o motor aplicou ao λ tem de aparecer
+   aberto na tela — modificador ×Rotação e pilar com peso. */
+t("rotação aplicada vira modificador ×Rotação com peso no λ", () => {
+  const a = runModel("Casa", "Fora", casa, fora, 2.65);
+  const d = decomporPilares({
+    modelType: a.model_type,
+    leagueAvg: a.sample.leagueAvg,
+    rates: a.rates,
+    h2h: null,
+    mercado: null,
+    rotacao: {
+      fatorCasa: 0.82,
+      fatorFora: 1,
+      casa: { nivel: "alto", fator: 0.82, dias: 3, competicao: "UEFA Champions League", fase: "Round of 16", mataMata: true, resumo: "", explicacao: "xG −18%", mercados: [] },
+      fora: { nivel: "baixo", fator: 1, dias: null, competicao: null, fase: null, mataMata: false, resumo: "", explicacao: "", mercados: [] },
+      aviso: "Risco de rotação ajustou o λ de ataque.",
+    },
+  });
+  const m = d.modificadores.find((x) => x.id === "rotacao");
+  assert.ok(m, "deveria existir o modificador de rotação");
+  /* No mercado de total os dois lados entram com o mesmo peso: a leitura é a
+     média geométrica (mesma convenção do mando, do H2H e do desfalque). */
+  assert.ok(
+    Math.abs(m.fator - Math.sqrt(0.82)) < 0.001,
+    `×Rotação deveria ser a média geométrica de 0,82 e 1,00 (veio ${m.fator})`,
+  );
+  const p = d.pilares.find((x) => x.id === "rotacao");
+  assert.ok(p.nota != null, "pilar de rotação deveria ter nota quando o fator existe");
+  assert.ok(p.peso != null, "pilar de rotação deveria ter peso no λ");
+});
+
+t("sem rotação o pilar fica sem base e não vira modificador", () => {
+  const a = runModel("Casa", "Fora", casa, fora, 2.65);
+  const d = decomporPilares({
+    modelType: a.model_type,
+    leagueAvg: a.sample.leagueAvg,
+    rates: a.rates,
+    h2h: null,
+    mercado: null,
+  });
+  const p = d.pilares.find((x) => x.id === "rotacao");
+  assert.strictEqual(p.nota, null);
+  assert.strictEqual(p.fator, null);
+  assert.ok(!d.modificadores.some((x) => x.id === "rotacao"));
+});
+
 /* ---------- 7. odd só da mesma linha ---------- */
 t("odd do mercado respeita a linha do par", () => {
   assert.strictEqual(oddDoMercado("over25", { ou: 2.5, over: 1.9 }), 1.9);
@@ -223,7 +269,7 @@ t("entrada vazia não lança", () => {
   assert.strictEqual(d.score, null);
 });
 
-t("todas as sete chaves existem, uma vez cada", () => {
+t("todas as oito chaves existem, uma vez cada", () => {
   const d = decomporPilares({
     modelType: "nenhum",
     leagueAvg: null,
@@ -239,6 +285,7 @@ t("todas as sete chaves existem, uma vez cada", () => {
     "lesao",
     "matchup",
     "medias",
+    "rotacao",
     "value",
   ]);
 });

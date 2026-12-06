@@ -31,6 +31,7 @@ import { preferirAnalise } from "./amostra";
 import { estadoDoJogo, type EstadoJogo } from "./estadoJogo";
 import { gerarRelatorio, type RelatorioIA } from "./aiReport";
 import type { LinhaDesfalque } from "../alertaEscalacao";
+import type { JogoCalendario } from "../riscoRotacao";
 import { DEMO_GAMES, demoProbabilities, demoValue, type DemoGame } from "./demo";
 
 /**
@@ -1267,5 +1268,93 @@ export async function desfalquesPorEspnId(externalId: string): Promise<LinhaDesf
       });
   } catch {
     return [];
+  }
+}
+
+/**
+ * Calendário imediato das duas equipes de um jogo — só o que o sync já gravou.
+ *
+ * Insumo do Motor de Risco de Rotação (`lib/riscoRotacao`): quem joga este jogo
+ * e tem um compromisso de Champions/Libertadores em 3 dias entra misto. A
+ * pergunta é de calendário, então a resposta vem de `hub_fixture` — nenhuma
+ * chamada de fornecedor aqui.
+ *
+ * Devolve as listas vazias quando o jogo não foi sincronizado ou o banco está
+ * fora. Vazio = sem alerta (`semRisco()`), nunca "provavelmente vai poupar".
+ */
+export type CalendarioDoJogo = {
+  fixtureId: number | null;
+  /** Início do jogo analisado (referência das distâncias em dias). */
+  dataJogo: Date | null;
+  /** Fase/rodada do jogo analisado ("Round of 16", "Group Stage"…). */
+  faseAtual: string | null;
+  /** Próximos jogos do mandante. */
+  casa: JogoCalendario[];
+  /** Próximos jogos do visitante. */
+  fora: JogoCalendario[];
+};
+
+const CALENDARIO_VAZIO: CalendarioDoJogo = { fixtureId: null, dataJogo: null, faseAtual: null, casa: [], fora: [] };
+
+export async function calendarioProximoPorEspnId(externalId: string, dias = 8): Promise<CalendarioDoJogo> {
+  try {
+    const fixtureId = await fixtureIdPorEspnId(externalId);
+    if (fixtureId == null) return CALENDARIO_VAZIO;
+
+    const [atual] = await db
+      .select({
+        homeTeamId: hubFixture.homeTeamId,
+        awayTeamId: hubFixture.awayTeamId,
+        matchDate: hubFixture.matchDate,
+        stageName: hubFixture.stageName,
+        roundName: hubFixture.roundName,
+      })
+      .from(hubFixture)
+      .where(eq(hubFixture.id, fixtureId))
+      .limit(1);
+    if (!atual) return CALENDARIO_VAZIO;
+
+    const limite = new Date(atual.matchDate.getTime() + dias * 86400000);
+    const rows = await db
+      .select({
+        matchDate: hubFixture.matchDate,
+        stageName: hubFixture.stageName,
+        roundName: hubFixture.roundName,
+        homeTeamId: hubFixture.homeTeamId,
+        awayTeamId: hubFixture.awayTeamId,
+        leagueName: hubLeague.name,
+      })
+      .from(hubFixture)
+      .innerJoin(hubLeague, eq(hubLeague.id, hubFixture.leagueId))
+      .where(
+        and(
+          gt(hubFixture.matchDate, atual.matchDate),
+          lte(hubFixture.matchDate, limite),
+          or(
+            eq(hubFixture.homeTeamId, atual.homeTeamId),
+            eq(hubFixture.awayTeamId, atual.homeTeamId),
+            eq(hubFixture.homeTeamId, atual.awayTeamId),
+            eq(hubFixture.awayTeamId, atual.awayTeamId),
+          ),
+        ),
+      )
+      .orderBy(asc(hubFixture.matchDate))
+      .limit(40);
+
+    const paraJogo = (r: (typeof rows)[number]): JogoCalendario => ({
+      data: r.matchDate,
+      competicao: r.leagueName ?? "",
+      fase: r.roundName || r.stageName || null,
+    });
+
+    return {
+      fixtureId,
+      dataJogo: atual.matchDate,
+      faseAtual: atual.roundName || atual.stageName || null,
+      casa: rows.filter((r) => r.homeTeamId === atual.homeTeamId || r.awayTeamId === atual.homeTeamId).map(paraJogo),
+      fora: rows.filter((r) => r.homeTeamId === atual.awayTeamId || r.awayTeamId === atual.awayTeamId).map(paraJogo),
+    };
+  } catch {
+    return CALENDARIO_VAZIO;
   }
 }

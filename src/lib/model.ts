@@ -2,6 +2,7 @@ import { JANELA_FORMA, JANELA_H2H, ajusteH2H, mediaPonderada, pesoDaPosicao, typ
 import { FORM_JANELA } from "./formWeight";
 import { mediaPonderadaComPesos, pesosDeJogo, type OpcoesDecaimento } from "./decay";
 import { ajusteDeDesfalques, type AjusteDesfalque, type DesfalqueJogador } from "./desfalqueLambda";
+import type { AjusteRotacao } from "./riscoRotacao";
 
 /**
  * Estrutura de um jogo do histórico que este motor consome.
@@ -261,6 +262,11 @@ export type Analysis = {
    * Fica no resultado para a tela poder abrir a conta, do mesmo jeito que o H2H.
    */
   desfalques: AjusteDesfalque | null;
+  /**
+   * Risco de rotação (trap game) que o motor aplicou ao λ de ataque.
+   * `null` = nenhum dos dois lados tem jogo decisivo no calendário.
+   */
+  rotacao: AjusteRotacao | null;
   rates: { home: TeamRates; away: TeamRates };
   narrative: { resumo: string; mandante: string; visitante: string; decisivos: string[]; cenarios: string[]; conclusao: string; alerta: string | null; mercados: string[] };
   updatedAt: string;
@@ -284,11 +290,17 @@ export function runModel(
    * o que torna o resultado reprodutível em teste e em relatório.
    */
   opcoesDecaimento?: OpcoesDecaimento,
+  /**
+   * Risco de rotação (lib/riscoRotacao). Opcional pelo mesmo motivo dos
+   * desfalques: quem chama sem ele continua com o comportamento anterior,
+   * fator 1,00 e nenhum aviso.
+   */
+  rotacao?: AjusteRotacao | null,
 ): Analysis {
   const rh = teamRates(homeGames, opcoesDecaimento), ra = teamRates(awayGames, opcoesDecaimento);
   const base: Analysis = {
     status: "dados_insuficientes", model_type: "nenhum", sample: { home: rh.games, away: ra.games, leagueAvg: leagueAvgGoals },
-    lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null, desfalques: null,
+    lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null, desfalques: null, rotacao: null,
     rates: { home: rh, away: ra },
     narrative: { resumo: "Análise em processamento. O histórico recente deste confronto ainda está sendo indexado pelo modelo.", mandante: "", visitante: "", decisivos: [], cenarios: [], conclusao: "", alerta: null, mercados: [] },
     updatedAt: new Date().toISOString(),
@@ -330,6 +342,17 @@ export function runModel(
     la = Math.max(0.1, Math.min(4.2, la * ajusteDesfalque.fatorFora));
   }
 
+  /* ---------- Risco de rotação (trap game) ----------
+     Time com jogo decisivo em 2–4 dias entra misto. O mercado continua pagando
+     o favorito; o modelo não deve fazer o mesmo. O fator é limitado a −18% e
+     mexe SÓ no ataque do lado que rotaciona (lib/riscoRotacao). Entra depois do
+     H2H e dos desfalques para a grade já nascer com o λ ajustado. */
+  const rotacaoAjuste = rotacao && (rotacao.fatorCasa < 1 || rotacao.fatorFora < 1) ? rotacao : null;
+  if (rotacaoAjuste) {
+    lh = Math.max(0.1, Math.min(4.5, lh * rotacaoAjuste.fatorCasa));
+    la = Math.max(0.1, Math.min(4.2, la * rotacaoAjuste.fatorFora));
+  }
+
   const MAX = GRADE_MAX;
   let pH = 0, pD = 0, pA = 0, total = 0;
   const grid: { score: string; p: number; x: number; y: number }[] = [];
@@ -363,6 +386,7 @@ export function runModel(
   if (h2hAjuste.aplicado) factors.push(h2hAjuste.texto);
   else if (h2h?.games?.length) factors.push(`${h2hAjuste.texto} (${h2h.games.length} confrontos no histórico).`);
   if (temDesfalque) factors.push(ajusteDesfalque.aviso ?? "Desfalques ajustaram o ataque.");
+  if (rotacaoAjuste) factors.push(rotacaoAjuste.aviso ?? "Risco de rotação ajustou o ataque.");
 
   const fav = pH >= pD && pH >= pA ? "home" : pA >= pD ? "away" : "draw";
   const avgCornersH = avg(homeGames.map((g) => g.corners)), avgCornersA = avg(awayGames.map((g) => g.corners));
@@ -393,6 +417,7 @@ export function runModel(
     sample: { home: rh.games, away: ra.games, leagueAvg: leagueAvgGoals },
     h2hAjuste,
     desfalques: temDesfalque ? ajusteDesfalque : null,
+    rotacao: rotacaoAjuste,
     lambdaHome: +lh.toFixed(2), lambdaAway: +la.toFixed(2),
     xg: { home: rh.xgF, away: ra.xgF, coverage: Math.min(rh.xgCoverage, ra.xgCoverage), fonte: rh.xgFonte === "api-football" && ra.xgFonte === "api-football" ? "api-football" : rh.xgFonte ?? ra.xgFonte },
     probs: { home: +pH.toFixed(4), draw: +pD.toFixed(4), away: +pA.toFixed(4), over05: +pOver(0.5).toFixed(4), over15: +pOver(1.5).toFixed(4), over25: +pOver(2.5).toFixed(4), under25: +pOver(2.5) <= 1 ? +(1 - pOver(2.5)).toFixed(4) : 0, btts: +btts.toFixed(4), homeScore: +homeScores.toFixed(4), awayScore: +awayScores.toFixed(4), cleanSheetHome: +csHome.toFixed(4), cleanSheetAway: +csAway.toFixed(4) },

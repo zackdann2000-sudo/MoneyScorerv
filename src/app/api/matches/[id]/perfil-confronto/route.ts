@@ -29,6 +29,8 @@ import {
   metaAmostra,
   type HistoricoCarregado,
 } from "@/lib/tendenciasFonte";
+import { calendarioProximoPorEspnId } from "@/lib/hub/queries";
+import { ajusteDeRotacao, calcularRiscoRotacao } from "@/lib/riscoRotacao";
 import {
   JANELA_PADRAO,
   NOME_FONTE,
@@ -88,6 +90,25 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
      * modelo (histórico curto) a lista vem vazia — a UI diz "sem referência",
      * nunca mostra 0% de edge.
      */
+    /*
+     * RISCO DE ROTAÇÃO (trap game).
+     *
+     * O calendário vem do `hub_fixture` (cache do banco). O ajuste entra no
+     * MESMO runModel que gera o edge — assim “VS Mercado” e o selo do card não
+     * podem divergir. Sem calendário sincronizado, os dois lados ficam em
+     * `semRisco()` e nada muda.
+     */
+    const calendario = await calendarioProximoPorEspnId(id).catch(() => null);
+    const fixtureAtual = {
+      data: calendario?.dataJogo ?? new Date(m.date),
+      competicao: m.leagueName || league,
+      fase: calendario?.faseAtual ?? null,
+    };
+    const ajusteRot = ajusteDeRotacao(
+      calcularRiscoRotacao(fixtureAtual, calendario?.casa ?? []),
+      calcularRiscoRotacao(fixtureAtual, calendario?.fora ?? []),
+    );
+
     const probs = (() => {
       try {
         const a = runModel(
@@ -98,6 +119,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
           2.65,
           normH2H(sm),
           null,
+          undefined,
+          ajusteRot,
         );
         return a.status === "ok" && a.probs ? (a.probs as ProbsModelo) : null;
       } catch {
@@ -153,6 +176,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
           fora: melhorApostaDoTime(hist.fora.jogos),
         },
       },
+      /** Risco de rotação (trap game): `null` quando nenhum dos dois lados rotaciona. */
+      rotacao: ajusteRot.aviso ? ajusteRot : null,
       /** De onde veio cada lado e há quanto tempo — o selo de procedência. */
       fontes: { casa: metaAmostra(hist.casa), fora: metaAmostra(hist.fora) },
       nomesFonte: NOME_FONTE,

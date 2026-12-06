@@ -138,6 +138,7 @@ export default function IaTab({ matchId, league, odds }: { matchId: string; leag
     rates: a.rates ?? null,
     h2h: a.h2hAjuste ?? null,
     desfalque: a.desfalques ?? null,
+    rotacao: a.rotacao ?? null,
     mercado: mercadoPilar,
     odd: oddDoMercado(mercadoPilar?.id ?? null, odds),
     temJogador: false,
@@ -186,6 +187,26 @@ export default function IaTab({ matchId, league, odds }: { matchId: string; leag
             </span>
           </p>
           <p className="text-[9px] text-mut leading-snug mt-0.5">{a.desfalques.aviso}</p>
+        </div>
+      )}
+
+      {/* Risco de rotação (trap game): só aparece quando o motor realmente mexeu
+          no λ de ataque. Sem calendário no banco, o bloco não existe. */}
+      {a.rotacao?.aviso && (
+        <div className="rounded-xl border border-warn/40 bg-warn/10 px-2.5 py-1.5">
+          <p className="text-[10px] font-bold text-warn flex items-center gap-1">
+            <ShieldAlert size={10} /> Alerta de Rotação
+            <span className="ml-auto tabular-nums text-mut">
+              ×{(a.rotacao.fatorCasa as number).toFixed(2)} casa · ×{(a.rotacao.fatorFora as number).toFixed(2)} fora
+            </span>
+          </p>
+          {[a.rotacao.casa, a.rotacao.fora]
+            .filter((r: any) => r && r.fator < 1)
+            .map((r: any, i: number) => (
+              <p key={i} className="text-[9px] text-mut leading-snug mt-0.5">
+                {r.explicacao}
+              </p>
+            ))}
         </div>
       )}
 

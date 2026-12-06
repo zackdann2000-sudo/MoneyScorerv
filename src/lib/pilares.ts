@@ -32,8 +32,9 @@
  */
 import { forcasRelativas, HOME_ADV, AWAY_ADJ, type TeamRates, type Analysis } from "./model";
 import type { AjusteDesfalque } from "./desfalqueLambda";
+import type { AjusteRotacao } from "./riscoRotacao";
 
-export type PilarId = "medias" | "hitrate" | "jogador" | "matchup" | "contexto" | "value" | "lesao";
+export type PilarId = "medias" | "hitrate" | "jogador" | "matchup" | "contexto" | "value" | "lesao" | "rotacao";
 
 /** Mercados do Veredito que a tela consegue explicar. */
 export type MercadoPilarId = "over15" | "over25" | "under35" | "btts";
@@ -56,7 +57,7 @@ export type Pilar = {
 };
 
 export type Modificador = {
-  id: "ataque" | "adversario" | "mando" | "h2h" | "desfalque";
+  id: "ataque" | "adversario" | "mando" | "h2h" | "desfalque" | "rotacao";
   rotulo: string;
   fator: number | null;
   detalhe: string;
@@ -100,6 +101,11 @@ export type EntradaPilares = {
    * — nunca inventamos ausência de jogador.
    */
   desfalque?: AjusteDesfalque | null;
+  /**
+   * Risco de rotação que o motor já aplicou ao λ (ver `lib/riscoRotacao`).
+   * `null`/ausente = nenhum jogo decisivo no calendário, e o pilar não aparece.
+   */
+  rotacao?: AjusteRotacao | null;
 };
 
 /* ------------------------------------------------------------------ */
@@ -212,18 +218,25 @@ export function decomporPilares(e: EntradaPilares): Decomposicao {
   const fDesfalque = temDesfalque && aj ? geo(aj.fatorCasa, aj.fatorFora) : null;
   const jogadoresFora = aj?.impactos ?? [];
 
+  /* ---- Rotação (trap game): time que poupa titulares entra com menos ataque ---- */
+  const rot = e.rotacao ?? null;
+  const temRotacao = !!rot && (rot.fatorCasa < 1 || rot.fatorFora < 1);
+  const fRotacao = temRotacao && rot ? geo(rot.fatorCasa, rot.fatorFora) : null;
+
   /* ---- pesos: fatia do desvio logarítmico entre os que entram no λ ---- */
   const entramNoLambda: number[] = [];
   if (fMedias != null) entramNoLambda.push(fMedias);
   if (fMatchup != null) entramNoLambda.push(fMatchup);
   if (fContexto != null) entramNoLambda.push(fContexto);
   if (fDesfalque != null) entramNoLambda.push(fDesfalque);
+  if (fRotacao != null) entramNoLambda.push(fRotacao);
   const pesos = pesosLog(entramNoLambda);
   let cursor = 0;
   const pesoMedias = fMedias != null ? pesos[cursor++] ?? null : null;
   const pesoMatchup = fMatchup != null ? pesos[cursor++] ?? null : null;
   const pesoContexto = fContexto != null ? pesos[cursor++] ?? null : null;
   const pesoDesfalque = fDesfalque != null ? pesos[cursor++] ?? null : null;
+  const pesoRotacao = fRotacao != null ? pesos[cursor++] ?? null : null;
 
   /* ---- Value: só existe com odd real do mesmo mercado ---- */
   const prob = merc?.final != null ? merc.final / 100 : null;
@@ -328,6 +341,25 @@ export function decomporPilares(e: EntradaPilares): Decomposicao {
             ? "Desfalques publicados sem participação em gol: o ataque não muda."
             : "Nenhum desfalque publicado para este jogo.",
     },
+    {
+      id: "rotacao",
+      nome: "Rotação",
+      explicacao: "Se o time tem jogo decisivo logo depois e deve poupar titulares.",
+      nota: fRotacao != null ? notaDeFator(fRotacao) : null,
+      peso: pesoRotacao,
+      fator: fRotacao,
+      detalhe:
+        temRotacao && rot
+          ? [rot.casa, rot.fora]
+              .filter((r) => r.fator < 1)
+              .map((r) => r.explicacao)
+              .join(" ")
+          : null,
+      motivo:
+        fRotacao != null
+          ? null
+          : "Nenhum jogo de competição prioritária nos próximos dias.",
+    },
   ];
 
   /* ---- modificadores: os multiplicadores que o usuário vê ---- */
@@ -370,6 +402,16 @@ export function decomporPilares(e: EntradaPilares): Decomposicao {
       rotulo: "×Desfalque",
       fator: fDesfalque,
       detalhe: `Ataque reduzido por desfalque publicado (${jogadoresFora.length} jogador${jogadoresFora.length === 1 ? "" : "es"}). Teto de 18% por lado.`,
+    });
+  }
+  if (fRotacao != null) {
+    modificadores.push({
+      id: "rotacao",
+      rotulo: "×Rotação",
+      fator: fRotacao,
+      detalhe:
+        "Risco de trap game: um dos times tem jogo decisivo em 2–4 dias e deve poupar titulares. " +
+        "Redução de 10% (médio) a 18% (alto) no ataque do lado que rotaciona.",
     });
   }
 

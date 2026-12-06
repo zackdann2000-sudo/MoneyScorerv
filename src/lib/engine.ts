@@ -9,9 +9,10 @@ import { wilson, evOf, attachMarket } from "@/lib/credibility";
 import { eq } from "drizzle-orm";
 import { calcularFrequencia } from "./frequencia";
 import { runModel } from "./model";
-import { desfalquesPorEspnId } from "./hub/queries";
+import { desfalquesPorEspnId, calendarioProximoPorEspnId } from "./hub/queries";
 import { vereditar } from "./vereditoEngine";
 import { forcasDosJogos, getForcasDaLiga } from "./forcaAdversarioDados";
+import { ajusteDeRotacao, calcularRiscoRotacao, semRisco, type RiscoRotacao } from "./riscoRotacao";
 
 /* ================= OPORTUNIDADES (estilo GreenScorer) ================= */
 export type Oportunidade = { mercado: string; periodo: string; linha: string; media: number; acertos: number; totalJogos: number; oddEstimada: number | null; hist: number[]; baseParcial: boolean };
@@ -272,6 +273,26 @@ function outcome(p: { homeScore: number | null; awayScore: number | null }) {
   return p.homeScore > p.awayScore ? "home" : p.homeScore === p.awayScore ? "draw" : "away";
 }
 
+/**
+ * Risco de rotação dos dois lados de um jogo — insumo do motor.
+ *
+ * `fixtureAtual` entra só para medir a distância em dias; o calendário dos times
+ * vem de `hub_fixture` (cache do banco). Jogo não sincronizado → `semRisco()`
+ * dos dois lados, e o motor não mexe no λ (Regra de Ouro: nada inventado).
+ */
+export async function riscoDoJogo(match: Match): Promise<{ casa: RiscoRotacao; fora: RiscoRotacao }> {
+  const cal = await calendarioProximoPorEspnId(match.id).catch(() => null);
+  const atual = {
+    data: cal?.dataJogo ?? new Date(match.date),
+    competicao: match.leagueName || match.league,
+    fase: cal?.faseAtual ?? null,
+  };
+  return {
+    casa: calcularRiscoRotacao(atual, cal?.casa ?? []),
+    fora: calcularRiscoRotacao(atual, cal?.fora ?? []),
+  };
+}
+
 export async function analyzeMatch(match: Match) {
   const [hh, ah] = await Promise.all([getTeamHistory(match.league, match.home.id, 10), getTeamHistory(match.league, match.away.id, 10)]);
   const sm = await getSummaryRaw(match.league, match.id, match.state).catch(() => null);
@@ -281,7 +302,12 @@ export async function analyzeMatch(match: Match) {
      NÃO derruba a análise: lista vazia → fator 1,00 e nenhum aviso. É a Regra de
      Ouro do alerta de escalação aplicada ao motor. */
   const desfalques = await desfalquesPorEspnId(match.id).catch(() => []);
-  const analysis = runModel(match.home.name, match.away.name, hh.games, ah.games, 2.65, h2h, desfalques);
+  /* Risco de rotação (trap game): o calendário vem do `hub_fixture`, o cache
+     de fixtures do banco — nenhuma chamada de fornecedor. Sem calendário
+     sincronizado, `semRisco()` nos dois lados e o motor não mexe no λ. */
+  const rotacao = await riscoDoJogo(match).catch(() => ({ casa: semRisco(), fora: semRisco() }));
+  const ajusteRot = ajusteDeRotacao(rotacao.casa, rotacao.fora);
+  const analysis = runModel(match.home.name, match.away.name, hh.games, ah.games, 2.65, h2h, desfalques, undefined, ajusteRot);
   if (analysis.status === "ok" && analysis.probs) {
     const fav = analysis.probs.home >= analysis.probs.draw && analysis.probs.home >= analysis.probs.away ? "home" : analysis.probs.away >= analysis.probs.draw ? "away" : "draw";
     try {

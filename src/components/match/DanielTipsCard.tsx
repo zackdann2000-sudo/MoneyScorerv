@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Trophy, ChevronDown, ShieldCheck } from "lucide-react";
+import { Trophy, ChevronDown, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Candidato, MelhorApostaTime } from "@/lib/danielTipsScore";
 import type { MercadoEdge } from "@/lib/edgeReal";
+import type { AjusteRotacao } from "@/lib/riscoRotacao";
 
 /**
  * CARD "DANIEL TIPS SCORE" — a Top 1 oportunidade do jogo.
@@ -25,11 +26,87 @@ type Resposta = {
   };
   /** Modelo (Dixon-Coles) × odd da Pinnacle, mercado a mercado. */
   edge?: { mercados: MercadoEdge[]; fonteOdd: string; nota: string; modelo: string | null };
+  /** Risco de rotação (trap game). `null`/ausente = nenhum dos dois lados rotaciona. */
+  rotacao?: AjusteRotacao | null;
   match?: { home: { name: string; short?: string }; away: { name: string; short?: string } };
   error?: string;
 };
 
 const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+
+/**
+ * SELO + CONTA DO RISCO DE ROTAÇÃO — “trap game”.
+ *
+ * O motor reduziu o xG de ataque de um lado porque aquele time tem um jogo
+ * decisivo em 2–4 dias (Champions, Libertadores, mata-mata). Aqui isso vira uma
+ * linha de aviso e, ao expandir, a frase que o modelo usou — com a mesma
+ * porcentagem, sem número novo.
+ *
+ * Quando o alerta existe, os mercados que ganham com rotação (Under, handicap do
+ * azarão, dupla chance) sobem para o topo da lista: é a leitura que o favoritismo
+ * artificial do mercado costuma ignorar.
+ */
+function AlertaRotacao({ rotacao, casa, fora }: { rotacao?: AjusteRotacao | null; casa?: string; fora?: string }) {
+  const [aberto, setAberto] = useState(false);
+  if (!rotacao?.aviso) return null;
+
+  const lados = [
+    { nome: casa || "Mandante", r: rotacao.casa },
+    { nome: fora || "Visitante", r: rotacao.fora },
+  ].filter((l) => l.r && l.r.fator < 1);
+  const mercados = [...new Set(lados.flatMap((l) => l.r.mercados ?? []))];
+  const alto = lados.some((l) => l.r.nivel === "alto");
+
+  return (
+    <div className="mt-3 rounded-2xl border border-warn/50 bg-warn/[0.09] px-2.5 py-2">
+      <button
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        className="flex w-full items-center gap-1.5 text-left"
+      >
+        <TriangleAlert size={12} className="shrink-0 text-warn" />
+        <span className="text-[10px] font-extrabold uppercase tracking-widest text-warn">
+          ⚠️ Alerta de Rotação{alto ? " · risco alto" : ""}
+        </span>
+        <ChevronDown size={13} className={`ml-auto shrink-0 text-warn transition-transform ${aberto ? "rotate-180" : ""}`} />
+      </button>
+
+      <p className="mt-1 text-[10px] leading-snug text-mut">
+        {lados.map((l) => `${l.nome}: −${Math.round((1 - l.r.fator) * 100)}% no xG ofensivo`).join(" · ")}
+      </p>
+
+      {aberto && (
+        <div className="mt-1.5 space-y-1.5 border-t border-warn/30 pt-1.5">
+          {lados.map((l) => (
+            <p key={l.nome} className="text-[10px] leading-snug text-mut">
+              <span className="font-bold text-ink/80">{l.nome}:</span> {l.r.explicacao}
+            </p>
+          ))}
+          {mercados.length > 0 && (
+            <div className="rounded-xl border border-line/60 bg-panel/60 px-2 py-1.5">
+              <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut">
+                Melhores oportunidades com rotação
+              </p>
+              <ul className="mt-1 flex flex-wrap gap-1">
+                {mercados.map((m) => (
+                  <li
+                    key={m}
+                    className="rounded-full border border-acc/30 bg-acc/10 px-1.5 py-0.5 text-[9px] font-bold text-acc"
+                  >
+                    {m}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-[9px] leading-relaxed text-mut/70">
+                Favoritismo do mercado não se sustenta quando o time poupa titulares — o valor migra para o outro lado.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Bolinhas antigo → recente: verde bateu, escuro não bateu. */
 function Serie({ serie }: { serie: (0 | 1)[] }) {
@@ -192,6 +269,7 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
         <p className="text-[11px] text-mut mt-0.5">
           Nenhuma das seis métricas tem 5 jogos de amostra nos dois lados. Preferimos não publicar a inventar.
         </p>
+        <AlertaRotacao rotacao={d.rotacao} casa={d.match?.home?.name} fora={d.match?.away?.name} />
         <VsMercado edge={d.edge} />
       </div>
     );
@@ -250,6 +328,10 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
             <ShieldCheck size={11} /> H2H confirma: {top.h2h.acertos}/{top.h2h.amostra} confrontos passaram a linha
           </p>
         )}
+
+        {/* Trap game: o time pode entrar misto. O aviso vem antes das
+            alternativas porque muda qual mercado faz sentido. */}
+        <AlertaRotacao rotacao={d.rotacao} casa={d.match?.home?.name} fora={d.match?.away?.name} />
 
         {/* Transparência da escada: por que 5.5 e não 6.5. */}
         {top.linhas.length > 0 && (
