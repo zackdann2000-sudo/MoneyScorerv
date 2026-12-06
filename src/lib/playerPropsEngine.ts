@@ -20,6 +20,8 @@ export type StatKey =
   | "chutesNoGol"
   | "passes"
   | "passesCertos"
+  | "desarmes"
+  | "duelosGanhos"
   | "faltasCometidas"
   | "faltasSofridas"
   | "cartoes"
@@ -32,14 +34,23 @@ export const STAT_LABEL: Record<StatKey, string> = {
   chutesNoGol: "Chutes no gol",
   passes: "Passes",
   passesCertos: "Passes certos",
+  desarmes: "Desarmes",
+  duelosGanhos: "Duelos ganhos",
   faltasCometidas: "Faltas cometidas",
   faltasSofridas: "Faltas sofridas",
   cartoes: "Cartões",
   defesas: "Defesas (GK)",
 };
 
-/** Valores de UM jogo (só as estatísticas disponíveis naquele jogo). */
-export type JogoValores = Partial<Record<StatKey, number>>;
+/**
+ * Valores de UM jogo (só as estatísticas disponíveis naquele jogo).
+ *
+ * `rating` fica FORA de `StatKey` de propósito: nota não é evento contável (não
+ * existe "Over 7.5 de nota" com Poisson). Ela é a nota do jogo publicada pela
+ * fonte (API-Football `games.rating`) e serve só para o badge do jogador. Fonte
+ * que não publica nota → `undefined` → o badge some (nunca 0.0).
+ */
+export type JogoValores = Partial<Record<StatKey, number>> & { rating?: number | null };
 
 export type JogadorAmostra = {
   id: string;
@@ -67,10 +78,12 @@ export type Mercado = {
 /**
  * Mercados do Top 3 de Player Props.
  *
- * Só estes seis: Assistências, Gols, Finalizações, Cartões, Defesas de Goleiro
- * e Chutes ao Alvo. Faltas (sofridas/cometidas) saíram do card por decisão de
- * produto: poluíam o Top 3 sem aumentar a taxa de acerto. O motor continua
- * sabendo calcular faltas (`StatKey`), só não as publica aqui.
+ * Assistências, Gols, Finalizações, Cartões, Defesas de Goleiro e Chutes ao
+ * Alvo são o núcleo (toda fonte publica). Passes certos, desarmes e duelos
+ * ganhos entram QUANDO a fonte publica por atleta — o card some sozinho quando
+ * a amostra não existe, porque `calcularProp` devolve `null`. Faltas
+ * (sofridas/cometidas) seguem fora da tela por decisão de produto: poluíam o
+ * Top 3 sem melhorar a taxa de acerto (o motor continua sabendo calculá-las).
  */
 export const MERCADOS: Mercado[] = [
   { id: "assistencias", rotulo: "Assistências", stat: "assistencias", linha: 0.5, ordem: 1 },
@@ -79,6 +92,9 @@ export const MERCADOS: Mercado[] = [
   { id: "cartoes", rotulo: "Cartões", stat: "cartoes", linha: 0.5, ordem: 4 },
   { id: "defesas", rotulo: "Defesas (goleiro)", stat: "defesas", linha: 2.5, posicoes: ["G"], ordem: 5 },
   { id: "chutes_no_gol", rotulo: "Chutes ao alvo", stat: "chutesNoGol", linha: 0.5, ordem: 6 },
+  { id: "passes_certos", rotulo: "Passes certos", stat: "passesCertos", linha: 29.5, ordem: 7 },
+  { id: "desarmes", rotulo: "Desarmes", stat: "desarmes", linha: 1.5, ordem: 8 },
+  { id: "duelos_ganhos", rotulo: "Duelos ganhos", stat: "duelosGanhos", linha: 3.5, ordem: 9 },
 ];
 
 /** Pesos lineares crescentes (1..n): o jogo mais recente pesa `n` vezes o 1º. */
@@ -216,6 +232,12 @@ export type PropCalculada = {
   desvio: number;
   /** 0..1 — tamanho da amostra + consistência. */
   confianca: number;
+  /**
+   * Nota média do jogador na janela (0–10), publicada pela fonte
+   * (API-Football `games.rating`). `null` = a fonte não publica nota → o badge
+   * do card não aparece. Média ponderada pela recência, igual às demais.
+   */
+  rating: number | null;
   /**
    * Hit rate observado contra `linha`, nas janelas L3/L5/L10.
    * É passado, não previsão: leitura de apoio ao lado do `probOver`.
@@ -369,6 +391,11 @@ export function calcularProp(
      dentro da janela certa, não ser empurrado para fora dela. */
   const acerto = acertoDaSerie(valores, mercado.linha);
 
+  /* Nota média: só entra na conta o jogo em que a fonte publicou nota. Sem
+     nenhuma nota na janela → null (o card não mostra badge nenhum). */
+  const notas = jogador.jogos.map((j) => (j.rating == null ? null : Number(j.rating)));
+  const rating = mediaPonderada(notas, pesosRecencia(notas.length));
+
   return {
     jogadorId: jogador.id,
     nome: jogador.nome,
@@ -389,6 +416,7 @@ export function calcularProp(
     amostra,
     desvio: +cv.toFixed(3),
     confianca: +confianca.toFixed(3),
+    rating: rating == null ? null : +rating.toFixed(1),
     acerto,
   };
 }

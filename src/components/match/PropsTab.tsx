@@ -37,7 +37,37 @@ const ICONE: Record<string, string> = {
   gols: "⚽",
   assistencias: "🅰️",
   defesas: "🧤",
+  passes_certos: "📤",
+  desarmes: "🦶",
+  duelos_ganhos: "💪",
 };
+
+/**
+ * Badge da NOTA do jogador (0–10) — mesmo idioma visual do Flashscore.
+ *
+ * Verde ≥ 7,5 (jogo muito bom) · ciano 6,5–7,4 (jogo sólido) · amarelo < 6,5
+ * (jogo fraco). A fonte é a API-Football (`games.rating`); quando ela não
+ * publica nota, `p.rating` vem `null` e **nada é desenhado** — nunca um "—"
+ * nem um 0,0 no lugar.
+ */
+function RatingBadge({ rating }: { rating: number | null }) {
+  if (rating == null) return null;
+  const tom =
+    rating >= 7.5
+      ? "bg-acc/15 text-acc border-acc/40"
+      : rating >= 6.5
+        ? "bg-cyanx/15 text-cyanx border-cyanx/40"
+        : "bg-warn/15 text-warn border-warn/40";
+  return (
+    <span
+      className={`shrink-0 rounded-md border px-1.5 py-[1px] text-[10px] font-extrabold tabular-nums ${tom}`}
+      title="Nota média dos últimos jogos (fonte: API-Football)"
+      aria-label={`Nota média ${rating.toFixed(1)} de 10`}
+    >
+      {rating.toFixed(1)}
+    </span>
+  );
+}
 
 function Barra({ valor, cor }: { valor: number; cor: string }) {
   return (
@@ -64,6 +94,7 @@ function LinhaProp({ p, league, teamId }: { p: PropCalculada; league: string; te
     <div className="py-1.5 border-t border-line first:border-t-0">
       <div className="flex items-baseline gap-2">
         <span className="text-[11px] font-bold text-ink truncate flex-1">{p.nome}</span>
+        <RatingBadge rating={p.rating} />
         <span className="text-[9px] text-mut shrink-0">{p.lado === "home" ? "casa" : "fora"}</span>
         <span className={`text-[12px] font-extrabold tabular-nums shrink-0 ${pct >= 70 ? "text-emerald-400" : pct >= 55 ? "text-acc" : "text-warn"}`}>
           {pct}%
@@ -160,6 +191,9 @@ export default function PropsTab({ matchId, league, home, away, homeId, awayId }
         </p>
         <p className="text-[10px] text-mut mt-1">
           L3 · L5 · L10 é frequência observada: em quantos dos últimos jogos o jogador passou da linha. Passado, não previsão.
+        </p>
+        <p className="text-[10px] text-mut mt-1">
+          O selo ao lado do nome é a nota média do jogador (0–10). Sem nota publicada pela fonte, o selo não aparece.
         </p>
       </div>
 

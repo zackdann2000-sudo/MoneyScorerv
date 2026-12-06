@@ -124,10 +124,16 @@ function valoresDoJogo(st: any): JogoValores {
       Number.isFinite(passesTotal) && Number.isFinite(accuracy) && accuracy >= 0 && accuracy <= 100
         ? Math.round((passesTotal * accuracy) / 100)
         : undefined,
+    /* Desarmes e duelos ganhos: a API-Football publica por atleta. Sem o bloco,
+       o campo fica ausente e o card daquele mercado nem aparece. */
+    desarmes: num(st?.tackles?.total) ?? undefined,
+    duelosGanhos: num(st?.duels?.won) ?? undefined,
     faltasCometidas: num(st?.fouls?.committed),
     faltasSofridas: num(st?.fouls?.drawn),
     cartoes: num(st?.cards?.yellow) + num(st?.cards?.red),
     defesas: num(st?.goals?.saves),
+    /* Nota do jogo (0–10). `null`/ausente = fonte não publica → badge escondido. */
+    rating: num(st?.games?.rating),
   };
 }
 
@@ -207,6 +213,9 @@ export async function propsDoEspn(
         set(v, "defesas", g.defesas);
         set(v, "faltasCometidas", g.faltasCometidas);
         set(v, "faltasSofridas", g.faltasSofridas);
+        /* O ESPN não publica desarmes, duelos, passes nem nota por atleta.
+           Nada disso é preenchido aqui — ausência vira ausência, e o card do
+           mercado correspondente simplesmente não aparece. */
         return v;
       }),
     }))

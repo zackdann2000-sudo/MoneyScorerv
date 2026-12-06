@@ -112,9 +112,9 @@ function MelhorAposta({ nome, aposta }: { nome: string; aposta: MelhorApostaTime
   );
 }
 
-const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+const fmt = (v: number, sufixo?: string) => (Number.isInteger(v) ? String(v) : v.toFixed(1)) + (sufixo ?? "");
 
-/** Barra dupla: proporção casa × fora. Sem os dois lados, fica neutra. */
+/** Barra dupla: proporção casa × fora. Só desenhada com os DOIS lados. */
 function Barra({ casa, fora }: { casa: ResolucaoMetrica; fora: ResolucaoMetrica }) {
   const total = casa.media + fora.media;
   const pCasa = total > 0 ? (casa.media / total) * 100 : 50;
@@ -133,56 +133,110 @@ function Barra({ casa, fora }: { casa: ResolucaoMetrica; fora: ResolucaoMetrica 
   );
 }
 
-/** Uma linha do painel: valor casa · rótulo · valor fora. */
+/**
+ * Uma linha do painel: valor casa · rótulo · valor fora.
+ *
+ * Dois estados, e nenhum deles inventa número:
+ *   • os dois lados têm dado → valores + barra comparativa;
+ *   • só um lado tem dado     → valor de um lado, "—" do outro, sem barra.
+ * Métrica sem NENHUM dos dois lados não chega aqui: vai para a linha
+ * "Indisponível nas APIs" do rodapé do grupo.
+ */
 function LinhaMetrica({ m }: { m: LadoMetrica }) {
-  const indisponivel = !m.comparavel;
-  const casaLead = !indisponivel && m.casa!.media > m.fora!.media;
-  const foraLead = !indisponivel && m.fora!.media > m.casa!.media;
+  const casaLead = m.comparavel && m.casa!.media > m.fora!.media;
+  const foraLead = m.comparavel && m.fora!.media > m.casa!.media;
   /* "melhor" diz para que lado o número joga: em faltas/impedimentos, menos é mais. */
   const destaque = (lead: boolean) => (lead ? (m.melhor === "maior" ? "text-acc" : "text-danger") : "text-ink/70");
 
   return (
     <div className="py-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className={`font-display font-bold text-sm tabular-nums w-12 text-left ${indisponivel ? "text-mut/50" : destaque(casaLead)}`}>
-          {indisponivel ? "—" : fmt(m.casa!.media)}
+        <span className={`font-display font-bold text-sm tabular-nums w-14 text-left ${m.casa ? destaque(casaLead) : "text-mut/50"}`}>
+          {m.casa ? fmt(m.casa.media, m.sufixo) : "—"}
         </span>
         <span className="text-[10px] font-bold text-mut uppercase tracking-wide text-center flex-1 truncate">
           {m.label}
           {m.derivada && <span className="text-mut/60 normal-case font-medium"> (via adversário)</span>}
         </span>
-        <span className={`font-display font-bold text-sm tabular-nums w-12 text-right ${indisponivel ? "text-mut/50" : destaque(foraLead)}`}>
-          {indisponivel ? "—" : fmt(m.fora!.media)}
+        <span className={`font-display font-bold text-sm tabular-nums w-14 text-right ${m.fora ? destaque(foraLead) : "text-mut/50"}`}>
+          {m.fora ? fmt(m.fora.media, m.sufixo) : "—"}
         </span>
       </div>
-      {indisponivel ? (
-        <p className="text-[9px] text-mut/60 text-center uppercase tracking-wide">
-          Indisponível · nenhuma das 5 APIs publica para estes times
-        </p>
-      ) : (
+      {m.comparavel ? (
         <Barra casa={m.casa!} fora={m.fora!} />
+      ) : (
+        <p className="text-[9px] text-mut/60 text-center uppercase tracking-wide">só um lado publica</p>
       )}
     </div>
   );
 }
 
-function GrupoBloco({ g }: { g: GrupoPerfil }) {
+/**
+ * Grupo do Raio-X em ACORDEÃO.
+ *
+ * Aberto mostra as métricas com número e a barra comparativa. Fechado mostra só
+ * o título e quantas métricas o grupo entrega — 30 métricas de uma vez viram
+ * uma parede de linhas.
+ *
+ * Métrica que nenhuma API publica nunca some em silêncio: é listada na linha
+ * "Indisponível nas APIs" no rodapé do grupo.
+ */
+function GrupoBloco({
+  g,
+  aberto,
+  onToggle,
+}: {
+  g: GrupoPerfil;
+  aberto: boolean;
+  onToggle: () => void;
+}) {
+  const comNumero = g.metricas.filter((m) => m.casa != null || m.fora != null);
+  const semNumero = g.metricas.filter((m) => m.casa == null && m.fora == null);
+
   return (
-    <div className="bg-panel border border-line rounded-2xl p-3">
-      <div className="flex items-center justify-between mb-1">
-        <p className="text-[10px] font-extrabold text-ink uppercase tracking-widest">{g.label}</p>
-        {g.indisponivel && <span className="text-[9px] font-bold text-mut uppercase">Indisponível</span>}
-      </div>
-      {g.indisponivel ? (
-        <p className="text-[11px] text-mut py-3 text-center">
-          Nenhuma métrica de {g.label.toLowerCase()} nos últimos jogos destes times nas fontes consultadas.
-          <span className="block text-[10px] text-mut/70 mt-1">Nada é estimado no lugar do dado.</span>
-        </p>
-      ) : (
-        <div className="divide-y divide-line/40">
-          {g.metricas.map((m) => (
-            <LinhaMetrica key={m.id} m={m} />
-          ))}
+    <div className="bg-panel border border-line rounded-2xl overflow-hidden">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={aberto}
+        className="w-full flex items-center gap-2 px-3 py-2.5 text-left"
+      >
+        <p className="text-[10px] font-extrabold text-ink uppercase tracking-widest flex-1 truncate">{g.label}</p>
+        <span
+          className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full tabular-nums shrink-0 ${
+            g.disponiveis > 0 ? "bg-acc/15 text-acc" : "bg-panel2 text-mut"
+          }`}
+        >
+          {g.disponiveis > 0 ? `${g.disponiveis} métrica${g.disponiveis > 1 ? "s" : ""}` : "Indisponível"}
+        </span>
+        <span aria-hidden className={`text-mut transition-transform shrink-0 ${aberto ? "rotate-180" : ""}`}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </button>
+
+      {aberto && (
+        <div className="px-3 pb-2.5">
+          {comNumero.length ? (
+            <div className="divide-y divide-line/40">
+              {comNumero.map((m) => (
+                <LinhaMetrica key={m.id} m={m} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-[11px] text-mut py-3 text-center">
+              Nenhuma métrica de {g.label.toLowerCase()} nos últimos jogos destes times nas fontes consultadas.
+              <span className="block text-[10px] text-mut/70 mt-1">Nada é estimado no lugar do dado.</span>
+            </p>
+          )}
+
+          {semNumero.length > 0 && (
+            <p className="text-[9px] text-mut/70 leading-snug mt-2 pt-2 border-t border-line/40">
+              <b className="text-mut/80 uppercase tracking-wide">Indisponível nas APIs:</b>{" "}
+              {semNumero.map((m) => m.label).join(" · ")}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -192,6 +246,9 @@ function GrupoBloco({ g }: { g: GrupoPerfil }) {
 export default function PerfilConfronto({ matchId, league, home, away }: { matchId: string; league: string; home: Team; away: Team }) {
   const [d, setD] = useState<Resposta | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  /* Grupo aberto do acordeão. `undefined` = ainda não decidido: o default é o
+     primeiro grupo com número, escolhido quando o payload chega. */
+  const [aberto, setAberto] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     let on = true;
@@ -235,6 +292,7 @@ export default function PerfilConfronto({ matchId, league, home, away }: { match
   const casa = d.match?.home ?? home;
   const fora = d.match?.away ?? away;
   const fontes = p.fontes.map((f) => NOME_FONTE[f]);
+  const grupoAberto = aberto === undefined ? (p.grupos.find((g) => g.disponiveis > 0)?.id ?? null) : aberto;
 
   return (
     <div className="space-y-2">
@@ -273,8 +331,14 @@ export default function PerfilConfronto({ matchId, league, home, away }: { match
         </div>
       )}
 
+      {/* ACORDEÃO: um grupo aberto por vez, começando no primeiro com número. */}
       {p.grupos.map((g) => (
-        <GrupoBloco key={g.id} g={g} />
+        <GrupoBloco
+          key={g.id}
+          g={g}
+          aberto={grupoAberto === g.id}
+          onToggle={() => setAberto(grupoAberto === g.id ? null : g.id)}
+        />
       ))}
 
       <p className="text-[9px] text-mut/70 text-center">

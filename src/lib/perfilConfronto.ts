@@ -24,6 +24,21 @@
  * Bzzoiro       │   ✅   │ ✅ derivado │   ✅   │   ✅   │     ✅     │  ✅  │   ❌   │    ✅    │    ✅     │    ❌    │    ✅    │    ❌    │   ❌
  * Football-Data │   ❌   │     ❌      │   ❌   │   ❌   │     ❌     │  ❌  │   ❌   │    ❌    │    ❌     │    ❌    │    ❌    │    ❌    │   ❌
  *
+ *   Raio-X AVANÇADO (nível Flashscore) — o que a ESPN publica a mais no
+ *   boxscore do jogo, confirmado no payload real:
+ *
+ *     blockedShots → finalizações bloqueadas · accuratePasses → passes certos
+ *     passPct → precisão de passe (%) · totalLongBalls → passes longos
+ *     totalCrosses → cruzamentos · interceptions → interceptações
+ *     totalClearance → rebatidas · possessionPct → posse · totalPasses
+ *
+ *   O que NINGUÉM publica no histórico por time — e que por isso aparece como
+ *   "Indisponível" na tela, marcado com `semFonte` — é: xGOT, xGOT enfrentado,
+ *   gols evitados, grandes chances, bolas na trave, finalizações
+ *   dentro/fora da área, passes no terço final, duelos ganhos e erros que
+ *   viraram finalização. xG só conta quando é o OFICIAL (API-Football
+ *   `expected_goals`); o `xgEst` do app é estimativa e não entra aqui.
+ *
  *   Saques de linha (laterais) e tiros de meta NÃO existem no histórico por
  *   time de nenhum dos cinco hoje: a Sportmonks os publica no jogo isolado
  *   (type 60), não no histórico que este módulo lê. As duas métricas ficam
@@ -70,22 +85,45 @@ export const NOME_FONTE: Record<FonteId, string> = {
   footballdata: "Football-Data",
 };
 
-export type GrupoId = "ataque" | "defesa" | "disciplina";
+export type GrupoId = "ataque" | "posse" | "defesa" | "goleiro";
 
 export type MetricaId =
+  /* ---- ataque ---- */
+  | "xg"
+  | "xgOt"
   | "finalizacoes"
   | "chutesNoGol"
-  | "passes"
+  | "finalizacoesBloqueadas"
+  | "finalizacoesNaArea"
+  | "finalizacoesForaArea"
+  | "grandesChances"
+  | "bolasNaTrave"
   | "escanteios"
-  | "desarmes"
-  | "defesas"
+  /* ---- posse e passes ---- */
+  | "posse"
+  | "passes"
+  | "passesCertos"
+  | "precisaoPasses"
+  | "passesTercoFinal"
+  | "passesLongos"
+  | "cruzamentos"
   | "lateraisDeLinha"
-  | "tirosDeMeta"
+  /* ---- defesa e disciplina ---- */
+  | "desarmes"
+  | "duelosGanhos"
+  | "interceptacoes"
+  | "rebatidas"
+  | "errosQueViraramFinalizacao"
   | "faltasCometidas"
   | "faltasSofridas"
+  | "impedimentos"
   | "cartoesAmarelos"
   | "cartoesVermelhos"
-  | "impedimentos";
+  /* ---- goleiro ---- */
+  | "defesas"
+  | "xgOtEnfrentado"
+  | "golsEvitados"
+  | "tirosDeMeta";
 
 /** Menor amostra que sustenta uma média. Abaixo disso, a métrica some. */
 export const MIN_JOGOS_METRICA = 3;
@@ -98,21 +136,35 @@ export const CAPACIDADES: Record<FonteId, readonly MetricaId[]> = {
   espn: [
     "finalizacoes",
     "chutesNoGol",
-    "passes",
+    "finalizacoesBloqueadas",
     "escanteios",
+    "posse",
+    "passes",
+    "passesCertos",
+    "precisaoPasses",
+    "passesLongos",
+    "cruzamentos",
     "desarmes",
-    "defesas",
+    "interceptacoes",
+    "rebatidas",
     "faltasCometidas",
     "faltasSofridas",
     "cartoesAmarelos",
     "cartoesVermelhos",
     "impedimentos",
+    "defesas",
   ],
   "api-football": [
+    "xg",
     "finalizacoes",
     "chutesNoGol",
-    "passes",
+    "finalizacoesBloqueadas",
+    "finalizacoesNaArea",
+    "finalizacoesForaArea",
     "escanteios",
+    "posse",
+    "passes",
+    "passesCertos",
     "defesas",
     "faltasCometidas",
     "faltasSofridas",
@@ -153,49 +205,165 @@ export const METRICAS: Record<
     derivada?: boolean;
     /** Métrica sem fornecedor conhecido: some do painel quando não há número. */
     opcional?: boolean;
+    /** Nenhuma das 5 APIs publica ISTO no histórico: a UI mostra "Indisponível". */
+    semFonte?: boolean;
     unidade: string;
+    /** Sufixo do número na UI (ex.: "%" para posse e precisão de passe). */
+    sufixo?: string;
   }
 > = {
+  /* ============================== ATAQUE ============================== */
+  xg: {
+    label: "xG (gols esperados)",
+    grupo: "ataque",
+    melhor: "maior",
+    unidade: "por jogo",
+  },
+  xgOt: {
+    label: "xGOT (xG no alvo)",
+    grupo: "ataque",
+    melhor: "maior",
+    semFonte: true,
+    unidade: "por jogo",
+  },
   finalizacoes: { label: "Finalizações", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
-  chutesNoGol: { label: "Chutes no gol", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
-  passes: { label: "Passes totais", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
+  chutesNoGol: { label: "Finalizações no alvo", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
+  finalizacoesBloqueadas: {
+    label: "Finalizações bloqueadas",
+    grupo: "ataque",
+    melhor: "menor",
+    unidade: "por jogo",
+  },
+  finalizacoesNaArea: {
+    label: "Finalizações na área",
+    grupo: "ataque",
+    melhor: "maior",
+    unidade: "por jogo",
+  },
+  finalizacoesForaArea: {
+    label: "Finalizações fora da área",
+    grupo: "ataque",
+    melhor: "maior",
+    unidade: "por jogo",
+  },
+  grandesChances: {
+    label: "Grandes chances",
+    grupo: "ataque",
+    melhor: "maior",
+    semFonte: true,
+    unidade: "por jogo",
+  },
+  bolasNaTrave: {
+    label: "Bolas na trave",
+    grupo: "ataque",
+    melhor: "maior",
+    semFonte: true,
+    unidade: "por jogo",
+  },
   escanteios: { label: "Escanteios", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
-  desarmes: { label: "Desarmes", grupo: "defesa", melhor: "maior", unidade: "por jogo" },
-  defesas: { label: "Defesas de goleiro", grupo: "defesa", melhor: "maior", unidade: "por jogo" },
+
+  /* ========================= POSSE E PASSES ========================= */
+  posse: {
+    label: "Posse de bola",
+    grupo: "posse",
+    melhor: "maior",
+    unidade: "por jogo",
+    sufixo: "%",
+  },
+  passes: { label: "Passes totais", grupo: "posse", melhor: "maior", unidade: "por jogo" },
+  passesCertos: { label: "Passes certos", grupo: "posse", melhor: "maior", unidade: "por jogo" },
+  precisaoPasses: {
+    label: "Precisão de passe",
+    grupo: "posse",
+    melhor: "maior",
+    unidade: "por jogo",
+    sufixo: "%",
+  },
+  passesTercoFinal: {
+    label: "Passes no terço final",
+    grupo: "posse",
+    melhor: "maior",
+    semFonte: true,
+    unidade: "por jogo",
+  },
+  passesLongos: { label: "Passes longos", grupo: "posse", melhor: "maior", unidade: "por jogo" },
+  cruzamentos: { label: "Cruzamentos", grupo: "posse", melhor: "maior", unidade: "por jogo" },
   lateraisDeLinha: {
     label: "Arremessos laterais",
-    grupo: "defesa",
+    grupo: "posse",
     melhor: "maior",
     opcional: true,
     unidade: "por jogo",
   },
-  tirosDeMeta: {
-    label: "Tiros de meta",
+
+  /* ========================= DEFESA E DISCIPLINA ========================= */
+  desarmes: { label: "Desarmes", grupo: "defesa", melhor: "maior", unidade: "por jogo" },
+  duelosGanhos: {
+    label: "Duelos ganhos",
     grupo: "defesa",
     melhor: "maior",
-    opcional: true,
+    semFonte: true,
     unidade: "por jogo",
   },
-  faltasCometidas: { label: "Faltas cometidas", grupo: "disciplina", melhor: "menor", unidade: "por jogo" },
+  interceptacoes: {
+    label: "Interceptações",
+    grupo: "defesa",
+    melhor: "maior",
+    unidade: "por jogo",
+  },
+  rebatidas: { label: "Rebatidas", grupo: "defesa", melhor: "maior", unidade: "por jogo" },
+  errosQueViraramFinalizacao: {
+    label: "Erros que viraram finalização",
+    grupo: "defesa",
+    melhor: "menor",
+    semFonte: true,
+    unidade: "por jogo",
+  },
+  faltasCometidas: { label: "Faltas cometidas", grupo: "defesa", melhor: "menor", unidade: "por jogo" },
   faltasSofridas: {
     label: "Faltas sofridas",
-    grupo: "disciplina",
+    grupo: "defesa",
     melhor: "maior",
     derivada: true,
     unidade: "por jogo",
   },
-  cartoesAmarelos: { label: "Cartões amarelos", grupo: "disciplina", melhor: "menor", unidade: "por jogo" },
-  cartoesVermelhos: { label: "Cartões vermelhos", grupo: "disciplina", melhor: "menor", unidade: "por jogo" },
-  impedimentos: { label: "Impedimentos", grupo: "disciplina", melhor: "menor", unidade: "por jogo" },
+  impedimentos: { label: "Impedimentos", grupo: "defesa", melhor: "menor", unidade: "por jogo" },
+  cartoesAmarelos: { label: "Cartões amarelos", grupo: "defesa", melhor: "menor", unidade: "por jogo" },
+  cartoesVermelhos: { label: "Cartões vermelhos", grupo: "defesa", melhor: "menor", unidade: "por jogo" },
+
+  /* ============================== GOLEIRO ============================== */
+  defesas: { label: "Defesas do goleiro", grupo: "goleiro", melhor: "maior", unidade: "por jogo" },
+  xgOtEnfrentado: {
+    label: "xGOT enfrentado",
+    grupo: "goleiro",
+    melhor: "menor",
+    semFonte: true,
+    unidade: "por jogo",
+  },
+  golsEvitados: {
+    label: "Gols evitados",
+    grupo: "goleiro",
+    melhor: "maior",
+    semFonte: true,
+    unidade: "por jogo",
+  },
+  tirosDeMeta: {
+    label: "Tiros de meta",
+    grupo: "goleiro",
+    melhor: "maior",
+    opcional: true,
+    unidade: "por jogo",
+  },
 };
 
-/** Ordem de exibição dentro de cada grupo. */
-export const ORDEM_GRUPOS: readonly GrupoId[] = ["ataque", "defesa", "disciplina"];
+/** Ordem de exibição dos grupos (o acordeão da UI segue esta ordem). */
+export const ORDEM_GRUPOS: readonly GrupoId[] = ["ataque", "posse", "defesa", "goleiro"];
 
 export const NOME_GRUPO: Record<GrupoId, string> = {
   ataque: "Ataque",
-  defesa: "Defesa",
-  disciplina: "Disciplina",
+  posse: "Posse e passes",
+  defesa: "Defesa e disciplina",
+  goleiro: "Goleiro",
 };
 
 /* ============================= leitura do jogo ============================= */
@@ -208,20 +376,41 @@ export const NOME_GRUPO: Record<GrupoId, string> = {
  * O que muda entre fornecedores é a CAPACIDADE (tabela acima), não a forma.
  */
 const CAMPO: Record<MetricaId, (g: HistGame) => number | null> = {
+  /* xG: só o OFICIAL (API-Football). O `xgEst` da ESPN é estimativa do app e
+     não entra aqui — estimativa não vira "xG" na tela. */
+  xg: (g) => num(g.xgF),
+  xgOt: (g) => num(g.xgOtF),
   finalizacoes: (g) => num(g.shots),
   chutesNoGol: (g) => num(g.sot),
-  passes: (g) => num(g.passes),
+  finalizacoesBloqueadas: (g) => num(g.blockedShots),
+  finalizacoesNaArea: (g) => num(g.shotsInsideBox),
+  finalizacoesForaArea: (g) => num(g.shotsOutsideBox),
+  grandesChances: (g) => num(g.bigChances),
+  bolasNaTrave: (g) => num(g.hitWoodwork),
   escanteios: (g) => num(g.corners),
-  desarmes: (g) => num(g.tackles),
-  defesas: (g) => num(g.saves),
+  posse: (g) => num(g.poss),
+  passes: (g) => num(g.passes),
+  passesCertos: (g) => num(g.accuratePasses),
+  precisaoPasses: (g) => num(g.passPct),
+  passesTercoFinal: (g) => num(g.finalThirdPasses),
+  passesLongos: (g) => num(g.longBalls),
+  cruzamentos: (g) => num(g.crosses),
   lateraisDeLinha: (g) => num(g.throwIns),
-  tirosDeMeta: (g) => num(g.goalKicks),
+  desarmes: (g) => num(g.tackles),
+  duelosGanhos: (g) => num(g.duelsWon),
+  interceptacoes: (g) => num(g.interceptions),
+  rebatidas: (g) => num(g.clearances),
+  errosQueViraramFinalizacao: (g) => num(g.errorsToShot),
   faltasCometidas: (g) => num(g.fouls),
   /* Faltas sofridas = faltas cometidas pelo adversário. Derivado, não inventado. */
   faltasSofridas: (g) => num(g.oppFouls),
+  impedimentos: (g) => num(g.offsides),
   cartoesAmarelos: (g) => num(g.yellow),
   cartoesVermelhos: (g) => num(g.red),
-  impedimentos: (g) => num(g.offsides),
+  defesas: (g) => num(g.saves),
+  xgOtEnfrentado: (g) => num(g.xgOtA),
+  golsEvitados: (g) => num(g.goalsPrevented),
+  tirosDeMeta: (g) => num(g.goalKicks),
 };
 
 function num(v: unknown): number | null {
@@ -252,6 +441,10 @@ export type LadoMetrica = {
   label: string;
   melhor: "maior" | "menor";
   derivada: boolean;
+  /** Sufixo do número na UI ("%" em posse e precisão de passe). */
+  sufixo?: string;
+  /** true quando NENHUMA das 5 APIs publica isto no histórico → "Indisponível". */
+  semFonte: boolean;
   /** `null` = nenhum fornecedor entregou. A UI escreve "Indisponível". */
   casa: ResolucaoMetrica | null;
   fora: ResolucaoMetrica | null;
@@ -263,6 +456,8 @@ export type GrupoPerfil = {
   id: GrupoId;
   label: string;
   metricas: LadoMetrica[];
+  /** Quantas métricas do grupo têm os dois lados (é o número do acordeão). */
+  disponiveis: number;
   /** true quando NENHUMA métrica do grupo tem os dois lados. */
   indisponivel: boolean;
 };
@@ -345,6 +540,8 @@ export function perfilDoConfronto(
           label: METRICAS[id].label,
           melhor: METRICAS[id].melhor,
           derivada: Boolean(METRICAS[id].derivada),
+          sufixo: METRICAS[id].sufixo,
+          semFonte: Boolean(METRICAS[id].semFonte),
           casa,
           fora,
           comparavel: casa != null && fora != null,
@@ -354,6 +551,7 @@ export function perfilDoConfronto(
       id: grupo,
       label: NOME_GRUPO[grupo],
       metricas,
+      disponiveis: metricas.filter((m) => m.comparavel).length,
       indisponivel: metricas.every((m) => !m.comparavel),
     };
   });

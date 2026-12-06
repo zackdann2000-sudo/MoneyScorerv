@@ -137,4 +137,46 @@ assert.deepStrictEqual(item.acerto.l10, { acertos: 3, amostra: 3, taxa: 100 });
 assert.strictEqual(LINHA_DESTAQUE.cartoes, 0.5);
 assert.strictEqual(LINHA_DESTAQUE.defesas, 2.5);
 
+/* ============================ NOTA DO JOGADOR ============================ */
+{
+  const estiloGb = {
+    id: "r1",
+    nome: "Nota",
+    time: "Time A",
+    lado: "home",
+    posicao: "F",
+    jogos: [
+      { finalizacoes: 2, rating: 6.0 },
+      { finalizacoes: 2, rating: 7.0 },
+      { finalizacoes: 2, rating: 8.0 },
+    ],
+  };
+  const mFin = MERCADOS.find((m) => m.id === "finalizacoes");
+  const p = calcularProp(estiloGb, mFin);
+  /* Média ponderada por recência de (6,7,8) com pesos (1,2,3) = 7.33 → 7.3. */
+  assert.strictEqual(p.rating, 7.3);
+
+  /* Fonte sem nota (ESPN): nenhum jogo tem `rating` → null, e o badge some. */
+  const semNota = { ...estiloGb, jogos: [{ finalizacoes: 2 }, { finalizacoes: 2 }, { finalizacoes: 2 }] };
+  assert.strictEqual(calcularProp(semNota, mFin).rating, null);
+
+  /* Nota NÃO contamina a probabilidade: 0.0 é nota válida na fonte e não
+     derruba o λ nem é confundida com ausência. */
+  const zerada = { ...estiloGb, jogos: [{ finalizacoes: 2, rating: 0 }, { finalizacoes: 2, rating: 0 }, { finalizacoes: 2, rating: 0 }] };
+  assert.strictEqual(calcularProp(zerada, mFin).rating, 0);
+}
+
+/* ==================== MERCADOS AVANÇADOS (novos StatKey) ==================== */
+{
+  const ids = MERCADOS.map((m) => m.id);
+  for (const id of ["passes_certos", "desarmes", "duelos_ganhos"]) {
+    assert.ok(ids.includes(id), `${id} deveria ser um card de props`);
+  }
+  /* Sem amostra do dado, o card do mercado não existe (nada de 0% inventado). */
+  const semDado = { id: "x", nome: "X", time: "T", lado: "home", posicao: "D", jogos: [{ gols: 1 }, { gols: 1 }, { gols: 1 }] };
+  const cards = montarCards([semDado]).map((c) => c.mercado.id);
+  assert.ok(!cards.includes("desarmes"), "sem desarmes na amostra, o card não aparece");
+  assert.ok(cards.includes("gols"), "gols continua aparecendo");
+}
+
 console.log("playerPropsEngine ok");

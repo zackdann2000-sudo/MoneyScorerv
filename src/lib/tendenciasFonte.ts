@@ -72,6 +72,25 @@ type JogoCompacto = {
   oppThrowIns?: number | null;
   goalKicks?: number | null;
   oppGoalKicks?: number | null;
+  /** Raio-X Tático AVANÇADO — mesmos campos de `HistGame`. Opcionais: linha
+   *  antiga do cache não os tem e vira `undefined` (a UI mostra "Indisponível"). */
+  blockedShots?: number | null;
+  accuratePasses?: number | null;
+  passPct?: number | null;
+  longBalls?: number | null;
+  crosses?: number | null;
+  interceptions?: number | null;
+  clearances?: number | null;
+  shotsInsideBox?: number | null;
+  shotsOutsideBox?: number | null;
+  xgOtF?: number | null;
+  xgOtA?: number | null;
+  bigChances?: number | null;
+  hitWoodwork?: number | null;
+  finalThirdPasses?: number | null;
+  duelsWon?: number | null;
+  errorsToShot?: number | null;
+  goalsPrevented?: number | null;
 };
 
 /** Chave estável do cache: uma linha por time × liga. */
@@ -115,6 +134,23 @@ export function compactar(g: HistGame): JogoCompacto {
     oppThrowIns: g.oppThrowIns ?? null,
     goalKicks: g.goalKicks ?? null,
     oppGoalKicks: g.oppGoalKicks ?? null,
+    blockedShots: g.blockedShots ?? null,
+    accuratePasses: g.accuratePasses ?? null,
+    passPct: g.passPct ?? null,
+    longBalls: g.longBalls ?? null,
+    crosses: g.crosses ?? null,
+    interceptions: g.interceptions ?? null,
+    clearances: g.clearances ?? null,
+    shotsInsideBox: g.shotsInsideBox ?? null,
+    shotsOutsideBox: g.shotsOutsideBox ?? null,
+    xgOtF: g.xgOtF ?? null,
+    xgOtA: g.xgOtA ?? null,
+    bigChances: g.bigChances ?? null,
+    hitWoodwork: g.hitWoodwork ?? null,
+    finalThirdPasses: g.finalThirdPasses ?? null,
+    duelsWon: g.duelsWon ?? null,
+    errorsToShot: g.errorsToShot ?? null,
+    goalsPrevented: g.goalsPrevented ?? null,
   };
 }
 
@@ -279,12 +315,17 @@ export async function carregarHistorico(
   const alvo = Math.max(MIN_AMOSTRA, amostra);
   const emCache = await lerHistorico(league, teamId);
 
-  /* Cache gravado por versão anterior não tem `passes` (o campo é `undefined`,
-     não `null`): o Raio-X mostraria "Passes" indisponível por até 12h mesmo em
-     liga que publica. Regravar uma vez por time conserta isso — linha nova
-     sempre escreve `passes: null` quando a fonte não tem, então o custo é
-     único e não vira loop de refetch. */
-  const versaoAntiga = emCache?.jogos.some((g) => (g as { passes?: number | null }).passes === undefined);
+  /* Cache gravado por versão anterior não tem `passes` nem os campos do
+     Raio-X avançado (o campo é `undefined`, não `null`): o painel mostraria
+     "Indisponível" por até 12h mesmo em liga que publica. Regravar uma vez por
+     time conserta isso — linha nova sempre escreve `null` quando a fonte não
+     tem, então o custo é único e não vira loop de refetch. */
+  const versaoAntiga = emCache?.jogos.some(
+    (g) =>
+      (g as { passes?: number | null }).passes === undefined ||
+      (g as { blockedShots?: number | null }).blockedShots === undefined ||
+      (g as { interceptions?: number | null }).interceptions === undefined,
+  );
 
   const fresco =
     emCache && !versaoAntiga && emCache.idadeMs < TTL_MS && emCache.amostra >= alvo;

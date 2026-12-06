@@ -50,6 +50,26 @@ function jogo(i, over = {}) {
       oppThrowIns: null,
       goalKicks: null,
       oppGoalKicks: null,
+      /* Campos do Raio-X avançado — mesma regra: `undefined`/null = sem dado. */
+      blockedShots: null,
+      accuratePasses: null,
+      passPct: null,
+      longBalls: null,
+      crosses: null,
+      interceptions: null,
+      clearances: null,
+      shotsInsideBox: null,
+      shotsOutsideBox: null,
+      xgOtF: null,
+      xgOtA: null,
+      bigChances: null,
+      hitWoodwork: null,
+      finalThirdPasses: null,
+      duelsWon: null,
+      errorsToShot: null,
+      goalsPrevented: null,
+      xgF: null,
+      xgA: null,
     },
     over,
   );
@@ -149,18 +169,30 @@ function jogo(i, over = {}) {
   ];
   const perfil = P.perfilDoConfronto({ casa, fora });
 
-  assert.deepStrictEqual(perfil.grupos.map((g) => g.id), ["ataque", "defesa", "disciplina"]);
+  assert.deepStrictEqual(perfil.grupos.map((g) => g.id), ["ataque", "posse", "defesa", "goleiro"]);
   const ataque = perfil.grupos[0];
   assert.strictEqual(ataque.indisponivel, false);
   const fin = ataque.metricas.find((m) => m.id === "finalizacoes");
   assert.strictEqual(fin.casa.media, 12);
   assert.strictEqual(fin.fora.media, 8);
   assert.strictEqual(fin.comparavel, true);
+  /* `disponiveis` é o número que o acordeão mostra no título do grupo. */
+  assert.strictEqual(ataque.disponiveis, ataque.metricas.filter((m) => m.comparavel).length);
+  assert.ok(ataque.disponiveis >= 2);
 
-  /* Defesa: nenhum lado tem saves/tackles ⇒ grupo Indisponível, não zeros. */
-  const defesa = perfil.grupos[1];
-  assert.strictEqual(defesa.indisponivel, true);
-  assert.ok(defesa.metricas.every((m) => m.casa === null && m.fora === null));
+  /* Defesa e disciplina: só faltas tem número dos dois lados; desarmes,
+     interceptações e rebatidas continuam null (nunca zero). */
+  const defesa = perfil.grupos.find((g) => g.id === "defesa");
+  assert.strictEqual(defesa.indisponivel, false);
+  assert.strictEqual(defesa.disponiveis, 1);
+  const faltas = defesa.metricas.find((m) => m.id === "faltasCometidas");
+  assert.strictEqual(faltas.casa.media, 11);
+  assert.strictEqual(faltas.comparavel, true);
+  for (const id of ["desarmes", "interceptacoes", "rebatidas"]) {
+    const m = defesa.metricas.find((x) => x.id === id);
+    assert.strictEqual(m.casa, null, `${id} não pode ter número`);
+    assert.strictEqual(m.fora, null, `${id} não pode ter número`);
+  }
 
   /* rodapé de procedência */
   assert.deepStrictEqual(perfil.fontes, ["espn"]);
@@ -174,12 +206,12 @@ function jogo(i, over = {}) {
   ];
   const fora = [{ fonte: "espn", jogos: [jogo(0), jogo(1), jogo(2)] }];
   const perfil = P.perfilDoConfronto({ casa, fora });
-  const defesa = perfil.grupos.find((g) => g.id === "defesa");
-  const saves = defesa.metricas.find((m) => m.id === "defesas");
+  const goleiro = perfil.grupos.find((g) => g.id === "goleiro");
+  const saves = goleiro.metricas.find((m) => m.id === "defesas");
   assert.strictEqual(saves.casa.media, 4);
   assert.strictEqual(saves.fora, null);
   assert.strictEqual(saves.comparavel, false);
-  assert.strictEqual(defesa.indisponivel, true);
+  assert.strictEqual(goleiro.indisponivel, true);
 }
 
 /* ---------------- 9. histórico vazio não quebra nem inventa ------------ */
@@ -246,6 +278,59 @@ function jogo(i, over = {}) {
   const laterais = p2.grupos.flatMap((g) => g.metricas).find((m) => m.id === "lateraisDeLinha");
   assert.strictEqual(laterais.casa.media, 22);
   assert.strictEqual(laterais.comparavel, true);
+}
+
+/* --------- 12. Raio-X AVANÇADO: o que a ESPN publica entra de verdade ----- */
+{
+  const jogos = [
+    jogo(0, { blockedShots: 3, interceptions: 9, clearances: 20, crosses: 18, longBalls: 55, accuratePasses: 410, passPct: 84 }),
+    jogo(1, { blockedShots: 5, interceptions: 7, clearances: 24, crosses: 22, longBalls: 60, accuratePasses: 380, passPct: 79 }),
+    jogo(2, { blockedShots: 4, interceptions: 8, clearances: 22, crosses: 20, longBalls: 50, accuratePasses: 400, passPct: 82 }),
+  ];
+  const cons = [{ fonte: "espn", jogos }];
+
+  assert.strictEqual(P.resolverMetrica(cons, "finalizacoesBloqueadas").media, 4);
+  assert.strictEqual(P.resolverMetrica(cons, "interceptacoes").media, 8);
+  assert.strictEqual(P.resolverMetrica(cons, "rebatidas").media, 22);
+  assert.strictEqual(P.resolverMetrica(cons, "cruzamentos").media, 20);
+  assert.strictEqual(P.resolverMetrica(cons, "passesLongos").media, 55);
+  assert.strictEqual(P.resolverMetrica(cons, "passesCertos").media, 396.7);
+  assert.strictEqual(P.resolverMetrica(cons, "precisaoPasses").media, 81.7);
+
+  /* Precisão de passe carrega o sufixo "%" para a UI não escrever "81.7 jogos". */
+  const perfil = P.perfilDoConfronto({ casa: cons, fora: cons });
+  const precisao = perfil.grupos.flatMap((g) => g.metricas).find((m) => m.id === "precisaoPasses");
+  assert.strictEqual(precisao.sufixo, "%");
+}
+
+/* ---- 13. métrica sem fornecedor NUNCA vira número e é marcada na UI ----- */
+{
+  /* Payload "tentador": o campo existe, mas nenhuma API declara publicá-lo. */
+  const jogos = [jogo(0, { xgOtF: 1.8 }), jogo(1, { xgOtF: 2.1 }), jogo(2, { xgOtF: 1.5 })];
+  assert.strictEqual(P.resolverMetrica([{ fonte: "espn", jogos }], "xgOt"), null);
+  assert.strictEqual(P.resolverMetrica([{ fonte: "api-football", jogos }], "xgOt"), null);
+
+  const perfil = P.perfilDoConfronto({ casa: [{ fonte: "espn", jogos }], fora: [{ fonte: "espn", jogos }] });
+  const planas = perfil.grupos.flatMap((g) => g.metricas);
+  for (const id of ["xgOt", "grandesChances", "bolasNaTrave", "passesTercoFinal", "duelosGanhos", "errosQueViraramFinalizacao", "xgOtEnfrentado", "golsEvitados"]) {
+    const m = planas.find((x) => x.id === id);
+    assert.ok(m, `${id} deveria estar declarada no painel`);
+    assert.strictEqual(m.semFonte, true, `${id} deveria vir marcada semFonte`);
+    assert.strictEqual(m.casa, null, `${id} não pode ter número`);
+    assert.strictEqual(m.fora, null, `${id} não pode ter número`);
+  }
+}
+
+/* ---- 14. xG só aceita o OFICIAL (API-Football), nunca estimativa ------ */
+{
+  /* `xgEst` é estimativa do app: não pode virar "xG" no painel. */
+  const estimado = [jogo(0, { xgEst: 1.9 }), jogo(1, { xgEst: 2.2 }), jogo(2, { xgEst: 1.4 })];
+  assert.strictEqual(P.resolverMetrica([{ fonte: "espn", jogos: estimado }], "xg"), null);
+
+  const oficial = [jogo(0, { xgF: 1.8 }), jogo(1, { xgF: 2.4 }), jogo(2, { xgF: 1.3 })];
+  const r = P.resolverMetrica([{ fonte: "api-football", jogos: oficial }], "xg");
+  assert.strictEqual(r.media, 1.8);
+  assert.strictEqual(r.fonte, "api-football");
 }
 
 console.log("✅ perfilConfronto ok — cascata, amostra mínima e Indisponível sem zero inventado");

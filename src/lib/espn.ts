@@ -235,6 +235,35 @@ export function normStats(sm: any, homeId: string) {
   }));
 }
 
+/**
+ * Mapa CRU de TODAS as estatísticas do boxscore: nome → valor dos dois lados.
+ *
+ * `normStats` filtra por `STATS_ORDER` porque alimenta o painel comparativo da
+ * partida, que tem que caber na tela. O Raio-X Tático, porém, quer métricas que
+ * não estão nessa ordem (passes certos, passes longos) — e elas EXISTEM no
+ * payload. Em vez de inchar a lista da partida, o histórico lê o boxscore
+ * inteiro por aqui. Nome ausente = `null` (nunca 0).
+ */
+function statsDoBoxscore(sm: any, homeId: string): Map<string, { home: string | null; away: string | null }> {
+  const teams = sm?.boxscore?.teams || [];
+  const hs = teams.find((t: any) => String(t?.team?.id) === homeId) || teams[0];
+  const as_ = teams.find((t: any) => String(t?.team?.id) !== homeId) || teams[1];
+  const mapa = new Map<string, { home: string | null; away: string | null }>();
+  const ler = (t: any) => {
+    const out = new Map<string, string | null>();
+    for (const s of t?.statistics || []) {
+      if (!s?.name) continue;
+      out.set(String(s.name), s.displayValue ?? (s.value != null ? String(s.value) : null));
+    }
+    return out;
+  };
+  const h = ler(hs), a = ler(as_);
+  for (const nome of new Set([...h.keys(), ...a.keys()])) {
+    mapa.set(nome, { home: h.get(nome) ?? null, away: a.get(nome) ?? null });
+  }
+  return mapa;
+}
+
 export function normLineups(sm: any, homeId: string) {
   const build = (r: any) => {
     if (!r) return null;
@@ -373,6 +402,46 @@ export type HistGame = {
   /** Tiros de meta do time e do adversário — nenhum fornecedor atual entrega no
    *  histórico; campo existe para quando houver. `null` é a resposta correta. */
   goalKicks?: number | null; oppGoalKicks?: number | null;
+
+  /* ---------------- Raio-X Tático AVANÇADO (nível Flashscore) --------------
+     Só entra aqui o que a fonte REALMENTE publica. A ESPN publica no boxscore
+     do futebol (`boxscore.teams[].statistics`) exatamente estes nomes, e é daí
+     que os campos abaixo saem:
+
+       blockedShots     → finalizações bloqueadas
+       accuratePasses   → passes certos
+       passPct          → precisão de passe (%)
+       totalLongBalls   → passes longos
+       totalCrosses     → cruzamentos
+       interceptions    → interceptações
+       totalClearance   → rebatidas / afastamentos
+
+     O que NENHUMA das APIs do projeto entrega no histórico por time (xGOT,
+     grandes chances, bolas na trave, finalizações por zona, duelos ganhos,
+     gols evitados) fica declarado e `null`: a UI escreve "Indisponível" em vez
+     de inventar um número. Ver a tabela de capacidades em `perfilConfronto.ts`. */
+  blockedShots?: number | null;
+  accuratePasses?: number | null;
+  passPct?: number | null;
+  longBalls?: number | null;
+  crosses?: number | null;
+  interceptions?: number | null;
+  clearances?: number | null;
+  /** Finalizações dentro/fora da área — API-Football publica; ESPN não. */
+  shotsInsideBox?: number | null;
+  shotsOutsideBox?: number | null;
+  /** xG no alvo (xGOT) do time e sofrido — sem fornecedor no histórico hoje. */
+  xgOtF?: number | null;
+  xgOtA?: number | null;
+  /** Grandes chances criadas e bolas na trave — sem fornecedor hoje. */
+  bigChances?: number | null;
+  hitWoodwork?: number | null;
+  /** Passes no terço final — sem fornecedor hoje. */
+  finalThirdPasses?: number | null;
+  /** Duelos ganhos, erros que viraram finalização e gols evitados (GK). */
+  duelsWon?: number | null;
+  errorsToShot?: number | null;
+  goalsPrevented?: number | null;
   /** xG OFICIAL do time (API-Football) — preenchido fora da ESPN, quando disponível. */
   xgF?: number | null;
   /** xG OFICIAL sofrido (API-Football). */
@@ -495,7 +564,10 @@ async function histDoTime(league: string, teamId: string, n: number): Promise<{ 
     let sm: any = null;
     try { sm = await getSummaryRaw(m.league, m.id, "post"); } catch {}
     const evs = sm ? normEvents(sm, m.home.id, m.away.id) : [];
-    const stats = sm ? normStats(sm, m.home.id) : [];
+    /* Estatísticas do jogo: leitura CRUA do boxscore (todas as métricas), não a
+       lista recortada do painel da partida — o Raio-X lê passes certos, passes
+       longos e afins que não cabem naquele painel. */
+    const statsBrutas = sm ? statsDoBoxscore(sm, m.home.id) : new Map<string, { home: string | null; away: string | null }>();
     if (sm) {
       for (const j of normRosterStats(sm)) {
         const atual = elenco.get(j.id) || { id: j.id, nome: j.nome, posicao: j.posicao, foto: j.foto, porData: new Map<string, JogadorStatsJogo | null>() };
@@ -505,7 +577,16 @@ async function histDoTime(league: string, teamId: string, n: number): Promise<{ 
         elenco.set(j.id, atual);
       }
     }
-    const sv = (k: string, side: "home" | "away") => { const row = stats.find((s: any) => s.key === k); const v = row ? (side === "home" ? row.home : row.away) : null; return v == null ? null : parseFloat(String(v).replace("%", "")); };
+    const sv = (k: string, side: "home" | "away") => { const row = statsBrutas.get(k); const v = row ? (side === "home" ? row.home : row.away) : null; return v == null ? null : parseFloat(String(v).replace("%", "")); };
+    /*
+     * Percentual em escala 0–1 → 0–100.
+     *
+     * O ESPN publica `passPct` como FRAÇÃO (displayValue "0.9" = 90%). Sem a
+     * conversão, o Raio-X mostraria "precisão de passe 0,9%" — um número
+     * tecnicamente igual ao da fonte e completamente falso na tela. Só a faixa
+     * ≤ 1 é convertida: 84 continua 84 (não existe passe com 8400%).
+     */
+    const pct = (v: number | null): number | null => (v == null ? null : v <= 1 ? +(v * 100).toFixed(1) : v);
     const mySide = isHome ? "home" : "away", opSide = isHome ? "away" : "home";
     const htGoals = evs.filter((e) => e.period === 1 && ["goal", "pen", "own"].includes(e.type));
     /* 1º tempo — fonte primária é o linescore do schedule (`m.ht`), que existe
@@ -541,6 +622,28 @@ async function histDoTime(league: string, teamId: string, n: number): Promise<{ 
       throwIns: null, oppThrowIns: null,
       passes: sv("totalPasses", mySide), oppPasses: sv("totalPasses", opSide),
       goalKicks: null, oppGoalKicks: null,
+      /* Raio-X avançado: cada campo é lido pelo nome exato do boxscore. Ligas
+         que não publicam o boxscore completo devolvem `null` em todos — e é
+         assim que deve ser (ausência não é zero). */
+      blockedShots: sv("blockedShots", mySide),
+      accuratePasses: sv("accuratePasses", mySide),
+      passPct: pct(sv("passPct", mySide)),
+      longBalls: sv("totalLongBalls", mySide),
+      crosses: sv("totalCrosses", mySide),
+      interceptions: sv("interceptions", mySide),
+      clearances: sv("totalClearance", mySide),
+      /* Sem fornecedor no histórico: declarados para a UI mostrar
+         "Indisponível" com nome próprio (ver CAPACIDADES em perfilConfronto). */
+      shotsInsideBox: null,
+      shotsOutsideBox: null,
+      xgOtF: null,
+      xgOtA: null,
+      bigChances: null,
+      hitWoodwork: null,
+      finalThirdPasses: null,
+      duelsWon: null,
+      errorsToShot: null,
+      goalsPrevented: null,
       events: evs.filter((e) => ["goal", "pen", "own", "yellow", "red"].includes(e.type)).map((e) => ({ type: e.type, player: e.player, assist: e.assist, period: e.period, side: e.side, minute: parseInt(String(e.minute).replace(/\D/g, ""), 10) || 0 })),
     });
   }));
