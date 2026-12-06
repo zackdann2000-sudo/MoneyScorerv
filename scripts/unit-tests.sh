@@ -74,6 +74,7 @@ SUITES+=(
   "apitou-analises|src/lib/apitou/analises.test.cjs"
   "nerdytips-fonte|src/lib/nerdytips/fonte.test.cjs"
   "smTempos|src/lib/smTempos.test.cjs"
+  "smStats|src/lib/hub/smStats.test.cjs"
   "clv|src/lib/clv.test.cjs"
   "competencia|src/lib/competencia.test.cjs"
   "motivoPick|src/lib/motivoPick.test.cjs"

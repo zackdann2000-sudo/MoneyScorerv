@@ -7,13 +7,15 @@ import type { MelhorApostaTime } from "@/lib/danielTipsScore";
 /**
  * PERFIL DO CONFRONTO — Raio-X Tático multi-API.
  *
- * Médias dos últimos 10 jogos de cada time, agrupadas em Ataque / Defesa /
- * Disciplina, com barra comparativa em cada métrica.
+ * Médias dos últimos 10 jogos de cada time, agrupadas em Ataque / Posse /
+ * Defesa / Goleiro, com barra comparativa em cada métrica.
  *
  * REGRA DE OURO (a razão deste componente existir do jeito que existe):
  * métrica que nenhuma das 5 APIs entregou não vira `0`. A linha aparece com
  * "Indisponível" e a barra fica neutra — zero é um número, ausência não é, e
- * uma média 0,0 de desarmes seria uma mentira sobre o time.
+ * uma média 0,0 de desarmes seria uma mentira sobre o time. Métrica sem número
+ * nos dois lados não desenha barra nenhuma: ela desce para a linha
+ * "Indisponível nas APIs" no rodapé do grupo.
  *
  * Quem decide disponibilidade é o servidor (`lib/perfilConfronto.ts`); aqui só
  * se desenha o que veio.
@@ -157,6 +159,9 @@ function LinhaMetrica({ m }: { m: LadoMetrica }) {
         <span className="text-[10px] font-bold text-mut uppercase tracking-wide text-center flex-1 truncate">
           {m.label}
           {m.derivada && <span className="text-mut/60 normal-case font-medium"> (via adversário)</span>}
+          {m.semFonte && !m.casa && !m.fora && (
+            <span className="text-mut/60 normal-case font-medium"> · sem fonte</span>
+          )}
         </span>
         <span className={`font-display font-bold text-sm tabular-nums w-14 text-right ${m.fora ? destaque(foraLead) : "text-mut/50"}`}>
           {m.fora ? fmt(m.fora.media, m.sufixo) : "—"}
@@ -165,7 +170,9 @@ function LinhaMetrica({ m }: { m: LadoMetrica }) {
       {m.comparavel ? (
         <Barra casa={m.casa!} fora={m.fora!} />
       ) : (
-        <p className="text-[9px] text-mut/60 text-center uppercase tracking-wide">só um lado publica</p>
+        <p className="text-[9px] text-mut/60 text-center uppercase tracking-wide">
+          {m.casa || m.fora ? "só um lado publica" : "Indisponível nas APIs"}
+        </p>
       )}
     </div>
   );

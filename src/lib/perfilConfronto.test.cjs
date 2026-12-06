@@ -305,20 +305,79 @@ function jogo(i, over = {}) {
 
 /* ---- 13. métrica sem fornecedor NUNCA vira número e é marcada na UI ----- */
 {
-  /* Payload "tentador": o campo existe, mas nenhuma API declara publicá-lo. */
-  const jogos = [jogo(0, { xgOtF: 1.8 }), jogo(1, { xgOtF: 2.1 }), jogo(2, { xgOtF: 1.5 })];
-  assert.strictEqual(P.resolverMetrica([{ fonte: "espn", jogos }], "xgOt"), null);
-  assert.strictEqual(P.resolverMetrica([{ fonte: "api-football", jogos }], "xgOt"), null);
+  /* Payload "tentador": xGOT/enfrentado é lido pelo parser, mas só conta quando
+     a fonte declara publicar — o que a ESPN não faz. Campo presente em fonte
+     que não o publica continua `null`. */
+  const jogos = [jogo(0, { xgOtA: 1.8 }), jogo(1, { xgOtA: 2.1 }), jogo(2, { xgOtA: 1.5 })];
+  assert.strictEqual(P.resolverMetrica([{ fonte: "espn", jogos }], "xgOtEnfrentado"), null);
+  assert.strictEqual(P.resolverMetrica([{ fonte: "api-football", jogos }], "xgOtEnfrentado"), null);
 
   const perfil = P.perfilDoConfronto({ casa: [{ fonte: "espn", jogos }], fora: [{ fonte: "espn", jogos }] });
   const planas = perfil.grupos.flatMap((g) => g.metricas);
-  for (const id of ["xgOt", "grandesChances", "bolasNaTrave", "passesTercoFinal", "duelosGanhos", "errosQueViraramFinalizacao", "xgOtEnfrentado", "golsEvitados"]) {
+  /* Ainda sem fornecedor conhecido — estas SEGUEM marcadas `semFonte`. */
+  for (const id of ["grandesChances", "duelosGanhos", "errosQueViraramFinalizacao", "xgOtEnfrentado"]) {
     const m = planas.find((x) => x.id === id);
     assert.ok(m, `${id} deveria estar declarada no painel`);
     assert.strictEqual(m.semFonte, true, `${id} deveria vir marcada semFonte`);
     assert.strictEqual(m.casa, null, `${id} não pode ter número`);
     assert.strictEqual(m.fora, null, `${id} não pode ter número`);
   }
+}
+
+/* ---- 15. Raio-X AVANÇADO: o que o parser entrega aparece nos grupos ---- */
+{
+  /* Jogos como o `statsAvancadasEspn` deixa (valores publicados). */
+  const casa = [
+    {
+      fonte: "espn",
+      jogos: [
+        jogo(0, { xgF: 1.8, xgOtF: 1.2, hitWoodwork: 1, finalThirdPasses: 120, goalsPrevented: 0.4 }),
+        jogo(1, { xgF: 2.0, xgOtF: 1.6, hitWoodwork: 0, finalThirdPasses: 140, goalsPrevented: 0.8 }),
+        jogo(2, { xgF: 1.0, xgOtF: 1.0, hitWoodwork: 2, finalThirdPasses: 100, goalsPrevented: 0.0 }),
+      ],
+    },
+  ];
+  const fora = [
+    {
+      fonte: "espn",
+      jogos: [
+        jogo(0, { xgF: 0.6, xgOtF: 0.5, hitWoodwork: 0, finalThirdPasses: 70, goalsPrevented: -0.2 }),
+        jogo(1, { xgF: 0.9, xgOtF: 0.7, hitWoodwork: 1, finalThirdPasses: 80, goalsPrevented: 0.1 }),
+        jogo(2, { xgF: 0.8, xgOtF: 0.6, hitWoodwork: 0, finalThirdPasses: 60, goalsPrevented: 0.3 }),
+      ],
+    },
+  ];
+  const perfil = P.perfilDoConfronto({ casa, fora });
+  const acha = (id) => perfil.grupos.flatMap((g) => g.metricas).find((m) => m.id === id);
+
+  assert.strictEqual(acha("xg").casa.media, 1.6);
+  assert.strictEqual(acha("xg").fora.media, 0.8);
+  assert.strictEqual(acha("xgOt").casa.media, 1.3);
+  assert.strictEqual(acha("bolasNaTrave").casa.media, 1);
+  assert.strictEqual(acha("passesTercoFinal").casa.media, 120);
+  assert.strictEqual(acha("golsEvitados").casa.media, 0.4);
+  assert.strictEqual(acha("golsEvitados").fora.media, 0.1, "gols evitados negativo não é descartado nem zerado");
+
+  /* Cada um no grupo certo: é o que o acordeão da UI usa para montar a tela. */
+  const grupoDe = (id) => perfil.grupos.find((g) => g.metricas.some((m) => m.id === id)).id;
+  assert.strictEqual(grupoDe("xg"), "ataque");
+  assert.strictEqual(grupoDe("xgOt"), "ataque");
+  assert.strictEqual(grupoDe("passesTercoFinal"), "posse");
+  assert.strictEqual(grupoDe("golsEvitados"), "goleiro");
+  assert.deepStrictEqual(perfil.grupos.map((g) => g.label), ["Ataque", "Posse", "Defesa", "Goleiro"]);
+
+  /* Mesmo payload, campos NULOS (é o que a ESPN manda HOJE): nada de 0. */
+  const vazio = [jogo(0), jogo(1), jogo(2)];
+  const semDado = P.perfilDoConfronto({ casa: [{ fonte: "espn", jogos: vazio }], fora: [{ fonte: "espn", jogos: vazio }] });
+  for (const id of ["xg", "xgOt", "bolasNaTrave", "passesTercoFinal", "golsEvitados"]) {
+    const m = semDado.grupos.flatMap((g) => g.metricas).find((x) => x.id === id);
+    assert.strictEqual(m.casa, null, `${id}: ausência não vira 0`);
+    assert.strictEqual(m.fora, null, `${id}: ausência não vira 0`);
+    assert.strictEqual(m.comparavel, false, `${id}: sem os dois lados não há barra`);
+  }
+  /* E o grupo inteiro do goleiro fica "Indisponível" em vez de mostrar 0,0. */
+  const goleiro = semDado.grupos.find((g) => g.id === "goleiro");
+  assert.strictEqual(goleiro.indisponivel, true);
 }
 
 /* ---- 14. xG só aceita o OFICIAL (API-Football), nunca estimativa ------ */

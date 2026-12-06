@@ -32,26 +32,35 @@
  *     totalCrosses → cruzamentos · interceptions → interceptações
  *     totalClearance → rebatidas · possessionPct → posse · totalPasses
  *
- *   O que NINGUÉM publica no histórico por time — e que por isso aparece como
- *   "Indisponível" na tela, marcado com `semFonte` — é: xGOT, xGOT enfrentado,
- *   gols evitados, grandes chances, bolas na trave, finalizações
- *   dentro/fora da área, passes no terço final, duelos ganhos e erros que
- *   viraram finalização. xG só conta quando é o OFICIAL (API-Football
- *   `expected_goals`); o `xgEst` do app é estimativa e não entra aqui.
+ *   MÉTRICAS QUE ENTRARAM COM O PARSER `statsAvancadas.ts` (Fatia 1): xG, xGOT,
+ *   bolas na trave, passes no terço final e gols evitados passam a ser LIDOS
+ *   quando a fonte publica o campo — a ESPN ainda NÃO publica nenhum deles nas
+ *   ligas testadas (eng.1/esp.1/ita.1/usa.1, conferido na API), então na prática
+ *   continuam vindo `null` e a tela escreve "Indisponível". O caminho está
+ *   aberto: no dia em que a fonte mandar o número, ele aparece sem tocar em UI.
+ *   xG só conta quando é o OFICIAL (API-Football `expected_goals`) ou o do
+ *   próprio boxscore da ESPN; o `xgEst` do app é estimativa e não entra aqui.
+ *
+ *   Continuam sem fornecedor conhecido (`semFonte`): grandes chances, xGOT
+ *   enfrentado, finalizações dentro/fora da área, duelos ganhos e erros que
+ *   viraram finalização.
  *
  *   Saques de linha (laterais) e tiros de meta NÃO existem no histórico por
- *   time de nenhum dos cinco hoje: a Sportmonks os publica no jogo isolado
- *   (type 60), não no histórico que este módulo lê. As duas métricas ficam
- *   declaradas com `opcional: true` — quando nenhum lado tem número elas saem
- *   do painel em vez de virar duas linhas de "Indisponível" para sempre.
+ *   time de nenhum dos cinco hoje: a Sportmonks os publica no jogo isolado,
+ *   não no histórico que este módulo lê. As duas métricas ficam declaradas com
+ *   `opcional: true` — quando nenhum lado tem número elas saem do painel em vez
+ *   de virar duas linhas de "Indisponível" para sempre.
  *
  *   • ESPN: `foulsCommitted`, `offsides`, `totalShots`, `shotsOnTarget`,
  *     `wonCorners`, `saves` (quando a liga publica boxscore completo) e
  *     `totalTackles` (raro no futebol da ESPN — vem `null`, não 0).
  *   • API-Football (`/fixtures/statistics`): "Fouls", "Offsides", "Total Shots",
  *     "Shots on Goal", "Corner Kicks", "Goalkeeper Saves". NÃO tem desarmes.
- *   • Sportmonks (`type_id`): 78 desarmes, 56 faltas, 51 impedimentos (ver
- *     `hub/smStats.ts`). Não publica finalizações no plano de team statistics.
+ *   • Sportmonks (`statistics[].type.name`): desarmes, arremessos laterais,
+ *     faltas e impedimentos — por NOME, nunca por `type_id`. Um probe na API
+ *     real mostrou que os ids em circulação não conferem (hoje `52` é *Goals* e
+ *     `84` é *Yellowcards*), então id numérico chutado está proibido aqui. Ver
+ *     `hub/smStats.ts` e `statsAvancadas.ts`.
  *   • Bzzoiro (`/events/{id}/stats`): `fouls`, `offsides`, `total_shots`,
  *     `shots_on_target`, `corner_kicks`, `total_saves`. Sem desarmes.
  *   • Football-Data: só placar/tabela no plano free — nenhuma métrica de jogo.
@@ -134,6 +143,9 @@ export const JANELA_PADRAO = 10;
 /** O que CADA fornecedor publica no histórico por time (ver auditoria acima). */
 export const CAPACIDADES: Record<FonteId, readonly MetricaId[]> = {
   espn: [
+    "xg",
+    "xgOt",
+    "bolasNaTrave",
     "finalizacoes",
     "chutesNoGol",
     "finalizacoesBloqueadas",
@@ -142,6 +154,7 @@ export const CAPACIDADES: Record<FonteId, readonly MetricaId[]> = {
     "passes",
     "passesCertos",
     "precisaoPasses",
+    "passesTercoFinal",
     "passesLongos",
     "cruzamentos",
     "desarmes",
@@ -153,6 +166,7 @@ export const CAPACIDADES: Record<FonteId, readonly MetricaId[]> = {
     "cartoesVermelhos",
     "impedimentos",
     "defesas",
+    "golsEvitados",
   ],
   "api-football": [
     "xg",
@@ -223,7 +237,6 @@ export const METRICAS: Record<
     label: "xGOT (xG no alvo)",
     grupo: "ataque",
     melhor: "maior",
-    semFonte: true,
     unidade: "por jogo",
   },
   finalizacoes: { label: "Finalizações", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
@@ -257,7 +270,6 @@ export const METRICAS: Record<
     label: "Bolas na trave",
     grupo: "ataque",
     melhor: "maior",
-    semFonte: true,
     unidade: "por jogo",
   },
   escanteios: { label: "Escanteios", grupo: "ataque", melhor: "maior", unidade: "por jogo" },
@@ -283,7 +295,6 @@ export const METRICAS: Record<
     label: "Passes no terço final",
     grupo: "posse",
     melhor: "maior",
-    semFonte: true,
     unidade: "por jogo",
   },
   passesLongos: { label: "Passes longos", grupo: "posse", melhor: "maior", unidade: "por jogo" },
@@ -344,7 +355,6 @@ export const METRICAS: Record<
     label: "Gols evitados",
     grupo: "goleiro",
     melhor: "maior",
-    semFonte: true,
     unidade: "por jogo",
   },
   tirosDeMeta: {
@@ -361,8 +371,8 @@ export const ORDEM_GRUPOS: readonly GrupoId[] = ["ataque", "posse", "defesa", "g
 
 export const NOME_GRUPO: Record<GrupoId, string> = {
   ataque: "Ataque",
-  posse: "Posse e passes",
-  defesa: "Defesa e disciplina",
+  posse: "Posse",
+  defesa: "Defesa",
   goleiro: "Goleiro",
 };
 
