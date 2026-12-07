@@ -1,0 +1,1 @@
+{"detail":[{"type":"missing","loc":["query","device_id"],"msg":"Field required","input":null,"url":"https://errors.pydantic.dev/2.13/v/missing"}]}

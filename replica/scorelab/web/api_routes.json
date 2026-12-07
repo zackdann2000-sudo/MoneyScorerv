@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "enabled": true,
+  "escalation_enabled": true,
+  "escalation_threshold": 3,
+  "probe_timeout_ms": 2500,
+  "hosts": [
+    "https://www.scorelab.live",
+    "https://api.emlakzone.com"
+  ],
+  "host_map": {
+    "https://www.scorelab.live": "https://api.emlakzone.com",
+    "https://image.scorelab.live": "https://image.emlakzone.com",
+    "https://img1.scorelab.live": "https://img1.emlakzone.com",
+    "https://img2.scorelab.live": "https://img2.emlakzone.com",
+    "https://img3.scorelab.live": "https://img3.emlakzone.com",
+    "https://dev.scorelab.live": "https://api-dev.emlakzone.com"
+  },
+  "host_maps": {},
+  "applied": [],
+  "issued_at": 1796679036,
+  "exp": 1804455036,
+  "env": "prod",
+  "signed": "eyJhcHBsaWVkIjpbXSwiZW5hYmxlZCI6dHJ1ZSwiZW52IjoicHJvZCIsImVzY2FsYXRpb25fZW5hYmxlZCI6dHJ1ZSwiZXNjYWxhdGlvbl90aHJlc2hvbGQiOjMsImV4cCI6MTgwNDQ1NTAzNiwiaG9zdF9tYXAiOnsiaHR0cHM6Ly9kZXYuc2NvcmVsYWIubGl2ZSI6Imh0dHBzOi8vYXBpLWRldi5lbWxha3pvbmUuY29tIiwiaHR0cHM6Ly9pbWFnZS5zY29yZWxhYi5saXZlIjoiaHR0cHM6Ly9pbWFnZS5lbWxha3pvbmUuY29tIiwiaHR0cHM6Ly9pbWcxLnNjb3JlbGFiLmxpdmUiOiJodHRwczovL2ltZzEuZW1sYWt6b25lLmNvbSIsImh0dHBzOi8vaW1nMi5zY29yZWxhYi5saXZlIjoiaHR0cHM6Ly9pbWcyLmVtbGFrem9uZS5jb20iLCJodHRwczovL2ltZzMuc2NvcmVsYWIubGl2ZSI6Imh0dHBzOi8vaW1nMy5lbWxha3pvbmUuY29tIiwiaHR0cHM6Ly93d3cuc2NvcmVsYWIubGl2ZSI6Imh0dHBzOi8vYXBpLmVtbGFrem9uZS5jb20ifSwiaG9zdF9tYXBzIjp7fSwiaG9zdHMiOlsiaHR0cHM6Ly93d3cuc2NvcmVsYWIubGl2ZSIsImh0dHBzOi8vYXBpLmVtbGFrem9uZS5jb20iXSwiaXNzdWVkX2F0IjoxNzk2Njc5MDM2LCJwcm9iZV90aW1lb3V0X21zIjoyNTAwLCJ2IjoyfQ==",
+  "sig": "MEQCIEYY9v+ipkGpzk0S2QwVOh01xpOF9OdvBFxz8v86GScfAiBo1Ao1KI63dDC4cBGiCnmVpZc1rE3Dam5fRZ8qhgnsAQ=="
+}
