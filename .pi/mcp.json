@@ -1,12 +1,18 @@
 {
   "mcpServers": {
     "rea": {
-      "command": "npx",
+      "type": "stdio",
+      "command": "/data/data/com.termux/files/usr/bin/node",
       "args": [
-        "-y",
-        "rea-agents@6.10.1",
+        "/data/data/com.termux/files/usr/bin/rea",
         "mcp"
-      ]
+      ],
+      "env": {
+        "JAVA_HOME": "/data/data/com.termux/files/usr/lib/jvm/java-21-openjdk/"
+      },
+      "timeout": 180,
+      "exposure": "deferred",
+      "description": "REA (Reverse Engineer Anything): 255 ferramentas de analise estatica de binarios/artefatos (ELF, Wasm, Go/Rust, APK signature, Electron/JS). No Termux so caminhos estaticos funcionam (sem Ghidra/JADX/browser)."
     }
   }
 }
