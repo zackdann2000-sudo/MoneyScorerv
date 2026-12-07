@@ -1,0 +1,7 @@
+# Artefatos pesados de engenharia reversa — não versionar
+jadx_out/
+rn/
+probe/
+jadx.log
+apk_extract/
+*.apk
