@@ -1,7 +1,9 @@
 # Artefatos pesados de engenharia reversa — não versionar
 jadx_out/
 rn/
-probe/
+probe_auth.sh
+.token
+*.token
 jadx.log
 apk_extract/
 *.apk

@@ -74,3 +74,53 @@ usuário, registrada aqui.
 
 Bloqueado por dependência do usuário: **falta o JWT**. Tudo o mais está pronto e testado
 (o guard do script recusa execução sem token, verificado).
+
+---
+
+# ENCERRAMENTO DA AUDITORIA — decisão estratégica (Fatia 5 / final)
+
+**Status: AUDITORIA ENCERRADA POR DECISÃO DO USUÁRIO.** Nenhum JWT foi obtido, nenhuma
+requisição autenticada foi feita, nenhum Termo de Uso foi contornado. O `.token` nunca existiu.
+
+## Motivo da parada
+
+A API está protegida por **Clerk em middleware global** (Fatia 2), e o único caminho restante
+seria usar um JWT de sessão da conta do usuário — o que esbarraria nos Termos de Serviço deles.
+Avaliação de custo-benefício: **negativa**. O que importava já foi extraído.
+
+## O que a auditoria concluiu (o que levamos para o nosso produto)
+
+1. **GreenScorer é frontend, não modelo.** As telas consomem o vocabulário cru do Sportmonks
+   (`stats.football.player.match_stats.*`, 41 chaves). Não há sinal de transformação
+   probabilística própria: o dado é exibido como vem do fornecedor.
+2. **Onde está a nossa vantagem:** nós aplicamos Dixon-Coles sobre essas mesmas chaves.
+   Eles entregam o dado; nós entregamos probabilidade calibrada. É diferencial de produto,
+   não de fonte — a fonte é a mesma.
+3. Stack: React Native/Expo no app, Next.js no web, Clerk para auth, SWR+fetch+socket.io
+   para dados, Fly.io para infra, Kirvano para checkout.
+4. Superfície: ~41 rotas `/api/spv2/*`, todas atrás de Bearer; rate limit 2000 req/60s.
+
+## Inteligência de produto (mantém valor, não exige acesso)
+
+- Paywall deles é por rota (`unlock-early`) em `bruxotips` e `bruxobingo` — conteúdo
+  liberado por tempo/plano.
+- Têm `world-cup/*` (squad, team-performance, simulator-results) — modelo de conteúdo
+  por competição isolada.
+- `daily-player-props` / `daily-team-props` são o carro-chefe diário: props de jogador/tempo
+  por dia, formato que ainda não cobrimos no nosso.
+
+## Artefatos preservados no repo
+
+| Arquivo | Conteúdo |
+|---|---|
+| `FATIA1_EXTRACAO.md` | backends, chaves, 45 rotas, stack |
+| `FATIA2_ROTAS.md` | sondagem: 401 global, rate limit, headers |
+| `FATIA3_BUNDLE.md` | limites do Hermes + 41 chaves Sportmonks |
+| `stat_keys_sportmonks.txt` | contrato de dados extraído |
+| `probe/*.json` | evidência bruta das respostas 401 |
+
+## Artefatos descartados (limpeza)
+
+- `jadx_out/` (61 MB), `rn/` (bundle 5,8 MB), `jadx.log` — reconstruíveis a partir do APK
+  em `apk_extract/`, que foi mantido.
+- `.token` — nunca chegou a existir.
