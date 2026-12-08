@@ -97,3 +97,7 @@ replica/sokkerpro/
 # Grafo do graphify: cache de extracao e regeneravel (npx @dreamtree-org/graphify . --update)
 graphify-out/cache/
 .gfy-tmp/
+
+# sportapi.ai: só o recon.md é versionado; os JSONs brutos e a chave ficam fora
+replica/sportapi_test/raw/
+replica/sportapi_test/*.json

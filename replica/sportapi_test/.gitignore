@@ -1,0 +1,3 @@
+# saída bruta da API (nunca versionar; pode conter dados pagos)
+raw/
+*.json
