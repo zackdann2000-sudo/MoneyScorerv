@@ -144,6 +144,10 @@ export async function registrarOportunidadesDoDia(opts: {
           xgFonte: a.xgFonte,
           xgCoverage: a.xgCoverage,
           probs: a.probs,
+          /* Ajustes do último quilômetro: congelados junto com o λ para que o
+             pick seja auditavelmente "com" ou "sem" fator de fadiga/ausência. */
+          fadiga: a.fadiga,
+          ausencias: a.ausencias,
         },
         agoraIso,
       ),

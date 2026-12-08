@@ -22,7 +22,7 @@ import { runModel, type Analysis } from "@/lib/model";
 import { vereditar, type Veredito } from "@/lib/vereditoEngine";
 import { forcasDosJogos, getForcasDaLiga } from "@/lib/forcaAdversarioDados";
 import { ancorasPinnaclePorEspnId, oddsDoValueBet, type AncoraMapa } from "@/lib/oddsPinnacle";
-import { desfalquesPorEspnId } from "@/lib/hub/queries";
+import { desfalquesPorEspnId, escalacaoDoJogoPorEspnId } from "@/lib/hub/queries";
 import { db } from "@/db";
 import { valueBetHistory } from "@/db/schema";
 import { and, eq, isNotNull } from "drizzle-orm";
@@ -67,6 +67,10 @@ export type AnaliseJogo = MetaJogo & {
    *  "os dois times sustentam a linha" usado em `lib/destaques`. */
   rates: Analysis["rates"];
   h2hAjuste: Analysis["h2hAjuste"];
+  /** Fator Fadiga aplicado ao λ (descanso < 4 dias) — congelado no motivo do pick. */
+  fadiga: Analysis["fadiga"];
+  /** Impacto da escalação no λ (artilheiro/goleiro fora) — congelado no motivo. */
+  ausencias: Analysis["ausencias"];
   /** Confrontos diretos reais (placar) usados pelo motor H2H. */
   h2h: { golsCasa: number; golsFora: number; data?: string }[];
   /** Veredito estatístico (forma 70% × H2H 30%) — null sem base. */
@@ -196,10 +200,18 @@ async function analisarJogo(
     homeForcas: forcas ? forcasDosJogos(hh.games, forcas) : undefined,
     awayForcas: forcas ? forcasDosJogos(ah.games, forcas) : undefined,
   });
-  /* Desfalques publicados (role = sidelined), lidos só do que o sync já gravou.
+  /** Desfalques publicados (role = sidelined), lidos só do que o sync já gravou.
      Banco fora ou jogo não sincronizado → lista vazia → fator 1,00, sem aviso. */
   const desfalques = await desfalquesPorEspnId(m.id).catch(() => []);
-  const model = runModel(m.home.name, m.away.name, hh.games, ah.games, 2.65, { games: h2h.games }, desfalques);
+  /* Escalação publicada (XI/banco/fora) e data do jogo: insumos do impacto da
+     escalação e do Fator Fadiga. Sem eles o pick nasceria com o modelo antigo —
+     o ledger ficaria cego para os dois fatores. Falha aqui → `null` e o motor
+     não mexe no λ (Regra de Ouro: nada inventado). */
+  const escalacao = await escalacaoDoJogoPorEspnId(m.id).catch(() => null);
+  const model = runModel(m.home.name, m.away.name, hh.games, ah.games, 2.65, { games: h2h.games }, desfalques, undefined, null, {
+    escalacao,
+    dataJogo: m.date,
+  });
   if (model.status !== "ok" || !model.probs) return null;
 
   /* ODDS: SÓ Pinnacle — ver `oddsPinnacle.ts`. A ESPN/API-Football continuam no
@@ -276,6 +288,8 @@ async function analisarJogo(
     confianca: model.confidence,
     rates: model.rates,
     h2hAjuste: model.h2hAjuste,
+    fadiga: model.fadiga,
+    ausencias: model.ausencias,
     h2h: h2hPlacares,
     veredito,
     camadas,

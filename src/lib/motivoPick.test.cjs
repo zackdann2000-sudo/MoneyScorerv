@@ -64,15 +64,18 @@ t("versão e instante do congelamento", () => {
   assert.equal(m.registradoEm, AGORA);
 });
 
-t("v2 é a versão que garante λ congelado", () => {
+t("v3 é a versão que garante λ congelado + ajustes do último quilômetro", () => {
   /* A versão 2 existe por um motivo específico: no v1 o registro podia gravar
      pick sem `lambdaCasa` (oportunidade sem análise caía em contexto vazio, em
      silêncio) e esses picks ficavam fora de qualquer medição posterior. Se
      alguém voltar para 1, o consumidor (`scripts/rho-brier.ts`) passa a aceitar
-     motivo sem λ como se fosse nova medição possível. */
-  assert.equal(MOTIVO_VERSAO, 2);
+     motivo sem λ como se fosse nova medição possível.
+     A versão 3 mantém a garantia do λ e acrescenta `fadiga`/`ausencias`: sem
+     eles congelados, um pick nascido depois do Fator Fadiga é indistinguível de
+     um pick do modelo antigo (`scripts/fadiga-brier.ts`). */
+  assert.equal(MOTIVO_VERSAO, 3);
   const m = montarMotivo(entrada, ctx, AGORA);
-  assert.equal(m.v, 2);
+  assert.equal(m.v, 3);
   assert.notEqual(m.lambdaCasa, null, "pick com análise tem que levar o λ");
   assert.notEqual(m.lambdaFora, null, "pick com análise tem que levar o λ");
 });

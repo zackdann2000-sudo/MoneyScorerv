@@ -21,6 +21,9 @@
  * `null` e a tela mostra "—", nunca zero.
  */
 
+import type { AjusteFadiga } from "./fadigaCalendario";
+import type { AjusteAusencias } from "./ausenciasLambda";
+
 /**
  * Versão do snapshot. Se o formato mudar, o consumidor sabe o que esperar.
  *
@@ -31,11 +34,38 @@
  *       descarta a oportunidade em vez de gravar sem eles. Quem lê `v: 2` pode
  *       contar com `lambdaCasa`/`lambdaFora` para reconstruir a grade de placares
  *       (é o que o `scripts/rho-brier.ts` faz).
+ *  v3 — os ajustes do último quilômetro passam a ser congelados junto:
+ *       `fadiga` (Fator Fadiga: descanso < 4 dias) e `ausencias` (artilheiro
+ *       fora do XI / goleiro titular fora). Sem isso, um pick nascido depois dos
+ *       fatores novos é indistinguível de um pick do modelo antigo — a auditoria
+ *       do efeito da fadiga no Brier fica impossível (ver `scripts/fadiga-brier.ts`).
+ *       Os campos existem sempre que o contexto os trouxer; `null` quando o jogo
+ *       não tinha calendário/escalação, e a tela mostra “não aplicado”.
  *
- * Picks antigas continuam com `v: 1` e λ possivelmente `null` — o dado que não
- * foi congelado não pode ser inventado depois.
+ * Picks antigas continuam com a versão em que nasceram e λ possivelmente `null`
+ * — o dado que não foi congelado não pode ser inventado depois.
  */
-export const MOTIVO_VERSAO = 2;
+export const MOTIVO_VERSAO = 3;
+
+/** Fator Fadiga no instante do pick (retrato de `lib/fadigaCalendario`). */
+export type FadigaCongelada = {
+  aplicado: boolean;
+  /** Dias de descanso de cada lado (null = sem data de último jogo). */
+  casaDias: number | null;
+  foraDias: number | null;
+  /** Multiplicador que o motor aplicou ao λ de cada lado. */
+  fatorCasa: number;
+  fatorFora: number;
+  avisos: string[];
+};
+
+/** Impacto da escalação no instante do pick (retrato de `lib/ausenciasLambda`). */
+export type AusenciasCongelada = {
+  aplicado: boolean;
+  fatorCasa: number;
+  fatorFora: number;
+  avisos: string[];
+};
 
 export type MotivoPick = {
   v: number;
@@ -74,6 +104,16 @@ export type MotivoPick = {
   xgCobertura: number | null;
   /** Probabilidades do modelo no jogo (1X2, over 2.5, ambas marcam). */
   probs: { casa: number | null; empate: number | null; fora: number | null; over25: number | null; btts: number | null } | null;
+  /**
+   * Fator Fadiga aplicado ao λ (descanso < 4 dias). `null` = o contexto não
+   * trouxe o ajuste (pick de antes do v3 ou jogo sem data de último jogo).
+   */
+  fadiga: FadigaCongelada | null;
+  /**
+   * Impacto da escalação no λ (artilheiro fora do XI / goleiro titular fora).
+   * `null` = sem escalação publicada ou contexto antigo.
+   */
+  ausencias: AusenciasCongelada | null;
   /** Frase de transparência escrita pelo motor no momento do pick. */
   porque: string | null;
 };
@@ -108,6 +148,12 @@ export type ContextoMotivo = {
   xgFonte?: string | null;
   xgCoverage?: number | null;
   probs?: { home?: number | null; draw?: number | null; away?: number | null; over25?: number | null; btts?: number | null } | null;
+  /**
+   * Ajustes do motor que mudaram o λ deste jogo. Opcionais: quem chama sem eles
+   * grava `fadiga: null`/`ausencias: null` (nunca um retrato inventado).
+   */
+  fadiga?: AjusteFadiga | null;
+  ausencias?: AjusteAusencias | null;
 };
 
 const num = (v: unknown, casas = 4): number | null => {
@@ -121,6 +167,33 @@ const texto = (v: unknown): string | null => {
   const s = typeof v === "string" ? v.trim() : "";
   return s ? s : null;
 };
+
+const listaTextos = (v: unknown): string[] =>
+  Array.isArray(v) ? v.map((x) => texto(x)).filter((x): x is string => !!x) : [];
+
+/** Retrato do Fator Fadiga — `null` quando o contexto não trouxe o ajuste. */
+function congelarFadiga(f: AjusteFadiga | null | undefined): FadigaCongelada | null {
+  if (!f || typeof f !== "object" || typeof f.casa?.cansado !== "boolean") return null;
+  return {
+    aplicado: !!f.aplicado,
+    casaDias: num(f.casa?.dias, 0),
+    foraDias: num(f.fora?.dias, 0),
+    fatorCasa: num(f.fatorCasa, 4) ?? 1,
+    fatorFora: num(f.fatorFora, 4) ?? 1,
+    avisos: listaTextos(f.avisos),
+  };
+}
+
+/** Retrato do impacto da escalação — `null` quando o contexto não trouxe o ajuste. */
+function congelarAusencias(a: AjusteAusencias | null | undefined): AusenciasCongelada | null {
+  if (!a || typeof a !== "object" || !Array.isArray(a.avisos)) return null;
+  return {
+    aplicado: !!a.aplicado,
+    fatorCasa: num(a.fatorCasa, 4) ?? 1,
+    fatorFora: num(a.fatorFora, 4) ?? 1,
+    avisos: listaTextos(a.avisos),
+  };
+}
 
 /**
  * Monta o snapshot. Nunca lança: campo estranho vira `null` em vez de derrubar
@@ -168,6 +241,8 @@ export function montarMotivo(
           btts: num(p!.btts),
         }
       : null,
+    fadiga: congelarFadiga(ctx.fadiga),
+    ausencias: congelarAusencias(ctx.ausencias),
     porque: texto(o.porque),
   };
 }
@@ -233,6 +308,24 @@ export function camposDoMotivo(m: MotivoPick | null | undefined): CampoMotivo[] 
           : `${par(m.xgCasa, m.xgFora, 2)}${m.xgFonte ? ` · ${m.xgFonte}` : ""}`,
     },
     { chave: "probs", rotulo: "Modelo no jogo (1 · X · 2)", valor: m.probs ? `${pct1(m.probs.casa)} · ${pct1(m.probs.empate)} · ${pct1(m.probs.fora)}` : "—" },
+    {
+      chave: "fadiga",
+      rotulo: "Fator Fadiga (descanso)",
+      valor: !m.fadiga
+        ? "—"
+        : m.fadiga.aplicado
+          ? `aplicado · mandante ${m.fadiga.casaDias ?? "—"}d × ${dec(m.fadiga.fatorCasa, 3)} · visitante ${m.fadiga.foraDias ?? "—"}d × ${dec(m.fadiga.fatorFora, 3)}`
+          : `não aplicado · mandante ${m.fadiga.casaDias ?? "—"}d · visitante ${m.fadiga.foraDias ?? "—"}d`,
+    },
+    {
+      chave: "ausencias",
+      rotulo: "Escalação (ausências)",
+      valor: !m.ausencias
+        ? "—"
+        : m.ausencias.aplicado
+          ? `aplicado · λ × ${dec(m.ausencias.fatorCasa, 3)} / × ${dec(m.ausencias.fatorFora, 3)}${m.ausencias.avisos.length ? ` · ${m.ausencias.avisos[0]}` : ""}`
+          : "não aplicado (nenhuma ausência relevante)",
+    },
     { chave: "fonteOdd", rotulo: "Fonte da odd", valor: m.fonteOdd ?? "—" },
     { chave: "registradoEm", rotulo: "Congelado em", valor: quandoCongelou(m.registradoEm) },
   ];
