@@ -91,6 +91,19 @@ function valorDoJogo(jogo: JogoValores, id: MercadoIndividualId): number | null 
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+/**
+ * Série do mercado, um valor por jogo da janela (cronológica, `null` = jogo
+ * sem o dado). Exportada porque a fórmula visível (`playerPropsCalculator`)
+ * precisa exatamente desta leitura — duas implementações divergiriam.
+ */
+export function serieDoJogador(
+  jogador: JogadorAmostra,
+  id: MercadoIndividualId,
+  janela = JANELA_RANKING,
+): (number | null)[] {
+  return jogador.jogos.slice(-Math.max(1, janela)).map((j) => valorDoJogo(j, id));
+}
+
 /** Um jogador ranqueado em um mercado. */
 export type JogadorRanking = {
   jogadorId: string;

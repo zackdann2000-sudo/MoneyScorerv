@@ -3,6 +3,27 @@ import { useEffect, useState } from "react";
 import { Crest } from "@/components/ui";
 import { NOME_FONTE, type GrupoPerfil, type LadoMetrica, type PerfilConfronto, type ResolucaoMetrica } from "@/lib/perfilConfronto";
 import type { MelhorApostaTime } from "@/lib/danielTipsScore";
+import type { MetricaId } from "@/lib/perfilConfronto";
+import type { MercadoIndividualId } from "@/lib/playerStatsEngine";
+import TopJogadoresModal from "./TopJogadoresModal";
+
+/**
+ * Métrica do Raio-X → mercado individual de jogador.
+ *
+ * Só existe botão "Ver Top Jogadores" onde um mercado equivalente tem dado por
+ * atleta no motor (`playerStatsEngine`). Métrica sem par (posse, passes longos,
+ * xG…) não ganha botão: não haveria o que mostrar.
+ */
+const MERCADO_DA_METRICA: Partial<Record<MetricaId, MercadoIndividualId>> = {
+  finalizacoes: "finalizacoes",
+  chutesNoGol: "chutes_no_gol",
+  desarmes: "desarmes",
+  faltasCometidas: "faltas_cometidas",
+  faltasSofridas: "faltas_sofridas",
+  cartoesAmarelos: "cartoes_amarelos",
+  cartoesVermelhos: "cartoes_vermelhos",
+  defesas: "defesas",
+};
 
 /**
  * PERFIL DO CONFRONTO — Raio-X Tático multi-API.
@@ -144,7 +165,7 @@ function Barra({ casa, fora }: { casa: ResolucaoMetrica; fora: ResolucaoMetrica 
  * Métrica sem NENHUM dos dois lados não chega aqui: vai para a linha
  * "Indisponível nas APIs" do rodapé do grupo.
  */
-function LinhaMetrica({ m }: { m: LadoMetrica }) {
+function LinhaMetrica({ m, onVerJogadores }: { m: LadoMetrica; onVerJogadores?: () => void }) {
   const casaLead = m.comparavel && m.casa!.media > m.fora!.media;
   const foraLead = m.comparavel && m.fora!.media > m.casa!.media;
   /* "melhor" diz para que lado o número joga: em faltas/impedimentos, menos é mais. */
@@ -174,6 +195,15 @@ function LinhaMetrica({ m }: { m: LadoMetrica }) {
           {m.casa || m.fora ? "só um lado publica" : "Indisponível nas APIs"}
         </p>
       )}
+      {onVerJogadores && (
+        <button
+          type="button"
+          onClick={onVerJogadores}
+          className="mt-1 text-[9px] font-extrabold uppercase tracking-wide text-acc/90"
+        >
+          Ver Top Jogadores ›
+        </button>
+      )}
     </div>
   );
 }
@@ -192,10 +222,12 @@ function GrupoBloco({
   g,
   aberto,
   onToggle,
+  onVerJogadores,
 }: {
   g: GrupoPerfil;
   aberto: boolean;
   onToggle: () => void;
+  onVerJogadores?: (mercado: MercadoIndividualId, rotulo: string) => void;
 }) {
   const comNumero = g.metricas.filter((m) => m.casa != null || m.fora != null);
   const semNumero = g.metricas.filter((m) => m.casa == null && m.fora == null);
@@ -228,7 +260,15 @@ function GrupoBloco({
           {comNumero.length ? (
             <div className="divide-y divide-line/40">
               {comNumero.map((m) => (
-                <LinhaMetrica key={m.id} m={m} />
+                <LinhaMetrica
+                  key={m.id}
+                  m={m}
+                  onVerJogadores={
+                    onVerJogadores && MERCADO_DA_METRICA[m.id]
+                      ? () => onVerJogadores(MERCADO_DA_METRICA[m.id]!, m.label)
+                      : undefined
+                  }
+                />
               ))}
             </div>
           ) : (
@@ -256,6 +296,8 @@ export default function PerfilConfronto({ matchId, league, home, away }: { match
   /* Grupo aberto do acordeão. `undefined` = ainda não decidido: o default é o
      primeiro grupo com número, escolhido quando o payload chega. */
   const [aberto, setAberto] = useState<string | null | undefined>(undefined);
+  /* Mercado aberto no modal "Ver Top Jogadores" (null = modal fechado). */
+  const [mercadoTop, setMercadoTop] = useState<{ id: MercadoIndividualId; rotulo: string } | null>(null);
 
   useEffect(() => {
     let on = true;
@@ -345,12 +387,26 @@ export default function PerfilConfronto({ matchId, league, home, away }: { match
           g={g}
           aberto={grupoAberto === g.id}
           onToggle={() => setAberto(grupoAberto === g.id ? null : g.id)}
+          onVerJogadores={(mercado, rotulo) => setMercadoTop({ id: mercado, rotulo })}
         />
       ))}
 
       <p className="text-[9px] text-mut/70 text-center">
         Métrica ausente = “Indisponível”. Nenhum valor é estimado ou completado com zero.
       </p>
+
+      {mercadoTop && (
+        <TopJogadoresModal
+          open
+          onClose={() => setMercadoTop(null)}
+          matchId={matchId}
+          league={league}
+          home={casa.name}
+          away={fora.name}
+          mercado={mercadoTop.id}
+          rotulo={`Top jogadores · ${mercadoTop.rotulo}`}
+        />
+      )}
     </div>
   );
 }

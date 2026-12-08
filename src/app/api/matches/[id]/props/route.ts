@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPropsDoTime, montarJogadores, propsDoEspn, PROPS_DISABLED, PROPS_MAX_JOGOS, type PropsTime } from "@/lib/playerProps";
-import { getSummaryRaw, matchFromSummary } from "@/lib/espn";
+import { getLeaders, getSummaryRaw, matchFromSummary } from "@/lib/espn";
 import { montarCards } from "@/lib/playerPropsEngine";
+import { anexarFormula } from "@/lib/propsVisiveis";
+import { extrairLideres, tagsDoJogador } from "@/lib/ligaLeaders";
 import { resumoH2HProps } from "@/lib/h2hPropsSummary";
 import { getUser } from "@/lib/auth";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
@@ -86,11 +88,24 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     }
 
     const jogadores = montarJogadores(casa, fora);
-    const cards = montarCards(jogadores);
+    const cardsBrutos = montarCards(jogadores);
     const temEspn = casa?.fonte === "espn" || fora?.fonte === "espn";
+
+    /* Selos de ranking na liga. `getLeaders` é endpoint GRÁTIS da ESPN (o mesmo
+       da aba de jogadores): quando ele responde, o card ganha a tag; quando não,
+       `lideres` fica vazio e nenhum selo é inventado. */
+    const lideres = await getLeaders(league)
+      .then((r) => extrairLideres(r?.stats))
+      .catch(() => null);
+    const { cards, indisponiveis } = anexarFormula(cardsBrutos, jogadores, {
+      tagsDe: (j) => tagsDoJogador(lideres, { id: j.id.replace(/^(home|away)-/, ""), nome: j.nome }),
+    });
 
     return NextResponse.json({
       cards,
+      /* Mercados que a fonte NÃO publicou: a UI desenha o card apagado com
+         "Indisponível na fonte" em vez de sumir sem explicação. */
+      indisponiveis,
       h2h,
       amostra: {
         casa: casa?.sample ?? 0,

@@ -6,9 +6,16 @@
  * ou sem boxscore são ignorados — o resumo usa quantos jogos de fato coletou.
  */
 import { getSummaryRaw, normH2H, normStats, type Match } from "./espn";
+import type { BaseH2H } from "./h2hEngine";
 
 export type ResumoH2H = {
   jogos: number;
+  /**
+   * Degrau da base efetivamente usada: 10, 5, 3 ou 0 confrontos.
+   * Mesma escala da cascata de `h2hEngine` — a UI mostra o número para o
+   * usuário saber se o resumo veio de 10 jogos ou de 3.
+   */
+  baseUsada: BaseH2H;
   cartoes: { mandante: number; visitante: number };
   finalizacoes: { mandante: number; visitante: number };
   fonte: string;
@@ -28,7 +35,7 @@ export async function resumoH2HProps(
   homeName: string,
   awayName: string,
 ): Promise<ResumoH2H> {
-  const out: ResumoH2H = { jogos: 0, cartoes: { mandante: 0, visitante: 0 }, finalizacoes: { mandante: 0, visitante: 0 }, fonte: "espn" };
+  const out: ResumoH2H = { jogos: 0, baseUsada: 0, cartoes: { mandante: 0, visitante: 0 }, finalizacoes: { mandante: 0, visitante: 0 }, fonte: "espn" };
   try {
     const sm = await getSummaryRaw(league, matchId, "pre");
     const h2h = sm ? normH2H(sm) : { games: [] };
@@ -62,5 +69,8 @@ export async function resumoH2HProps(
   } catch {
     /* sem H2H na origem */
   }
+  /* Base = degrau atingido pelo nº de confrontos aproveitados (10/5/3/0).
+     Com 7 jogos o resumo vem de 5 e diz 5 — honestidade estatística. */
+  out.baseUsada = out.jogos >= 10 ? 10 : out.jogos >= 5 ? 5 : out.jogos >= 3 ? 3 : 0;
   return out;
 }

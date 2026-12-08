@@ -84,6 +84,8 @@ export type PropTransparente = {
   componentes: Componente[];
   /** Linhas prontas para a UI, na ordem em que devem ser lidas. */
   breakdown: string[];
+  /** Resumo de uma linha, sem o nome: "70% em casa nos últimos 10 + 50% no H2H → 68%". */
+  resumo: string;
   /** Ex.: "Jogador X: 70% em casa nos últimos 10 + 50% no H2H (5 jogos) → 68%". */
   frase: string;
   amostraForma: number;
@@ -236,6 +238,7 @@ export function calcularPropTransparente(e: EntradaFormula): PropTransparente {
       base: null,
       componentes,
       breakdown,
+      resumo: "sem dados suficientes — Indisponível",
       frase: `${e.nome}: sem dados suficientes — Indisponível.`,
       amostraForma: forma?.amostra ?? 0,
       amostraH2H: h2h?.amostra ?? 0,
@@ -298,7 +301,8 @@ export function calcularPropTransparente(e: EntradaFormula): PropTransparente {
   }
   if (h2h) partes.push(`${pct(h2h.taxa)} no H2H (${h2h.amostra} jogo${h2h.amostra > 1 ? "s" : ""})`);
   if (liga) partes.push(`liga em ${pct(liga.taxa)}`);
-  const frase = `${e.nome}: ${partes.join(" + ")}${fator != null ? `, ${emCasa ? "casa" : "fora"} (×${fator.toFixed(2)})` : ""} → ${pct(prob)}`;
+  const resumo = `${partes.join(" + ")}${fator != null ? `, ${emCasa ? "casa" : "fora"} (×${fator.toFixed(2)})` : ""} → ${pct(prob)}`;
+  const frase = `${e.nome}: ${resumo}`;
 
   return {
     jogadorId: e.jogadorId ?? null,
@@ -310,6 +314,7 @@ export function calcularPropTransparente(e: EntradaFormula): PropTransparente {
     base: +base.toFixed(4),
     componentes,
     breakdown,
+    resumo,
     frase,
     amostraForma,
     amostraH2H,

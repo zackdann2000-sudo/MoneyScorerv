@@ -1,18 +1,25 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import type { PropCalculada, Mercado } from "@/lib/playerPropsEngine";
+import type { PropTransparente } from "@/lib/playerPropsCalculator";
 import PaywallCard from "@/components/PaywallCard";
 import PlayerLast10Card from "./PlayerLast10Card";
 
-type Card = { mercado: Mercado; top: PropCalculada[] };
+/** O que o servidor manda agora: o prop + a fórmula visível + os selos. */
+type PropUI = PropCalculada & { formula?: PropTransparente; tags?: string[] };
+type Card = { mercado: Mercado; top: PropUI[] };
+type Indisponivel = { id: string; rotulo: string; icone: string; motivo: string; texto: string };
 type H2H = {
   jogos: number;
+  baseUsada?: 10 | 5 | 3 | 0;
   cartoes: { mandante: number; visitante: number };
   finalizacoes: { mandante: number; visitante: number };
   fonte: string;
 };
 type Resposta = {
   cards: Card[];
+  /** Mercados que a fonte não publicou: card apagado, não card ausente. */
+  indisponiveis?: Indisponivel[];
   h2h: H2H | null;
   amostra?: { casa: number; fora: number; maxJogos: number; temporadaCasa?: number | null; temporadaFora?: number | null };
   fontes?: { casa: string | null; fora: string | null };
@@ -83,13 +90,15 @@ const JANELAS_CARD: { id: keyof PropCalculada["acerto"]; n: number }[] = [
   { id: "l10", n: 10 },
 ];
 
-function LinhaProp({ p, league, teamId }: { p: PropCalculada; league: string; teamId: string }) {
+function LinhaProp({ p, league, teamId }: { p: PropUI; league: string; teamId: string }) {
   // Janela default = L10, igual ao concorrente e à leitura "últimos 10 jogos".
   const [janela, setJanela] = useState<keyof PropCalculada["acerto"]>("l10");
   const [ver10, setVer10] = useState(false);
+  const [verFormula, setVerFormula] = useState(false);
   const pct = Math.round(p.probOver * 100);
   const corBarra = pct >= 70 ? "bg-emerald-400" : pct >= 55 ? "bg-acc" : "bg-warn";
   const sel = p.acerto[janela];
+  const formula = p.formula;
   return (
     <div className="py-1.5 border-t border-line first:border-t-0">
       <div className="flex items-baseline gap-2">
@@ -100,12 +109,59 @@ function LinhaProp({ p, league, teamId }: { p: PropCalculada; league: string; te
           {pct}%
         </span>
       </div>
+
+      {/* Selos de ranking na liga — só aparecem quando o líder foi encontrado. */}
+      {!!p.tags?.length && (
+        <div className="mt-1 flex flex-wrap gap-1">
+          {p.tags.map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-acc/40 bg-acc/10 px-1.5 py-[1px] text-[8px] font-extrabold uppercase tracking-wide text-acc"
+              title="Posição nos líderes da liga (fonte: ESPN)"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="mt-1 flex items-center gap-2">
         <Barra valor={p.probOver} cor={corBarra} />
         <span className="text-[9px] text-mut tabular-nums shrink-0">
           λ {p.lambda?.toFixed(2)} · {p.amostra}j{p.mediaH2H != null ? " · H2H" : ""}
         </span>
       </div>
+
+      {/* FÓRMULA VISÍVEL: o número do card é uma conta, não uma caixa-preta.
+          A linha de resumo fica sempre à vista; o detalhe abre no toque. */}
+      {formula && (
+        <div className="mt-1">
+          {formula.indisponivel ? (
+            <p className="text-[9px] text-mut/70">Fórmula indisponível na fonte — o % acima é só o Poisson da média.</p>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => setVerFormula((v) => !v)}
+                aria-expanded={verFormula}
+                className="w-full text-left text-[9px] leading-snug text-mut"
+              >
+                <span className="font-extrabold uppercase tracking-wide text-acc/80">fórmula</span>{" "}
+                <span className="tabular-nums">{formula.resumo}</span>
+                <span className="ml-1 text-[8px] text-mut/70">{verFormula ? "− fechar" : "+ detalhe"}</span>
+              </button>
+              {verFormula && (
+                <ul className="mt-1 space-y-0.5 rounded-lg border border-line/60 bg-panel2/60 p-1.5">
+                  {formula.breakdown.map((linha, i) => (
+                    <li key={i} className="text-[9px] leading-snug text-mut tabular-nums">
+                      {linha}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {/* Hit rate observado. Clicar no chip troca a janela — sem request novo:
           as 3 janelas já vieram do servidor. */}
@@ -195,6 +251,10 @@ export default function PropsTab({ matchId, league, home, away, homeId, awayId }
         <p className="text-[10px] text-mut mt-1">
           O selo ao lado do nome é a nota média do jogador (0–10). Sem nota publicada pela fonte, o selo não aparece.
         </p>
+        <p className="text-[10px] text-mut mt-1">
+          Toque em <b className="text-acc/80">fórmula</b> para ver a conta do card: forma (últimos 10) + H2H + média da liga,
+          com o fator casa/fora declarado. Métrica que a fonte não publica aparece apagada como “Indisponível na fonte”.
+        </p>
       </div>
 
       {resumoH2H && (
@@ -203,6 +263,7 @@ export default function PropsTab({ matchId, league, home, away, homeId, awayId }
           <p className="text-[11px] font-semibold text-ink mt-1 leading-snug">{resumoH2H}</p>
           <p className="text-[9px] text-mut mt-1 tabular-nums">
             Mandante: {h2h!.finalizacoes.mandante} finalizações · Visitante: {h2h!.cartoes.visitante} cartões
+            {h2h!.baseUsada != null && ` · base ${h2h!.baseUsada} confrontos`}
           </p>
         </div>
       )}
@@ -243,6 +304,34 @@ export default function PropsTab({ matchId, league, home, away, homeId, awayId }
           </div>
         ))}
       </div>
+
+      {/* MERCADOS SEM DADO — o card NÃO desaparece: fica apagado e diz por quê.
+          Sumir sem explicação fazia o usuário achar que o mercado não existia. */}
+      {!!data?.indisponiveis?.length && (
+        <div className="space-y-1.5">
+          <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut">
+            Mercados sem dado na fonte ({data.indisponiveis.length})
+          </p>
+          <div className="grid gap-1.5 sm:grid-cols-2">
+            {data.indisponiveis.map((m) => (
+              <div
+                key={m.id}
+                className="rounded-2xl border border-dashed border-line/70 bg-panel/40 p-2.5 opacity-60"
+                aria-label={`${m.rotulo}: indisponível na fonte`}
+              >
+                <p className="text-[11px] font-extrabold text-mut flex items-center gap-1.5">
+                  <span aria-hidden className="grayscale">{m.icone}</span>
+                  <span className="truncate">{m.rotulo}</span>
+                </p>
+                <p className="mt-0.5 text-[9px] leading-snug text-mut/80">Indisponível na fonte</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-[9px] text-mut/70 text-center leading-snug">
+            A fonte não publica estas métricas por jogador. Nada é estimado no lugar do dado.
+          </p>
+        </div>
+      )}
 
       {data?.aviso && cards.length > 0 && (
         <p className="text-[9px] text-mut text-center leading-snug">{data.aviso}</p>

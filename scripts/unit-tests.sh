@@ -39,6 +39,7 @@ SUITES+=(
   "playerStatsEngine|src/lib/playerStatsEngine.test.cjs"
   "playerPropsCalculator|src/lib/playerPropsCalculator.test.cjs"
   "ligaLeaders|src/lib/ligaLeaders.test.cjs"
+  "propsVisiveis|src/lib/propsVisiveis.test.cjs"
   "winProb|src/lib/winProb.test.cjs"
   "comboBuilder|src/lib/comboBuilder.test.cjs"
   "comboDoDia|src/lib/comboDoDia.test.cjs"
