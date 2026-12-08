@@ -2,6 +2,9 @@
 
 Data do teste: 2026-12-08 (UTC) · Plano: Free · Chave usada: `sk_live_...9337` (mascarada, nunca versionada)
 
+**Status: DESCARTADA.** Operação encerrada em 2026-12-08 — não integrar. Este documento fica como
+registro da decisão.
+
 ## TL;DR
 
 **Não é upgrade.** A SportAPI **não tem xG, nem xGoT, nem mapa de chutes** — os dois endpoints que
@@ -203,7 +206,8 @@ endpoint `event/{id}/shotmap`) e FootyStats.
 
 ## 10. Reprodução
 
-Saída bruta em `replica/sportapi_test/raw/` (gitignored: `raw/` e `*.json`).
+Saída bruta em `replica/sportapi_test/raw/` — **apagada no encerramento** (nunca foi versionada;
+`raw/` e `*.json` seguem no `.gitignore` para o caso de um reteste).
 
 ```bash
 K="sk_live_...9337"   # nunca commitar
