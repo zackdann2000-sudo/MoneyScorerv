@@ -131,6 +131,10 @@ function valoresDoJogo(st: any): JogoValores {
     faltasCometidas: num(st?.fouls?.committed),
     faltasSofridas: num(st?.fouls?.drawn),
     cartoes: num(st?.cards?.yellow) + num(st?.cards?.red),
+    /* Split por cor: a API-Football publica `cards.yellow` e `cards.red`
+       separados por atleta. `undefined` quando o plano não manda o bloco. */
+    amarelos: st?.cards?.yellow == null ? undefined : num(st.cards.yellow),
+    vermelhos: st?.cards?.red == null ? undefined : num(st.cards.red),
     defesas: num(st?.goals?.saves),
     /* Nota do jogo (0–10). `null`/ausente = fonte não publica → badge escondido. */
     rating: num(st?.games?.rating),
@@ -213,6 +217,11 @@ export async function propsDoEspn(
         set(v, "defesas", g.defesas);
         set(v, "faltasCometidas", g.faltasCometidas);
         set(v, "faltasSofridas", g.faltasSofridas);
+        /* Cartões por COR: o ESPN publica `yellowCards`/`redCards` separados no
+           roster, então o split é dado real. Se um dos dois vier nulo no jogo,
+           o campo fica ausente daquele jogo (não vira 0). */
+        set(v, "amarelos", g.amarelos);
+        set(v, "vermelhos", g.vermelhos);
         /* O ESPN não publica desarmes, duelos, passes nem nota por atleta.
            Nada disso é preenchido aqui — ausência vira ausência, e o card do
            mercado correspondente simplesmente não aparece. */

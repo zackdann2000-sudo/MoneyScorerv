@@ -1,5 +1,14 @@
 const assert = require("assert");
-const { resumirH2H, divergenciaPlacar, analiseH2H, MIN_H2H_CONFIAVEL } = require("./h2hEngine.js");
+const {
+  resumirH2H,
+  divergenciaPlacar,
+  analiseH2H,
+  MIN_H2H_CONFIAVEL,
+  cascataConfrontos,
+  resumirH2HCascata,
+  textoBaseH2H,
+  ESCADA_BASES_H2H,
+} = require("./h2hEngine.js");
 
 /* ---------- vazio / sem dado → null (regra de ouro) ---------- */
 assert.strictEqual(resumirH2H(null), null);
@@ -174,3 +183,75 @@ assert.ok(tres && tres.length === 3);
 assert.strictEqual(tres[0].total, 3);
 
 console.log(`✅ h2hEngine ok — ${r.total} jogos, over1.5 ${r.over15.pct}%, placar comum ${repetido.placarComum.placar} ${repetido.placarComum.vezes}x`);
+
+/* ========================================================================== */
+/* CASCATA DE BASE — 10 → 5 → 3 → 0                                           */
+/* ========================================================================== */
+
+assert.deepStrictEqual([...ESCADA_BASES_H2H], [10, 5, 3]);
+const semJogador = (g) => g.jogador !== false;
+
+/* 10 confrontos, todos com dado de jogador → base 10 */
+const dezOk = cascataConfrontos(h2hDez);
+assert.strictEqual(dezOk.baseUsada, 10);
+assert.strictEqual(dezOk.jogos.length, 10);
+assert.strictEqual(dezOk.confrontosDisponiveis, 10);
+
+/* 10 confrontos, só os 4 mais recentes têm roster individual → base 3 */
+// (os 4 recentes são os primeiros da lista: o payload vem do mais novo ao mais velho)
+const parcialRoster = h2hDez.map((g, i) => ({ ...g, jogador: i < 4 }));
+const c3a = cascataConfrontos(parcialRoster, { temDadosJogadores: semJogador });
+assert.strictEqual(c3a.baseUsada, 3, "4 com dado não alcança o degrau 5");
+assert.strictEqual(c3a.jogos.length, 3, "usa os 3 mais recentes com dado");
+assert.strictEqual(c3a.comDado, 4);
+assert.strictEqual(c3a.confrontosDisponiveis, 10);
+
+/* 7 dos 10 com dado → degrau 5, usando os 5 mais recentes com dado */
+const seteDeDez = h2hDez.map((g, i) => ({ ...g, jogador: i < 7 }));
+const c5 = cascataConfrontos(seteDeDez, { temDadosJogadores: semJogador });
+assert.strictEqual(c5.baseUsada, 5);
+assert.strictEqual(c5.jogos.length, 5);
+assert.strictEqual(c5.comDado, 7, "o descarte de 2 confrontos fica declarado");
+
+/* Só 2 dos 10 têm dado → nem o degrau 3 se sustenta: base 0 */
+const curto = h2hDez.map((g, i) => ({ ...g, jogador: i < 2 }));
+const c0 = cascataConfrontos(curto, { temDadosJogadores: semJogador });
+assert.strictEqual(c0.baseUsada, 0);
+assert.deepStrictEqual(c0.jogos, []);
+assert.strictEqual(c0.comDado, 2);
+
+/* Nenhum confronto com o dado → base 0, lista vazia (nunca base inventada) */
+const nenhum = cascataConfrontos(h2hDez.map((g) => ({ ...g, jogador: false })), {
+  temDadosJogadores: semJogador,
+});
+assert.strictEqual(nenhum.baseUsada, 0);
+assert.deepStrictEqual(nenhum.jogos, []);
+
+/* Só 4 confrontos na fonte: a base NUNCA é 10, é 3 */
+const quatro = cascataConfrontos(h2hDez.slice(0, 4));
+assert.strictEqual(quatro.baseUsada, 3);
+assert.strictEqual(quatro.jogos.length, 3, "o degrau não pode passar do que existe");
+
+/* Menos de 3 confrontos na fonte → 0 */
+assert.strictEqual(cascataConfrontos(h2hDez.slice(0, 2)).baseUsada, 0);
+assert.strictEqual(cascataConfrontos([]).baseUsada, 0);
+assert.strictEqual(cascataConfrontos(null).baseUsada, 0);
+assert.strictEqual(cascataConfrontos(undefined).baseUsada, 0);
+
+/* resumirH2HCascata devolve resumo + base, e null quando não há base */
+const comBase = resumirH2HCascata(h2hDez);
+assert.strictEqual(comBase.baseUsada, 10);
+assert.ok(comBase.resumo);
+assert.strictEqual(comBase.resumo.total, 10);
+
+const semBase = resumirH2HCascata(h2hDez.slice(0, 2));
+assert.strictEqual(semBase.baseUsada, 0);
+assert.strictEqual(semBase.resumo, null, "sem base não existe resumo");
+
+/* Texto pronto da base */
+assert.ok(/Base usada: 5 confrontos \(de 10 disponíveis\)/.test(textoBaseH2H(5, 10)));
+assert.strictEqual(textoBaseH2H(3, 3), "Base usada: 3 confrontos.");
+assert.strictEqual(textoBaseH2H(1, 1), "Base usada: 1 confronto.");
+assert.strictEqual(textoBaseH2H(0), "Sem confrontos com dados suficientes.");
+
+console.log("✅ h2hEngine cascata ok — bases 10/5/3/0");

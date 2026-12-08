@@ -50,7 +50,17 @@ export const STAT_LABEL: Record<StatKey, string> = {
  * fonte (API-Football `games.rating`) e serve só para o badge do jogador. Fonte
  * que não publica nota → `undefined` → o badge some (nunca 0.0).
  */
-export type JogoValores = Partial<Record<StatKey, number>> & { rating?: number | null };
+export type JogoValores = Partial<Record<StatKey, number>> & {
+  rating?: number | null;
+  /**
+   * Cartões separados por COR. Fora de `StatKey` de propósito: `cartoes` é o
+   * total (amarelo + vermelho) e nem toda fonte publica as duas colunas.
+   * Só preencha quando a fonte manda o número separado — dividir um total em
+   * amarelo/vermelho seria inventar dado (regra de ouro).
+   */
+  amarelos?: number | null;
+  vermelhos?: number | null;
+};
 
 export type JogadorAmostra = {
   id: string;

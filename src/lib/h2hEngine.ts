@@ -61,6 +61,94 @@ export type H2HResumo = {
 
 export const MIN_H2H_CONFIAVEL = 3;
 
+/* ============================================================
+   CASCATA DE BASE — 10 → 5 → 3 confrontos
+   ============================================================ */
+
+/**
+ * Base do H2H efetivamente usada. `0` = nenhuma base utilizável.
+ *
+ * A UI mostra esse número: "base: 5 confrontos" é informação, e o usuário
+ * precisa saber se a análise veio de 10 jogos ou de 3.
+ */
+export type BaseH2H = 10 | 5 | 3 | 0;
+
+/** Degraus da escada, do mais informativo para o mínimo aceitável. */
+export const ESCADA_BASES_H2H: readonly BaseH2H[] = [10, 5, 3];
+
+export type ResultadoCascata<T> = {
+  /** Confrontos aproveitados (já filtrados pelos que têm o dado pedido). */
+  jogos: T[];
+  baseUsada: BaseH2H;
+  /** Quantos confrontos existiam antes do filtro (para explicar a perda). */
+  confrontosDisponiveis: number;
+  /** Quantos desses confrontos tinham o dado pedido. */
+  comDado: number;
+};
+
+/**
+ * Escolhe a base do H2H em cascata: 10 confrontos, depois 5, depois 3.
+ *
+ * O degrau é aceito quando existe pelo menos esse tanto de confrontos COM DADO
+ * (`temDadosJogadores`) — e a base nunca passa do número de confrontos que a
+ * fonte entregou (com 4 confrontos, a base é 3, não 10). Os confrontos usados
+ * são os mais recentes da lista, limitados ao degrau: base 5 com 7 confrontos
+ * com dado usa os 5 mais recentes, e o descarte fica declarado em `comDado`.
+ *
+ * Sem nenhum degrau aceitável: `{ jogos: [], baseUsada: 0, comDado }`. Nunca
+ * devolve base inventada.
+ */
+export function cascataConfrontos<T>(
+  jogos: T[] | null | undefined,
+  opts: { temDadosJogadores?: (jogo: T) => boolean; minimo?: number } = {},
+): ResultadoCascata<T> {
+  const pool = Array.isArray(jogos) ? jogos.slice(0, 10) : [];
+  const temDados = opts.temDadosJogadores ?? (() => true);
+  /* `minimo` sobe o piso: abaixo dele a resposta é 0, mesmo com algum dado. */
+  const minimo = Math.max(1, Math.floor(opts.minimo ?? MIN_H2H_CONFIAVEL));
+  const uteis = pool.filter(temDados);
+
+  for (const base of ESCADA_BASES_H2H) {
+    if (base > pool.length) continue;
+    if (uteis.length >= Math.max(base, Math.min(minimo, pool.length))) {
+      return {
+        jogos: uteis.slice(0, base),
+        baseUsada: base,
+        confrontosDisponiveis: pool.length,
+        comDado: uteis.length,
+      };
+    }
+  }
+  return { jogos: [], baseUsada: 0, confrontosDisponiveis: pool.length, comDado: uteis.length };
+}
+
+/**
+ * `resumirH2H` com a base declarada — o formato que a aba de Props consome.
+ *
+ * `resumo` é `null` quando a cascata não achou base: a tela escreve
+ * "Sem dados históricos" em vez de um resumo em cima de 1 jogo.
+ */
+export function resumirH2HCascata(
+  jogos: H2HJogoReal[] | null | undefined,
+  opts: { temDadosJogadores?: (jogo: H2HJogoReal) => boolean; minimo?: number } = {},
+): { resumo: H2HResumo | null; baseUsada: BaseH2H; confrontosDisponiveis: number } {
+  const cascata = cascataConfrontos(jogos, opts);
+  return {
+    resumo: cascata.baseUsada === 0 ? null : resumirH2H(cascata.jogos),
+    baseUsada: cascata.baseUsada,
+    confrontosDisponiveis: cascata.confrontosDisponiveis,
+  };
+}
+
+/** Explicação pronta da base, para o rodapé do bloco H2H. */
+export function textoBaseH2H(base: BaseH2H, confrontosDisponiveis = 0): string {
+  if (base === 0) return "Sem confrontos com dados suficientes.";
+  if (confrontosDisponiveis > base) {
+    return `Base usada: ${base} confrontos (de ${confrontosDisponiveis} disponíveis).`;
+  }
+  return `Base usada: ${base} confronto${base > 1 ? "s" : ""}.`;
+}
+
 const freq = (acertos: number, total: number): Frequencia => ({
   acertos,
   total,
