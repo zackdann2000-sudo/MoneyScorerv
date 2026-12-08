@@ -9,7 +9,7 @@ import { wilson, evOf, attachMarket } from "@/lib/credibility";
 import { eq } from "drizzle-orm";
 import { calcularFrequencia } from "./frequencia";
 import { runModel } from "./model";
-import { desfalquesPorEspnId, calendarioProximoPorEspnId } from "./hub/queries";
+import { desfalquesPorEspnId, calendarioProximoPorEspnId, escalacaoDoJogoPorEspnId } from "./hub/queries";
 import { vereditar } from "./vereditoEngine";
 import { forcasDosJogos, getForcasDaLiga } from "./forcaAdversarioDados";
 import { ajusteDeRotacao, calcularRiscoRotacao, semRisco, type RiscoRotacao } from "./riscoRotacao";
@@ -307,7 +307,13 @@ export async function analyzeMatch(match: Match) {
      sincronizado, `semRisco()` nos dois lados e o motor não mexe no λ. */
   const rotacao = await riscoDoJogo(match).catch(() => ({ casa: semRisco(), fora: semRisco() }));
   const ajusteRot = ajusteDeRotacao(rotacao.casa, rotacao.fora);
-  const analysis = runModel(match.home.name, match.away.name, hh.games, ah.games, 2.65, h2h, desfalques, undefined, ajusteRot);
+  /* Escalação publicada (XI/banco/fora): insumo do impacto da escalação no λ.
+     Jogo sem escalação sincronizada → `null`, e o motor não mexe no λ. */
+  const escalacao = await escalacaoDoJogoPorEspnId(match.id).catch(() => null);
+  const analysis = runModel(match.home.name, match.away.name, hh.games, ah.games, 2.65, h2h, desfalques, undefined, ajusteRot, {
+    escalacao,
+    dataJogo: match.date,
+  });
   if (analysis.status === "ok" && analysis.probs) {
     const fav = analysis.probs.home >= analysis.probs.draw && analysis.probs.home >= analysis.probs.away ? "home" : analysis.probs.away >= analysis.probs.draw ? "away" : "draw";
     try {

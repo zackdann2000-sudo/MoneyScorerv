@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { Gavel, Sparkles } from "lucide-react";
 import type { Veredito } from "@/lib/vereditoEngine";
+import type { AjusteFadiga } from "@/lib/fadigaCalendario";
+import type { AjusteAusencias } from "@/lib/ausenciasLambda";
 import { LadderGols, type LadderInfo } from "@/components/match/LadderGols";
 
 /**
@@ -14,6 +16,12 @@ import { LadderGols, type LadderInfo } from "@/components/match/LadderGols";
 export function VereditoBlock({ matchId }: { matchId: string }) {
   const [v, setV] = useState<Veredito | null>(null);
   const [ladder, setLadder] = useState<LadderInfo>(null);
+  /**
+   * Ajustes que o MOTOR aplicou ao λ (Fator Fadiga e impacto da escalação).
+   * Vêm no mesmo payload da análise; `null` quando o jogo não tem base para
+   * nenhum dos dois (calendário ausente, escalação não publicada).
+   */
+  const [ajustes, setAjustes] = useState<{ fadiga: AjusteFadiga | null; ausencias: AjusteAusencias | null } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   /** Qual matchId já voltou da API — o "carregando" é DERIVADO disto. */
   const [carregadoId, setCarregadoId] = useState<string | null>(null);
@@ -26,6 +34,10 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
       .then((j) => {
         if (!vivo) return;
         if (j?.ladder) setLadder(j.ladder as LadderInfo);
+        setAjustes({
+          fadiga: (j?.fadiga ?? null) as AjusteFadiga | null,
+          ausencias: (j?.ausencias ?? null) as AjusteAusencias | null,
+        });
         if (j?.veredito) {
           setV(j.veredito as Veredito);
           setErro(null);
@@ -80,6 +92,15 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
   const max = Math.max(p.home, p.draw, p.away);
   const favorito = max === p.home ? "mandante" : max === p.away ? "visitante" : "empate";
 
+  /* Avisos do modelo: o que foi REALMENTE aplicado ao λ nesta partida. Fadiga
+     vem do calendário (descanso < 4 dias); desfalque vem da escalação
+     publicada (artilheiro fora do XI / goleiro titular fora). Sem dado, a
+     lista fica vazia e o card não mostra nada. */
+  const avisosModelo = [
+    ...(ajustes?.fadiga?.avisos ?? []).map((texto) => ({ texto, icone: "🔋" })),
+    ...(ajustes?.ausencias?.avisos ?? []).map((texto) => ({ texto, icone: "🩹" })),
+  ];
+
   return (
     <div className="space-y-4">
     <div className="rounded-2xl border border-acc/25 bg-panel p-3.5">
@@ -132,6 +153,22 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
         <span>base {v.base.jogosCasa}+{v.base.jogosFora} jogos, {v.base.jogosH2H} H2H</span>
       </div>
       <p className="mt-1 text-[9px] leading-snug text-mut">{v.motivoConfianca}</p>
+
+      {/* Ajustes do modelo (fadiga e escalação): uma linha por ajuste aplicado,
+          com o efeito no λ — ou dizendo que a ausência já foi contabilizada. */}
+      {avisosModelo.length > 0 && (
+        <div className="mt-1.5 space-y-1">
+          {avisosModelo.map((a) => (
+            <p
+              key={a.texto}
+              className="flex items-start gap-1.5 rounded-lg border border-warn/40 bg-warn/10 px-2 py-1 text-[10px] font-bold leading-snug text-warn"
+            >
+              <span aria-hidden>{a.icone}</span>
+              <span className="min-w-0">{a.texto}</span>
+            </p>
+          ))}
+        </div>
+      )}
 
       {/* Fator Fadiga: só aparece quando a diferença de descanso é real (≥ 2 dias). */}
       {v.fadiga?.alerta && (

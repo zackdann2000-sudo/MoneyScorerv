@@ -3,6 +3,8 @@ import { FORM_JANELA } from "./formWeight";
 import { mediaPonderadaComPesos, pesosDeJogo, type OpcoesDecaimento } from "./decay";
 import { ajusteDeDesfalques, type AjusteDesfalque, type DesfalqueJogador } from "./desfalqueLambda";
 import type { AjusteRotacao } from "./riscoRotacao";
+import { ajusteDeFadiga, type AjusteFadiga } from "./fadigaCalendario";
+import { ajusteDeAusencias, type AjusteAusencias, type ElencoDoJogo } from "./ausenciasLambda";
 
 /**
  * Estrutura de um jogo do histórico que este motor consome.
@@ -274,9 +276,30 @@ export type Analysis = {
    * `null` = nenhum dos dois lados tem jogo decisivo no calendário.
    */
   rotacao: AjusteRotacao | null;
+  /**
+   * Fator Fadiga (descanso curto entre jogos) que o motor aplicou ao λ.
+   * `null` = nenhum dos dois lados jogou há menos de 4 dias (ou sem data).
+   */
+  fadiga: AjusteFadiga | null;
+  /**
+   * Impacto da escalação (artilheiro fora do XI / goleiro titular fora) no λ.
+   * `null` = escalação não publicada ou ninguém relevante fora.
+   */
+  ausencias: AjusteAusencias | null;
   rates: { home: TeamRates; away: TeamRates };
   narrative: { resumo: string; mandante: string; visitante: string; decisivos: string[]; cenarios: string[]; conclusao: string; alerta: string | null; mercados: string[] };
   updatedAt: string;
+};
+
+/** Insumos opcionais do motor: escalação publicada e data do jogo. */
+export type ComplementoModelo = {
+  /** Escalação do jogo (hub_lineup_player) + gols/minutos da temporada. */
+  escalacao?: ElencoDoJogo | null;
+  /**
+   * Data do jogo analisado — referência do descanso no Fator Fadiga.
+   * Sem ela, vale `opcoesDecaimento.agora` e, em último caso, o relógio.
+   */
+  dataJogo?: string | Date | null;
 };
 
 export function runModel(
@@ -303,11 +326,17 @@ export function runModel(
    * fator 1,00 e nenhum aviso.
    */
   rotacao?: AjusteRotacao | null,
+  /**
+   * Insumos do último quilômetro (Fator Fadiga e impacto da escalação).
+   * Opcional: sem ele o motor segue exatamente como antes — fator 1,00 nos
+   * dois lados e nenhum aviso novo.
+   */
+  complemento?: ComplementoModelo | null,
 ): Analysis {
   const rh = teamRates(homeGames, opcoesDecaimento), ra = teamRates(awayGames, opcoesDecaimento);
   const base: Analysis = {
     status: "dados_insuficientes", model_type: "nenhum", sample: { home: rh.games, away: ra.games, leagueAvg: leagueAvgGoals },
-    lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null, desfalques: null, rotacao: null,
+    lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null, desfalques: null, rotacao: null, fadiga: null, ausencias: null,
     rates: { home: rh, away: ra },
     narrative: { resumo: "Análise em processamento. O histórico recente deste confronto ainda está sendo indexado pelo modelo.", mandante: "", visitante: "", decisivos: [], cenarios: [], conclusao: "", alerta: null, mercados: [] },
     updatedAt: new Date().toISOString(),
@@ -360,6 +389,41 @@ export function runModel(
     la = Math.max(0.1, Math.min(4.2, la * rotacaoAjuste.fatorFora));
   }
 
+  /* ---------- Fator Fadiga (descanso curto) ----------
+     Menos de 4 dias desde o último jogo: o próprio ataque cai 5% e a defesa
+     cede 5% a mais ao adversário. Entra depois da rotação e ANTES da grade,
+     pelo mesmo motivo dos outros ajustes: toda probabilidade publicada tem que
+     sair coerente com o λ final. A conta mora em `lib/fadigaCalendario`. */
+  const referenciaFadiga = complemento?.dataJogo ?? opcoesDecaimento?.agora ?? undefined;
+  const ajusteFadiga = ajusteDeFadiga(
+    { time: homeName, ultimoJogo: ultimaData(homeGames) },
+    { time: awayName, ultimoJogo: ultimaData(awayGames) },
+    referenciaFadiga,
+  );
+  if (ajusteFadiga.aplicado) {
+    lh = Math.max(0.1, Math.min(4.5, lh * ajusteFadiga.fatorCasa));
+    la = Math.max(0.1, Math.min(4.2, la * ajusteFadiga.fatorFora));
+  }
+
+  /* ---------- Impacto da escalação (ausências) ----------
+     Artilheiro fora do XI derruba o ataque em 15%; goleiro titular fora sobe
+     o λ do adversário em 10%. Só roda quando o fornecedor publicou a escalação
+     — sem XI, `ajusteDeAusencias` devolve fator 1,00 e nenhum aviso.
+     Os nomes que o `desfalqueLambda` já descontou são passados adiante para o
+     mesmo jogador não perder 15% em cima do desconto proporcional. */
+  const ajusteAusencias = complemento?.escalacao
+    ? ajusteDeAusencias(complemento.escalacao, {
+        timeCasa: homeName,
+        timeFora: awayName,
+        jaDescontadosCasa: ajusteDesfalque.impactos.filter((i) => i.lado === "casa").map((i) => i.jogador),
+        jaDescontadosFora: ajusteDesfalque.impactos.filter((i) => i.lado === "fora").map((i) => i.jogador),
+      })
+    : null;
+  if (ajusteAusencias?.aplicado) {
+    lh = Math.max(0.1, Math.min(4.5, lh * ajusteAusencias.fatorCasa));
+    la = Math.max(0.1, Math.min(4.2, la * ajusteAusencias.fatorFora));
+  }
+
   const MAX = GRADE_MAX;
   let pH = 0, pD = 0, pA = 0, total = 0;
   const grid: { score: string; p: number; x: number; y: number }[] = [];
@@ -394,6 +458,8 @@ export function runModel(
   else if (h2h?.games?.length) factors.push(`${h2hAjuste.texto} (${h2h.games.length} confrontos no histórico).`);
   if (temDesfalque) factors.push(ajusteDesfalque.aviso ?? "Desfalques ajustaram o ataque.");
   if (rotacaoAjuste) factors.push(rotacaoAjuste.aviso ?? "Risco de rotação ajustou o ataque.");
+  if (ajusteFadiga.aplicado) factors.push(ajusteFadiga.aviso ?? "Fator Fadiga ajustou o λ.");
+  if (ajusteAusencias?.aviso) factors.push(ajusteAusencias.aviso);
 
   const fav = pH >= pD && pH >= pA ? "home" : pA >= pD ? "away" : "draw";
   const avgCornersH = avg(homeGames.map((g) => g.corners)), avgCornersA = avg(awayGames.map((g) => g.corners));
@@ -425,12 +491,33 @@ export function runModel(
     h2hAjuste,
     desfalques: temDesfalque ? ajusteDesfalque : null,
     rotacao: rotacaoAjuste,
+    fadiga: ajusteFadiga.aplicado ? ajusteFadiga : null,
+    ausencias: ajusteAusencias?.avisos.length ? ajusteAusencias : null,
     lambdaHome: +lh.toFixed(2), lambdaAway: +la.toFixed(2),
     xg: { home: rh.xgF, away: ra.xgF, coverage: Math.min(rh.xgCoverage, ra.xgCoverage), fonte: rh.xgFonte === "api-football" && ra.xgFonte === "api-football" ? "api-football" : rh.xgFonte ?? ra.xgFonte },
     probs: { home: +pH.toFixed(4), draw: +pD.toFixed(4), away: +pA.toFixed(4), over05: +pOver(0.5).toFixed(4), over15: +pOver(1.5).toFixed(4), over25: +pOver(2.5).toFixed(4), under25: +pOver(2.5) <= 1 ? +(1 - pOver(2.5)).toFixed(4) : 0, btts: +btts.toFixed(4), homeScore: +homeScores.toFixed(4), awayScore: +awayScores.toFixed(4), cleanSheetHome: +csHome.toFixed(4), cleanSheetAway: +csAway.toFixed(4) },
     topScores: top, confidence, factors, rates: { home: rh, away: ra },
     extras: extrasDosTimes(rh, ra), narrative, updatedAt: new Date().toISOString(),
   };
+}
+
+/**
+ * Data do jogo mais recente da amostra — referência do Fator Fadiga.
+ *
+ * Não confia na ordem do array: pega o maior timestamp válido. Histórico sem
+ * data nenhuma devolve `null` (e aí a regra de descanso simplesmente não roda).
+ */
+function ultimaData(games: HistGame[]): string | null {
+  let melhor = -Infinity;
+  let data: string | null = null;
+  for (const g of games) {
+    const t = Date.parse(String(g?.date ?? ""));
+    if (Number.isFinite(t) && t > melhor) {
+      melhor = t;
+      data = g.date;
+    }
+  }
+  return data;
 }
 
 function avg(arr: (number | null)[]): number | null {

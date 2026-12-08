@@ -114,6 +114,8 @@ SUITES+=(
   "alertaEscalacao|src/lib/alertaEscalacao.test.cjs"
   "desfalqueLambda|src/lib/desfalqueLambda.test.cjs"
   "riscoRotacao|src/lib/riscoRotacao.test.cjs"
+  "fadigaCalendario|src/lib/fadigaCalendario.test.cjs"
+  "ausenciasLambda|src/lib/ausenciasLambda.test.cjs"
   "mercadoDivergencia|src/lib/mercadoDivergencia.test.cjs"
   "contaDoPick|src/lib/contaDoPick.test.cjs"
   "decay|src/lib/decay.test.cjs"

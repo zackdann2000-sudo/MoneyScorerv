@@ -32,6 +32,7 @@ import { estadoDoJogo, type EstadoJogo } from "./estadoJogo";
 import { gerarRelatorio, type RelatorioIA } from "./aiReport";
 import type { LinhaDesfalque } from "../alertaEscalacao";
 import type { JogoCalendario } from "../riscoRotacao";
+import type { ElencoDoJogo } from "../ausenciasLambda";
 import { DEMO_GAMES, demoProbabilities, demoValue, type DemoGame } from "./demo";
 
 /**
@@ -1268,6 +1269,75 @@ export async function desfalquesPorEspnId(externalId: string): Promise<LinhaDesf
       });
   } catch {
     return [];
+  }
+}
+
+/**
+ * Escalação publicada do jogo (XI, banco e fora), com gols e minutos da temporada.
+ *
+ * Insumo do impacto da escalação no λ (`lib/ausenciasLambda`): o artilheiro que
+ * começa no banco derruba o ataque, o goleiro titular fora sobe o λ do
+ * adversário. Só devolve o que o sync já gravou em `hub_lineup_player` — sem
+ * chamada de fornecedor aqui.
+ *
+ * Devolve `null` quando o jogo não está sincronizado ou não tem NENHUMA linha
+ * de escalação publicada: aí o motor não mexe no λ (Regra de Ouro).
+ */
+export async function escalacaoDoJogoPorEspnId(externalId: string): Promise<ElencoDoJogo | null> {
+  try {
+    const fixtureId = await fixtureIdPorEspnId(externalId);
+    if (fixtureId == null) return null;
+
+    const [fixture] = await db
+      .select({ home: hubFixture.homeTeamId, away: hubFixture.awayTeamId, season: hubFixture.seasonId })
+      .from(hubFixture)
+      .where(eq(hubFixture.id, fixtureId))
+      .limit(1);
+    if (!fixture) return null;
+
+    const rows = await db
+      .select({
+        playerId: hubLineupPlayer.playerId,
+        name: hubPlayer.name,
+        teamId: hubLineupPlayer.teamId,
+        role: hubLineupPlayer.role,
+        /** A posição do jogo manda; o cadastro do jogador é o plano B. */
+        posicao: hubLineupPlayer.position,
+        posicaoJogador: hubPlayer.position,
+      })
+      .from(hubLineupPlayer)
+      .leftJoin(hubPlayer, eq(hubPlayer.id, hubLineupPlayer.playerId))
+      .where(eq(hubLineupPlayer.fixtureId, fixtureId));
+
+    if (!rows.length) return null;
+
+    const ids = rows.map((r) => r.playerId).filter((v): v is number => v != null);
+    const stats =
+      ids.length && fixture.season
+        ? await db
+            .select({ playerId: hubPlayerStat.playerId, goals: hubPlayerStat.goals, minutes: hubPlayerStat.minutes })
+            .from(hubPlayerStat)
+            .where(and(inArray(hubPlayerStat.playerId, ids), eq(hubPlayerStat.seasonId, fixture.season)))
+        : [];
+    const porJogador = new Map(stats.map((s) => [s.playerId, s]));
+
+    const elenco: ElencoDoJogo = { casa: [], fora: [] };
+    for (const r of rows) {
+      const nome = String(r.name ?? "").trim();
+      if (!nome) continue;
+      const stats = r.playerId != null ? porJogador.get(r.playerId) : undefined;
+      elenco[r.teamId === fixture.away ? "fora" : "casa"].push({
+        nome,
+        role: r.role,
+        posicao: r.posicao ?? r.posicaoJogador ?? null,
+        gols: stats?.goals ?? null,
+        minutos: stats?.minutes ?? null,
+      });
+    }
+
+    return elenco.casa.length || elenco.fora.length ? elenco : null;
+  } catch {
+    return null;
   }
 }
 
