@@ -445,10 +445,13 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
   return (
     <div>
       {/* ---------------- cabeçalho ---------------- */}
-      <div className="mb-3 flex items-center gap-2">
-        <h1 className="font-display text-[22px] font-bold leading-none">{titulo}</h1>
-        {atualizando && <Loader2 size={12} className="animate-spin text-mut" aria-label="Atualizando" />}
-        <span className="ml-auto text-xs text-mut">{selo}</span>
+      <div className="mb-2 flex items-center gap-2">
+        <h1 className="font-display text-[22px] font-bold leading-none tracking-tight">{titulo}</h1>
+        {atualizando && <Loader2 size={12} className="animate-spin text-acc" aria-label="Atualizando" />}
+        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line/60 bg-panel/70 px-2 py-1 text-[10px] font-bold text-mut">
+          <span className={`h-1.5 w-1.5 rounded-full ${atualizando ? "bg-acc" : "bg-line"}`} aria-hidden />
+          <span className="num">{selo}</span>
+        </span>
         <button
           onClick={() => setShowSearch((v) => !v)}
           aria-label="Buscar time ou liga"
@@ -511,20 +514,23 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
         ))}
       </div>
 
-      {/* ---------------- faixa de resumo (vidro) ---------------- */}
+      {/* ---------------- faixa de resumo ----------------
+          Três números grandes e o rótulo em `eyebrow`: o dado lê-se antes do
+          texto. Superfície única do sistema (`.surface`), sem vidro — blur em
+          lista longa custa GPU no celular e derruba o contraste. */}
       {rows && rows.length > 0 && (
-        <div className="mb-3 grid grid-cols-3 divide-x divide-line/60 overflow-hidden rounded-2xl border border-line/70 bg-panel/60 shadow-[0_1px_0_0_rgb(255_255_255/0.05)_inset,0_16px_32px_-24px_rgb(0_0_0/0.85)] backdrop-blur-md">
-          <div className="px-2 py-2.5 text-center">
-            <b className="block text-base font-black leading-none tabular-nums">{counts.all}</b>
-            <small className="mt-1 block text-[11px] font-bold uppercase tracking-widest text-mut">jogos</small>
+        <div className="surface mb-3 grid grid-cols-3 divide-x divide-line/50 overflow-hidden">
+          <div className="px-2 py-3 text-center">
+            <b className="metric block text-[26px] font-bold text-ink">{counts.all}</b>
+            <small className="eyebrow mt-1.5 block">jogos</small>
           </div>
-          <div className="px-2 py-2.5 text-center">
-            <b className={`block text-base font-black leading-none tabular-nums ${counts.live ? "text-live" : ""}`}>{counts.live}</b>
-            <small className="mt-1 block text-[11px] font-bold uppercase tracking-widest text-mut">ao vivo</small>
+          <div className="px-2 py-3 text-center">
+            <b className={`metric block text-[26px] font-bold ${counts.live ? "text-live" : "text-ink"}`}>{counts.live}</b>
+            <small className="eyebrow mt-1.5 block">ao vivo</small>
           </div>
-          <div className="px-2 py-2.5 text-center">
-            <b className={`block text-base font-black leading-none tabular-nums ${counts.comEv ? "text-acc" : ""}`}>{counts.comEv}</b>
-            <small className="mt-1 block text-[11px] font-bold uppercase tracking-widest text-mut">com EV+</small>
+          <div className="px-2 py-3 text-center">
+            <b className={`metric block text-[26px] font-bold ${counts.comEv ? "text-acc" : "text-ink"}`}>{counts.comEv}</b>
+            <small className="eyebrow mt-1.5 block">com EV+</small>
           </div>
         </div>
       )}
@@ -626,12 +632,12 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
         const fav = favLeagues.includes(code);
         return (
           <section key={code} className="mb-1">
-            <div className="flex items-center gap-1 px-1">
+            <div className="group/liga flex items-center gap-1 px-1">
               <button onClick={() => abrirLiga(code)} className="flex min-w-0 flex-1 items-center gap-2 py-2.5 text-left">
                 <span className="shrink-0 text-sm leading-none">{head.flag || "🏳️"}</span>
-                <span className="truncate text-sm font-bold text-ink">{head.leagueName}</span>
-                <span className="truncate text-xs font-medium text-mut">{head.country}</span>
-                <span className="ml-auto shrink-0 text-xs font-bold tabular-nums text-mut">{list.length}</span>
+                <span className="truncate text-[13px] font-bold leading-tight tracking-tight text-ink">{head.leagueName}</span>
+                <span className="eyebrow ml-0.5 truncate">{head.country}</span>
+                <span className="ml-auto shrink-0 text-[11px] font-bold num text-mut-dim">{list.length}</span>
               </button>
               <button
                 onClick={() => toggleLeague(code)}
@@ -652,7 +658,7 @@ export default function GamesBoard({ mode = "all", initial = null }: { mode?: "a
             </div>
 
             {!collapsed && (
-              <div className="overflow-hidden rounded-2xl border border-line/80 bg-panel shadow-[0_1px_0_0_rgb(255_255_255/0.04)_inset,0_18px_36px_-28px_rgb(0_0_0/0.9)]">
+              <div className="surface overflow-hidden">
                 {list.map((m) => (
                   <LinhaJogo
                     key={m.id}
@@ -752,7 +758,7 @@ function LinhaJogo({
   const cartoes = micro && (micro.yellow != null || micro.red != null) ? (micro.yellow ?? 0) + (micro.red ?? 0) : null;
 
   return (
-    <div className="relative border-t border-line/70 first:border-t-0 transition-colors hover:bg-panel2/50 active:bg-panel2/70">
+    <div className="relative border-t border-line/45 first:border-t-0 transition-colors hover:bg-panel2/40 active:bg-panel2/60">
       <Link href={href} className="absolute inset-0 z-0" aria-label={`${m.home.name} x ${m.away.name} — abrir análise`} />
 
       <div className="pointer-events-none flex items-stretch">
@@ -772,7 +778,7 @@ function LinhaJogo({
         </div>
 
         {/* times + forma + favoritar */}
-        <div className="min-w-0 flex-1 py-2">
+        <div className="min-w-0 flex-1 py-2.5">
           <EquipeLinha
             nome={m.home.name}
             logo={m.home.logo}
@@ -792,30 +798,30 @@ function LinhaJogo({
         </div>
 
         {/* placar */}
-        <div className="flex w-[22px] shrink-0 flex-col justify-center gap-[3px] py-2 text-right tabular-nums">
-          <span className={`text-base leading-[19px] ${m.live ? "font-black text-live" : homeWin ? "font-bold text-ink" : "font-medium text-mut"}`}>
+        <div className="flex w-[22px] shrink-0 flex-col justify-center gap-[3px] py-2.5 text-right">
+          <span className={`metric text-[17px] leading-[19px] ${m.live ? "font-bold text-live" : homeWin ? "font-bold text-ink" : "font-medium text-mut"}`}>
             {m.state === "pre" ? "–" : m.home.score ?? 0}
           </span>
-          <span className={`text-base leading-[19px] ${m.live ? "font-black text-live" : awayWin ? "font-bold text-ink" : "font-medium text-mut"}`}>
+          <span className={`metric text-[17px] leading-[19px] ${m.live ? "font-bold text-live" : awayWin ? "font-bold text-ink" : "font-medium text-mut"}`}>
             {m.state === "pre" ? "–" : m.away.score ?? 0}
           </span>
         </div>
 
         {/* valor: EV · odd · casa — cada informação na sua linha (antes colavam:
             "4,21Consenso (Bzzoiro)"). A casa some quando é agregação. */}
-        <div className="flex w-[88px] shrink-0 flex-col items-end justify-center gap-[3px] py-2 pr-2 text-right">
+        <div className="flex w-[88px] shrink-0 flex-col items-end justify-center gap-[3px] py-2.5 pr-2 text-right">
           {ev != null ? (
             <span
-              className={`text-sm font-black leading-none tabular-nums ${evPositivo ? "text-acc" : "text-mut"}`}
+              className={`metric text-[16px] leading-none ${evPositivo ? "text-acc" : "text-mut"}`}
               title={`EV ${evPositivo ? "+" : ""}${(ev * 100).toFixed(1)}% — probabilidade do modelo × melhor odd − 1`}
             >
               EV {evPositivo ? "+" : ""}{pct(ev)}
             </span>
           ) : (
-            <span className="text-xs font-bold leading-none text-mut-dim">{pick ? "sem odd" : "sem análise"}</span>
+            <span className="text-[11px] font-bold leading-none text-mut-dim">{pick ? "sem odd" : "sem análise"}</span>
           )}
           {odd != null ? (
-            <span className="text-sm font-black leading-none tabular-nums text-ink">{odd2(odd)}</span>
+            <span className="metric text-[16px] leading-none text-ink">{odd2(odd)}</span>
           ) : (
             <span className="max-w-full text-xs leading-none text-mut-dim">{pick ? "casa não cotou" : "hub sem dados"}</span>
           )}
@@ -826,10 +832,10 @@ function LinhaJogo({
               esta linha. Some quando não há amostra (nunca inventamos prova). */}
           {freq ? (
             <span
-              className="inline-flex max-w-full items-center gap-1 rounded border border-acc/25 bg-acc/[0.07] px-1 py-[1px] text-xs font-bold leading-none text-acc"
+              className="inline-flex max-w-full items-center gap-1 rounded border border-acc/25 bg-acc/[0.07] px-1 py-[1px] text-[10px] font-bold leading-none text-acc"
               title={`Frequência histórica do ${freq.lado === "fora" ? "visitante" : "mandante"}: ${freq.hit} de ${freq.n} jogos com "${freq.rotulo}"`}
             >
-              <b className="tabular-nums">
+              <b className="num">
                 {freq.hit}/{freq.n}
               </b>
               <span className="truncate font-bold text-mut">{freq.rotulo}</span>
@@ -838,13 +844,14 @@ function LinhaJogo({
         </div>
       </div>
 
-      {/* linha do modelo — substitui o "TRUST" cru */}
+      {/* linha do modelo — substitui o "TRUST" cru. O fio acima separa dado de
+          mercado (EV · odd) de leitura do modelo, sem virar outra caixa. */}
       {pick ? (
-        <div className="pointer-events-none flex min-h-[20px] items-center gap-1.5 pb-[7px] pl-[46px] pr-2 text-xs text-mut">
-          <span className="font-bold text-mut">Modelo</span>
-          <span className="font-black tabular-nums text-ink">{pct(pick.prob)}</span>
+        <div className="pointer-events-none mt-[3px] flex min-h-[20px] items-center gap-1.5 border-t border-line/40 pb-[7px] pl-[46px] pr-2 pt-[5px] text-[11px] text-mut">
+          <span className="eyebrow">modelo</span>
+          <span className="metric text-[13px] font-bold text-ink">{pct(pick.prob)}</span>
           <span className="truncate">{pick.rotulo}</span>
-          <span className="whitespace-nowrap">· justa {pick.prob > 0 ? odd2(1 / pick.prob) : "—"}</span>
+          <span className="num whitespace-nowrap">· justa {pick.prob > 0 ? odd2(1 / pick.prob) : "—"}</span>
           <Selo resultado={m.hub?.resultado ?? null} prob={pick.prob} ev={ev} />
         </div>
       ) : (
@@ -860,7 +867,7 @@ function LinhaJogo({
       {insight && (
         <div className="pointer-events-none flex min-h-[20px] items-center pb-[7px] pl-[46px] pr-2">
           <span
-            className="inline-flex max-w-full items-center gap-1 rounded border border-warn/30 bg-warn/10 px-1.5 py-[1px] text-xs font-extrabold leading-4 text-warn"
+            className="inline-flex max-w-full items-center gap-1 rounded border border-warn/30 bg-warn/10 px-1.5 py-[1px] text-[10px] font-extrabold leading-4 text-warn"
             title={`Top 1 do Daniel Tips Score: ${insight.rotulo} +${odd2(insight.linha)} em ${insight.acertos} de ${insight.amostra} jogos (${insight.pct}%). Escopo: ${insight.escopo === "jogo" ? "o jogo" : insight.escopo === "casa" ? "mandante" : "visitante"}.`}
             aria-label={`Melhor oportunidade: ${insight.rotulo} mais de ${insight.linha}, ${insight.pct}% de acerto observado`}
           >
@@ -868,7 +875,7 @@ function LinhaJogo({
             <span className="truncate">
               Melhor: {insight.rotulo} +{odd2(insight.linha)}
             </span>
-            <b className="shrink-0 tabular-nums">{insight.pct}%</b>
+            <b className="shrink-0 num">{insight.pct}%</b>
           </span>
         </div>
       )}
@@ -929,8 +936,8 @@ function Selo({ resultado, prob, ev }: { resultado: "green" | "red" | "void" | n
 }
 
 function Chip({ rotulo, valor }: { rotulo: string; valor: number }) {  return (
-    <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-xs tabular-nums text-ink">
-      <b className="text-xs font-bold text-mut">{rotulo}</b> {valor}
+    <span className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[11px] num text-ink">
+      <b className="eyebrow inline">{rotulo}</b> {valor}
     </span>
   );
 }

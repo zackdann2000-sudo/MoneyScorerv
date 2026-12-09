@@ -54,9 +54,13 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
 
   if (carregando) {
     return (
-      <div className="rounded-2xl border border-line bg-panel p-3.5">
-        <div className="skeleton h-4 w-40" />
-        <div className="mt-2 skeleton h-14" />
+      <div className="surface p-3.5">
+        <div className="skeleton h-3 w-32" />
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="skeleton h-9" />
+          <div className="skeleton h-9" />
+          <div className="skeleton h-9" />
+        </div>
       </div>
     );
   }
@@ -64,11 +68,11 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
   if (!v) {
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-line bg-panel p-3.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-mut">
-            <Gavel className="h-3.5 w-3.5" /> veredito estatístico
+        <div className="surface p-3.5">
+          <div className="flex items-center gap-1.5 text-mut">
+            <Gavel className="h-3.5 w-3.5" aria-hidden /> <span className="eyebrow">veredito estatístico</span>
           </div>
-          <p className="mt-1 text-[11px] leading-snug text-mut">
+          <p className="mt-1.5 text-[11px] leading-snug text-mut">
             Sem dados suficientes para cruzar forma e confrontos diretos nesta partida. Preferimos não
             dar veredito a chutar.
           </p>
@@ -82,15 +86,25 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   const corConf = v.confianca === "alta" ? "text-good border-good/40 bg-good/10" : v.confianca === "media" ? "text-warn border-warn/40 bg-warn/10" : "text-mut border-line bg-panel2";
 
-  const linhas: { rotulo: string; valor: number; destaque?: boolean }[] = [
-    { rotulo: "Mandante", valor: p.home, destaque: true },
-    { rotulo: "Empate", valor: p.draw },
-    { rotulo: "Visitante", valor: p.away, destaque: true },
-    { rotulo: "Over 2.5", valor: p.over25, destaque: true },
-    { rotulo: "BTTS", valor: p.btts, destaque: true },
+  /* 1X2 em números grandes — é a primeira coisa que a pessoa precisa saber.
+     O favorito fica em `ink` (peso máximo) e os outros dois em `mut`: a escala
+     de cor do app é mandante/casa (home) → empate (mut) → visitante (away). */
+  const tri = [
+    { chave: "home" as const, rotulo: "Mandante", valor: p.home, cor: "bg-home", texto: "text-home" },
+    { chave: "draw" as const, rotulo: "Empate", valor: p.draw, cor: "bg-mut", texto: "text-mut" },
+    { chave: "away" as const, rotulo: "Visitante", valor: p.away, cor: "bg-away", texto: "text-away" },
   ];
   const max = Math.max(p.home, p.draw, p.away);
   const favorito = max === p.home ? "mandante" : max === p.away ? "visitante" : "empate";
+
+  /* Mercados secundários: uma linha por mercado, barra de 3px. */
+  const secundarios: { rotulo: string; valor: number; detalhe?: string; destaque?: boolean }[] = [
+    { rotulo: "Over 2.5 gols", valor: p.over25, destaque: p.over25 >= 0.5 },
+    { rotulo: "Ambas marcam", valor: p.btts, destaque: p.btts >= 0.5 },
+  ];
+  if (v.cartoes) {
+    secundarios.push({ rotulo: "Cartões +3.5", valor: v.cartoes.over35, detalhe: `${v.cartoes.media.toFixed(2)} por jogo` });
+  }
 
   /* Avisos do modelo: o que foi REALMENTE aplicado ao λ nesta partida. Fadiga
      vem do calendário (descanso < 4 dias); desfalque vem da escalação
@@ -103,65 +117,91 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
 
   return (
     <div className="space-y-4">
-    <div className="rounded-2xl border border-acc/25 bg-panel p-3.5">
+    <div className="surface relative overflow-hidden p-3.5">
+      {/* fio de luz no topo: o “enquadramento” do card sem contorno chamativo */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-acc/45 to-transparent"
+      />
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-acc">
-          <Gavel className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">veredito estatístico</span>
+        <div className="flex min-w-0 items-center gap-1.5 text-acc">
+          <Gavel className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="eyebrow eyebrow-accent truncate">veredito estatístico</span>
         </div>
-        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase ${corConf}`}>
+        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-wide ${corConf}`}>
           confiança {v.confianca}
         </span>
       </div>
 
-      {/* frase-resumo pedida no produto */}
-      <p className="mt-1.5 text-[12px] font-bold leading-snug text-txt">
-        Vitória do mandante {pct(p.home)} · Over 2.5 {pct(p.over25)} · BTTS {pct(p.btts)}
-      </p>
+      {/* ---- 1X2: o número grande ---- */}
+      <div className="mt-3 grid grid-cols-3 gap-1.5">
+        {tri.map((t) => {
+          const favoritoDoLado = t.valor === max;
+          return (
+            <div key={t.chave} className="min-w-0">
+              <p className="eyebrow truncate">{t.rotulo}</p>
+              <p className={`metric mt-1 text-[26px] ${favoritoDoLado ? "font-bold text-ink" : "font-semibold text-mut"}`}>
+                {pct(t.valor)}
+              </p>
+            </div>
+          );
+        })}
+      </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-1.5">
-        {linhas.map((l) => (
-          <div key={l.rotulo} className="min-w-0 rounded-xl border border-line bg-panel2 px-2 py-1.5">
-            <div className="flex items-baseline justify-between gap-1">
-              <span className="min-w-0 truncate text-[9px] font-black uppercase tracking-wide text-mut">{l.rotulo}</span>
-              <span className={`shrink-0 text-[13px] font-black tabular-nums ${l.destaque ? "text-acc" : "text-txt"}`}>{pct(l.valor)}</span>
+      {/* distribuição 1X2 numa barra fina única (5px): lê-se de relance */}
+      <div
+        className="mt-2 flex h-[5px] overflow-hidden rounded-full bg-line/50"
+        role="img"
+        aria-label={`Mandante ${pct(p.home)}, empate ${pct(p.draw)}, visitante ${pct(p.away)}`}
+      >
+        {tri.map((t) => (
+          <i
+            key={t.chave}
+            className={t.cor}
+            style={{ width: `${Math.max(0, Math.min(100, Math.round(t.valor * 100)))}%` }}
+          />
+        ))}
+      </div>
+
+      {/* ---- mercados secundários: linha + barra de 3px ---- */}
+      <div className="mt-3 space-y-1.5">
+        {secundarios.map((s) => (
+          <div key={s.rotulo} className="surface-in px-2.5 py-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="eyebrow min-w-0 truncate">{s.rotulo}</span>
+              <span className={`metric shrink-0 text-[15px] font-bold ${s.destaque ? "text-acc" : "text-ink"}`}>
+                {pct(s.valor)}
+              </span>
             </div>
-            <div className="mt-1 h-1 overflow-hidden rounded-full bg-line">
-              <div className={`h-full rounded-full ${l.destaque ? "bg-acc" : "bg-mut"}`} style={{ width: `${Math.min(100, Math.round(l.valor * 100))}%` }} />
+            <div className={`bar mt-1.5 ${s.destaque ? "text-acc" : "text-mut"}`}>
+              <i style={{ width: `${Math.max(0, Math.min(100, Math.round(s.valor * 100)))}%` }} />
             </div>
+            {s.detalhe && <p className="mt-1 text-[9px] font-bold num text-mut">{s.detalhe}</p>}
           </div>
         ))}
-        {v.cartoes && (
-          <div className="min-w-0 rounded-xl border border-line bg-panel2 px-2 py-1.5">
-            <div className="flex items-baseline justify-between gap-1">
-              <span className="min-w-0 truncate text-[9px] font-black uppercase tracking-wide text-mut">Cartões +3.5</span>
-              <span className="shrink-0 text-[13px] font-black tabular-nums text-txt">{pct(v.cartoes.over35)}</span>
-            </div>
-            <div className="mt-1 text-[9px] font-bold text-mut">média {v.cartoes.media.toFixed(2)} por jogo</div>
-          </div>
-        )}
       </div>
 
       {/* justificativa com números reais */}
-      <p className="mt-2 text-[11px] leading-snug text-mut">{v.texto}</p>
+      <p className="mt-2.5 text-[11px] leading-snug text-mut">{v.texto}</p>
 
-      <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[9px] font-bold text-mut">
-        <Sparkles className="h-3 w-3 text-acc" />
+      <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line/50 pt-2 text-[9px] font-bold text-mut">
+        <Sparkles className="h-3 w-3 text-acc" aria-hidden />
         <span>favorito: {favorito}</span>
-        <span>·</span>
-        <span>λ {v.lambdas.casa.toFixed(2)} × {v.lambdas.fora.toFixed(2)}</span>
-        <span>·</span>
-        <span>base {v.base.jogosCasa}+{v.base.jogosFora} jogos, {v.base.jogosH2H} H2H</span>
+        <span className="text-line">·</span>
+        <span className="num">λ {v.lambdas.casa.toFixed(2)} × {v.lambdas.fora.toFixed(2)}</span>
+        <span className="text-line">·</span>
+        <span className="num">base {v.base.jogosCasa}+{v.base.jogosFora} jogos, {v.base.jogosH2H} H2H</span>
       </div>
-      <p className="mt-1 text-[9px] leading-snug text-mut">{v.motivoConfianca}</p>
+      <p className="mt-1 text-[9px] leading-snug text-mut-dim">{v.motivoConfianca}</p>
 
       {/* Ajustes do modelo (fadiga e escalação): uma linha por ajuste aplicado,
           com o efeito no λ — ou dizendo que a ausência já foi contabilizada. */}
       {avisosModelo.length > 0 && (
-        <div className="mt-1.5 space-y-1">
+        <div className="mt-2 space-y-1">
           {avisosModelo.map((a) => (
             <p
               key={a.texto}
-              className="flex items-start gap-1.5 rounded-lg border border-warn/40 bg-warn/10 px-2 py-1 text-[10px] font-bold leading-snug text-warn"
+              className="flex items-start gap-1.5 rounded-[10px] border border-warn/40 bg-warn/10 px-2 py-1 text-[10px] font-bold leading-snug text-warn"
             >
               <span aria-hidden>{a.icone}</span>
               <span className="min-w-0">{a.texto}</span>
@@ -172,7 +212,7 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
 
       {/* Fator Fadiga: só aparece quando a diferença de descanso é real (≥ 2 dias). */}
       {v.fadiga?.alerta && (
-        <p className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-warn/40 bg-warn/10 px-2 py-1 text-[10px] font-bold leading-snug text-warn">
+        <p className="mt-2 flex items-start gap-1.5 rounded-[10px] border border-warn/40 bg-warn/10 px-2 py-1 text-[10px] font-bold leading-snug text-warn">
           <span aria-hidden>🔋</span>
           <span className="min-w-0">
             {v.fadiga.alerta}

@@ -52,28 +52,26 @@ const fmtEv = (ev: number | null) => (ev == null ? null : `${ev > 0 ? "+" : ""}$
 /** Linha simples de mercado (BTTS, Over 1.5, escanteios…). */
 function LinhaMercado({ l }: { l: MercadoEsperado }) {
   const { fmt } = useOddsFormat();
+  const destaque = l.prob != null && l.prob >= 0.7;
   return (
-    <div className="rounded-lg border border-line bg-panel2/60 px-2 py-1">
+    <div className="surface-in px-2.5 py-2">
       <div className="flex items-baseline justify-between gap-2">
-        <dt className="min-w-0 truncate text-[11px] font-extrabold text-ink">
+        <dt className="min-w-0 truncate text-[11px] font-bold text-ink">
           {l.rotulo}
           {l.estimado && (
-            <span className="ml-1 rounded px-1 py-px text-[8px] font-black uppercase tracking-wide text-warn border border-warn/40">
+            <span className="ml-1 rounded border border-warn/40 px-1 py-px text-[8px] font-black uppercase tracking-wide text-warn">
               estimado
             </span>
           )}
         </dt>
-        <dd className={`shrink-0 text-[13px] font-black tabular-nums ${corProb(l.prob)}`}>
+        <dd className={`metric shrink-0 text-[15px] font-bold ${corProb(l.prob)}`}>
           {l.prob == null ? <span className="text-[10px] font-bold text-mut">sem dados</span> : pct(l.prob)}
         </dd>
       </div>
-      <div className="mt-1 h-1 overflow-hidden rounded-full bg-line">
-        <div
-          className={l.prob != null && l.prob >= 0.7 ? "h-full rounded-full bg-acc" : "h-full rounded-full bg-mut"}
-          style={{ width: `${Math.max(0, Math.min(100, Math.round((l.prob ?? 0) * 100)))}%` }}
-        />
+      <div className={`bar mt-1.5 ${destaque ? "text-acc" : "text-mut"}`}>
+        <i style={{ width: `${Math.max(0, Math.min(100, Math.round((l.prob ?? 0) * 100)))}%` }} />
       </div>
-      <div className="mt-0.5 flex items-center justify-between gap-2 text-[9px] font-bold tabular-nums text-mut">
+      <div className="mt-1 flex items-center justify-between gap-2 text-[9px] font-bold num text-mut">
         <span className="min-w-0 truncate">{l.detalhe || "Poisson dos últimos 10 jogos"}</span>
         <span className="shrink-0">
           {l.odd != null ? `@ ${fmt(l.odd)}` : "sem odd"}
@@ -109,11 +107,11 @@ function BlocoOU({
     const prob = l?.prob ?? null;
     return (
       <div className={`min-w-0 ${alinhar}`}>
-        <p className="text-[9px] font-black uppercase tracking-wide text-mut">{nome} 2.5</p>
-        <p className={`text-[13px] font-black tabular-nums ${corProb(prob)}`}>
+        <p className="eyebrow">{nome} 2.5</p>
+        <p className={`metric mt-1 text-[19px] font-bold ${corProb(prob)}`}>
           {prob == null ? <span className="text-[10px] font-bold text-mut">sem dados</span> : pct(prob)}
         </p>
-        <p className="text-[9px] font-bold tabular-nums text-mut">
+        <p className="text-[9px] font-bold num text-mut">
           {l?.odd != null ? `@ ${fmt(l.odd)}` : "sem odd"}
           {l?.ev != null && <span className={`ml-1 ${evClasse(l.ev)}`}>{fmtEv(l.ev)}</span>}
         </p>
@@ -125,23 +123,22 @@ function BlocoOU({
   const semOver = over?.prob == null;
 
   return (
-    <div className="rounded-lg border border-line bg-panel2/60 px-2 py-1">
+    <div className="surface-in px-2.5 py-2">
       <div className="flex items-baseline justify-between gap-2">
-        <dt className="min-w-0 truncate text-[11px] font-extrabold text-ink">Total de gols 2.5 (O/U)</dt>
-        <dd className="shrink-0 text-[9px] font-bold text-mut">linha única</dd>
+        <dt className="min-w-0 truncate text-[11px] font-bold text-ink">Total de gols 2.5 (O/U)</dt>
+        <dd className="text-[9px] font-bold text-mut-dim">linha única</dd>
       </div>
 
-      <div className="mt-1 grid grid-cols-2 gap-2 divide-x divide-line">
+      <div className="mt-1 grid grid-cols-2 gap-2 divide-x divide-line/60">
         {lado(over, "Over", "")}
-        {lado(under, "Under", "text-right pl-2")}
+        {lado(under, "Under", "pl-2 text-right")}
       </div>
 
-      <div className="mt-1 flex h-1 overflow-hidden rounded-full bg-line">
-        <div className={semOver ? "h-full bg-mut/40" : "h-full bg-acc"} style={{ width: `${Math.max(0, Math.min(100, pctOver))}%` }} />
-        <div className={semOver ? "h-full bg-mut/40" : "h-full bg-mut"} style={{ width: `${Math.max(0, Math.min(100, 100 - pctOver))}%` }} />
+      <div className={`bar mt-1.5 ${semOver ? "text-mut/40" : "text-acc"}`}>
+        <i style={{ width: `${Math.max(0, Math.min(100, pctOver))}%` }} />
       </div>
 
-      <p className="mt-0.5 truncate text-[9px] font-bold leading-snug text-mut">
+      <p className="mt-1 truncate text-[9px] font-bold leading-snug text-mut">
         {over?.detalhe || "Poisson dos últimos 10 jogos"} · Under é o complemento exato
       </p>
     </div>
@@ -238,17 +235,21 @@ export function MercadosEsperadosCard({
   return (
     <section
       aria-labelledby={`mercados-esperados-${matchId}`}
-      className="rounded-2xl border border-line bg-gradient-to-br from-acc/10 via-panel to-panel p-3.5"
+      className="surface relative overflow-hidden p-3.5"
     >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-acc/35 to-transparent"
+      />
       <div className="flex flex-wrap items-center justify-between gap-1.5">
         <h2
           id={`mercados-esperados-${matchId}`}
-          className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-mut"
+          className="flex items-center gap-1.5"
         >
           <Sparkles className="h-3.5 w-3.5 text-acc" aria-hidden />
-          Mercados esperados · {linhas.length}
+          <span className="eyebrow eyebrow-accent">mercados esperados · {linhas.length}</span>
         </h2>
-        <span className="flex items-center gap-1 rounded-full border border-line bg-panel2 px-2 py-0.5 text-[9px] font-bold text-mut">
+        <span className="flex items-center gap-1 rounded-full border border-line/60 bg-panel2/60 px-2 py-0.5 text-[9px] font-bold text-mut">
           <AlarmClock className="h-3 w-3" aria-hidden />
           tempo regulamentar
         </span>
@@ -275,25 +276,29 @@ export function MercadosEsperadosCard({
         <>
           {/* ---- 1X2: os três resultados com barra segmentada ---- */}
           {resultado.length > 0 && (
-            <div className="mt-2.5">
-              <p className="text-[9px] font-black uppercase tracking-wide text-mut">{GRUPO_ROTULO["1x2"]}</p>
-              <div className="mt-1 flex overflow-hidden rounded-full h-2 bg-line" role="img" aria-label={resultado.map((l) => `${l.rotulo} ${pct(l.prob)}`).join(", ")}>
+            <div className="mt-3">
+              <p className="eyebrow">{GRUPO_ROTULO["1x2"]}</p>
+              <div
+                className="mt-1.5 flex h-[5px] overflow-hidden rounded-full bg-line/50"
+                role="img"
+                aria-label={resultado.map((l) => `${l.rotulo} ${pct(l.prob)}`).join(", ")}
+              >
                 {resultado.map((l, i) => (
-                  <div
+                  <i
                     key={l.id}
-                    className={i === 0 ? "bg-acc" : i === 1 ? "bg-mut" : "bg-danger"}
+                    className={i === 0 ? "bg-home" : i === 1 ? "bg-mut" : "bg-away"}
                     style={{ width: `${Math.max(0, Math.min(100, Math.round((l.prob ?? 0) * 100)))}%` }}
                   />
                 ))}
               </div>
               <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                 {resultado.map((l) => (
-                  <div key={l.id} className="min-w-0 rounded-lg border border-line bg-panel2 px-2 py-1">
+                  <div key={l.id} className="surface-in min-w-0 px-2 py-1.5">
                     <p className="truncate text-[9px] font-bold text-mut">
                       {l.id === "1x2_home" ? home.name : l.id === "1x2_away" ? away.name : "Empate"}
                     </p>
-                    <p className={`text-[13px] font-black tabular-nums ${corProb(l.prob)}`}>{pct(l.prob)}</p>
-                    <p className="text-[9px] font-bold tabular-nums text-mut">
+                    <p className={`metric mt-0.5 text-[16px] font-bold ${corProb(l.prob)}`}>{pct(l.prob)}</p>
+                    <p className="text-[9px] font-bold num text-mut">
                       {l.odd != null ? `@ ${fmt(l.odd)}` : "sem odd"}
                       {l.ev != null && (
                         <span className={`ml-1 ${evClasse(l.ev)}`}>{fmtEv(l.ev)}</span>
@@ -307,7 +312,7 @@ export function MercadosEsperadosCard({
 
           {/* ---- Gols + escanteios. O par O/U 2.5 vem agrupado num bloco só
               (Over e Under lado a lado) — é uma linha de mercado, não duas. ---- */}
-          <dl className="mt-2 space-y-1">
+          <dl className="mt-2 space-y-1.5">
             {resto.map((l) => {
               if (l.id === "under25_jogo") return null;
               if (l.id === "over25_jogo") {

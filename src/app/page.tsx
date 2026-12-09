@@ -131,6 +131,15 @@ export default async function LandingPage() {
   const user = await getUser().catch(() => null);
   if (user) {
     const data = hojeYmd();
+    /* Contexto do dia no topo: a data em Brasília é a única coisa que a grade
+       não pode mostrar (ela já traz liga, jogo e modelo). Fica como `eyebrow`
+       para não competir com o h1 da grade. */
+    const diaLongo = new Date().toLocaleDateString("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+    });
     let initial: ListaInicial | null = null;
     try {
       const dia = await carregarDia(data.replace(/-/g, ""), { alertar: false });
@@ -147,10 +156,26 @@ export default async function LandingPage() {
     }
 
     return (
-      <div className="mx-auto max-w-3xl px-3 pb-10">
-        <Suspense fallback={<div className="py-10 text-center text-sm text-mut">Carregando…</div>}>
+      <div className="mx-auto max-w-3xl px-3 pb-12">
+        <div className="mb-3 flex items-center justify-between gap-3 px-0.5">
+          <p className="eyebrow min-w-0 truncate">{diaLongo}</p>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-acc/25 bg-acc/[0.07] px-2 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-acc">
+            <span className="h-1 w-1 rounded-full bg-acc" aria-hidden />
+            grade do dia
+          </span>
+        </div>
+        <Suspense
+          fallback={
+            <div className="space-y-2">
+              <div className="skeleton h-14" />
+              <div className="skeleton h-14" />
+              <div className="skeleton h-14" />
+            </div>
+          }
+        >
           <GamesBoard mode="all" initial={initial} />
         </Suspense>
+        <div className="mt-6 mb-4 hairline" />
         <Atalhos />
       </div>
     );
