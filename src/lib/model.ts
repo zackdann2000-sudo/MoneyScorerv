@@ -117,9 +117,12 @@ export function teamRates(games: HistGame[], opcoesDecaimento?: OpcoesDecaimento
   );
   const cardsAvg = wAvgXg(cardsVals);
   const cornersAvg = wAvgXg(cornersVals);
-  // Mescla 50% gols reais + 50% xG quando o xG existe; senão cai para gols puros.
-  const weightedGfXg = xgF != null ? +(K_GOALS * gfBase + K_XG * xgF).toFixed(4) : gfBase;
-  const weightedGaXg = xgA != null ? +(K_GOALS * gaBase + K_XG * xgA).toFixed(4) : gaBase;
+  /* Mescla gols reais + xG com peso PROPORCIONAL À COBERTURA (S2): com metade
+     da janela em xG o peso é o cheio (50%); com 1 jogo em 10, o xG pesa 10%.
+     Cobertura cheia reproduz exatamente o 50/50 histórico. */
+  const pesoXg = pesoXgDaCobertura(xgCoverage);
+  const weightedGfXg = xgF != null && pesoXg > 0 ? +((1 - pesoXg) * gfBase + pesoXg * xgF).toFixed(4) : gfBase;
+  const weightedGaXg = xgA != null && pesoXg > 0 ? +((1 - pesoXg) * gaBase + pesoXg * xgA).toFixed(4) : gaBase;
   const pts = sum((g) => (g.res === "V" ? 3 : g.res === "E" ? 1 : 0));
   /* Recortes casa/fora também usam os pesos decaídos, na ordem original de
      `games` — por isso o mapa por índice em vez de um filter (o filter perde a
@@ -149,6 +152,29 @@ export function teamRates(games: HistGame[], opcoesDecaimento?: OpcoesDecaimento
 const fact = (n: number): number => (n <= 1 ? 1 : n * fact(n - 1));
 // Peso da mescla gols/xG no λ (50% gols reais + 50% xG quando disponível).
 export const K_GOALS = 0.5, K_XG = 0.5;
+
+/**
+ * Cobertura de xG a partir da qual o blend usa o peso CHEIO de xG (50%).
+ *
+ * Abaixo disso o peso do xG cai proporcionalmente (`lib/model`, S2 do
+ * diagnóstico): com 1 jogo de xG em 10, aquele jogo carregava metade do ataque
+ * do time e o λ podia sair 0,64 gol acima do real.
+ */
+export const COBERTURA_XG_CHEIA = 0.5;
+
+/**
+ * Peso do xG no λ em função da cobertura da janela.
+ *
+ *     peso = K_XG · min(1, cobertura / COBERTURA_XG_CHEIA)
+ *
+ * Cobertura 100% (ou ≥ 50%) → 0,50, exatamente o blend histórico. Cobertura 10%
+ * → 0,10. Cobertura 0 → 0 (e aí o λ é só gols, como quando não há xG).
+ */
+export function pesoXgDaCobertura(cobertura: number, coberturaCheia = COBERTURA_XG_CHEIA): number {
+  const c = Number.isFinite(cobertura) ? Math.min(1, Math.max(0, cobertura)) : 0;
+  const cheia = Number.isFinite(coberturaCheia) && coberturaCheia > 0 ? coberturaCheia : COBERTURA_XG_CHEIA;
+  return K_XG * Math.min(1, c / cheia);
+}
 // Mescla DENTRO do λ: 65% da média já mesclada com xG + 35% do recorte do lado
 // (casa/fora). São pesos diferentes dos de `teamRates` de propósito.
 export const W_BASE_XG = 0.65, W_BASE_LADO = 0.35;
@@ -233,6 +259,59 @@ export const RHO = -0.06; // ajuste Dixon-Coles para placares baixos
 export const GRADE_MAX = 8;
 
 /**
+ * Piso da grade adaptativa — o antigo teto fixo.
+ *
+ * A grade NUNCA fica menor que isto: em λ baixo (o caso normal) o resultado é
+ * exatamente o de antes, bit a bit.
+ */
+export const GRADE_MIN = GRADE_MAX;
+
+/**
+ * Teto de segurança da grade adaptativa.
+ *
+ * λ máximo aceito pelo motor é 4,5. Com esse λ, a cauda em 1e-6 é atingida por
+ * volta de 17 gols; 40 é folga larga e mantém a grade em 41² = 1681 células —
+ * custo irrelevante por jogo e sem risco de laço infinito.
+ */
+export const GRADE_MAX_TETO = 40;
+
+/**
+ * Cauda tolerada na grade: P(X > max) ≤ 1e-6 de cada lado.
+ *
+ * 1e-6 é uma parte por milhão — três ordens de grandeza abaixo do erro de
+ * arredondamento que a probabilidade publicada (4 casas) consegue mostrar.
+ */
+export const CAUDA_EPS = 1e-6;
+
+/**
+ * Teto da grade para um par de λ — cresce até a cauda ser desprezível.
+ *
+ * Substitui o `GRADE_MAX = 8` fixo, que truncava a cauda em jogo de muitos
+ * gols (λ 3,4/2,6 perdia ~0,1 p.p. de over 2,5 e 0,3 p.p. de 1X2). Não usa
+ * Monte Carlo de propósito: a grade é determinística e reprodutível, e o
+ * truncamento era um erro de 0,1 p.p. — ruído amostral de simulação seria
+ * maior que o problema.
+ *
+ * `eps` só existe para teste/inspeção; o motor chama com o padrão.
+ */
+export function gradeMaxPara(lambdaHome: number, lambdaAway: number, eps: number = CAUDA_EPS): number {
+  const alvo = Number.isFinite(eps) && eps > 0 ? eps : CAUDA_EPS;
+  /** Menor `m` com P(X > m) ≤ alvo, para um Poisson(λ). */
+  const limite = (lambda: number): number => {
+    if (!(lambda > 0) || !Number.isFinite(lambda)) return 0;
+    let cdf = Math.exp(-lambda); // P(X ≤ 0)
+    let m = 0;
+    while (1 - cdf > alvo && m < GRADE_MAX_TETO) {
+      m++;
+      cdf += pois(m, lambda);
+    }
+    return m;
+  };
+  const necessario = Math.max(limite(lambdaHome), limite(lambdaAway));
+  return Math.min(GRADE_MAX_TETO, Math.max(GRADE_MIN, necessario));
+}
+
+/**
  * Correção Dixon-Coles da célula (x, y) do placar.
  *
  * `rho` é parâmetro para que simulações possam comparar cenários de sinal sem
@@ -291,10 +370,24 @@ export type Analysis = {
   updatedAt: string;
 };
 
+/**
+ * Par de mando da liga medido (`lib/parametrosLiga`).
+ *
+ * Só os MULTIPLICADORES entram por aqui: o nível de gols da liga continua
+ * entrando pelo argumento `leagueAvgGoals` do `runModel` (uma fonte só para
+ * cada coisa). Sem este objeto, o motor usa `HOME_ADV`/`AWAY_ADJ` como sempre.
+ */
+export type MandoDaLiga = { mandoCasa?: number | null; mandoFora?: number | null };
+
 /** Insumos opcionais do motor: escalação publicada e data do jogo. */
 export type ComplementoModelo = {
   /** Escalação do jogo (hub_lineup_player) + gols/minutos da temporada. */
   escalacao?: ElencoDoJogo | null;
+  /**
+   * Par de mando medido da liga (P1). Opcional: sem ele nada muda — quem chama
+   * sem parâmetros continua com 1,18/0,92 fixos.
+   */
+  liga?: MandoDaLiga | null;
   /**
    * Data do jogo analisado — referência do descanso no Fator Fadiga.
    * Sem ela, vale `opcoesDecaimento.agora` e, em último caso, o relógio.
@@ -345,11 +438,20 @@ export function runModel(
 
   const fallback = rh.games < 5 || ra.games < 5;
   const leagueHalf = leagueAvgGoals / 2;
+  /* Mando medido da liga (lib/parametrosLiga). O par é reconstruído com a
+     mesma soma do prior, então isto muda o REPARTO casa/fora, nunca o nível
+     de gols — esse vem de `leagueAvgGoals`. Sem parâmetros, 1,18/0,92. */
+  const mandoCasa = Number.isFinite(Number(complemento?.liga?.mandoCasa)) && Number(complemento?.liga?.mandoCasa) > 0
+    ? Number(complemento?.liga?.mandoCasa)
+    : HOME_ADV;
+  const mandoFora = Number.isFinite(Number(complemento?.liga?.mandoFora)) && Number(complemento?.liga?.mandoFora) > 0
+    ? Number(complemento?.liga?.mandoFora)
+    : AWAY_ADJ;
   // Força relativa à média da liga, com regressão à média para amostras pequenas
   const { atkH, defA, atkA, defH } = forcasRelativas(rh, ra, leagueHalf);
-  let lh = Math.max(0.15, Math.min(4.5, leagueHalf * atkH * defA * HOME_ADV));
-  let la = Math.max(0.12, Math.min(4.2, leagueHalf * atkA * defH * AWAY_ADJ));
-  if (fallback) { lh = Math.max(0.2, (rh.gfAvg + ra.gaAvg) / 2 * HOME_ADV); la = Math.max(0.15, (ra.gfAvg + rh.gaAvg) / 2 * AWAY_ADJ); }
+  let lh = Math.max(0.15, Math.min(4.5, leagueHalf * atkH * defA * mandoCasa));
+  let la = Math.max(0.12, Math.min(4.2, leagueHalf * atkA * defH * mandoFora));
+  if (fallback) { lh = Math.max(0.2, (rh.gfAvg + ra.gaAvg) / 2 * mandoCasa); la = Math.max(0.15, (ra.gfAvg + rh.gaAvg) / 2 * mandoFora); }
 
   /* ---------- Cruzamento com o H2H (últimos 7 confrontos) ----------
      O histórico recente diz uma coisa; o confronto direto pode dizer outra.
@@ -424,7 +526,9 @@ export function runModel(
     la = Math.max(0.1, Math.min(4.2, la * ajusteAusencias.fatorFora));
   }
 
-  const MAX = GRADE_MAX;
+  /* Grade adaptativa: em λ baixo é 8 (o de sempre); em jogo de muitos gols
+     cresce até a cauda virar desprezível, em vez de truncar. */
+  const MAX = gradeMaxPara(lh, la);
   let pH = 0, pD = 0, pA = 0, total = 0;
   const grid: { score: string; p: number; x: number; y: number }[] = [];
   for (let x = 0; x <= MAX; x++) for (let y = 0; y <= MAX; y++) {

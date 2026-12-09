@@ -18,7 +18,7 @@
  *     50% xG quando `xgF/xgA` existem; sem xG o motor cai para gols puros.
  *     Nunca inventamos xG — a cobertura é publicada junto da tabela.
  *  3. **Mesma conta do motor.** `forcasRelativas` + `HOME_ADV`/`AWAY_ADJ` +
- *     `dcTau`/`GRADE_MAX` vêm de `lib/model.ts`; nada é reformulado aqui. A
+ *     `dcTau`/`gradeMaxPara` vêm de `lib/model.ts`; nada é reformulado aqui. A
  *     única diferença é que não aplicamos os fatores de contexto (escalação,
  *     H2H): a tabela olha a temporada inteira, não um jogo específico.
  *  4. **Sem jogo, sem tabela.** Lista vazia devolve `linhas: []` — a tela diz
@@ -28,7 +28,7 @@ import {
   AWAY_ADJ,
   dcTau,
   forcasRelativas,
-  GRADE_MAX,
+  gradeMaxPara,
   HOME_ADV,
   poissonPmf,
   RHO,
@@ -104,8 +104,11 @@ export function pontosEsperadosDoJogo(lh: number, la: number, rho: number = RHO)
   let pD = 0;
   let pA = 0;
   let total = 0;
-  for (let h = 0; h <= GRADE_MAX; h += 1) {
-    for (let a = 0; a <= GRADE_MAX; a += 1) {
+  // Teto adaptativo (mesmo do motor): a tabela de justiça não trunca num ponto
+  // diferente do λ que ela está projetando.
+  const MAX = gradeMaxPara(lh, la, undefined);
+  for (let h = 0; h <= MAX; h += 1) {
+    for (let a = 0; a <= MAX; a += 1) {
       const p = poissonPmf(h, lh) * poissonPmf(a, la) * dcTau(h, a, lh, la, rho);
       total += p;
       if (h > a) pH += p;

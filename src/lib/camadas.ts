@@ -44,7 +44,7 @@ import {
   HOME_ADV,
   AWAY_ADJ,
   dcTau,
-  GRADE_MAX,
+  gradeMaxPara,
   shrink,
   teamRates,
   type HistGame,
@@ -131,7 +131,6 @@ export const JANELA_FORMA_CURTA = 5;
 /* Álgebra                                                            */
 /* ------------------------------------------------------------------ */
 
-const MAX_GOLS = GRADE_MAX;
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 const fatorial = (n: number): number => (n <= 1 ? 1 : n * fatorial(n - 1));
@@ -152,6 +151,9 @@ const poisson = (k: number, lambda: number) => (Math.pow(lambda, k) * Math.exp(-
 export function distribuicao1X2(lambdaHome: number, lambdaAway: number, rho: number | null = null): Distribuicao1X2 {
   const lh = clamp(lambdaHome, 0.01, 8);
   const la = clamp(lambdaAway, 0.01, 8);
+  // Mesmo teto adaptativo do motor (`gradeMaxPara`): a réplica não pode truncar
+  // num ponto diferente do original em jogo de muitos gols.
+  const MAX_GOLS = gradeMaxPara(lh, la);
   let home = 0;
   let draw = 0;
   let away = 0;

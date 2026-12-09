@@ -13,6 +13,7 @@ import { desfalquesPorEspnId, calendarioProximoPorEspnId, escalacaoDoJogoPorEspn
 import { vereditar } from "./vereditoEngine";
 import { forcasDosJogos, getForcasDaLiga } from "./forcaAdversarioDados";
 import { ajusteDeRotacao, calcularRiscoRotacao, semRisco, type RiscoRotacao } from "./riscoRotacao";
+import { paraMotor, parametrosDaLigaEspn } from "./parametrosLigaDados";
 
 /* ================= OPORTUNIDADES (estilo GreenScorer) ================= */
 export type Oportunidade = { mercado: string; periodo: string; linha: string; media: number; acertos: number; totalJogos: number; oddEstimada: number | null; hist: number[]; baseParcial: boolean };
@@ -310,9 +311,14 @@ export async function analyzeMatch(match: Match) {
   /* Escalação publicada (XI/banco/fora): insumo do impacto da escalação no λ.
      Jogo sem escalação sincronizada → `null`, e o motor não mexe no λ. */
   const escalacao = await escalacaoDoJogoPorEspnId(match.id).catch(() => null);
-  const analysis = runModel(match.home.name, match.away.name, hh.games, ah.games, 2.65, h2h, desfalques, undefined, ajusteRot, {
+  /* Parâmetros estruturais MEDIDOS da liga (média de gols + razão de mando).
+     Falha de banco ou liga sem histórico → `null` e o motor volta ao prior
+     histórico (2,65 / 1,18 / 0,92), sem nenhuma mudança de comportamento. */
+  const parametros = paraMotor(await parametrosDaLigaEspn(match.league).catch(() => null));
+  const analysis = runModel(match.home.name, match.away.name, hh.games, ah.games, parametros?.mediaGols ?? 2.65, h2h, desfalques, undefined, ajusteRot, {
     escalacao,
     dataJogo: match.date,
+    liga: parametros?.liga ?? null,
   });
   if (analysis.status === "ok" && analysis.probs) {
     const fav = analysis.probs.home >= analysis.probs.draw && analysis.probs.home >= analysis.probs.away ? "home" : analysis.probs.away >= analysis.probs.draw ? "away" : "draw";

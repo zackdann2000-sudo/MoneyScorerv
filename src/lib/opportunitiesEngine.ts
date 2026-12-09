@@ -29,6 +29,7 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { montarPainelCamadas, type PainelCamadas } from "@/lib/camadas";
 import { filtroLigasPrincipais } from "@/lib/mainLeagues";
 import { getXgOficial, getXgOficialCache } from "@/lib/xgOfficial";
+import { paraMotor, parametrosDaLigaEspn } from "@/lib/parametrosLigaDados";
 import {
   avaliarOportunidades,
   calcularKelly,
@@ -208,9 +209,14 @@ async function analisarJogo(
      o ledger ficaria cego para os dois fatores. Falha aqui → `null` e o motor
      não mexe no λ (Regra de Ouro: nada inventado). */
   const escalacao = await escalacaoDoJogoPorEspnId(m.id).catch(() => null);
-  const model = runModel(m.home.name, m.away.name, hh.games, ah.games, 2.65, { games: h2h.games }, desfalques, undefined, null, {
+  /* Parâmetros estruturais MEDIDOS da liga (P1): média de gols e razão de mando
+     saem do próprio histórico da competição, não das constantes 2,65/1,18/0,92.
+     Sem dado da liga → `null` e o motor segue exatamente como antes. */
+  const parametros = paraMotor(await parametrosDaLigaEspn(m.league).catch(() => null));
+  const model = runModel(m.home.name, m.away.name, hh.games, ah.games, parametros?.mediaGols ?? 2.65, { games: h2h.games }, desfalques, undefined, null, {
     escalacao,
     dataJogo: m.date,
+    liga: parametros?.liga ?? null,
   });
   if (model.status !== "ok" || !model.probs) return null;
 
