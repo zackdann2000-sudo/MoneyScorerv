@@ -231,6 +231,9 @@ Convenções do projeto:
 - Não inventa estatística para preencher buraco de provedor.
 - Não notifica quem não pediu alerta.
 - Não vende assinatura nesta fase (o Stripe está em standby, não “quebrado”).
+- **Não tenta burlar WAF/Cloudflare de terceiro.** Alvo bloqueado na borda é alvo descartado
+  até existir caminho legítimo (API pública, credencial, captura manual autorizada).
+  Caso encerrado: **WhoScored** — ver [`replica/whoscored/recon.md`](../replica/whoscored/recon.md).
 
 Se uma mudança futura quebrar qualquer linha desta lista, ela quebra o produto —
 não é preferência de estilo.
@@ -258,4 +261,13 @@ Arsenal de engenharia reversa disponível e suficiente para os alvos do projeto:
 
 Se uma tarefa parecer exigir um build pesado, **diga que é inviável e proponha
 alternativa** — não tente "só mais uma vez".
+
+### Fontes descartadas por bloqueio de borda
+
+| Alvo | Bloqueio | Onde está a evidência |
+|---|---|---|
+| **WhoScored** | Cloudflare: `403` + `cf-mitigated: challenge` no HTML (operador viu `503`). O feed `/statisticsfeed/1/GetPlayerStatistics` responde `200`, mas exige `stageId`/`tournamentOptions` sazonais que só existem no HTML bloqueado | `replica/whoscored/recon.md` |
+
+Reabrir **apenas** com `replica/whoscored/ids.local.json` capturado à mão (F12, uma vez por
+temporada). Enquanto isso, o dado equivalente vem de FotMob / 365Scores / SokkerPro.
 
