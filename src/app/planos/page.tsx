@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Check, Clock, Sparkles } from "lucide-react";
 import { MODELO_ATUAL } from "@/lib/vendas";
+import SeloTransparencia from "@/components/SeloTransparencia";
 
 /**
  * /planos — página de vendas DESATIVADA.
@@ -25,6 +26,7 @@ const BENEFICIOS = [
   "App completo por 24 horas, sem cartão",
   "Depois: 1 análise grátis por dia, contador zerando à meia-noite",
   "Placares, ligas, classificação e estatísticas sempre abertos",
+  "A conta de cada análise aberta, sem caixa-preta",
 ];
 
 export default function PlanosPage() {
@@ -48,6 +50,12 @@ export default function PlanosPage() {
           O foco agora é o teste grátis. {MODELO_ATUAL} Não existe cobrança nesta fase — quem já tinha
           assinatura continua com o acesso até a data de expiração.
         </p>
+
+        {/* O selo fecha o argumento de valor antes de qualquer decisão de
+            pagamento: o que se compra (quando houver venda) é o método aberto. */}
+        <div className="mt-3">
+          <SeloTransparencia variante="rodape" href="/metodologia" />
+        </div>
 
         <ul className="mt-4 space-y-1.5">
           {BENEFICIOS.map((b) => (

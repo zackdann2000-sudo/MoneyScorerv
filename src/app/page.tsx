@@ -6,6 +6,8 @@ import { carregarDia } from "@/lib/matchesLista";
 import { hojeYmd } from "@/lib/semana";
 import GamesBoard, { type ListaInicial } from "@/components/flash/GamesBoard";
 import Atalhos from "@/components/home/Atalhos";
+import ComparativoMetodo from "@/components/home/ComparativoMetodo";
+import SeloTransparencia from "@/components/SeloTransparencia";
 import {
   Sparkles,
   Radar,
@@ -216,7 +218,13 @@ export default async function LandingPage() {
             com número inventado.
           </p>
 
-          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          {/* Selo de transparência — só na home deslogada: é argumento de
+              método para quem ainda não conhece o produto. */}
+          <div className="mt-5">
+            <SeloTransparencia variante="hero" comSubtitulo href="/metodologia" />
+          </div>
+
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <Link
               href="/cadastro"
               className="group inline-flex items-center justify-center gap-2 rounded-full bg-acc px-6 py-3.5 text-sm font-bold text-black shadow-[0_0_28px_-6px] shadow-acc/70 transition-transform hover:scale-[1.02] sm:text-sm"
@@ -302,6 +310,9 @@ export default async function LandingPage() {
           })}
         </div>
       </section>
+
+      {/* ---------- MÉTODO: HEURÍSTICA x MODELO ---------- */}
+      <ComparativoMetodo />
 
       {/* ---------- AO VIVO ---------- */}
       <section className="mt-10">
