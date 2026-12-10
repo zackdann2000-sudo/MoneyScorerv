@@ -151,6 +151,8 @@ sessão futura deve respeitar, mesmo que o usuário peça o contrário:
   é suficiente para os alvos do projeto. Não instalar alternativas que exijam compilação.
 - Se uma tarefa parecer exigir um build pesado, **diga que é inviável e proponha
   alternativa** em vez de tentar.
+- **`sports-skills` / `football-data` (Python): encerrado.** Não rodar, não instalar.
+  O que funciona no lugar, e como ligar, está em `docs/FERRAMENTAS_EXTERNAS.md`.
 <!-- <<< politicas-locais <<< -->
 
 <!-- >>> ecc-rules >>> -->
