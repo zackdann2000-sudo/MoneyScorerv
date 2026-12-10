@@ -1,6 +1,11 @@
 {
   "name": "nextjs-postgresql-template",
   "private": true,
+  "browserslist": [
+    "defaults",
+    "safari >= 15",
+    "ios_saf >= 15"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",

@@ -95,7 +95,7 @@ self.addEventListener("notificationclick", function (event) {
  * HTML e dados SEMPRE da rede primeiro (odd velha é pior que erro);
  * só o build estático do Next (nome com hash) é cache-first.
  */
-const GS_CACHE = "gs-pwa-v3";
+const GS_CACHE = "gs-pwa-v4";
 const GS_SHELL = ["/", "/manifest.json", "/icon-192x192.png", "/icon-512x512.png"];
 
 /**
