@@ -84,13 +84,22 @@ export default function FatoresXg({ home, away, xg, fatores }: Props) {
   const casa = fatoresPorLado(fatores, "Home");
   const fora = fatoresPorLado(fatores, "Away");
   const vazio = !casa.itens.length && !fora.itens.length;
+  /* Sem xG o card NÃO some: mostra o aviso de manutenção e, se houver fatores
+     gravados, eles continuam visíveis abaixo. */
+  const semXg = xg == null;
 
   return (
     <div className="rounded-xl border border-line bg-panel p-3">
+      {semXg && (
+        <p className="mb-2 rounded-lg border border-warn/40 bg-warn/10 px-2 py-1 text-[10px] font-bold leading-snug text-warn">
+          xG indisponível (Fonte em manutenção)
+        </p>
+      )}
       {vazio ? (
         <p className="py-2 text-center text-[11px] leading-snug text-mut">
-          Dados indisponíveis: esta análise não gravou fatores de xG. Nada é estimado aqui — os fatores aparecem
-          quando o motor gera a análise com histórico e escalação.
+          {semXg
+            ? "Os fatores aparecem quando a fonte voltar — nenhum número é inventado aqui."
+            : "Dados indisponíveis: esta análise não gravou fatores de xG. Nada é estimado aqui — os fatores aparecem quando o motor gera a análise com histórico e escalação."}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

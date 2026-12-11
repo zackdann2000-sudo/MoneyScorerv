@@ -238,6 +238,54 @@ export function acharTime(times: UnderstatTeam[], nome: string): UnderstatTeam |
 }
 
 /* =======================================================================
+   CIRCUIT BREAKER — "We will come back soon"
+   -----------------------------------------------------------------------
+   Quando o Understat entra em manutenção ele responde **HTTP 200** com uma
+   página de erro sem `teamsData`. Sem esta trava, cada análise pagava os ~2s
+   da requisição só para descobrir que não havia dado.
+
+   Uma página de manutenção liga o breaker por 1h: as chamadas seguintes nem
+   tocam a rede e a cascata cai direto na API-Football. O estado vive em
+   memória aqui (barato, vale para o processo) e é PERSISTIDO no Neon por
+   `understatStore` — cada lambda da Vercel tem a sua memória, então só o
+   flag no banco faz o breaker valer entre instâncias.
+   ======================================================================= */
+
+/** Texto que a página de manutenção do Understat publica no `<body>`. */
+export const MANUTENCAO_TEXTO = "We will come back soon";
+
+/** Quanto tempo o breaker fica ligado depois de detectar a manutenção. */
+export const MANUTENCAO_MS = 60 * 60 * 1000;
+
+let bloqueadoAteMs = 0;
+
+/** O HTML é a página de manutenção (sem dados), não uma página de liga? */
+export function paginaEmManutencao(html: string): boolean {
+  return String(html ?? "").includes(MANUTENCAO_TEXTO);
+}
+
+/** O breaker está ligado agora? (milissegundos, comparado com o agora) */
+export function understatBloqueado(agora = Date.now()): boolean {
+  return agora < bloqueadoAteMs;
+}
+
+/**
+ * Liga o breaker até `ateMs` (padrão: agora + 1h).
+ *
+ * Nunca ENCURTA um bloqueio já ativo: se uma chamada em voo detectar a
+ * manutenção depois de outra já ter ligado o breaker, o vencimento mais
+ * distante vence.
+ */
+export function bloquearUnderstat(ateMs = Date.now() + MANUTENCAO_MS): void {
+  if (Number.isFinite(ateMs) && ateMs > bloqueadoAteMs) bloqueadoAteMs = ateMs;
+}
+
+/** Desliga o breaker (usado por teste e por quem quer forçar nova tentativa). */
+export function liberarUnderstat(): void {
+  bloqueadoAteMs = 0;
+}
+
+/* =======================================================================
    REDE — separada do parse de propósito: o teste unitário não toca aqui.
    ======================================================================= */
 
@@ -262,6 +310,9 @@ export async function getUnderstatXG(
   const ano = Number(season);
   if (!Number.isInteger(ano) || ano < 2014 || ano > 2100) return null;
 
+  /* Circuit breaker: manutenção detectada nos últimos 60 min → nem tenta. */
+  if (understatBloqueado()) return null;
+
   const f = opts.fetchImpl ?? fetch;
   const url = `${UNDERSTAT_BASE}/league/${league}/${ano}`;
 
@@ -277,6 +328,13 @@ export async function getUnderstatXG(
     });
     if (!r.ok) return null;
     const html = await r.text();
+    /* HTTP 200 + "We will come back soon" = manutenção. Liga o breaker e sai:
+       as próximas chamadas (desta e de outras lambdas, via Neon) pulam o
+       Understat e a cascata cai direto na API-Football. */
+    if (paginaEmManutencao(html)) {
+      bloquearUnderstat();
+      return null;
+    }
     const times = parseUnderstatHtml(html);
     if (!times.length) return null;
     /* `playersData` pode faltar numa página degradada; nesse caso os times

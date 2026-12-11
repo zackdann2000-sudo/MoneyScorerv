@@ -73,10 +73,13 @@ export function VereditoBlock({ matchId }: { matchId: string }) {
             <Gavel className="h-3.5 w-3.5" aria-hidden /> <span className="eyebrow">veredito estatístico</span>
           </div>
           <p className="mt-1.5 text-[11px] leading-snug text-mut">
-            Sem dados suficientes para cruzar forma e confrontos diretos nesta partida. Preferimos não
-            dar veredito a chutar.
+            {erro === "rede"
+              ? "A análise não chegou agora (falha de rede). Os outros blocos da aba continuam valendo."
+              : "Base insuficiente para o veredito: são necessários ao menos 3 jogos recentes de cada time. Confronto direto e xG não bloqueiam este cálculo — se faltar só um deles, os demais cards continuam na tela."}
           </p>
         </div>
+        {/* A projeção de gols é INDEPENDENTE do veredito: o ladder é Poisson
+            sobre o λ e já vem calculado pela API. */}
         <LadderGols ladder={ladder} />
       </div>
     );

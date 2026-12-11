@@ -12,10 +12,62 @@
 import { db } from "@/db";
 import { understatCache } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { getUnderstatXG, type UnderstatPlayer, type UnderstatTeam } from "./understat";
+import {
+  getUnderstatXG,
+  bloquearUnderstat,
+  understatBloqueado,
+  MANUTENCAO_MS,
+  type UnderstatPlayer,
+  type UnderstatTeam,
+} from "./understat";
 import { cacheVencido, temporadaUnderstat } from "./xgCascade";
 
 const chave = (liga: string, season: number) => `${liga}:${season}`;
+
+/* =======================================================================
+   CIRCUIT BREAKER PERSISTIDO (Neon)
+   -----------------------------------------------------------------------
+   O breaker em memória (`understat.ts`) só vale para o processo atual. Na
+   Vercel cada lambda nasce com a memória zerada, então o flag também vai
+   para `understat_cache`, numa linha reservada (`id = "__breaker"`).
+
+   Leitura: linha com `bloqueadoAte` no futuro → pula o Understat inteiro.
+   Escrita: qualquer falha é engolida — o breaker é OTIMIZAÇÃO, nunca pré-
+   requisito de uma análise.
+   ======================================================================= */
+
+const ID_BREAKER = "__breaker";
+
+/** O Understat está bloqueado (memória OU Neon)? */
+async function breakerAtivo(): Promise<boolean> {
+  if (understatBloqueado()) return true;
+  try {
+    const [row] = await db.select().from(understatCache).where(eq(understatCache.id, ID_BREAKER)).limit(1);
+    const ate = Number((row?.data as { bloqueadoAte?: number } | undefined)?.bloqueadoAte ?? 0);
+    if (!Number.isFinite(ate) || ate <= Date.now()) return false;
+    /* Propaga o vencimento do banco para a memória deste processo. */
+    bloquearUnderstat(ate);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Persiste o breaker por `MANUTENCAO_MS` (1h). Best-effort. */
+async function gravarBreaker(): Promise<void> {
+  const ate = Date.now() + MANUTENCAO_MS;
+  try {
+    await db
+      .insert(understatCache)
+      .values({ id: ID_BREAKER, league: "understat", season: 0, data: { bloqueadoAte: ate }, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: understatCache.id,
+        set: { data: { bloqueadoAte: ate }, updatedAt: new Date() },
+      });
+  } catch {
+    /* cache é otimização: falha na gravação não invalida nada */
+  }
+}
 
 /*
  * Jogadores e times vêm do MESMO HTML, mas são cacheados em LINHAS separadas
@@ -58,8 +110,18 @@ export async function lerUnderstatComCache(
     /* banco indisponível: segue para a rede */
   }
 
+  /* Manutenção recente (memória ou Neon): não gasta requisição. Devolve o
+     dado vencido se existir; senão `null` e a cascata segue para a
+     API-Football imediatamente. */
+  if (await breakerAtivo()) return vencida;
+
   const fresco = await getUnderstatXG(liga, season);
-  if (!fresco?.times.length) return vencida;
+  if (!fresco?.times.length) {
+    /* `getUnderstatXG` liga o breaker em memória ao ver a página de
+       manutenção; replicamos no Neon para as outras lambdas. */
+    if (understatBloqueado()) await gravarBreaker();
+    return vencida;
+  }
 
   try {
     await db
@@ -103,8 +165,13 @@ export async function lerUnderstatJogadoresComCache(
     /* banco indisponível: segue para a rede */
   }
 
+  if (await breakerAtivo()) return vencida;
+
   const fresco = await getUnderstatXG(liga, season);
-  if (!fresco?.jogadores.length) return vencida;
+  if (!fresco?.jogadores.length) {
+    if (understatBloqueado()) await gravarBreaker();
+    return vencida;
+  }
 
   try {
     await db

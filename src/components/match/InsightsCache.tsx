@@ -15,8 +15,9 @@ import type { RelatorioIA } from "@/lib/hub/aiReport";
  * nenhum fornecedor é chamado e nenhum número é recalculado aqui. O fetch mora
  * no `PreLiveTab` (um só para os três blocos: relatório, padrões e fatores).
  *
- * Jogo que o Hub não sincronizou (`found: false`) não renderiza nada: a Pré-Live
- * já mostra a análise da ESPN, e dois cartões de "indisponível" seriam só ruído.
+ * Jogo que o Hub não sincronizou (`found: false`) continua renderizando os dois
+ * cards — com o aviso de indisponível dentro de cada um. Esconder o bloco todo
+ * escondia junto a informação de que o xG é que está fora, não a tela.
  */
 
 export type RespostaInsights = {
@@ -106,8 +107,11 @@ export function InsightsCache({
     );
   }
 
-  if (!dados.found) return null;
-
+  /* Jogo fora do Hub (`found: false`): os blocos continuam na tela com o aviso
+     de indisponível. Antes um `return null` escondia "Fatores de xG" e
+     "Padrões" juntos — a pessoa ficava sem saber se o dado não existia ou se
+     a tela tinha quebrado. Cada bloco é independente: um vazio não derruba o
+     outro. */
   const nota = dados.analise ? notaAnalise(dados.analise) : undefined;
 
   return (
