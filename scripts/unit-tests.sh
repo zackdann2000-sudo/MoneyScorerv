@@ -124,6 +124,9 @@ SUITES+=(
   "blend|src/lib/blend.test.cjs"
   "rhoOtimo|src/lib/rhoOtimo.test.cjs"
   "propsXg|src/lib/propsXg.test.cjs"
+  "understat|src/lib/understat.test.cjs"
+  "xgCascade|src/lib/xgCascade.test.cjs"
+  "players|src/lib/players.test.cjs"
 )
 
 # --- 1. Seleciona as suítes -------------------------------------------------

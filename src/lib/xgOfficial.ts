@@ -10,6 +10,12 @@
  *      (`/fixtures/statistics` → type "expected_goals");
  *   4. grava no cache e devolve `{ xgFor, xgAgainst, sample }`.
  *
+ * CASCATA (ordem e justificativa em `xgCascade.ts`): Understat -> API-Football
+ * -> SportMonks -> ESPN estimado. O cálculo por partida da API-Football segue
+ * morando aqui; o Understat vem de `understatStore` (cache de 12h no Neon) e o
+ * SportMonks tenta o include `xgfixture`. `getXgOficial` é o ponto de entrada
+ * da cascata: devolve o primeiro xG MEDIDO que responder.
+ *
  * Qualquer falha (time não encontrado, cota, rede) devolve `null` — quem chama
  * cai no xG estimado da ESPN. Este módulo NÃO importa o motor, só provê o dado.
  * Nada é estimado aqui: o nome de outro clube nunca vira xG deste.
@@ -17,8 +23,17 @@
 import { db } from "@/db";
 import { teamXgCache } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { afFetch } from "./providers";
+import { afFetch, smFetch } from "./providers";
 import { cached } from "./cache";
+import { acharTime } from "./understat";
+import { lerUnderstatComCache } from "./understatStore";
+import {
+  ligaUnderstatPara,
+  rodarCascataXg,
+  temporadaUnderstat,
+  type XgFonte,
+  type XgValor,
+} from "./xgCascade";
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 /** Quantos jogos recentes entram na média de xG oficial. */
@@ -28,7 +43,12 @@ export type XgOficial = {
   xgFor: number;
   xgAgainst: number;
   sample: number;
-  source: "api-football";
+  /**
+   * Quem entregou o número. `understat`/`api-football`/`sportmonks` são xG
+   * MEDIDO; `espn` é estimado por chutes. O tipo mora em `xgCascade.ts` para
+   * os dois módulos não divergirem com o tempo.
+   */
+  source: XgFonte;
 };
 
 const norm = (s: string) =>
@@ -107,7 +127,14 @@ async function lerCachePorNome(nomeTime: string): Promise<XgOficial | null> {
     return null;
   }
 }
-export async function getXgOficial(nomeTime: string): Promise<XgOficial | null> {
+/**
+ * Fornecedor 2 da cascata: xG medido pela API-Football, jogo a jogo.
+ *
+ * Não é exportado: quem chama usa `getXgOficial`, que roda a cascata inteira.
+ * Fica como função separada para a ordem de tentativa morar em um lugar só
+ * (`xgCascade.ts`) e este arquivo continuar sendo "API-Football puro".
+ */
+async function xgApiFootball(nomeTime: string): Promise<XgOficial | null> {
   try {
     // 0) cache-first por nome: time já cacheado não gasta chamada de API.
     const emCache = await lerCachePorNome(nomeTime);
@@ -215,4 +242,143 @@ export async function getXgOficial(nomeTime: string): Promise<XgOficial | null> 
   } catch {
     return null;
   }
+}
+
+/* =======================================================================
+   FORNECEDORES DA CASCATA
+   ======================================================================= */
+
+/**
+ * Fornecedor 1: Understat (top-6 europeu). Cache de 12h no Neon.
+ *
+ * Casa o time por nome EXATO normalizado dentro da tabela da temporada. Se o
+ * time não estiver na liga informada (recém-promovido, nome divergente),
+ * devolve `null` e a cascata segue — nunca pega o xG de outro clube.
+ */
+async function xgUnderstat(
+  nomeTime: string,
+  liga: string | null | undefined
+): Promise<XgOficial | null> {
+  const slug = ligaUnderstatPara(liga);
+  if (!slug) return null;
+  const times = await lerUnderstatComCache(slug, temporadaUnderstat());
+  if (!times?.length) return null;
+  const time = acharTime(times, nomeTime);
+  if (!time) return null;
+  return {
+    xgFor: time.xgFor,
+    xgAgainst: time.xgAgainst,
+    sample: time.jogos,
+    source: "understat",
+  };
+}
+
+/**
+ * Fornecedor 3: SportMonks, include `xgfixture`.
+ *
+ * Só funciona em plano que inclui xG — no plano atual a API responde
+ * `403 You do not have access to the 'xgfixture' include` e a função devolve
+ * `null` (a cascata cai para a ESPN). Fica implementada porque a conta pode
+ * subir de plano sem nenhuma mudança de código.
+ */
+async function xgSportmonks(nomeTime: string): Promise<XgOficial | null> {
+  const alvo = norm(nomeTime);
+  if (!alvo) return null;
+
+  return cached(`xgSM:${alvo}`, TTL_MS, async () => {
+    const busca = await smFetch(`/teams?search=${encodeURIComponent(nomeTime)}`, TTL_MS);
+    const times: any[] = busca?.data || [];
+    const exato = times.find((t: any) => norm(String(t?.name ?? "")) === alvo);
+    if (!exato?.id) return null;
+
+    /* Últimos jogos do time com o xG de cada um (`xgfixture` traz
+       `{ participant_id, value }` por lado). */
+    const fx = await smFetch(
+      `/fixtures?filters=fixtureParticipants:${exato.id}&include=xgfixture&per_page=10`,
+      TTL_MS
+    );
+    const jogos: any[] = fx?.data || [];
+    let somaFor = 0;
+    let somaContra = 0;
+    let n = 0;
+    for (const j of jogos) {
+      const linhas: any[] = j?.xgfixture || [];
+      if (!linhas.length) continue;
+      const meu = linhas.find((l: any) => String(l?.participant_id) === String(exato.id));
+      const outro = linhas.find((l: any) => String(l?.participant_id) !== String(exato.id));
+      const xf = Number(meu?.value);
+      const xa = Number(outro?.value);
+      if (!Number.isFinite(xf) || !Number.isFinite(xa)) continue;
+      somaFor += xf;
+      somaContra += xa;
+      n++;
+    }
+    if (!n) return null;
+    return {
+      xgFor: +(somaFor / n).toFixed(3),
+      xgAgainst: +(somaContra / n).toFixed(3),
+      sample: n,
+      source: "sportmonks" as const,
+    };
+  });
+}
+
+/**
+ * xG do time pela CASCATA SUPREMA (Understat -> API-Football -> SportMonks).
+ *
+ * A ESPN é a quarta fonte, mas NÃO mora aqui: o xG estimado por chutes já vem
+ * anexado ao histórico (`xgEst`, em `lib/espn.ts`) e o motor o usa quando esta
+ * função devolve `null`. Duplicar a estimativa aqui só criaria um segundo
+ * número discordando do primeiro.
+ *
+ * `liga` é opcional para não quebrar chamadas antigas; sem ela o Understat é
+ * pulado (ele precisa da liga para montar a URL).
+ */
+/**
+ * Adaptador `XgOficial -> XgValor`.
+ *
+ * São dois tipos com propósitos diferentes e de propósito: `XgOficial` é o que
+ * este módulo sempre devolveu (`source`), `XgValor` é a moeda da cascata
+ * (`fonte` + `estimado`). Converter aqui, explicitamente, mantém a fronteira
+ * visível — em vez de afrouxar um dos tipos para "qualquer coisa com xgFor".
+ */
+const paraValor = (v: XgOficial | null): XgValor | null =>
+  v ? { xgFor: v.xgFor, xgAgainst: v.xgAgainst, sample: v.sample, fonte: v.source, estimado: false } : null;
+
+export async function getXgOficial(
+  nomeTime: string,
+  liga?: string | null
+): Promise<XgOficial | null> {
+  const viaUnderstat = async () => paraValor(await xgUnderstat(nomeTime, liga));
+  const viaApi = async () => paraValor(await xgApiFootball(nomeTime));
+  const viaSm = async () => paraValor(await xgSportmonks(nomeTime));
+
+  const r = await rodarCascataXg([
+    {
+      nome: "understat",
+      rotulo: "Understat",
+      disponivel: () => !!ligaUnderstatPara(liga),
+      buscar: viaUnderstat,
+    },
+    {
+      nome: "api-football",
+      rotulo: "API-Football",
+      disponivel: () => true,
+      buscar: viaApi,
+    },
+    {
+      nome: "sportmonks",
+      rotulo: "SportMonks",
+      disponivel: () => true,
+      buscar: viaSm,
+    },
+  ]);
+
+  if (!r.data) return null;
+  return {
+    xgFor: r.data.xgFor,
+    xgAgainst: r.data.xgAgainst,
+    sample: r.data.sample,
+    source: r.data.fonte,
+  };
 }

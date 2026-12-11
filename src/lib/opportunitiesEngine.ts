@@ -45,6 +45,7 @@ import {
   type OddsMercado,
   type OportunidadeValor,
 } from "@/lib/valueBet";
+import type { XgFonte } from "./xgCascade";
 
 // Reexporta o núcleo puro para quem já importa daqui.
 export { avaliarOportunidades, calcularKelly, stakeSugerida, MIN_PROB, ODD_MIN, ODD_MAX, KELLY_CAP };
@@ -59,7 +60,7 @@ export type AnaliseJogo = MetaJogo & {
   xgAway: number | null;
   xgCoverage: number;
   /** Origem do xG usado no blend: oficial (API-Football) ou estimado (ESPN). */
-  xgFonte: "api-football" | "espn" | null;
+  xgFonte: XgFonte | null;
   /** Mercados extras (cartões/escanteios) calculados pelo modelo. */
   extras: Analysis["extras"];
   topScores: Analysis["topScores"];
@@ -165,17 +166,35 @@ async function analisarJogo(
   ]);
   if (!hh || !ah) return null;
 
-  /* xG OFICIAL (API-Football) com cache 24h no Neon. Quando vem, é anexado ao
-     histórico e o motor mescla 50% gols + 50% xG oficial. Falhou (time não
-     achado / cota) → segue com o xG estimado da ESPN que já vem no histórico. */
+  /* xG pela CASCATA (Understat -> API-Football -> SportMonks), ver `xgCascade.ts`.
+     Quando vem, é anexado ao histórico e o motor mescla 50% gols + 50% xG.
+     Falhou tudo → segue com o xG estimado da ESPN que já vem no histórico.
+
+     A LIGA VAI JUNTO porque o Understat precisa dela para montar a URL e para
+     decidir se a competição é top-6 europeu. Sem esse argumento a cascata
+     começaria na API-Football, jogando fora a fonte gratuita e mais completa.
+     `xgFonte` passa a registrar QUEM respondeu (antes era sempre "api-football",
+     o que fazia a UI escrever "Oficial" mesmo para estimativa). */
   if (opts.xgModo !== "off" && process.env.XG_OFICIAL_DISABLED !== "1") {
-    const buscar = opts.xgModo === "api" ? getXgOficial : getXgOficialCache;
+    const liga = m.leagueName || m.league;
+    const buscar = opts.xgModo === "api" ? (n: string) => getXgOficial(n, liga) : getXgOficialCache;
     const [xgH, xgA] = await Promise.all([
       buscar(m.home.name).catch(() => null),
       buscar(m.away.name).catch(() => null),
     ]);
-    if (xgH) hh.games.forEach((g) => { g.xgF = xgH.xgFor; g.xgA = xgH.xgAgainst; g.xgFonte = "api-football"; });
-    if (xgA) ah.games.forEach((g) => { g.xgF = xgA.xgFor; g.xgA = xgA.xgAgainst; g.xgFonte = "api-football"; });
+    const aplicar = (hist: typeof hh, xg: typeof xgH) => {
+      if (!xg) return;
+      /* `espn` nunca aparece aqui (a cascata para antes), mas o cast mantém a
+         união honesta: o rótulo é o que a fonte realmente reportou. */
+      const fonte = xg.source as "understat" | "api-football" | "sportmonks";
+      hist.games.forEach((g) => {
+        g.xgF = xg.xgFor;
+        g.xgA = xg.xgAgainst;
+        g.xgFonte = fonte;
+      });
+    };
+    aplicar(hh, xgH);
+    aplicar(ah, xgA);
   }
 
   // Uma chamada de resumo dá o H2H (normH2H) que o modelo cruza. As odds NÃO

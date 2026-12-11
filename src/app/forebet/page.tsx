@@ -9,6 +9,7 @@ import { estatisticas, type TrackStats, anotarAcertosRecentes } from "@/lib/trac
 import FiltrosLinks from "@/components/FiltrosLinks";
 import SeloFrescor from "@/components/SeloFrescor";
 import { idadeMaisAntiga } from "@/lib/cache";
+import { xgMedido } from "@/lib/xgCascade";
 import { contarPorChip, passaChip, passaPiso, type ChipRapido } from "@/lib/oportunidadeFiltros";
 
 /* MVP inspirado no Forebet (recon em replica/forebet/recon.md).
@@ -243,7 +244,7 @@ export default async function ForebetPage({
                             className="ml-1 text-[8px] font-bold text-sky-400"
                             title={`xG médio das duas equipes (ajuste pela qualidade das chances, ${Math.round(j.xgCoverage * 100)}% da janela)`}
                           >
-                            xG {j.xgHome + j.xgAway} {j.xgFonte === "api-football" ? "Oficial" : "Est."}
+                            xG {j.xgHome + j.xgAway} {xgMedido(j.xgFonte) ? "Oficial" : "Est."}
                           </span>
                         )}
                       </td>

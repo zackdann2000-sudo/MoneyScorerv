@@ -29,6 +29,7 @@
  *     probabilidade — sempre limitado a -15%/+10%.
  */
 import { JANELA_FORMA, JANELA_H2H, ajusteH2H, type AjusteH2H } from "./formaRecente";
+import type { XgFonte } from "./xgCascade";
 
 /** Janela padrão das médias exibidas e do texto de transparência. */
 export const BASE_ULTIMOS = JANELA_FORMA;
@@ -54,7 +55,7 @@ export type MediasTime = {
   /** xG médio por jogo (quando a fonte entrega) */
   xgEst?: number | null;
   /** Origem do xG: oficial (API-Football) ou estimado (ESPN). */
-  xgFonte?: "api-football" | "espn" | null;
+  xgFonte?: XgFonte | null;
 };
 
 export type AnaliseBloco = {
@@ -75,7 +76,7 @@ export type AnaliseBloco = {
   /** xG médio do confronto (só no card de gols, quando a fonte entrega). */
   xg?: number | null;
   /** Origem do xG para a tag da UI. */
-  xgFonte?: "api-football" | "espn" | null;
+  xgFonte?: XgFonte | null;
   /** Correção vinda do H2H (null quando não houve cruzamento). */
   ajuste: AjusteH2H | null;
 };
@@ -289,7 +290,7 @@ function comXg(
   item: AnaliseBloco,
   xgCasa: number | null,
   xgFora: number | null,
-  fonte: "api-football" | "espn" | null = "espn",
+  fonte: XgFonte | null = "espn",
 ): AnaliseBloco {
   if (xgCasa == null && xgFora == null) return item;
   const total = (xgCasa ?? 0) + (xgFora ?? 0);

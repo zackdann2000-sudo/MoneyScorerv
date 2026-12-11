@@ -1,5 +1,6 @@
 import { fetchJson } from "./cache";
 import { statsAvancadasEspn } from "./statsAvancadas";
+import type { XgFonte } from "./xgCascade";
 
 export const LEAGUES = [
   { code: "bra.1", name: "Brasileirão Série A", country: "Brasil", flag: "🇧🇷", priority: 1 },
@@ -450,7 +451,7 @@ export type HistGame = {
   xgA?: number | null;
   /** Fonte do xG oficial aplicado neste histórico (`espn` quando o boxscore da
    *  própria ESPN publica `expectedGoals`; `api-football` quando veio da cascata). */
-  xgFonte?: "api-football" | "espn" | null;
+  xgFonte?: XgFonte | null;
   events: { type: string; player: string; assist?: string; period: number; side: string; minute: number }[];
 };
 

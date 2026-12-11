@@ -483,6 +483,30 @@ export const teamXgCache = pgTable("team_xg_cache", {
 }, (t) => [index("team_xg_cache_norm_idx").on(t.teamNameNorm)]);
 
 /**
+ * Cache do xG do Understat (top-6 europeu), uma linha por liga+temporada.
+ *
+ * Por que existe: a página do Understat chega com a temporada INTEIRA em um
+ * payload só (~20 times, ~38 rodadas cada). Rebaixar essa página a cada
+ * requisição de análise seria caro e frágil — o site não tem API e já ficou
+ * fora do ar por dias. Guardado o resultado, a análise continua funcionando
+ * (com o dado de até 12h atrás) mesmo quando o Understat está indisponível.
+ *
+ * `id` é "{liga}:{temporada}" (ex.: "EPL:2025"). PK simples, mesmo padrão de
+ * `team_history_cache`/`apitou_cache` — nenhuma tabela daqui usa PK composta.
+ *
+ * TTL é de LEITURA (12h, ver `UNDERSTAT_TTL_MS` em `lib/xgCascade.ts`); a linha
+ * vencida continua no banco e serve de fallback se o refetch falhar.
+ */
+export const understatCache = pgTable("understat_cache", {
+  id: text("id").primaryKey(),
+  league: text("league").notNull(),
+  season: integer("season").notNull(),
+  /** `UnderstatTeam[]` — nome do time + xG/xGA médio por jogo + jogos. */
+  data: jsonb("data").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("understat_cache_updated_idx").on(t.updatedAt)]);
+
+/**
  * Histórico por time para o motor de tendências ("bateu X de Y").
  *
  * Por que existe: `getTeamHistory()` custa 1 chamada de schedule + N de summary

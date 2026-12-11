@@ -17,6 +17,7 @@
  */
 import { useMemo, useState } from "react";
 import { Eye, EyeOff, Flag, Footprints, Goal, Info, SquareStack } from "lucide-react";
+import { xgMedido } from "@/lib/xgCascade";
 import {
   BASE_ULTIMOS,
   blocoAnalises,
@@ -81,7 +82,7 @@ function Card({ item, ocultarProb }: { item: AnaliseBloco; ocultarProb: boolean 
                 className="text-[8px] font-bold text-sky-400 shrink-0"
                 title="Modelo ajustado pela qualidade das chances (xG)"
               >
-                · xG {num(item.xg, 2)} {item.xgFonte === "api-football" ? "Oficial" : "Est."}
+                · xG {num(item.xg, 2)} {xgMedido(item.xgFonte) ? "Oficial" : "Est."}
               </span>
             )}
           </div>

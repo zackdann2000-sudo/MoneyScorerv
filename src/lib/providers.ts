@@ -1,6 +1,9 @@
 import { fetchJson } from "./cache";
 import { getKey } from "./keys";
 import { chaveStatSM, nomesCompativeis, splitDoFixture, type SplitTempos } from "./smTempos";
+/* Odds do Bzzoiro para o fallback de valor esperado. Import por caminho
+   relativo (e não pelo alias do Hub) evita ciclo: o Hub já importa daqui. */
+import { bzFindEventId, bzOddsForEvent } from "./hub/bzzoiro-hub";
 
 /* =======================================================================
    NAVOR DE RESILIÊNCIA — toda cascata registra quem respondeu e por quê
@@ -780,6 +783,63 @@ export async function oddsDoJogoComFallback(
     }
   } else {
     attempts.push({ provider: "api-football", ok: false, reason: "chave não configurada" });
+  }
+
+  /* ---- Fallback 2: Bzzoiro (consenso de mercado) ----
+     Entra depois da API-Football porque a API-Football devolve odd por casa
+     (inclusive Pinnacle, que é a âncora de CLV). O Bzzoiro devolve um consenso
+     — pior para edge, mas melhor que ficar sem preço. A ordem está em
+     `docs/HANDOVER.md` e é a mesma do módulo Hub. */
+  let bzKey: string | null = null;
+  try {
+    bzKey = await getKey("bzzoiro");
+  } catch {
+    bzKey = null;
+  }
+  if (bzKey) {
+    try {
+      const evento = await bzFindEventId({
+        kickoff: new Date(`${isoDate}T12:00:00Z`),
+        homeName,
+        awayName,
+      });
+      if (evento) {
+        const linhas = await bzOddsForEvent(evento);
+        const pega = (sel: string) =>
+          linhas.find((l) => l.market === "1X2" && l.selection === sel)?.odds ?? null;
+        const home = pega("Home");
+        const draw = pega("Draw");
+        const away = pega("Away");
+        if (home != null || draw != null || away != null) {
+          attempts.push({ provider: "bzzoiro", ok: true });
+          const ou = linhas.find((l) => l.market === "Over/Under" && l.selection === "Over 2.5");
+          const un = linhas.find((l) => l.market === "Over/Under" && l.selection === "Under 2.5");
+          return {
+            odds: {
+              provider: "Consenso (Bzzoiro)",
+              details: "Match Winner",
+              home,
+              draw,
+              away,
+              ou: espnOdds?.ou ?? 2.5,
+              over: ou?.odds ?? espnOdds?.over ?? null,
+              under: un?.odds ?? espnOdds?.under ?? null,
+              cards: null,
+              corners: null,
+            },
+            source: "Bzzoiro",
+            attempts,
+          };
+        }
+        attempts.push({ provider: "bzzoiro", ok: false, reason: "evento achado, sem Match Winner" });
+      } else {
+        attempts.push({ provider: "bzzoiro", ok: false, reason: "jogo não encontrado por nome+data" });
+      }
+    } catch (e) {
+      attempts.push({ provider: "bzzoiro", ok: false, reason: motivo(e) });
+    }
+  } else {
+    attempts.push({ provider: "bzzoiro", ok: false, reason: "chave não configurada" });
   }
 
   attempts.push({ provider: "espn", ok: !!espnOdds, reason: espnOdds ? undefined : "sem odds na ESPN" });

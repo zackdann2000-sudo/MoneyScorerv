@@ -5,6 +5,7 @@ import { ajusteDeDesfalques, type AjusteDesfalque, type DesfalqueJogador } from 
 import type { AjusteRotacao } from "./riscoRotacao";
 import { ajusteDeFadiga, type AjusteFadiga } from "./fadigaCalendario";
 import { ajusteDeAusencias, type AjusteAusencias, type ElencoDoJogo } from "./ausenciasLambda";
+import { xgMedido, type XgFonte } from "./xgCascade";
 
 /**
  * Estrutura de um jogo do histórico que este motor consome.
@@ -25,7 +26,7 @@ export type HistGame = {
   oppXgEst: number | null;
   xgF?: number | null;
   xgA?: number | null;
-  xgFonte?: "api-football" | "espn" | null;
+  xgFonte?: XgFonte | null;
   corners: number | null;
   oppCorners: number | null;
   yellow: number | null;
@@ -59,7 +60,7 @@ export type TeamRates = {
   /** Média de gols já mesclada com xG (50/50 quando há xG; senão só gols). */
   weightedGfXg: number; weightedGaXg: number;
   /** Origem do xG usado no blend (null quando não havia xG). */
-  xgFonte: "api-football" | "espn" | null;
+  xgFonte: XgFonte | null;
   /** Média de cartões por jogo (time + adversário) e escanteios por jogo. */
   cardsAvg: number | null; cornersAvg: number | null;
 };
@@ -92,10 +93,14 @@ export function teamRates(games: HistGame[], opcoesDecaimento?: OpcoesDecaimento
   const xgOficial = janela.some((g) => g.xgF != null);
   const xgF = xgOficial ? wAvgXg(janela.map((g) => g.xgF ?? null)) : wAvgXg(janela.map((g) => g.xgEst ?? null));
   const xgA = xgOficial ? wAvgXg(janela.map((g) => g.xgA ?? null)) : wAvgXg(janela.map((g) => g.oppXgEst ?? null));
-  /* Rótulo da fonte: se algum jogo da janela veio da API-Football, é ela a
-     referência; senão o xG disponível é o do boxscore da ESPN. */
-  const fonteXg = janela.some((g) => g.xgFonte === "api-football")
-    ? "api-football"
+  /* Rótulo da fonte: a PRIMEIRA fonte medida encontrada na janela é a
+     referência (Understat/API-Football/SportMonks); sem nenhuma, o xG
+     disponível é o do boxscore da ESPN.
+     Antes isto testava só `=== "api-football"`, então um time calibrado pelo
+     Understat era rotulado como `espn` — a tela escrevia "Est." para xG medido. */
+  const medida = janela.find((g) => xgMedido(g.xgFonte))?.xgFonte ?? null;
+  const fonteXg = medida
+    ? medida
     : janela.some((g) => g.xgFonte === "espn")
       ? "espn"
       : null;
@@ -333,7 +338,7 @@ export type Analysis = {
   sample: { home: number; away: number; leagueAvg: number | null };
   lambdaHome: number; lambdaAway: number;
   /** xG médio usado por cada time (null quando a fonte não trouxe) + cobertura. */
-  xg: { home: number | null; away: number | null; coverage: number; fonte: "api-football" | "espn" | null };
+  xg: { home: number | null; away: number | null; coverage: number; fonte: XgFonte | null };
   /** Mercados extras (Poisson sobre as médias dos últimos 10): cartões e escanteios. */
   extras: {
     cards: { lambda: number; probs: { line: number; over: number }[]; sample: number };
@@ -598,7 +603,17 @@ export function runModel(
     fadiga: ajusteFadiga.aplicado ? ajusteFadiga : null,
     ausencias: ajusteAusencias?.avisos.length ? ajusteAusencias : null,
     lambdaHome: +lh.toFixed(2), lambdaAway: +la.toFixed(2),
-    xg: { home: rh.xgF, away: ra.xgF, coverage: Math.min(rh.xgCoverage, ra.xgCoverage), fonte: rh.xgFonte === "api-football" && ra.xgFonte === "api-football" ? "api-football" : rh.xgFonte ?? ra.xgFonte },
+    xg: {
+      home: rh.xgF,
+      away: ra.xgF,
+      coverage: Math.min(rh.xgCoverage, ra.xgCoverage),
+      /* Só anuncia a fonte medida quando os DOIS lados são medidos; se um lado
+         caiu para a estimativa da ESPN, o jogo inteiro conta como estimado. */
+      fonte:
+        xgMedido(rh.xgFonte) && xgMedido(ra.xgFonte)
+          ? (rh.xgFonte as XgFonte)
+          : (rh.xgFonte ?? ra.xgFonte),
+    },
     probs: { home: +pH.toFixed(4), draw: +pD.toFixed(4), away: +pA.toFixed(4), over05: +pOver(0.5).toFixed(4), over15: +pOver(1.5).toFixed(4), over25: +pOver(2.5).toFixed(4), under25: +pOver(2.5) <= 1 ? +(1 - pOver(2.5)).toFixed(4) : 0, btts: +btts.toFixed(4), homeScore: +homeScores.toFixed(4), awayScore: +awayScores.toFixed(4), cleanSheetHome: +csHome.toFixed(4), cleanSheetAway: +csAway.toFixed(4) },
     topScores: top, confidence, factors, rates: { home: rh, away: ra },
     extras: extrasDosTimes(rh, ra), narrative, updatedAt: new Date().toISOString(),

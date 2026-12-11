@@ -51,7 +51,8 @@
     "db:dryrun-m4": "node scripts/m4-dryrun.cjs",
     "props:precompute": "tsx scripts/props-precompute.ts",
     "hub:sync": "tsx scripts/hub-sync.ts",
-    "push:value": "tsx scripts/push-value-alerts.ts"
+    "push:value": "tsx scripts/push-value-alerts.ts",
+    "db:migrate-understat": "node scripts/apply-understat-migration.mjs"
   },
   "dependencies": {
     "@types/web-push": "^3.6.4",
