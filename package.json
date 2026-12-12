@@ -52,7 +52,8 @@
     "props:precompute": "tsx scripts/props-precompute.ts",
     "hub:sync": "tsx scripts/hub-sync.ts",
     "push:value": "tsx scripts/push-value-alerts.ts",
-    "db:migrate-understat": "node scripts/apply-understat-migration.mjs"
+    "db:migrate-understat": "node scripts/apply-understat-migration.mjs",
+    "db:migrate-ai-report": "node scripts/apply-ai-report-migration.mjs"
   },
   "dependencies": {
     "@types/web-push": "^3.6.4",

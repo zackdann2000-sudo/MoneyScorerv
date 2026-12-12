@@ -130,6 +130,7 @@ SUITES+=(
   "understat|src/lib/understat.test.cjs"
   "xgCascade|src/lib/xgCascade.test.cjs"
   "players|src/lib/players.test.cjs"
+  "analista|src/lib/hub/analystTypes.test.cjs"
 )
 
 # --- 1. Seleciona as suítes -------------------------------------------------

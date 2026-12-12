@@ -529,6 +529,44 @@ export const hubPrompt = pgTable("hub_prompt", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("hub_prompt_uq").on(t.leagueId, t.version)]);
 
+/**
+ * Auditoria da aba "IA Analista" (arquitetura quantitativa em duas camadas).
+ *
+ * Uma linha por geração, com os DOIS artefatos salvos separados:
+ *  - `input`  o JSON que foi enviado ao quant (o que o motor + banco entregaram);
+ *  - `quant`  o JSON dos seis blocos que o quant devolveu (e `quantRaw`, como
+ *             veio, sem normalização — é o que permite provar depois o que o
+ *             modelo respondeu, inclusive quando o normalizador rebaixou o
+ *             veredito para "sem aposta");
+ *  - `texto`  a peça final do editor.
+ *
+ * Nada aqui é lido pela tela em tempo de cálculo: é trilha de auditoria e
+ * matéria-prima para revisar prompt. `fixtureId` é nullable para geração
+ * avulsa (teste de prompt) não quebrar a FK.
+ */
+export const hubAiReport = pgTable("hub_ai_report", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  fixtureId: integer("fixture_id").references(() => hubFixture.id, { onDelete: "cascade" }),
+  /** ok | erro — "erro" guarda a mensagem em `error` e o input tentado. */
+  status: text("status").notNull(),
+  modelo: text("modelo"),
+  input: jsonb("input").$type<Record<string, unknown>>(),
+  quant: jsonb("quant").$type<Record<string, unknown>>(),
+  quantRaw: text("quant_raw"),
+  texto: text("texto"),
+  textoBruto: text("texto_bruto"),
+  /** Score de confiança que sobreviveu ao normalizador (0–100). */
+  confianca: integer("confianca"),
+  /** aposta | sem_aposta (já com o freio de mão aplicado). */
+  veredito: text("veredito"),
+  latenciaMs: integer("latencia_ms"),
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("hub_ai_report_fixture_idx").on(t.fixtureId, t.createdAt),
+  check("hub_ai_report_status_chk", sql`${t.status} in ('ok', 'erro')`),
+]);
+
 export const hubJobLog = pgTable("hub_job_log", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   jobName: text("job_name").notNull(),

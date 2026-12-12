@@ -9,6 +9,7 @@ import PadroesEstatisticos from "@/components/hub/PadroesEstatisticos";
 import OddsMultiCasa from "@/components/hub/OddsMultiCasa";
 import AiReport from "@/components/hub/AiReport";
 import { gerarRelatorio } from "@/lib/hub/aiReport";
+import { lerRelatorioAnalista } from "@/lib/hub/analystReport";
 import { hubGameDetail, type HubDetail } from "@/lib/hub/queries";
 import { estadoDoHub } from "@/lib/listaStatus";
 
@@ -126,6 +127,11 @@ export default async function HubGamePage({ params }: Props) {
   const over25 = d.markets.find((m) => m.market === "Over/Under" && m.selection === "Over 2.5");
   const under25 = d.markets.find((m) => m.market === "Over/Under" && m.selection === "Under 2.5");
 
+  /* Relatório das duas camadas: só sai de uma geração JÁ salva em
+     `hub_ai_report` (leitura pura de banco). Sem linha — ou com a tabela ainda
+     não migrada — devolve null e o card cai no texto determinístico abaixo. */
+  const analista = await lerRelatorioAnalista(jogoId);
+
   /* Relatório em linguagem natural: sai só do que o motor calculou. Jogo de
      demonstração não gera texto (os números ali são de exemplo). */
   const relatorio = gerarRelatorio({
@@ -215,11 +221,17 @@ export default async function HubGamePage({ params }: Props) {
         </div>
       </div>
 
-      {/* Relatório IA — resumo de jornalista no topo, feito só com os números acima */}
-      {relatorio && (
+      {/* Relatório IA — peça do editor (duas camadas) quando já existe geração
+          salva para este jogo; senão o texto determinístico do motor. Leitura
+          de banco apenas: a página NÃO chama provedor de LLM no render. */}
+      {(relatorio || analista) && (
         <div className="mt-3">
-          <Secao icon={<Sparkles size={13} />} title="Relatório IA" right="gerado do modelo">
-            <AiReport relatorio={relatorio} />
+          <Secao
+            icon={<Sparkles size={13} />}
+            title="Relatório IA"
+            right={analista ? "quant + editor" : "gerado do modelo"}
+          >
+            <AiReport relatorio={relatorio} analista={analista} casaNome={d.home.name} foraNome={d.away.name} />
           </Secao>
         </div>
       )}
