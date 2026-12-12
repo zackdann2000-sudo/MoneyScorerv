@@ -29,7 +29,7 @@
  *     probabilidade — sempre limitado a -15%/+10%.
  */
 import { JANELA_FORMA, JANELA_H2H, ajusteH2H, type AjusteH2H } from "./formaRecente";
-import type { XgFonte } from "./xgCascade";
+import type { ConfiancaXg, XgFonte } from "./xgCascade";
 
 /** Janela padrão das médias exibidas e do texto de transparência. */
 export const BASE_ULTIMOS = JANELA_FORMA;
@@ -77,6 +77,12 @@ export type AnaliseBloco = {
   xg?: number | null;
   /** Origem do xG para a tag da UI. */
   xgFonte?: XgFonte | null;
+  /**
+   * Conferência do xG contra a segunda fonte (Football Charts). Preenchido só
+   * quando a conferência Aconteceu; com divergência acima de 15% a tag da UI
+   * passa a dizer "baixa confiança" (ver `seloXg`).
+   */
+  xgValidacao?: ConfiancaXg | null;
   /** Correção vinda do H2H (null quando não houve cruzamento). */
   ajuste: AjusteH2H | null;
 };

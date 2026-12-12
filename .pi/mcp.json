@@ -13,6 +13,13 @@
       "timeout": 180,
       "exposure": "deferred",
       "description": "REA (Reverse Engineer Anything): 255 ferramentas de analise estatica de binarios/artefatos (ELF, Wasm, Go/Rust, APK signature, Electron/JS). No Termux so caminhos estaticos funcionam (sem Ghidra/JADX/browser)."
+    },
+    "football-charts": {
+      "type": "http",
+      "url": "https://mcp.football-charts.com/mcp",
+      "exposure": "deferred",
+      "timeout": 60,
+      "description": "Football Charts (football-charts.com): 98 ligas — tabela, resultados com xG, fixtures com probabilidades calibradas, projecao Monte Carlo da temporada e track record do modelo. Sem key da 25 req/dia; xG, odds de fechamento e ao vivo exigem plano pago (FOOTBALLCHARTS_API_KEY)."
     }
   }
 }

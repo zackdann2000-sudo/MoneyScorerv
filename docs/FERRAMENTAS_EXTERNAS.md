@@ -82,3 +82,65 @@ shot-level do provedor principal. `openfoot_match_xg` (xG por chute com coordena
 autenticação**, declaradas na página `/ai` deles. Sem odds por política de gambling
 (ver `replica/statz/recon.md` §3.4). É uma opção para dados de projeção enquanto a
 key do OpenFoot não existe, com o óbvio custo de depender do concorrente.
+
+## 4. `footballcharts` (Python + MCP) — INSTALADO, KEY FREE, xG/ODDS BLOQUEADOS
+
+Biblioteca `footballcharts` 0.2.0 (PyPI, MIT de fato: wheel puro, sem compilação) e
+MCP em `https://mcp.football-charts.com/mcp`. **98 ligas**, 44 países, tarja
+histórica até 2015. `scripts/fc-probe.py` lê tabela, calendário, fixtures e projeção.
+
+**O que a key free NÃO dá** (verificado, não deduzido):
+
+| Recurso | Free | Pago (Personal/Commercial) |
+|---|---|---|
+| Tabela, calendário, fixtures com probabilidades | ✅ | ✅ |
+| Projeção Monte Carlo (10.000 sims) | ✅ | ✅ |
+| Track record do modelo | ✅ | ✅ |
+| **`home_xg`/`away_xg`** (`read_schedule`) | ❌ volta `NaN` | ✅ |
+| **Odds de fechamento** (`read_closing_odds`) | ❌ `PaidPlanRequired` | ✅ |
+| Placar ao vivo | ❌ | ✅ |
+| Temporadas anteriores | só atual ± 1 | 2015 → hoje |
+
+Limite: 25 req/dia por IP sem key · **100/dia com a key free até confirmar o e-mail**
+· 200/dia depois · 5.000/dia no Personal.
+
+### Key
+
+Registrada com `audit@greenscore.app`, gravada em **`.env.local`**
+(`FOOTBALLCHARTS_API_KEY`, gitignored). Falta **abrir o link do e-mail** para sair de
+100 para 200 req/dia. Confira com:
+
+```bash
+python -c "from footballcharts import Client; print(Client().key_status())"
+```
+
+### Código já pronto e DESLIGADO
+
+Duas peças existem, testadas, e **não são chamadas por ninguém** — de propósito, até
+haver plano pago:
+
+- `src/lib/xgCascade.ts` → `validarXg` / `comValidacao` / `seloXg`: confere o xG da
+  cascata contra o Football Charts e marca "baixa confiança" acima de 15%. Precisa de
+  `home_xg`/`away_xg`, que é pago.
+- `src/lib/clv.ts` → `clvDeFontes`: CLV quando a Pinnacle não cotou, usando a odd de
+  fechamento **média do mercado**. Fica fora da média do relatório (`clvOutraFonte`).
+  Precisa de `read_closing_odds`, que é pago.
+
+`LegalFooter.tsx` tem `ATRIBUICAO_FOOTBALL_CHARTS = false` esperando o mesmo dia.
+
+### Licença — leia antes de ligar
+
+Key free é **uso pessoal**. App, site, bot ou canal com o dado exige o plano
+**Commercial**. O crédito obrigatório é `Data by football-charts.com` com link.
+
+### MCP
+
+Declarado em `.pi/mcp.json` (sem key, `exposure: deferred`). Testado com
+`initialize` + `tools/call`:
+
+- `get_fixtures` ✅ · `get_season_projection` (n_sims 10000) ✅ · `get_track_record` ✅
+- `get_league_table` exige `season` **string** (`"2025-2026"`, não `2025`) — com
+  número o servidor devolve `-32602 Input validation error`.
+- Com key: header `Authorization: Bearer fc_...` é aceito. Para usá-la no MCP, passe
+  o header via `${FOOTBALLCHARTS_API_KEY}` no `.pi/mcp.json` **local**, nunca numa
+  config versionada.

@@ -7,6 +7,10 @@ const {
   cacheVencido,
   temporadaUnderstat,
   UNDERSTAT_TTL_MS,
+  validarXg,
+  comValidacao,
+  seloXg,
+  LIMIAR_DIVERGENCIA_XG,
 } = require("./xgCascade.js");
 
 let ok = 0;
@@ -286,6 +290,97 @@ t("temporada europeia vira em julho", () => {
   assert.strictEqual(temporadaUnderstat(new Date(Date.UTC(2026, 6, 1))), 2026); // julho
   assert.strictEqual(temporadaUnderstat(new Date(Date.UTC(2026, 5, 30))), 2025); // junho
   assert.strictEqual(temporadaUnderstat(new Date(Date.UTC(2026, 11, 10))), 2026); // dezembro
+});
+
+/* ---------------- 6. conferência do xG (Football Charts) ---------------- */
+t("as duas fontes concordando não marca baixa confiança", () => {
+  const r = validarXg(
+    { xgFor: 1.6, xgAgainst: 1.1, estimado: false, fonte: "understat" },
+    { fonte: "football-charts", xgFor: 1.7, xgAgainst: 1.05 },
+  );
+  assert.strictEqual(r.baixaConfianca, false);
+  assert.strictEqual(r.motivo, null);
+  assert.ok(r.divergenciaPct <= LIMIAR_DIVERGENCIA_XG);
+});
+
+t("divergência acima de 15% marca baixa confiança", () => {
+  const r = validarXg(
+    { xgFor: 2.0, xgAgainst: 1.0, estimado: false, fonte: "understat" },
+    { fonte: "football-charts", xgFor: 1.6, xgAgainst: 1.0 }, // 20% no ataque
+  );
+  assert.strictEqual(r.baixaConfianca, true);
+  assert.ok(/divergem/.test(r.motivo));
+});
+
+t("a divergência que conta é a MAIOR das duas (defesa bate, ataque não)", () => {
+  const r = validarXg(
+    { xgFor: 1.0, xgAgainst: 1.0, estimado: false, fonte: "understat" },
+    { fonte: "football-charts", xgFor: 1.0, xgAgainst: 1.3 },
+  );
+  assert.strictEqual(r.baixaConfianca, true);
+});
+
+t("exatamente no limiar de 15% não marca (o limiar é estrito)", () => {
+  const r = validarXg(
+    { xgFor: 2.0, xgAgainst: 1.0, estimado: false, fonte: "understat" },
+    { fonte: "football-charts", xgFor: 1.7, xgAgainst: 1.0 },
+  );
+  assert.strictEqual(r.divergenciaPct, 0.15);
+  assert.strictEqual(r.baixaConfianca, false);
+});
+
+t("sem segunda fonte não é desconfiança: é ausência", () => {
+  const r = validarXg({ xgFor: 1.5, xgAgainst: 1.2, estimado: false, fonte: "understat" }, null);
+  assert.strictEqual(r.baixaConfianca, false);
+  assert.strictEqual(r.divergenciaPct, null);
+});
+
+t("xG estimado por chutes nunca é conferido", () => {
+  const r = validarXg(
+    { xgFor: 1.0, xgAgainst: 1.0, estimado: true, fonte: "espn" },
+    { fonte: "football-charts", xgFor: 3.0, xgAgainst: 0.2 },
+  );
+  assert.strictEqual(r.baixaConfianca, false);
+  assert.strictEqual(r.divergenciaPct, null);
+});
+
+t("número inválido na conferência é ignorado, não vira NaN na tela", () => {
+  const r = validarXg(
+    { xgFor: 1.5, xgAgainst: 1.0, estimado: false, fonte: "understat" },
+    { fonte: "football-charts", xgFor: NaN, xgAgainst: 1.0 },
+  );
+  assert.strictEqual(r.divergenciaPct, null);
+  assert.strictEqual(r.baixaConfianca, false);
+});
+
+t("base zero com conferência acima de zero é divergência máxima", () => {
+  const r = validarXg(
+    { xgFor: 0, xgAgainst: 0, estimado: false, fonte: "understat" },
+    { fonte: "football-charts", xgFor: 1.2, xgAgainst: 0 },
+  );
+  assert.strictEqual(r.baixaConfianca, true);
+});
+
+t("comValidacao anexa sem trocar o número nem mutar o original", () => {
+  const base = { xgFor: 2.0, xgAgainst: 1.0, sample: 10, fonte: "understat", estimado: false };
+  const v = comValidacao(base, { fonte: "football-charts", xgFor: 1.0, xgAgainst: 1.0 });
+  assert.strictEqual(v.xgFor, 2.0); // o valor da cascata é preservado
+  assert.strictEqual(v.validacao.baixaConfianca, true);
+  assert.strictEqual(base.validacao, undefined); // não mutou
+});
+
+t("sem conferência, comValidacao devolve o mesmo objeto", () => {
+  const base = { xgFor: 1.5, xgAgainst: 1.0, sample: 10, fonte: "understat", estimado: false };
+  assert.strictEqual(comValidacao(base, null), base);
+});
+
+t("selo da UI: oficial vira 'baixa confiança' quando a conferência discorda", () => {
+  assert.strictEqual(seloXg({ fonte: "understat" }), "Oficial");
+  assert.strictEqual(seloXg({ fonte: "espn" }), "Est.");
+  assert.strictEqual(
+    seloXg({ fonte: "understat", validacao: { baixaConfianca: true, divergenciaPct: 0.2, motivo: "x" } }),
+    "Oficial · baixa confiança",
+  );
 });
 
 cascata().catch((e) => {

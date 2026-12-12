@@ -17,7 +17,7 @@
  */
 import { useMemo, useState } from "react";
 import { Eye, EyeOff, Flag, Footprints, Goal, Info, SquareStack } from "lucide-react";
-import { xgMedido } from "@/lib/xgCascade";
+import { seloXg } from "@/lib/xgCascade";
 import {
   BASE_ULTIMOS,
   blocoAnalises,
@@ -79,10 +79,16 @@ function Card({ item, ocultarProb }: { item: AnaliseBloco; ocultarProb: boolean 
             <span className="text-[9px] text-mut truncate">/jogo</span>
             {item.xg != null && (
               <span
-                className="text-[8px] font-bold text-sky-400 shrink-0"
-                title="Modelo ajustado pela qualidade das chances (xG)"
+                className={`text-[8px] font-bold shrink-0 ${
+                  item.xgValidacao?.baixaConfianca ? "text-amber-400" : "text-sky-400"
+                }`}
+                title={
+                  item.xgValidacao?.baixaConfianca
+                    ? `${item.xgValidacao.motivo} — o número é o da fonte principal, mas a segunda fonte discorda; use com cautela.`
+                    : "Modelo ajustado pela qualidade das chances (xG)"
+                }
               >
-                · xG {num(item.xg, 2)} {xgMedido(item.xgFonte) ? "Oficial" : "Est."}
+                · xG {num(item.xg, 2)} {seloXg({ fonte: item.xgFonte, validacao: item.xgValidacao })}
               </span>
             )}
           </div>

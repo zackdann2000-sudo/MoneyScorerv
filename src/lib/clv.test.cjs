@@ -4,7 +4,7 @@
  * Roda sem rede e sem banco (é o padrão da pasta: `./scripts/unit-tests.sh clv`).
  */
 const assert = require("node:assert/strict");
-const { clvPct, faixaDaOdd, agruparPorFaixa, FAIXAS_ODD } = require("./clv.js");
+const { clvPct, faixaDaOdd, agruparPorFaixa, clvDeFontes, FAIXAS_ODD } = require("./clv.js");
 
 let ok = 0;
 const t = (nome, fn) => {
@@ -149,6 +149,54 @@ t("CLV total é a média ponderada, não a média das médias", () => {
   ]);
   // (10*3 + (-10)*1) / 4 = 5 — e não (10 + -10)/2 = 0
   assert.equal(r.total.clvMedio, 5);
+});
+
+/* ---------------- fonte do fechamento (Football Charts) ---------------- */
+t("mesma casa nas duas pontas: CLV comparável", () => {
+  const r = clvDeFontes(
+    { odd: 2.05, fonte: "pinnacle" },
+    { odd: 1.92, fonte: "pinnacle" },
+  );
+  assert.equal(r.mesmaFonte, true);
+  assert.equal(r.motivo, null);
+  assert.equal(r.clvPct, 6.77);
+});
+
+t("abertura Pinnacle × fechamento de mercado: número existe, mas não é comparável", () => {
+  const r = clvDeFontes(
+    { odd: 2.05, fonte: "pinnacle" },
+    { odd: 1.95, fonte: "football-charts" },
+  );
+  assert.equal(r.mesmaFonte, false);
+  assert.equal(r.clvPct, 5.13); // ainda mede algo
+  assert.ok(/football-charts/.test(r.motivo));
+});
+
+t("as duas pontas do Football Charts contam como comparáveis", () => {
+  const r = clvDeFontes(
+    { odd: 2.0, fonte: "football-charts" },
+    { odd: 1.9, fonte: "football-charts" },
+  );
+  assert.equal(r.mesmaFonte, true);
+  assert.equal(r.clvPct, 5.26);
+});
+
+t("CLV de fonte de mercado NÃO entra na média do relatório", () => {
+  const r = agruparPorFaixa([
+    { odd: 1.60, status: "green", clvPct: 10, clvFonte: "pinnacle" },
+    { odd: 1.60, status: "green", clvPct: 40, clvFonte: "football-charts" },
+  ]);
+  // A pick de mercado (40%) não pode inflar a média: fica 10, não 25.
+  assert.equal(r.total.clvMedio, 10);
+  assert.equal(r.total.comClv, 1);
+  assert.equal(r.total.clvOutraFonte, 1);
+});
+
+t("pick sem clvFonte é tratada como Pinnacle (padrão do ledger)", () => {
+  const r = agruparPorFaixa([{ odd: 1.60, status: "green", clvPct: 7 }]);
+  assert.equal(r.total.comClv, 1);
+  assert.equal(r.total.clvOutraFonte, 0);
+  assert.equal(r.total.clvMedio, 7);
 });
 
 if (process.exitCode) {

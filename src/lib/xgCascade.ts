@@ -23,6 +23,18 @@
  *
  * REGRA DE OURO: "estimado" nunca se passa por "oficial". Quem chama recebe
  * `estimado: boolean` e a UI usa isso para escrever "Est." em vez de "Oficial".
+ *
+ * VALIDAÇÃO (não é degrau da cascata): o Football Charts não entra na fila
+ * como fornecedor — ele serve para CONFERIR o xG que a cascata escolheu. Se o
+ * número dele divergir mais de 15% do escolhido, o dado não é trocado nem
+ * descartado: ele é marcado como "baixa confiança" e a UI avisa. Trocar a fonte
+ * no meio por causa de uma segunda opinião quebraria a série histórica; marcar
+ * preserva o número e deixa a dúvida visível. Ver `validarXg`.
+ *
+ * ⏸️ DESLIGADO HOJE: o xG do Football Charts (`home_xg`/`away_xg`) é
+ * `PaidPlanRequired` — na key free a coluna volta `NaN`, então `validarXg`
+ * devolve "sem segunda fonte" e o selo continua "Oficial". Nenhum produtor
+ * preenche `validacao` até o plano pago. Ver docs/FERRAMENTAS_EXTERNAS.md §4.
  */
 
 /** De onde veio o xG. `espn` é ESTIMADO por chutes; o resto é medido. */
@@ -47,6 +59,12 @@ export type XgValor = {
   fonte: XgFonte;
   /** `true` só para o chute-based da ESPN — a UI precisa saber. */
   estimado: boolean;
+  /**
+   * Segunda opinião sobre este número (Football Charts). `null`/ausente = não
+   * houve conferência. Quando existe e acusa divergência grande, a UI escreve
+   * "baixa confiança" ao lado do selo — o valor NÃO é trocado.
+   */
+  validacao?: ConfiancaXg | null;
 };
 
 export type Tentativa = { provider: string; ok: boolean; reason?: string };
@@ -221,4 +239,129 @@ export function temporadaUnderstat(agora = new Date()): number {
   const ano = agora.getUTCFullYear();
   const mes = agora.getUTCMonth() + 1; // 1..12
   return mes >= 7 ? ano : ano - 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* CONFERÊNCIA DO xG (Football Charts) — não é degrau da cascata       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Fontes que só CONFEREM o xG de outra fonte, nunca o substituem.
+ *
+ * ⏸️ `football-charts` depende do plano pago (ver cabeçalho do módulo). O tipo já
+ * existe para a conferência não virar um `string` solto no dia do upgrade.
+ */
+export type XgFonteValidacao = "football-charts";
+
+/**
+ * A partir de quanto o xG de conferência é considerado divergente (15%).
+ *
+ * Comparação relativa ao xG do fornecedor vencedor, por lado (pró/contra), e
+ * vale o **maior** dos dois: um ataque que bate e uma defesa que não bate já é
+ * dado em que não se pode confiar para o modelo.
+ */
+export const LIMIAR_DIVERGENCIA_XG = 0.15;
+
+/** O xG que veio só para conferir (Football Charts). */
+export type ValidacaoXg = {
+  fonte: XgFonteValidacao;
+  xgFor: number;
+  xgAgainst: number;
+};
+
+export type ConfiancaXg = {
+  /** `true` = as duas fontes discordam além do limiar; a UI avisa. */
+  baixaConfianca: boolean;
+  /**
+   * Maior divergência relativa entre as duas fontes (0.15 = 15%). `null`
+   * quando não houve conferência possível (sem segunda fonte, xG estimado ou
+   * número inválido de qualquer lado).
+   */
+  divergenciaPct: number | null;
+  /** Por que não houve conferência (ou por que foi marcada). `null` = tudo ok. */
+  motivo: string | null;
+};
+
+const SEM_CONFERENCIA = (motivo: string): ConfiancaXg => ({
+  baixaConfianca: false,
+  divergenciaPct: null,
+  motivo,
+});
+
+/**
+ * Divergência relativa entre duas médias de xG, por lado, e a maior das duas.
+ * Base zero com conferência acima de zero é divergência infinita: não existe
+ * percentual de um número sobre nada, e fingir 100% seria inventar.
+ */
+function divergenciaRelativa(base: number, confere: number): number {
+  if (base === 0) return confere === 0 ? 0 : Number.POSITIVE_INFINITY;
+  return Math.abs(confere - base) / Math.abs(base);
+}
+
+/**
+ * Confere o xG escolhido pela cascata contra o do Football Charts.
+ *
+ * Puro e sem rede: quem tem o segundo número passa aqui. Nunca lança e nunca
+ * devolve `baixaConfianca` por falta de dado — ausência de conferência não é
+ * desconfiança, é ausência. Só marca quando as DUAS fontes mediram e a
+ * diferença passou de `LIMIAR_DIVERGENCIA_XG`.
+ *
+ * Não confere xG ESTIMADO (ESPN por chutes): comparar estimativa com medição
+ * sempre acusa divergência e treinaria a UI a ignorar o aviso.
+ */
+export function validarXg(
+  base: Pick<XgValor, "xgFor" | "xgAgainst" | "estimado" | "fonte"> | null | undefined,
+  conferencia: ValidacaoXg | null | undefined,
+): ConfiancaXg {
+  if (!conferencia) return SEM_CONFERENCIA("sem segunda fonte");
+  if (!base) return SEM_CONFERENCIA("sem xG da cascata");
+  if (base.estimado) return SEM_CONFERENCIA("xG estimado por chutes não é conferido");
+
+  const numeros = [base.xgFor, base.xgAgainst, conferencia.xgFor, conferencia.xgAgainst];
+  if (!numeros.every((n) => Number.isFinite(n) && n >= 0)) {
+    return SEM_CONFERENCIA("número inválido na conferência");
+  }
+
+  const maior = Math.max(
+    divergenciaRelativa(base.xgFor, conferencia.xgFor),
+    divergenciaRelativa(base.xgAgainst, conferencia.xgAgainst),
+  );
+
+  // `Infinity` sobrevive ao `Math.round` como Infinity — e é o que queremos:
+  // divergência sem base é o caso mais grave, não o mais brando.
+  const divergenciaPct = Number.isFinite(maior) ? Math.round(maior * 10000) / 10000 : Number.POSITIVE_INFINITY;
+  // Compara o valor JÁ ARREDONDADO (o mesmo que a UI mostra). Sem isso,
+  // (1.7 − 2.0) / 2.0 dá 0.15000000000000002 e 15% exatos virariam "baixa
+  // confiança" por erro de ponto flutuante.
+  const baixaConfianca = divergenciaPct > LIMIAR_DIVERGENCIA_XG;
+
+  return {
+    baixaConfianca,
+    divergenciaPct,
+    motivo: baixaConfianca
+      ? `${base.fonte} e ${conferencia.fonte} divergem ${(divergenciaPct * 100).toFixed(1)}%`
+      : null,
+  };
+}
+
+/**
+ * Devolve o `XgValor` com a conferência anexada (cópia, nunca mutação).
+ * Sem conferência devolve o próprio objeto — a cascata não paga por não haver
+ * segunda fonte.
+ */
+export function comValidacao(v: XgValor, conferencia: ValidacaoXg | null | undefined): XgValor {
+  if (!conferencia) return v;
+  return { ...v, validacao: validarXg(v, conferencia) };
+}
+
+/**
+ * Selo de xG para a UI: "Oficial", "Oficial · baixa confiança" ou "Est.".
+ *
+ * Existe para as telas não decidirem o texto cada uma do seu jeito (foi assim
+ * que o Understat já saiu rotulado de "Est." uma vez).
+ */
+export function seloXg(v: { fonte?: XgFonte | null; validacao?: ConfiancaXg | null } | null | undefined): string {
+  if (!v?.fonte) return "—";
+  if (v.validacao?.baixaConfianca) return "Oficial · baixa confiança";
+  return xgMedido(v.fonte) ? "Oficial" : "Est.";
 }
