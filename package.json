@@ -53,7 +53,8 @@
     "hub:sync": "tsx scripts/hub-sync.ts",
     "push:value": "tsx scripts/push-value-alerts.ts",
     "db:migrate-understat": "node scripts/apply-understat-migration.mjs",
-    "db:migrate-ai-report": "node scripts/apply-ai-report-migration.mjs"
+    "db:migrate-ai-report": "node scripts/apply-ai-report-migration.mjs",
+    "test:llm-report": "tsx scripts/test-llm-report.ts"
   },
   "dependencies": {
     "@types/web-push": "^3.6.4",
