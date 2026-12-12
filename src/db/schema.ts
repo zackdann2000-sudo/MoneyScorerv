@@ -646,6 +646,32 @@ export const valueBetHistory = pgTable("value_bet_history", {
   oddFechamento: real("odd_fechamento"),
   clvPct: real("clv_pct"),
   fechamentoEm: timestamp("fechamento_em", { withTimezone: true }),
+  /**
+   * Odd justa no instante do pick — 1 / probModelo, congelada como COLUNA.
+   *
+   * Já existia em `motivo.oddJusta` (v1), mas jsonb não entra em índice nem em
+   * ORDER BY barato. O ledger público ordena e filtra por "quanto pagamos acima
+   * da odd justa", então precisa de coluna. `null` = pick anterior a esta
+   * migração; a leitura deriva de `probModelo` e a tela marca como derivada.
+   */
+  oddJusta: real("odd_justa"),
+  /**
+   * De onde veio o resultado que fechou esta linha: `espn` | `api-football` | `both`.
+   *
+   * Quando ESPN e API-Football concordam gravamos `both` — é a linha mais forte
+   * do ledger. Quando discordam a linha NÃO é liquidada: fica `pendente` com
+   * `settlementNote`, porque escolher a fonte que dá green é exatamente o que
+   * acusamos o mercado de fazer.
+   */
+  settledSource: text("settled_source"),
+  /**
+   * Por que a linha não fechou pelo caminho normal: `abandoned` | `no-result`
+   * | `no-stats` | `source-conflict`.
+   *
+   * Linha `push` por abandono é ROI-neutra (devolve stake), o que é honesto —
+   * diferente de sumir com a pick, que era o comportamento anterior.
+   */
+  settlementNote: text("settlement_note"),
   evPct: real("ev_pct").notNull().default(0),
   stake: real("stake").notNull().default(0),
   probModelo: real("prob_modelo").notNull().default(0),
@@ -674,8 +700,15 @@ export const valueBetHistory = pgTable("value_bet_history", {
   index("vbh_status_idx").on(t.status),
   index("vbh_date_idx").on(t.matchDate),
   index("vbh_clv_idx").on(t.clvPct),
-  // Só os 3 que `resultadoDoMercado()` devolve (trackRecord.ts) + o inicial.
-  check("vbh_status_chk", sql`${t.status} in ('pendente', 'green', 'red')`),
+  /** Ordem do ledger público: `settled_at` desc é a paginação natural. */
+  index("vbh_settled_at_idx").on(t.settledAt),
+  index("vbh_odd_justa_idx").on(t.oddJusta),
+  /**
+   * Os 4 estados que `resultadoDoMercado()` devolve. `push` entrou junto com a
+   * correção do empate técnico: linha inteira 3 com 3 cartões é ANULADA, não
+   * perdida — contabilizar isso como red era prejuízo inventado no ledger.
+   */
+  check("vbh_status_chk", sql`${t.status} in ('pendente', 'green', 'red', 'push')`),
 ]);
 
 /**

@@ -18,6 +18,9 @@ import { calcularStats, type TrackStats } from "./trackStats";
 import { diasCandidatos } from "./semana";
 import { montarSeries, serieDoPalpite, rotuloSerie, type SerieAcertos } from "./acertosRecentes";
 import { ancorasPinnaclePorEspnId } from "./oddsPinnacle";
+import { afFetch, afFindFixtureId } from "./providers";
+import { fixtureIdPorEspnId } from "./hub/queries";
+import { syncOddsCascade } from "./hub/cascade";
 import { chaveAncora } from "./comboBuilder";
 import { clvPct as calcularClv, agruparPorFaixa, type ResumoFaixas } from "./clv";
 import { agruparCompetencia, type ResumoCompetencia } from "./competencia";
@@ -29,14 +32,38 @@ export type { TrackStats, SerieAcertos, ResumoCompetencia };
 export type { MotivoPick };
 export { calcularStats, montarSeries, serieDoPalpite, rotuloSerie };
 
-type Status = "pendente" | "green" | "red";
+type Status = "pendente" | "green" | "red" | "push";
+/** O que `resultadoDoMercado` pode devolver — nunca `pendente`. */
+type Resultado = "green" | "red" | "push";
 type Row = {
   id: number; matchId: string; mercado: string; rotulo: string; linha: number | null;
   odd: number; evPct: number; stake: number; probModelo: number; matchDate: string;
   homeName: string; awayName: string; leagueName: string; status: string;
   homeScore: number | null; awayScore: number | null;
   oddAbertura: number | null; oddFechamento: number | null; clvPct: number | null;
+  oddJusta: number | null;
 };
+
+/**
+ * Dias após o kickoff a partir dos quais um jogo sem resultado é ANULADO.
+ *
+ * Antes desta correção, um jogo adiado/abandonado ficava `pendente` para
+ * sempre: sumia do hit rate sem nunca ter sido errado. Isso é cherry-picking
+ * estrutural — o oposto do que o ledger público promete. Três dias é o tempo
+ * em que a ESPN já resolveu adiamento por chuva e antes de o jogo virar
+ * definitivamente "perdido" no feed.
+ */
+const ANULACAO_DIAS = 3;
+
+/** Dias inteiros entre uma data `YYYY-MM-DD` e hoje (America/Sao_Paulo). */
+function diasDesde(ymd: string): number {
+  const [y, m, d] = ymd.split("-").map(Number);
+  if (!y || !m || !d) return 0;
+  const alvo = Date.UTC(y, m - 1, d);
+  const agora = new Date();
+  const hoje = Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), agora.getUTCDate());
+  return Math.floor((hoje - alvo) / 86400000);
+}
 
 /* ------------------------------------------------------------------ */
 /* 0. CLV — odd da Pinnacle (abertura e fechamento)                     */
@@ -73,6 +100,16 @@ async function oddPinnacleDoPick(espnId: string, mercado: string): Promise<numbe
 
 /** Teto de leituras de âncora por execução (protege a lambda e o banco). */
 const MAX_ANCORAS = 60;
+
+/**
+ * Teto de SYNCS de odds sob demanda por execução.
+ *
+ * Cada sync é uma chamada de fornecedor (SportMonks), então o número precisa
+ * ser pequeno: o registro do dia publica poucas dezenas de picks e o orçamento
+ * da lambda é 300 s. Os que sobrarem ficam sem abertura nesta passagem e a
+ * próxima tentativa é na execução seguinte — melhor sem CLV do que sem pick.
+ */
+const MAX_SYNC_SOB_DEMANDA = 12;
 
 const dataSP = (iso: string) =>
   new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }); // YYYY-MM-DD
@@ -129,6 +166,9 @@ export async function registrarOportunidadesDoDia(opts: {
       evPct: o.evPct,
       stake: o.stake,
       probModelo: o.probModelo,
+      /** Odd justa congelada na COLUNA (não só no motivo): o ledger ordena por ela. */
+      oddJusta:
+        o.probModelo > 0 && o.probModelo < 1 ? +(1 / o.probModelo).toFixed(3) : null,
       matchDate: dataSP(o.kickoff),
       homeName: o.home.name,
       awayName: o.away.name,
@@ -171,8 +211,50 @@ export async function registrarOportunidadesDoDia(opts: {
    * Sem âncora Pinnacle a coluna fica nula e o pick simplesmente não terá CLV.
    */
   let comAncora = 0;
+  /** Âncoras obtidas só depois de puxar as odds sob demanda (diagnóstico). */
+  let comSyncSobDemanda = 0;
+  let syncsFeitos = 0;
+  let semFixture = 0;
+
   for (const row of rows.slice(0, MAX_ANCORAS)) {
-    const odd = await oddPinnacleDoPick(String(row.matchId ?? ""), String(row.mercado ?? ""));
+    const espnId = String(row.matchId ?? "");
+    const mercado = String(row.mercado ?? "");
+    let odd = await oddPinnacleDoPick(espnId, mercado);
+
+    /**
+     * FALLBACK SOB DEMANDA — a correção do CLV vazio.
+     *
+     * O sync de odds do cron só cobre uma janela rolante (`liveState='NS'` e
+     * `matchDate` entre agora e agora+horas) com teto `maxOdds`. Pick publicado
+     * fora dessa janela nunca achava a Pinnacle no Hub e `odd_abertura` ficava
+     * nula — foi por isso que 23 de 24 picks ficaram sem CLV.
+     *
+     * Aqui puxamos as odds do jogo EXATO que estamos publicando, no momento em
+     * que publicamos. É o único instante em que a odd de abertura ainda existe:
+     * depois o fornecedor sobrescreve a cotação e a metade se perde para sempre.
+     *
+     * Proteções: teto de syncs, erro nunca derruba o registro, e o pick é
+     * gravado mesmo sem âncora (CLV nulo é honesto; pick perdido não é).
+     */
+    if (odd == null && syncsFeitos < MAX_SYNC_SOB_DEMANDA) {
+      const fixtureId = await fixtureIdPorEspnId(espnId);
+      if (fixtureId == null) {
+        semFixture++;
+      } else {
+        syncsFeitos++;
+        try {
+          await syncOddsCascade(fixtureId);
+          odd = await oddPinnacleDoPick(espnId, mercado);
+          if (odd != null) comSyncSobDemanda++;
+        } catch (e) {
+          console.error(
+            `[track-record] sync de odds sob demanda falhou (fixture ${fixtureId}):`,
+            e instanceof Error ? e.message : String(e),
+          );
+        }
+      }
+    }
+
     if (odd != null) {
       row.oddAbertura = odd;
       comAncora++;
@@ -200,6 +282,8 @@ export async function registrarOportunidadesDoDia(opts: {
     /** Quantos picks nasceram com odd de abertura da Pinnacle (base do CLV). */
     comOddAbertura: comAncora,
     semOddAbertura: rows.length - comAncora,
+    /** Diagnóstico do CLV: syncs disparados, quantos deram âncora, jogos sem fixture. */
+    clvSync: { sobDemanda: syncsFeitos, recuperados: comSyncSobDemanda, semFixture },
     /** Oportunidades descartadas por falta de análise — deve ser sempre 0. */
     semAnalise: semAnalise.length,
     avisos,
@@ -212,20 +296,30 @@ export async function registrarOportunidadesDoDia(opts: {
 
 function resultadoDoMercado(mercado: string, linha: number | null, dados: {
   gols: number; golsCasa: number; golsFora: number; cartoes: number | null; escanteios: number | null;
-}): "green" | "red" | null {
+}): Resultado | null {
   const { gols, golsCasa, golsFora, cartoes, escanteios } = dados;
-  const win = (ok: boolean): "green" | "red" => (ok ? "green" : "red");
+  /** Evento binário ou linha .5: não existe empate técnico, só green/red. */
+  const bin = (ok: boolean): Resultado => (ok ? "green" : "red");
+  /**
+   * Linha INTEIRA pode empatar. 3 cartões na linha 3 devolve o stake (push);
+   * antes desta correção isso era gravado como red — prejuízo inventado.
+   */
+  const sobre = (valor: number, l: number): Resultado =>
+    valor === l ? "push" : valor > l ? "green" : "red";
+  const sob = (valor: number, l: number): Resultado =>
+    valor === l ? "push" : valor < l ? "green" : "red";
+
   switch (mercado) {
-    case "home": return win(golsCasa > golsFora);
-    case "draw": return win(golsCasa === golsFora);
-    case "away": return win(golsFora > golsCasa);
-    case "over25": return win(gols > 2.5);
-    case "under25": return win(gols < 2.5);
-    case "btts": return win(golsCasa > 0 && golsFora > 0);
-    case "cards_over": return cartoes == null ? null : win(cartoes > (linha ?? 3.5));
-    case "cards_under": return cartoes == null ? null : win(cartoes < (linha ?? 3.5));
-    case "corners_over": return escanteios == null ? null : win(escanteios > (linha ?? 9.5));
-    case "corners_under": return escanteios == null ? null : win(escanteios < (linha ?? 9.5));
+    case "home": return bin(golsCasa > golsFora);
+    case "draw": return bin(golsCasa === golsFora);
+    case "away": return bin(golsFora > golsCasa);
+    case "over25": return bin(gols > 2.5);
+    case "under25": return bin(gols < 2.5);
+    case "btts": return bin(golsCasa > 0 && golsFora > 0);
+    case "cards_over": return cartoes == null ? null : sobre(cartoes, linha ?? 3.5);
+    case "cards_under": return cartoes == null ? null : sob(cartoes, linha ?? 3.5);
+    case "corners_over": return escanteios == null ? null : sobre(escanteios, linha ?? 9.5);
+    case "corners_under": return escanteios == null ? null : sob(escanteios, linha ?? 9.5);
     default: return null;
   }
 }
@@ -246,9 +340,13 @@ export async function liquidarPendentes(opts: { dias?: number } = {}) {
   }
 
   let liquidados = 0;
+  /** Linhas anuladas por timeout (jogo abandonado/adiado ou fora da fonte). */
+  let anulados = 0;
+  /** Linhas liquidadas com a API-Football no lugar da ESPN. */
+  let reconciliados = 0;
   const falhas: string[] = [];
   const avisos: string[] = [];
-  const resumo = { green: 0, red: 0 };
+  const resumo = { green: 0, red: 0, push: 0 };
   /** Quantas closing lines (CLV) foram gravadas nesta passagem. */
   let capturados = 0;
   let semFonte = 0;
@@ -295,7 +393,38 @@ export async function liquidarPendentes(opts: { dias?: number } = {}) {
 
     for (const row of rows) {
       const m = row.matchId ? await acharJogo(row.matchId, data) : undefined;
-      if (!m) continue;
+
+      /**
+       * Anula uma linha que nunca vai fechar, gravando o motivo.
+       *
+       * `push` (e não exclusão) porque o stake volta: ROI-neutro é honesto,
+       * desaparecer com a pick não é. `settlementNote` explica ao leitor por que
+       * aquela linha não conta — inclusive a de "a fonte não cobre esta liga".
+       */
+      async function anular(motivo: string) {
+        try {
+          const r = await db.update(valueBetHistory).set({
+            status: "push" as Status,
+            settlementNote: motivo,
+            settledAt: new Date(),
+          }).where(and(eq(valueBetHistory.id, row.id), eq(valueBetHistory.status, "pendente")));
+          if ((r?.rowCount ?? 0) > 0) {
+            liquidados++;
+            anulados++;
+            resumo.push++;
+          }
+        } catch (e) {
+          falhas.push(String(row.id));
+          avisos.push(`anulação ${row.id} falhou: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
+
+      if (!m) {
+        // Jogo sumiu do feed. Só anulamos depois do prazo: antes disso pode ser
+        // só o fuso (o jogo de 21h de sábado aparece no feed de domingo).
+        if (diasDesde(data) >= ANULACAO_DIAS) await anular("no-result");
+        continue;
+      }
 
       /**
        * CLOSING LINE. Assim que o jogo saiu do "pré", a cotação que está no Hub
@@ -330,6 +459,15 @@ export async function liquidarPendentes(opts: { dias?: number } = {}) {
             avisos.push(`fechamento ${row.id} falhou: ${e instanceof Error ? e.message : String(e)}`);
           }
         }
+        /**
+         * TIMEOUT. Sem isto o adiado/abandonado ficava `pendente` para sempre e
+         * saía do hit rate sem nunca ter sido errado — cherry-picking pelo
+         * silêncio. `abandoned` quando o jogo começou e não terminou,
+         * `no-result` quando nunca saiu do pré.
+         */
+        if (diasDesde(data) >= ANULACAO_DIAS) {
+          await anular(m.state === "post" ? "abandoned" : "no-result");
+        }
         continue;
       }
 
@@ -358,9 +496,78 @@ export async function liquidarPendentes(opts: { dias?: number } = {}) {
         escanteios = st?.escanteios ?? null;
       }
 
+      /**
+       * RECONCILIAÇÃO. A ESPN é primária (sem cota, já em produção). Mas quando
+       * ela não tem as estatísticas do jogo — liga fora do mapa de códigos, ou
+       * summary vazio — caímos na API-Football em vez de deixar a pick pendente.
+       *
+       * A cota é a razão de ser sob demanda: só chamamos quando o dado falta,
+       * nunca para "conferir" uma linha que já fechou.
+       */
+      let fonte: "espn" | "api-football" | "both" = "espn";
+      let afScore: { golsCasa: number; golsFora: number } | null = null;
+      if (
+        (row.mercado.startsWith("cards") && cartoes == null) ||
+        (row.mercado.startsWith("corners") && escanteios == null)
+      ) {
+        try {
+          const alvo = await afFindFixtureId(m.home.name, m.away.name, m.date);
+          if (alvo) {
+            const d = await afFetch(`/fixtures?id=${alvo.id}`, 900000);
+            const f = d?.response?.[0];
+            const sts: any[] = f?.statistics || [];
+            const soma = (tipo: string) => {
+              const vals = sts
+                .map((s) => s?.statistics?.find((x: any) => x?.type === tipo)?.value)
+                .map((v) => (v == null ? null : Number(v)))
+                .filter((v): v is number => v != null && Number.isFinite(v));
+              return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
+            };
+            const cartoesAf = (() => {
+              const y = soma("Yellow Cards"), r = soma("Red Cards");
+              return y == null && r == null ? null : (y ?? 0) + (r ?? 0);
+            })();
+            const cantosAf = soma("Corner Kicks");
+            if (cartoes == null && cartoesAf != null) cartoes = cartoesAf;
+            if (escanteios == null && cantosAf != null) escanteios = cantosAf;
+            if (f?.goals?.home != null && f?.goals?.away != null) {
+              afScore = { golsCasa: Number(f.goals.home), golsFora: Number(f.goals.away) };
+            }
+
+            /**
+             * CONFLITO NÃO VIRA GREEN. Se as duas fontes discordam no placar ou
+             * na contagem, a linha fica PENDENTE com nota e vai para revisão.
+             * Escolher a fonte que dá acerto é exatamente o que acusamos o
+             * mercado de fazer — aqui não fazemos.
+             */
+            const conflitoPlacar = afScore && (afScore.golsCasa !== golsCasa || afScore.golsFora !== golsFora);
+            if (conflitoPlacar) {
+              try {
+                await db.update(valueBetHistory).set({ settlementNote: "source-conflict" })
+                  .where(and(eq(valueBetHistory.id, row.id), eq(valueBetHistory.status, "pendente")));
+              } catch { /* nota é best-effort: não derruba a passagem */ }
+              avisos.push(`conflito de placar ${row.id} (${row.homeName}×${row.awayName}): ESPN ${golsCasa}-${golsFora} vs AF ${afScore!.golsCasa}-${afScore!.golsFora}`);
+              continue;
+            }
+            fonte = "api-football";
+            reconciliados++;
+          }
+        } catch (e) {
+          avisos.push(`API-Football indisponível para ${row.id}: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
+
       const status = resultadoDoMercado(row.mercado, row.linha, {
         gols: golsCasa + golsFora, golsCasa, golsFora, cartoes, escanteios,
-      });      if (!status) continue;
+      });
+      if (!status) {
+        /**
+         * Mercado de contagem sem estatística em NENHUMA fonte. Não é green nem
+         * red: depois do prazo vira push anotado, para não poluir o pendente.
+         */
+        if (diasDesde(data) >= ANULACAO_DIAS) await anular("no-stats");
+        continue;
+      }
 
       try {
         await db.update(valueBetHistory).set({
@@ -368,6 +575,8 @@ export async function liquidarPendentes(opts: { dias?: number } = {}) {
           homeScore: golsCasa,
           awayScore: golsFora,
           settledAt: new Date(),
+          settledSource: fonte,
+          settlementNote: status === "push" ? "push-line" : null,
           // Uma única UPDATE leva o resultado e o fechamento quando os dois
           // chegam na mesma passagem do cron.
           ...(fechamento ?? {}),
@@ -383,6 +592,10 @@ export async function liquidarPendentes(opts: { dias?: number } = {}) {
 
   return {
     liquidados,
+    /** Quantas linhas foram ANULADAS (não somem, viram push com nota). */
+    anulados,
+    /** Quantas precisaram da API-Football porque a ESPN não tinha o dado. */
+    reconciliados,
     resumo,
     falhas,
     avisos,

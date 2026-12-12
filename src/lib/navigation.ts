@@ -77,6 +77,13 @@ export const GRUPOS: NavGroup[] = [
       { href: "/screener", label: "Screener avançado", icon: BarChart3 },
       { href: "/gameread", label: "Props (GameRead)", icon: Radar },
       { href: "/edge", label: "Edge (picks + radar)", icon: TrendingUp },
+      /**
+       * Vitrine pública de resultados. Fica separado de `/desempenho`
+       * (painel privado com Half-Kelly e filtros) porque são réguas
+       * diferentes: aqui é 1 unidade fixa, ledger inteiro e sem login.
+       * O rótulo "Público" existe para o usuário não confundir os dois.
+       */
+      { href: "/track-record", label: "Track Record Público", icon: Scale },
     ],
   },
   {

@@ -15,7 +15,7 @@ import assert from "node:assert";
 import { db } from "@/db";
 import { valueBetHistory } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { calcularStats } from "@/lib/trackStats";
+import { calcularStats, calcularLedgerPublico } from "@/lib/trackStats";
 import { estatisticas } from "@/lib/trackRecord";
 
 const MANTER = process.argv.includes("--keep");
@@ -40,8 +40,48 @@ const ESPERADO = {
 
 const perto = (a: number, b: number, eps = 0.01) => Math.abs(a - b) <= eps;
 
+/**
+ * CASO PUSH — puro, sem banco.
+ *
+ * Prova a regra que a correção introduziu: empate técnico devolve o stake e
+ * fica FORA do denominador do ROI. Se push entrasse no denominador, o ROI
+ * seria -5,00% em vez de -7,50% — e a performance real apareceria diluída.
+ */
+function testarPush() {
+  const rows = [
+    { status: "green", odd: 1.85 }, // +0,85 u
+    { status: "push", odd: 3.0 }, //   0    u (stake devolvido)
+    { status: "red", odd: 2.0 }, //  -1,00 u
+  ];
+  const m = calcularLedgerPublico(rows);
+
+  assert.strictEqual(m.pushes, 1, "pushes contados");
+  assert.strictEqual(m.greens, 1, "push não virou green");
+  assert.strictEqual(m.reds, 1, "push não virou red");
+  assert.ok(perto(m.unidades, -0.15), `unidades com push: ${m.unidades} (esperado -0,15)`);
+  assert.ok(perto(m.stakeTotal, 2), `denominador com push: ${m.stakeTotal} (esperado 2, push fora)`);
+  assert.ok(perto(m.roi!, -7.5), `ROI com push: ${m.roi} (esperado -7,50)`);
+  assert.ok(perto(m.hitRate!, 50), `hit rate com push: ${m.hitRate} (esperado 50)`);
+
+  // O mesmo cenário na régua Half-Kelly também tem de ignorar o push.
+  const k = calcularStats([
+    { status: "green", odd: 1.85, stake: 0.05 },
+    { status: "push", odd: 3.0, stake: 0.05 },
+    { status: "red", odd: 2.0, stake: 0.05 },
+  ]);
+  assert.strictEqual(k.pushes, 1, "calcularStats conta push");
+  assert.ok(perto(k.stakeTotal, 10), `stake Half-Kelly sem push: ${k.stakeTotal} (esperado 10)`);
+
+  console.log("\n── Caso PUSH (prova do denominador) ──");
+  console.log(`Unidades     : ${m.unidades.toFixed(2)} u  (esperado -0.15 u)`);
+  console.log(`Denominador  : ${m.stakeTotal} u  (esperado 2 u — push EXCLUÍDO)`);
+  console.log(`ROI          : ${m.roi!.toFixed(2)}%  (esperado -7.50% — se push contasse: -5.00%)`);
+  console.log(`Hit rate     : ${m.hitRate!.toFixed(0)}%  (esperado 50%)`);
+}
+
 async function main() {
   console.log(`Lote de teste: ${LOTE}`);
+  testarPush();
   const antes = await estatisticas();
 
   // 1) registra 3 oportunidades pendentes
@@ -122,6 +162,7 @@ async function main() {
   }
 
   console.log("\n✅ TRACK RECORD OK — ROI, hit rate, unidades e stake conferem.");
+  console.log("✅ PUSH OK — empate técnico fora do numerador e do denominador.");
   process.exit(0);
 }
 
