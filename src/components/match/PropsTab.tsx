@@ -5,8 +5,23 @@ import type { PropTransparente } from "@/lib/playerPropsCalculator";
 import PaywallCard from "@/components/PaywallCard";
 import PlayerLast10Card from "./PlayerLast10Card";
 
+/**
+ * Selo de percentil vindo do FBref (xG, xAG, passes progressivos por 90).
+ * `coorte` é o número de jogadores da MESMA posição usados na régua, para a
+ * tela poder declarar a base do "Top 10%" — percentil sem base é adivinhação.
+ */
+type Percentil = {
+  metrica: string;
+  rotulo: string;
+  valor: number;
+  percentil: number;
+  selo: string;
+  grupo: string;
+  coorte: number;
+};
+
 /** O que o servidor manda agora: o prop + a fórmula visível + os selos. */
-type PropUI = PropCalculada & { formula?: PropTransparente; tags?: string[] };
+type PropUI = PropCalculada & { formula?: PropTransparente; tags?: string[]; percentil?: Percentil | null };
 type Card = { mercado: Mercado; top: PropUI[] };
 type Indisponivel = { id: string; rotulo: string; icone: string; motivo: string; texto: string };
 type H2H = {
@@ -110,10 +125,19 @@ function LinhaProp({ p, league, teamId }: { p: PropUI; league: string; teamId: s
         </span>
       </div>
 
-      {/* Selos de ranking na liga — só aparecem quando o líder foi encontrado. */}
-      {!!p.tags?.length && (
+      {/* Percentil do FBref + selos de ranking na liga. Cada um só aparece com
+          o dado real na mão: sem pareamento no dataset, nenhum selo é desenhado. */}
+      {(!!p.tags?.length || p.percentil) && (
         <div className="mt-1 flex flex-wrap gap-1">
-          {p.tags.map((t) => (
+          {p.percentil && (
+            <span
+              className="rounded-full border border-cyanx/40 bg-cyanx/10 px-1.5 py-[1px] text-[8px] font-extrabold uppercase tracking-wide text-cyanx tabular-nums"
+              title={`${p.percentil.selo} em ${p.percentil.rotulo} (${p.percentil.valor}/90) entre ${p.percentil.coorte} jogadores da posição ${p.percentil.grupo} — percentil ${p.percentil.percentil}. Fonte: FBref/Opta, temporada 2024-25.`}
+            >
+              {p.percentil.selo} {p.percentil.rotulo}
+            </span>
+          )}
+          {p.tags?.map((t) => (
             <span
               key={t}
               className="rounded-full border border-acc/40 bg-acc/10 px-1.5 py-[1px] text-[8px] font-extrabold uppercase tracking-wide text-acc"
@@ -250,6 +274,11 @@ export default function PropsTab({ matchId, league, home, away, homeId, awayId }
         </p>
         <p className="text-[10px] text-mut mt-1">
           O selo ao lado do nome é a nota média do jogador (0–10). Sem nota publicada pela fonte, o selo não aparece.
+        </p>
+        <p className="text-[10px] text-mut mt-1">
+          O selo <b className="text-cyanx/90">Top 10%</b> é o percentil do jogador no FBref (Opta) contra a própria
+          posição — xG nos gols, xAG nas assistências e passes progressivos nos passes. Só aparece quando o jogador é
+          encontrado no dataset.
         </p>
         <p className="text-[10px] text-mut mt-1">
           Toque em <b className="text-acc/80">fórmula</b> para ver a conta do card: forma (últimos 10) + H2H + média da liga,

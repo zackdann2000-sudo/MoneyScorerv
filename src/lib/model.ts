@@ -5,7 +5,14 @@ import { ajusteDeDesfalques, type AjusteDesfalque, type DesfalqueJogador } from 
 import type { AjusteRotacao } from "./riscoRotacao";
 import { ajusteDeFadiga, type AjusteFadiga } from "./fadigaCalendario";
 import { ajusteDeAusencias, type AjusteAusencias, type ElencoDoJogo } from "./ausenciasLambda";
+import { ajusteCriacaoDoJogo, type AjusteCriacaoJogo, type CriacaoDoJogo } from "./criacao";
 import { xgMedido, type XgFonte } from "./xgCascade";
+
+/**
+ * Reexporta o perfil criativo (xAG e passes progressivos do FBref) para que quem
+ * chama o motor não precise importar `lib/criacao` só para montar o insumo.
+ */
+export type { PerfilCriativo, CriacaoDoJogo, AjusteCriacaoJogo } from "./criacao";
 
 /**
  * Estrutura de um jogo do histórico que este motor consome.
@@ -370,6 +377,11 @@ export type Analysis = {
    * `null` = escalação não publicada ou ninguém relevante fora.
    */
   ausencias: AjusteAusencias | null;
+  /**
+   * Ajuste de CRIAÇÃO (xAG + passes progressivos do FBref) no xG estimado.
+   * `null` = nenhum dos dois lados trouxe perfil criativo.
+   */
+  criacao: AjusteCriacaoJogo | null;
   rates: { home: TeamRates; away: TeamRates };
   narrative: { resumo: string; mandante: string; visitante: string; decisivos: string[]; cenarios: string[]; conclusao: string; alerta: string | null; mercados: string[] };
   updatedAt: string;
@@ -398,6 +410,13 @@ export type ComplementoModelo = {
    * Sem ela, vale `opcoesDecaimento.agora` e, em último caso, o relógio.
    */
   dataJogo?: string | Date | null;
+  /**
+   * Perfil criativo de cada lado (xAG e passes progressivos por 90, do FBref).
+   * Opcional: sem ele o xG estimado não é tocado — fator 1,00 e nenhum aviso.
+   * O efeito é limitado a ±6% (`lib/criacao`), porque criar chance é evidência
+   * fraca de gol futuro se comparada ao próprio xG/finalização.
+   */
+  criacao?: CriacaoDoJogo | null;
 };
 
 export function runModel(
@@ -434,7 +453,7 @@ export function runModel(
   const rh = teamRates(homeGames, opcoesDecaimento), ra = teamRates(awayGames, opcoesDecaimento);
   const base: Analysis = {
     status: "dados_insuficientes", model_type: "nenhum", sample: { home: rh.games, away: ra.games, leagueAvg: leagueAvgGoals },
-    lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null, desfalques: null, rotacao: null, fadiga: null, ausencias: null,
+    lambdaHome: 0, lambdaAway: 0, xg: { home: null, away: null, coverage: 0, fonte: null }, extras: { cards: { lambda: 0, probs: [], sample: 0 }, corners: { lambda: 0, probs: [], sample: 0 } }, probs: null, topScores: [], confidence: "baixa", factors: [], h2hAjuste: null, desfalques: null, rotacao: null, fadiga: null, ausencias: null, criacao: null,
     rates: { home: rh, away: ra },
     narrative: { resumo: "Análise em processamento. O histórico recente deste confronto ainda está sendo indexado pelo modelo.", mandante: "", visitante: "", decisivos: [], cenarios: [], conclusao: "", alerta: null, mercados: [] },
     updatedAt: new Date().toISOString(),
@@ -531,6 +550,20 @@ export function runModel(
     la = Math.max(0.1, Math.min(4.2, la * ajusteAusencias.fatorFora));
   }
 
+  /* ---------- Criação: xAG + passes progressivos (FBref/Opta) ----------
+     Criar chance esperada (xAG) e levar a bola ao terço final (passes
+     progressivos) é evidência de que o ataque produz — mas é evidência FRACA
+     perto do próprio xG/finalização, que já está no λ. Por isso o fator é
+     limitado a ±6% e entra como o ÚLTIMO ajuste antes da grade: o λ publicado
+     já sai com ele, e a grade inteira sai coerente. Sem perfil criativo dos
+     dois lados, fator 1,00 e nenhum aviso — igual às outras camadas opcionais.
+     A conta mora em `lib/criacao`. */
+  const criacaoAjuste = ajusteCriacaoDoJogo(complemento?.criacao);
+  if (criacaoAjuste.aplicado) {
+    lh = Math.max(0.1, Math.min(4.5, lh * criacaoAjuste.fatorCasa));
+    la = Math.max(0.1, Math.min(4.2, la * criacaoAjuste.fatorFora));
+  }
+
   /* Grade adaptativa: em λ baixo é 8 (o de sempre); em jogo de muitos gols
      cresce até a cauda virar desprezível, em vez de truncar. */
   const MAX = gradeMaxPara(lh, la);
@@ -569,6 +602,7 @@ export function runModel(
   if (rotacaoAjuste) factors.push(rotacaoAjuste.aviso ?? "Risco de rotação ajustou o ataque.");
   if (ajusteFadiga.aplicado) factors.push(ajusteFadiga.aviso ?? "Fator Fadiga ajustou o λ.");
   if (ajusteAusencias?.aviso) factors.push(ajusteAusencias.aviso);
+  if (criacaoAjuste.aviso) factors.push(criacaoAjuste.aviso);
 
   const fav = pH >= pD && pH >= pA ? "home" : pA >= pD ? "away" : "draw";
   const avgCornersH = avg(homeGames.map((g) => g.corners)), avgCornersA = avg(awayGames.map((g) => g.corners));
@@ -602,6 +636,7 @@ export function runModel(
     rotacao: rotacaoAjuste,
     fadiga: ajusteFadiga.aplicado ? ajusteFadiga : null,
     ausencias: ajusteAusencias?.avisos.length ? ajusteAusencias : null,
+    criacao: criacaoAjuste.aplicado ? criacaoAjuste : null,
     lambdaHome: +lh.toFixed(2), lambdaAway: +la.toFixed(2),
     xg: {
       home: rh.xgF,

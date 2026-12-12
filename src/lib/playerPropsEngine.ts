@@ -12,6 +12,7 @@
 
 import { getWeightedAverage } from "./formWeight";
 import { avaliarSerie } from "./screenerProps";
+import { ajusteAssistenciasPorXag, ajustePassesPorProgressao } from "./criacao";
 
 export type StatKey =
   | "gols"
@@ -229,8 +230,11 @@ export type PropCalculada = {
   lambda: number | null;
   /** λ final depois da calibração por xG (`lib/playerPropsEngine`). */
   lambdaCalibrado: number | null;
-  /** De onde veio o λ publicado: xG individual, prior do time ou média crua. */
-  fonteLambda: "xg_individual" | "xg_time" | "media_jogador";
+  /**
+   * De onde veio o λ publicado: xG individual, prior do time, média crua, xAG
+   * individual (assistências) ou passes progressivos (FBref).
+   */
+  fonteLambda: "xg_individual" | "xg_time" | "media_jogador" | "xag_individual" | "progressao";
   /** `true` quando o xG realmente moveu o λ (não só decorou o card). */
   lambdaCalibradoAplicado: boolean;
   /** Frase pronta sobre a origem do λ (para o card/relatório). */
@@ -281,6 +285,16 @@ export const TETO_XG_SOBRE_MEDIA = 2.5;
 export type ContextoXg = {
   /** xG por jogo do PRÓPRIO jogador (fonte: API/props). `null` = não existe. */
   xgJogadorJogo?: number | null;
+  /**
+   * xAG por 90 do PRÓPRIO jogador (FBref/Opta). Calibra o λ de ASSISTÊNCIAS —
+   * é a expectativa de assistência medida, não a contagem. `null` = sem dado.
+   */
+  xagJogadorJogo?: number | null;
+  /**
+   * Passes progressivos por 90 (FBref). Não é "passes certos": entra como
+   * passagem FRACA (±15%) no λ de passes, corrigindo janela curta/lesão.
+   */
+  progPasses90?: number | null;
   /** xG por jogo do TIME (soma do time na mesma janela). */
   xgTimeJogo?: number | null;
   /**
@@ -386,9 +400,34 @@ export function calcularProp(
      probUnder saem coerentes com o número publicado. Sem xG na fonte, o
      `calibrarLambdaComXg` devolve a própria média e diz por quê. */
   const calibravel = MERCADOS_CALIBRAVEIS.has(mercado.stat);
-  const calib = calibravel
-    ? calibrarLambdaComXg(lambda, ctxXg)
-    : { lambda: +lambda.toFixed(4), fonte: "media_jogador" as const, aplicado: false, motivo: "Mercado não é explicado por xG." };
+  /* Assistências têm métrica PRÓPRIA no FBref (xAG); passes se beneficiam só do
+     volume progressivo. Cada mercado usa o ajuste que o explica — nada de
+     esticar o xG de gols para explicar passe. Sem o dado, cada função devolve a
+     própria média e diz que nada foi ajustado. */
+  const calib =
+    mercado.stat === "assistencias"
+      ? (() => {
+          const a = ajusteAssistenciasPorXag(lambda, ctxXg?.xagJogadorJogo);
+          return {
+            lambda: a.lambda,
+            fonte: (a.aplicado ? "xag_individual" : "media_jogador") as PropCalculada["fonteLambda"],
+            aplicado: a.aplicado,
+            motivo: a.motivo,
+          };
+        })()
+      : mercado.stat === "passesCertos"
+        ? (() => {
+            const a = ajustePassesPorProgressao(lambda, ctxXg?.progPasses90);
+            return {
+              lambda: a.lambda,
+              fonte: (a.aplicado ? "progressao" : "media_jogador") as PropCalculada["fonteLambda"],
+              aplicado: a.aplicado,
+              motivo: a.motivo,
+            };
+          })()
+        : calibravel
+          ? calibrarLambdaComXg(lambda, ctxXg)
+          : { lambda: +lambda.toFixed(4), fonte: "media_jogador" as const, aplicado: false, motivo: "Mercado não é explicado por xG." };
   const lambdaFinal = calib.lambda;
 
   const cv = coefVariacao(disponiveis, media);
@@ -439,9 +478,11 @@ export function topDoMercado(
   n = 3,
   /** Piso de probabilidade para o card não exibir 0% como sugestão. */
   minProb = MIN_PROB,
+  /** Insumos avançados por jogador (xG, xAG, progressivos). Sem isto, nada muda. */
+  ctxDe?: (jogador: JogadorAmostra) => ContextoXg | null | undefined,
 ): PropCalculada[] {
   return jogadores
-    .map((j) => calcularProp(j, mercado, h2hPorJogador[j.id] ?? []))
+    .map((j) => calcularProp(j, mercado, h2hPorJogador[j.id] ?? [], ctxDe?.(j) ?? null))
     .filter((p): p is PropCalculada => p != null && p.probOver >= minProb)
     .sort((a, b) => b.probOver - a.probOver)
     .slice(0, n);
@@ -452,10 +493,11 @@ export function montarCards(
   jogadores: JogadorAmostra[],
   h2hPorJogador: Record<string, (number | null | undefined)[]> = {},
   n = 3,
+  ctxDe?: (jogador: JogadorAmostra) => ContextoXg | null | undefined,
 ) {
   return MERCADOS.map((m) => ({
     mercado: m,
-    top: topDoMercado(jogadores, m, h2hPorJogador, n),
+    top: topDoMercado(jogadores, m, h2hPorJogador, n, MIN_PROB, ctxDe),
   })).filter((c) => c.top.length > 0);
 }
 

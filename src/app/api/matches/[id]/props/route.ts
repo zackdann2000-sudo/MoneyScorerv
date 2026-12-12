@@ -5,6 +5,7 @@ import { montarCards } from "@/lib/playerPropsEngine";
 import { anexarFormula } from "@/lib/propsVisiveis";
 import { extrairLideres, tagsDoJogador } from "@/lib/ligaLeaders";
 import { resumoH2HProps } from "@/lib/h2hPropsSummary";
+import { buscarPerfil, seloDoProp } from "@/lib/fbref";
 import { getUser } from "@/lib/auth";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 
@@ -88,7 +89,18 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     }
 
     const jogadores = montarJogadores(casa, fora);
-    const cardsBrutos = montarCards(jogadores);
+    /* Dados avançados do FBref (temporada 24/25, Opta): xG, xAG e passes
+       progressivos por 90. Sem pareamento de nome, o jogador volta `null` e o
+       cálculo segue exatamente como antes — nenhum número é estimado no lugar. */
+    const cardsBrutos = montarCards(jogadores, {}, 3, (j) => {
+      const perfil = buscarPerfil(j.nome, j.posicao);
+      if (!perfil) return null;
+      return {
+        xgJogadorJogo: perfil.xg90,
+        xagJogadorJogo: perfil.xag90,
+        progPasses90: perfil.progPasses90,
+      };
+    });
     const temEspn = casa?.fonte === "espn" || fora?.fonte === "espn";
 
     /* Selos de ranking na liga. `getLeaders` é endpoint GRÁTIS da ESPN (o mesmo
@@ -97,9 +109,17 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     const lideres = await getLeaders(league)
       .then((r) => extrairLideres(r?.stats))
       .catch(() => null);
-    const { cards, indisponiveis } = anexarFormula(cardsBrutos, jogadores, {
+    const { indisponiveis, cards: cardsComFormula } = anexarFormula(cardsBrutos, jogadores, {
       tagsDe: (j) => tagsDoJogador(lideres, { id: j.id.replace(/^(home|away)-/, ""), nome: j.nome }),
     });
+
+    /* Selo de percentil (ex.: "Top 10% xAG") — só nos mercados em que o FBref
+       publica a métrica correspondente e só acima do piso de `PERCENTIL_MINIMO_SELO`.
+       Fora disso `percentil` é `null` e a UI não desenha nada. */
+    const cards = cardsComFormula.map((c) => ({
+      ...c,
+      top: c.top.map((p) => ({ ...p, percentil: seloDoProp(p.nome, p.stat, p.posicao) })),
+    }));
 
     return NextResponse.json({
       cards,
