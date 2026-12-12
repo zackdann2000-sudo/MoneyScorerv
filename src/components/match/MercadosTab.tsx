@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, Plus, Check, TrendingUp } from "lucide-react";
 import { PISO_PROB_MERCADO, evPct, type MercadoProb } from "@/lib/mercadosPoisson";
+import { semValor, ODD_VALOR_MIN } from "@/lib/valorExibicao";
 import { useBetSlip, type Selecao } from "@/context/BetSlipContext";
 import { useOddsFormat, OddsToggle } from "@/context/OddsFormatContext";
 import BestLineCard from "./BestLineCard";
@@ -84,8 +85,11 @@ function CardMercado({
             Pinnacle {fmt(odd)}
           </span>
         ) : (
-          <span className="text-[8px] font-bold bg-panel2 text-mut/70 px-1.5 py-0.5 rounded">
-            sem âncora · sem EV
+          <span
+            className="text-[8px] font-bold bg-panel2 text-mut/70 px-1.5 py-0.5 rounded"
+            title="A Pinnacle não cotou este mercado — sem preço de referência não há EV."
+          >
+            Odd indisponível
           </span>
         )}
         {ev != null && (
@@ -172,8 +176,15 @@ export default function MercadosTab({
     estimado: m.estimado,
   });
 
-  const lista = verTodos ? data?.mercados ?? [] : data?.melhores ?? [];
-  const abaixoDoPiso = (data?.mercados ?? []).filter((m) => !(m.prob != null && m.prob >= PISO_PROB_MERCADO)).length;
+  const todos = data?.mercados ?? [];
+  /* Valor mínimo: acerto acima de 90% com odd justa abaixo de 1,19 não é
+     oportunidade — é espelho da margem. Fica fora da lista e do contador, em
+     vez de ir para o topo com cara de achado. */
+  const semValorAqui = (m: MercadoProb) => semValor(m.prob, m.oddAncora);
+  const melhores = (data?.melhores ?? []).filter((m) => !semValorAqui(m));
+  const lista = (verTodos ? todos : data?.melhores ?? []).filter((m) => !semValorAqui(m));
+  const ocultosSemValor = todos.filter(semValorAqui).length;
+  const abaixoDoPiso = todos.filter((m) => !(m.prob != null && m.prob >= PISO_PROB_MERCADO)).length;
 
   if (erro) {
     return (
@@ -206,7 +217,7 @@ export default function MercadosTab({
         </p>
         <div className="mt-2 flex items-center gap-2 flex-wrap">
           <span className="inline-flex items-center rounded-full border border-acc/40 bg-acc/10 px-2 py-0.5 text-[9px] font-extrabold text-acc">
-            {data.melhores.length} oportunidade{data.melhores.length === 1 ? "" : "s"}
+            {melhores.length} oportunidade{melhores.length === 1 ? "" : "s"}
           </span>
           <button
             type="button"
@@ -221,6 +232,12 @@ export default function MercadosTab({
           </button>
           <OddsToggle />
         </div>
+        {ocultosSemValor > 0 && (
+          <p className="mt-1.5 text-[9px] leading-snug text-mut/80">
+            {ocultosSemValor} linha{ocultosSemValor === 1 ? "" : "s"} com acerto acima de 90% ficou fora: com odd justa
+            abaixo de {ODD_VALOR_MIN.toFixed(2).replace(".", ",")} o risco não é pago.
+          </p>
+        )}
       </div>
 
       <BestLineCard matchId={matchId} league={league} home={home} away={away} />

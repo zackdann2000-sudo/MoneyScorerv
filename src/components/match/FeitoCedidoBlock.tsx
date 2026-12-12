@@ -47,6 +47,10 @@ export default function FeitoCedidoBlock({
 
   const linhas = data?.linhas ?? [];
 
+  /* Amostra curta = leitura fraca: os cards ficam a 50% de opacidade em vez de
+     parecerem tão sólidos quanto um confronto com 10 jogos de cada lado. */
+  const amostraCurta = !!data && ((data.amostra?.casa ?? 0) < 5 || (data.amostra?.fora ?? 0) < 5);
+
   return (
     <div className="rounded-2xl border border-line bg-gradient-to-br from-panel to-panel">
       <button
@@ -75,7 +79,7 @@ export default function FeitoCedidoBlock({
                 <span className="text-[8px] font-extrabold uppercase tracking-wide text-mut text-center truncate">{home.name}</span>
                 <span className="text-[8px] font-extrabold uppercase tracking-wide text-mut text-center truncate">{away.name}</span>
               </div>
-              <div className="space-y-1.5">
+              <div className={`space-y-1.5 ${amostraCurta ? "opacity-50" : ""}`}>
                 {linhas.map((l) => (
                   <div key={l.metrica} className="grid grid-cols-[1fr_1fr_1fr] gap-1.5 items-stretch">
                     <div className="flex items-center text-[10px] font-bold text-ink">{l.rotulo}</div>
@@ -87,6 +91,14 @@ export default function FeitoCedidoBlock({
               <p className="mt-2 text-[8px] text-mut leading-snug">
                 <span className="text-acc font-bold">verde</span> = leva vantagem (produz mais do que o rival cede);{" "}
                 <span className="text-danger font-bold">vermelho</span> = desvantagem. “Faz” = média do time, “cede” = média cedida ao adversário. “—” quando a fonte não publicou.
+                {amostraCurta && (
+                  <>
+                    {" "}
+                    <span className="text-warn font-bold">
+                      Amostra curta ({data?.amostra?.casa ?? 0} × {data?.amostra?.fora ?? 0} jogos) — leitura fraca.
+                    </span>
+                  </>
+                )}
               </p>
             </>
           )}

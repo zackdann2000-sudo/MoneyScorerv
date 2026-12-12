@@ -118,6 +118,8 @@ SUITES+=(
   "ausenciasLambda|src/lib/ausenciasLambda.test.cjs"
   "mercadoDivergencia|src/lib/mercadoDivergencia.test.cjs"
   "contaDoPick|src/lib/contaDoPick.test.cjs"
+  "valorExibicao|src/lib/valorExibicao.test.cjs"
+  "textosUi|src/lib/textosUi.test.cjs"
   "decay|src/lib/decay.test.cjs"
   "parametrosLiga|src/lib/parametrosLiga.test.cjs"
   "model|src/lib/model.test.cjs"

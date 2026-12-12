@@ -131,7 +131,7 @@ function Card({ item, ocultarProb }: { item: AnaliseBloco; ocultarProb: boolean 
 
           {item.ajuste?.aplicado && (
             <p className="text-[8px] text-mut/90 leading-none truncate">
-              H2H {item.ajuste.fator < 1 ? "travado" : "aberto"} ·{" "}
+              Histórico H2H {item.ajuste.fator < 1 ? "equilibrado" : "com gols"} ·{" "}
               {Math.abs(Math.round((item.ajuste.fator - 1) * 100))}%{" "}
               {item.ajuste.fator < 1 ? "abaixo" : "acima"} · {item.ajuste.jogos} jogos
             </p>

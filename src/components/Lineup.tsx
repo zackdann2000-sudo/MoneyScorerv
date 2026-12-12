@@ -20,7 +20,7 @@ function coords(formation: string, xi: P[]) {
 function PlayerDot({ p, color, flip }: { p: P; color: string; flip?: boolean }) {
   const last = (p.short || p.name || "").split(" ").slice(-1)[0];
   return (
-    <div className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-11 pointer-events-none" style={{}}>
+    <div className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-14 pointer-events-none">
       <div className="relative">
         {p.photo ? (
           <ImgRemoto src={p.photo} alt={p.name} width={32} height={32} loading="lazy" className="w-8 h-8 rounded-full object-cover bg-panel" style={{ border: `2px solid ${color}` }} />
@@ -29,8 +29,15 @@ function PlayerDot({ p, color, flip }: { p: P; color: string; flip?: boolean }) 
         )}
         {p.captain && <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-warn text-black text-[8px] font-extrabold flex items-center justify-center">C</span>}
       </div>
-      {/* Nome com fundo sólido e largura fixa: evita que textos vizinhos se sobreponham. */}
-      <span className={`block text-[8px] font-semibold text-white bg-black/80 rounded px-1 mt-0.5 w-11 truncate text-center ${flip ? "" : ""}`}>{last}</span>
+      {/* Nome com fundo sólido e largura fixa: evita sobreposição entre vizinhos.
+          Fonte de 7px e caixa de 14 (era 8px/11 com `truncate`): o nome cabe
+          inteiro em até duas linhas, sem reticências comendo o sobrenome. */}
+      <span
+        title={p.name}
+        className={`block w-14 text-[7px] font-semibold leading-[1.15] text-white bg-black/80 rounded px-0.5 mt-0.5 text-center break-words ${flip ? "" : ""}`}
+      >
+        {last}
+      </span>
     </div>
   );
 }

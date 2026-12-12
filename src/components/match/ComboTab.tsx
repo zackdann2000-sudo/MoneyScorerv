@@ -118,12 +118,16 @@ export default function ComboTab({ league }: { league: string }) {
               mesmo jogo dependem um do outro e não podem ser multiplicados.
             </p>
           </div>
-          <button
-            onClick={carregar}
-            className="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-full border border-line bg-panel2 text-mut"
-          >
-            Recalcular
-          </button>
+          {/* Sem nenhuma perna não há o que recalcular: o botão só existe se há
+              seleções (ou se a busca falhou, aí ele é a única saída). */}
+          {(pernas.length > 0 || !!erro) && (
+            <button
+              onClick={carregar}
+              className="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-full border border-line bg-panel2 text-mut"
+            >
+              Recalcular
+            </button>
+          )}
         </div>
 
         <div className="mt-3 flex items-center gap-2">
@@ -151,16 +155,17 @@ export default function ComboTab({ league }: { league: string }) {
       )}
 
       {/* Sem combo: explicação honesta em vez de card vazio */}
+      {/* Aviso compacto: sem perna é um recado de uma linha, não um card. */}
       {!erro && combos.length === 0 && (
-        <div className="bg-panel border border-line rounded-2xl p-4">
-          <p className="text-[11px] leading-snug text-mut">
+        <div className="rounded-xl border border-dashed border-line bg-panel px-3 py-2">
+          <p className="text-[10px] leading-snug text-mut">
             {pernas.length < 2
-              ? `Hoje só há ${pernas.length} seleção com EV ≥ 10% e odd válida. Múltipla precisa de pelo menos duas pernas em jogos diferentes — melhor não montar do que empilhar perna ruim.`
-              : "As seleções de hoje estão concentradas nos mesmos jogos; juntar duas pernas do mesmo jogo não é múltipla, é aposta dobrada."}
+              ? `Hoje só há ${pernas.length} seleção com EV ≥ 10% e odd válida. Múltipla precisa de duas pernas em jogos diferentes.`
+              : "As seleções de hoje estão concentradas nos mesmos jogos — juntar duas pernas do mesmo jogo não é múltipla."}
           </p>
           <button
             onClick={carregar}
-            className="mt-2 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-acc text-black"
+            className="mt-1.5 text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-acc text-black"
           >
             Buscar de novo
           </button>

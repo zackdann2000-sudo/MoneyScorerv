@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { BrainCircuit, TriangleAlert } from "lucide-react";
 import type { NivelConfianca, Veredito } from "@/lib/veredito";
 import ShareCardButton from "@/components/share/ShareCardButton";
+import { humanizar } from "@/lib/textosUi";
 
 /**
  * Card de destaque do Veredito — a primeira coisa que a pessoa vê na aba
@@ -26,6 +27,35 @@ const COR_PCT: Record<NivelConfianca, string> = {
   Média: "text-warn",
   Baixa: "text-ink",
 };
+
+/**
+ * Quebra a explicação do motor em frases — a mesma leitura em bullets do
+ * "Melhor palpite", em vez de um parágrafo de seis linhas no meio do card.
+ *
+ * Regra de corte: ponto final (ou !/?) seguido de espaço. "2.5" e "1,5" não
+ * terminam frase porque o dígito vem colado no ponto, sem espaço.
+ */
+function emFrases(texto: string): string[] {
+  const frases: string[] = [];
+  let atual = "";
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    atual += c;
+    const proximo = texto[i + 1];
+    const fim = c === "." || c === "!" || c === "?";
+    if (fim && (proximo === " " || proximo == null)) {
+      const limpa = atual.trim();
+      if (limpa) frases.push(limpa);
+      atual = "";
+      i++; /* pula o espaço */
+    }
+  }
+  const sobra = atual.trim();
+  if (sobra) frases.push(sobra);
+  /* "Veredito: X a 62% (confiança alta)." já está no topo do card — repetir
+     em bullet só ocupa espaço. */
+  return frases.filter((f) => !/^Veredito:/i.test(f));
+}
 
 /** "Over 1.5" → "Over 1.5 Gols"? Não: o rótulo já vem curto e legível da lib. */
 export default function VereditoCard({ veredito }: { veredito: Veredito }) {
@@ -83,7 +113,15 @@ export default function VereditoCard({ veredito }: { veredito: Veredito }) {
           </div>
         )}
 
-        <p className="mt-3 text-[11px] leading-relaxed text-ink/85">{explicacao}</p>
+        {/* Explicação em bullets: cada frase é uma leitura, não um bloco de texto. */}
+        <ul className="mt-3 space-y-1">
+          {emFrases(humanizar(explicacao)).map((frase, i) => (
+            <li key={i} className="flex gap-1.5 text-[11px] leading-relaxed text-ink/85">
+              <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-acc" />
+              <span className="min-w-0">{frase}</span>
+            </li>
+          ))}
+        </ul>
 
         {/* Melhor palpite (Veredito 2.0): o MESMO número do card, com as três
             leituras que o produziram. É aqui que o H2H aparece sem virar um
@@ -94,7 +132,7 @@ export default function VereditoCard({ veredito }: { veredito: Veredito }) {
               Melhor palpite do confronto
             </p>
             <ul className="mt-1.5 space-y-1">
-              {melhorPalpite.porque.map((razao, i) => (
+              {melhorPalpite.porque.map(humanizar).map((razao, i) => (
                 <li key={i} className="flex gap-1.5 text-[10px] leading-snug text-ink/80">
                   <span className="mt-[3px] h-1 w-1 shrink-0 rounded-full bg-acc" />
                   <span>{razao}</span>

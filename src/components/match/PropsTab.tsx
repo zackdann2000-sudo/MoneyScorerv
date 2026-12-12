@@ -105,6 +105,10 @@ const JANELAS_CARD: { id: keyof PropCalculada["acerto"]; n: number }[] = [
   { id: "l10", n: 10 },
 ];
 
+/** Métrica do FBref em português de tela ("xAG" não diz nada para quem lê a odd). */
+const ROTULO_METRICA_UI: Record<string, string> = { "xAG": "Assistências" };
+const rotuloDoPercentil = (rotulo: string) => ROTULO_METRICA_UI[rotulo] ?? rotulo;
+
 function LinhaProp({ p, league, teamId }: { p: PropUI; league: string; teamId: string }) {
   // Janela default = L10, igual ao concorrente e à leitura "últimos 10 jogos".
   const [janela, setJanela] = useState<keyof PropCalculada["acerto"]>("l10");
@@ -134,7 +138,7 @@ function LinhaProp({ p, league, teamId }: { p: PropUI; league: string; teamId: s
               className="rounded-full border border-cyanx/40 bg-cyanx/10 px-1.5 py-[1px] text-[8px] font-extrabold uppercase tracking-wide text-cyanx tabular-nums"
               title={`${p.percentil.selo} em ${p.percentil.rotulo} (${p.percentil.valor}/90) entre ${p.percentil.coorte} jogadores da posição ${p.percentil.grupo} — percentil ${p.percentil.percentil}. Fonte: FBref/Opta, temporada 2024-25.`}
             >
-              {p.percentil.selo} {p.percentil.rotulo}
+              {p.percentil.selo} {rotuloDoPercentil(p.percentil.rotulo)}
             </span>
           )}
           {p.tags?.map((t) => (

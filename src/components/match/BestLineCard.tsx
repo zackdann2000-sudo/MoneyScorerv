@@ -164,10 +164,16 @@ export default function BestLineCard({
             {/* Defesas Alvo (DvP): o que o adversário cede na métrica */}
             <DvpRow dvp={bl.dvp} adversario={adversario.name} />
 
-            {/* Gráfico de barras (Tailwind puro) — toque abre o modal de 10 jogos */}
+            {/* Gráfico de barras (Tailwind puro) — toque abre o modal de 10 jogos.
+                Amostra de H2H curta = leitura fraca: o gráfico fica a 50% de
+                opacidade em vez de parecer tão sólido quanto um com base. */}
             <button type="button" onClick={() => setModalOpen(true)} className="w-full text-left" aria-label="Abrir os últimos 10 jogos e o feito x cedido">
-              <GraficoBarras serie={bl.serie} linha={bl.linha} />
-              <span className="block text-center text-[8px] text-mut -mt-1 mb-1">toque para ver os 10 jogos · feito × cedido</span>
+              <div className={bl.taxas.h2h.indisponivel ? "opacity-50" : ""}>
+                <GraficoBarras serie={bl.serie} linha={bl.linha} unidade={unidade} />
+              </div>
+              <span className="block text-center text-[8px] text-mut -mt-1 mb-1">
+                {bl.taxas.h2h.indisponivel ? "amostra curta · leitura fraca · " : ""}toque para ver os 10 jogos · feito × cedido
+              </span>
             </button>
 
             {/* Rodapé: H2H · L5 · L10 · L20 */}
@@ -231,37 +237,60 @@ function Chip({ titulo, t }: { titulo: string; t: { acertos: number; total: numb
  * valor supera a linha; a linha tracejada marca a linha escolhida na altura
  * relativa ao maior valor da escala.
  */
-function GraficoBarras({ serie, linha }: { serie: { valor: number; hit: boolean }[]; linha: number }) {
+function GraficoBarras({
+  serie,
+  linha,
+  unidade,
+}: {
+  serie: { valor: number; hit: boolean }[];
+  linha: number;
+  /** "Escanteios", "Finalizações"… — vira o título do eixo Y (valor por jogo). */
+  unidade?: string;
+}) {
   if (!serie.length) return null;
   const maxValor = Math.max(...serie.map((b) => b.valor), linha) || 1;
-  const escala = maxValor + 1; // folga no topo para a linha/barras não colarem
+  const escala = Math.ceil(maxValor) + 1; // folga no topo para a linha/barras não colarem
   const linhaPct = (linha / escala) * 100;
+  const eixo = [escala, +(escala / 2).toFixed(1), 0];
 
   return (
     <div className="px-3 mt-3 mb-1">
-      <div className="relative h-28 rounded-lg bg-panel2/60 border border-line/60">
+      {/* Eixo Y: deixa explícito que a altura da barra é QUANTIDADE por jogo,
+          não porcentagem. Sem isso a barra vira "desenho" e o número não fala. */}
+      <p className="mb-1 flex items-center justify-between gap-2 text-[8px] font-extrabold uppercase tracking-wide text-mut">
+        <span>{unidade ? `${unidade} por jogo` : "quantidade por jogo"}</span>
+        <span className="normal-case font-bold tracking-normal text-mut/70">{linha > 0 ? `linha ${String(linha).replace(".", ",")}` : ""}</span>
+      </p>
+      <div className="flex items-stretch gap-1">
+        <div className="flex h-28 w-5 shrink-0 flex-col justify-between text-right text-[7px] font-bold tabular-nums leading-none text-mut/80">
+          {eixo.map((v, i) => (
+            <span key={i}>{String(v).replace(".", ",")}</span>
+          ))}
+        </div>
+        <div className="relative h-28 flex-1 rounded-lg bg-panel2/60 border border-line/60">
         {/* linha tracejada */}
         <div className="absolute left-1 right-1 flex items-center" style={{ bottom: `${linhaPct}%` }}>
           <div className="flex-1 border-t border-dashed border-acc2/80" />
           <span className="ml-1 text-[8px] font-extrabold text-acc2 tabular-nums">Over {String(linha).replace(".", ",")}</span>
         </div>
-        {/* barras */}
-        <div className="absolute inset-0 flex items-end gap-1 px-1 pb-0">
-          {serie.map((b, i) => {
-            const h = Math.max(4, (b.valor / escala) * 100);
-            return (
-              <div key={i} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
-                <div
-                  className={`w-full rounded-t ${b.hit ? "bg-acc" : "bg-line"}`}
-                  style={{ height: `${h}%`, boxShadow: b.hit ? "0 0 8px rgba(31,191,117,0.55)" : undefined }}
-                  title={`${b.valor} ${b.hit ? "(bateu)" : "(não bateu)"}`}
-                />
-              </div>
-            );
-          })}
+          {/* barras */}
+          <div className="absolute inset-0 flex items-end gap-1 px-1 pb-0">
+            {serie.map((b, i) => {
+              const h = Math.max(4, (b.valor / escala) * 100);
+              return (
+                <div key={i} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
+                  <div
+                    className={`w-full rounded-t ${b.hit ? "bg-acc" : "bg-line"}`}
+                    style={{ height: `${h}%`, boxShadow: b.hit ? "0 0 8px rgba(31,191,117,0.55)" : undefined }}
+                    title={`${b.valor} ${unidade ? unidade.toLowerCase() : ""} ${b.hit ? "(bateu)" : "(não bateu)"}`}
+                  />
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
-      <div className="flex justify-between text-[8px] text-mut mt-1">
+      <div className="flex justify-between pl-6 text-[8px] text-mut mt-1">
         <span>mais antigo</span>
         <span>mais recente</span>
       </div>

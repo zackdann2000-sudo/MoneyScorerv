@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Trophy, ChevronDown, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Candidato, MelhorApostaTime } from "@/lib/danielTipsScore";
+import { semValorPct, ODD_VALOR_MIN } from "@/lib/valorExibicao";
 import type { MercadoEdge } from "@/lib/edgeReal";
 import type { AjusteRotacao } from "@/lib/riscoRotacao";
 
@@ -130,8 +131,11 @@ function Serie({ serie }: { serie: (0 | 1)[] }) {
   );
 }
 
-function Selo({ pct }: { pct: number }) {
-  const elite = pct >= 85;
+function Selo({ pct, comValor }: { pct: number; comValor: boolean }) {
+  /* "Elite" exige valor: 96% de acerto com odd justa de 1,04 é acerto caro,
+     não achado — o selo vira "Sem valor" em vez de virar troféu. */
+  const elite = comValor && pct >= 85;
+  const rotulo = !comValor ? "Sem valor" : elite ? "Elite" : pct >= 75 ? "Forte" : "Ok";
   return (
     <span
       className="text-[9px] font-extrabold uppercase tracking-widest px-1.5 py-0.5 rounded-full"
@@ -140,7 +144,7 @@ function Selo({ pct }: { pct: number }) {
         color: elite ? "var(--acc)" : "var(--mut)",
       }}
     >
-      {elite ? "Elite" : pct >= 75 ? "Forte" : "Ok"}
+      {rotulo}
     </span>
   );
 }
@@ -163,13 +167,12 @@ function VsMercado({ edge }: { edge?: { mercados: MercadoEdge[]; fonteOdd: strin
 
   if (!edge) return null;
 
+  /* Sem preço de referência não há edge a explicar: em vez do bloco aberto com
+     parágrafo, fica só o aviso curto (o detalhe não existe para ser mostrado). */
   if (!melhor) {
     return (
-      <div className="mt-3 rounded-2xl border border-line/70 px-2.5 py-2">
-        <p className="text-[9px] font-extrabold uppercase tracking-widest text-mut">VS Mercado · edge real</p>
-        <p className="mt-1 text-[10px] text-mut">
-          Sem odd da Pinnacle para este jogo — sem preço de referência, não há edge a mostrar.
-        </p>
+      <div className="mt-3 rounded-xl border border-line/70 bg-panel2/40 px-2 py-1.5">
+        <p className="text-[9px] leading-snug text-mut">Odds de referência indisponíveis</p>
       </div>
     );
   }
@@ -395,6 +398,14 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
   const escopo = top.escopo === "jogo" ? "no jogo" : top.escopo === "casa" ? d.match?.home?.short || d.match?.home?.name : d.match?.away?.short || d.match?.away?.name;
   const rotulo = `${top.rotulo} · Mais de ${fmt(top.linha)}`;
 
+  /* Valor mínimo na vitrine: 90%+ de acerto paga odd justa abaixo de 1,19.
+     A linha continua na tela (o dado é real), mas sem selo de destaque e com
+     o motivo dito — esconder o motivo seria pior que não mostrar o card. */
+  const topComValor = !semValorPct(top.pct);
+  const alternativasTodas = m?.alternativas ?? [];
+  const alternativas = alternativasTodas.filter((c) => !semValorPct(c.pct));
+  const alternativasOcultas = alternativasTodas.length - alternativas.length;
+
   return (
     <section className="relative overflow-hidden rounded-3xl glass-card p-0.5" aria-label="Daniel Tips Score">
       {/* borda luminosa sutil — some no tema claro para não virar ruído */}
@@ -410,7 +421,7 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
           <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-acc">
             <Trophy size={13} /> Daniel Tips Score
           </p>
-          <Selo pct={top.pct} />
+          <Selo pct={top.pct} comValor={topComValor} />
         </div>
 
         <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-ink">{rotulo}</h3>
@@ -431,6 +442,12 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
             {top.ic && (
               <p className="mt-1 text-[10px] font-semibold text-mut tabular-nums">
                 IC 95%: {top.ic.low}–{top.ic.high}%
+              </p>
+            )}
+            {!topComValor && (
+              <p className="mt-1.5 max-w-[240px] rounded-lg border border-line/70 bg-panel2/50 px-2 py-1 text-[9px] leading-snug text-mut">
+                Acerto alto, preço baixo: acima de 90% a odd justa fica abaixo de{" "}
+                {ODD_VALOR_MIN.toFixed(2).replace(".", ",")} — sem valor real, por isso não vai como Elite.
               </p>
             )}
           </div>
@@ -511,20 +528,20 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
           </>
         )}
 
-        {m && m.alternativas.length > 0 && (
+        {alternativas.length > 0 && (
           <>
             <button
               onClick={() => setAberto((v) => !v)}
               aria-expanded={aberto}
               className="mt-3 flex w-full items-center justify-between rounded-xl border border-line/70 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-mut transition-colors hover:text-ink"
             >
-              {aberto ? "Ocultar" : `${m.alternativas.length} alternativas`}
+              {aberto ? "Ocultar" : `${alternativas.length} alternativas`}
               <ChevronDown size={13} className={`transition-transform ${aberto ? "rotate-180" : ""}`} />
             </button>
 
             {aberto && (
               <ul className="mt-1.5 divide-y divide-line/40">
-                {m.alternativas.map((c, i) => (
+                {alternativas.map((c, i) => (
                   <li key={`${c.metrica}-${c.escopo}-${c.linha}-${i}`} className="flex items-center justify-between gap-2 py-1.5">
                     <span className="min-w-0">
                       <span className="block truncate text-[11px] font-bold text-ink">
@@ -543,6 +560,13 @@ export default function DanielTipsCard({ matchId, league }: { matchId: string; l
               </ul>
             )}
           </>
+        )}
+
+        {alternativasOcultas > 0 && (
+          <p className="mt-1.5 text-[9px] leading-snug text-mut/70">
+            {alternativasOcultas} linha{alternativasOcultas === 1 ? "" : "s"} com acerto acima de 90% ficou fora das
+            alternativas por não ter valor na odd justa.
+          </p>
         )}
 
         <VsMercado edge={d.edge} />

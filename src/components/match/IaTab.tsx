@@ -8,6 +8,7 @@ import PilaresAnalise from "./PilaresAnalise";
 import AlertaEscalacaoSelo from "./AlertaEscalacaoSelo";
 import type { AlertaEscalacao } from "@/lib/alertaEscalacao";
 import { decomporPilares, oddDoMercado, type MercadoPilarId } from "@/lib/pilares";
+import { humanizar } from "@/lib/textosUi";
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -172,7 +173,7 @@ export default function IaTab({ matchId, league, odds }: { matchId: string; leag
           <p className="text-[10px] font-bold text-purple flex items-center gap-1">
             <BrainCircuit size={10} /> Confronto direto ajustou o modelo
           </p>
-          <p className="text-[9px] text-mut leading-snug mt-0.5">{a.h2hAjuste.texto}</p>
+          <p className="text-[9px] text-mut leading-snug mt-0.5">{humanizar(String(a.h2hAjuste.texto ?? ""))}</p>
         </div>
       )}
 

@@ -217,7 +217,7 @@ export default function BetSlipDock() {
                         }`}
                       >
                         <Anchor size={8} />
-                        {s.oddPinnacle != null ? "Pinnacle" : "sem âncora"}
+                        {s.oddPinnacle != null ? "Pinnacle" : "Odd indisponível"}
                       </p>
                     </div>
                     <button
