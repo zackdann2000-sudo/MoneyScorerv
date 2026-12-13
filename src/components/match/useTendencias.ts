@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Periodo, QuentesLado, Sequencia, Tendencia } from "@/lib/tendencias";
 import type { PadraoConsistente } from "@/lib/padraoConsistente";
+import type { ResultadoEscanteios } from "@/lib/escanteiosRapidos";
 
 /**
  * Hook único para `/api/matches/[id]/tendencias`.
@@ -41,6 +42,17 @@ export type TendenciasResp = {
   };
   quentes: { casa: QuentesLado; fora: QuentesLado };
   padraoConsistente?: { casa: PadraoConsistente | null; fora: PadraoConsistente | null };
+  /**
+   * Escanteios rápidos. Hoje vem pela via `primeiro-tempo` — a ESPN não publica
+   * minuto de escanteio no histórico por time (ver `lib/escanteiosRapidos.ts`).
+   */
+  escanteiosRapidos?: {
+    temMinutoNoHistorico: boolean;
+    meta1T: number;
+    minutoCortePedido: number;
+    casa: ResultadoEscanteios;
+    fora: ResultadoEscanteios;
+  };
   fontes: {
     casa: { origem: string; idadeMin: number | null; fonte: string; jogos: number };
     fora: { origem: string; idadeMin: number | null; fonte: string; jogos: number };

@@ -31,6 +31,11 @@ import {
 } from "@/lib/tendencias";
 import { amostraDe, historicoDoConfronto, metaAmostra } from "@/lib/tendenciasFonte";
 import { calcularPadraoConsistente, JANELA_PADRAO_MAX } from "@/lib/padraoConsistente";
+import { calcularEscanteios1T, META_HT_PADRAO, MINUTO_CORTE_PADRAO } from "@/lib/escanteiosRapidos";
+import { halvesPorEspnIds } from "@/lib/hub/halvesQueries";
+/* Mesma leitura de 1º tempo que o Tips Radar usa (`montarHt`), para o app
+   não contar duas verdades diferentes sobre o mesmo cache. */
+import { montarHt } from "@/lib/tipsRadar";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +97,30 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       }).principal,
     };
 
+    /* ESCANTEIOS RÁPIDOS — a ESPN não publica minuto de escanteio no histórico
+       por time (ver `escanteiosRapidos.ts`), então o filtro publicado é o de
+       1º tempo (`match_halves_cache`). Uma query `IN (...)` para os dois lados;
+       falha de banco não derruba a tela: cai em "sem dados". */
+    const idsEscanteio = [...hist.casa.jogos, ...hist.fora.jogos].map((g) => g.id);
+    const halves = await halvesPorEspnIds(idsEscanteio).catch(() => new Map());
+    const comHalves = (jogos: typeof hist.casa.jogos) =>
+      jogos.map((g) => {
+        const ht = montarHt(halves.get(String(g.id))?.firstHalf ?? null, g.home === true);
+        return ht
+          ? { ...g, htCorners: ht.corners, htOppCorners: ht.oppCorners }
+          : g;
+      });
+    const jogosCasa = comHalves(hist.casa.jogos);
+    const jogosFora = comHalves(hist.fora.jogos);
+    const escanteiosRapidos = {
+      /** Veredito da auditoria: `false` = não existe minuto no histórico. */
+      temMinutoNoHistorico: false,
+      meta1T: META_HT_PADRAO,
+      minutoCortePedido: MINUTO_CORTE_PADRAO,
+      casa: calcularEscanteios1T(jogosCasa, META_HT_PADRAO),
+      fora: calcularEscanteios1T(jogosFora, META_HT_PADRAO),
+    };
+
     return NextResponse.json({
       match: {
         id: m.id,
@@ -121,6 +150,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
         fora: gerarQuentes(fora, amostra),
       },
       padraoConsistente,
+      escanteiosRapidos,
       fontes: {
         casa: metaAmostra(hist.casa),
         fora: metaAmostra(hist.fora),

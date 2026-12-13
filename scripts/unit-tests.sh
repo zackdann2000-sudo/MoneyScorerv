@@ -91,6 +91,7 @@ SUITES+=(
   "frequencia|src/lib/frequencia.test.cjs"
   "tendencias|src/lib/tendencias.test.cjs"
   "padraoConsistente|src/lib/padraoConsistente.test.cjs"
+  "escanteiosRapidos|src/lib/escanteiosRapidos.test.cjs"
   "screener|src/lib/screener.test.cjs"
   "screenerProps|src/lib/screenerProps.test.cjs"
   "tipsRadar|src/lib/tipsRadar.test.cjs"

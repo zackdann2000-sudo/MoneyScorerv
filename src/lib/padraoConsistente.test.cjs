@@ -162,4 +162,89 @@ function jogo(i, overrides = {}) {
   assert.strictEqual(res.principal.serie[0], 1);
 }
 
+/* 7. TOP 1 DE OURO: com 80%+ disponível, a faixa de reserva nunca aparece */
+{
+  // 16 jogos: faltas 10+ em 100% (ouro), posse > 50 só em 12/16 = 75% (reserva)
+  const jogos = Array.from({ length: 16 }, (_, i) =>
+    jogo(i, { fouls: 10, gf: 0, ga: 1, poss: i < 12 ? 54 : 40 }),
+  );
+  const res = calcularPadraoConsistente(jogos, { teamName: "Palmeiras" });
+  assert.strictEqual(res.principal.id, "fouls_10_plus");
+  assert.strictEqual(res.principal.nivel, "ouro");
+  assert.strictEqual(res.alternativos.length, 0, "produto não publica lista de medianos");
+}
+
+/* 8. Sem padrão de 80%: cai para o melhor >= 70% e marca como reserva */
+{
+  // 10 jogos: 7 de 10 com 12+ faltas = 70% (o único candidato acima do piso).
+  // Placar alternado 1-0 / 0-1 para nenhuma regra de resultado chegar a 80%.
+  const jogos = Array.from({ length: 10 }, (_, i) =>
+    jogo(i, {
+      fouls: i < 7 ? 13 : 4,
+      gf: i % 2 === 0 ? 1 : 0,
+      ga: i % 2 === 0 ? 0 : 1,
+      poss: 45,
+      corners: 1,
+      shots: 5,
+      sot: 1,
+      passPct: 60,
+    }),
+  );
+  const res = calcularPadraoConsistente(jogos);
+  assert.ok(res.principal);
+  assert.strictEqual(res.principal.id, "fouls_12_plus");
+  assert.strictEqual(res.principal.porcentagem, 70);
+  assert.strictEqual(res.principal.nivel, "reserva");
+}
+
+/* 9. Nada >= 70%: null (sem card) */
+{
+  // 10 jogos alternando tudo (metade bate, metade não): nenhuma métrica
+  // passa de 50%, então nada chega nem ao piso de 70%.
+  const jogos = Array.from({ length: 10 }, (_, i) =>
+    jogo(i, {
+      fouls: i % 2 ? 4 : 13,
+      poss: i % 2 ? 40 : 58,
+      corners: i % 2 ? 1 : 6,
+      shots: i % 2 ? 4 : 14,
+      sot: i % 2 ? 0 : 5,
+      passPct: i % 2 ? 60 : 85,
+      yellow: i % 2 ? 0 : 1,
+      gf: i % 2 ? 0 : 1,
+      ga: i % 2 ? 1 : 0,
+    }),
+  );
+  const res = calcularPadraoConsistente(jogos);
+  assert.strictEqual(res.principal, null);
+}
+
+/* 10. Catálogo novo: posse > 60, impedimentos 3+, defesas 4+, cartões 3+ */
+{
+  const casos = [
+    { over: { poss: 66 }, id: "poss_gt_60" },
+    { over: { offsides: 4 }, id: "offsides_3_plus" },
+    { over: { saves: 6 }, id: "saves_4_plus" },
+    { over: { yellow: 3, red: 0 }, id: "cards_3_plus" },
+  ];
+  for (const { over, id } of casos) {
+    const jogos = Array.from({ length: 12 }, (_, i) => jogo(i, { ...over, gf: 0, ga: 1 }));
+    const res = calcularPadraoConsistente(jogos);
+    assert.ok(res.principal, `deveria detectar ${id}`);
+    assert.strictEqual(res.principal.id, id);
+    assert.strictEqual(res.principal.porcentagem, 100);
+    assert.strictEqual(res.principal.nivel, "ouro");
+  }
+}
+
+/* 11. Métrica nova ausente (offsides/saves) não vira 0 nem quebra a conta */
+{
+  const jogos = Array.from({ length: 10 }, (_, i) => {
+    const g = jogo(i, { gf: 0, ga: 1, fouls: 5, poss: 40, corners: 1, shots: 4, sot: 1 });
+    delete g.passPct;
+    return g;
+  });
+  const res = calcularPadraoConsistente(jogos);
+  assert.strictEqual(res.principal, null, "sem dado de offsides/saves nada é publicado por elas");
+}
+
 console.log("padraoConsistente.test.cjs OK");

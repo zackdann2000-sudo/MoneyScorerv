@@ -1,19 +1,137 @@
 # Graph Report
 
-Generated: 2026-12-08T01:31:53.975Z
+Generated: 2026-12-13T16:33:48.323Z
 
 ## Summary
 
-- **Nodes:** 4653
-- **Edges:** 10665
-- **Communities:** 165
-- **God nodes:** 203
+- **Nodes:** 10620
+- **Edges:** 25199
+- **Communities:** 194
+- **God nodes:** 389
 
 ## Communities
 
-### react (598 member(s))
+### ./app-DLBnB-P6.js (1314 member(s))
 
+- replica/statz/_work/js/_plugin-vue_export-helper-DlAUqK2U.js
+- replica/statz/_work/js/_plugin-vue_export-helper-DlAUqK2U.js::_
+- function s
+- ./About-8RlrLzyC.js
+- ./AccaBttsCard-D8hTyf5i.js
+- ./AccaBttsRow-CwAjStkB.js
+- ./AccaFtrCard-BCzUyDjW.js
+- ./AccaFtrRow-fesou1l9.js
+- replica/statz/_work/js/accaLocale-C3eW8_Ik.js
+- function a
+- function c
+- function C
+- replica/statz/_work/js/accaLocale-C3eW8_Ik.js::e
+- function f
+- function F
+- function I
+- function L
+- function M
+- replica/statz/_work/js/accaLocale-C3eW8_Ik.js::p
+- function S
+- function u
+- function z
+- function Z
+- ./AccaRecord-nTF6nXPy.js
+- ./AccaSheet-CIqUgTSw.js
+- ...and 1289 more
+
+### replica/statz/_raw/js/app-C_noSiin.js (1108 member(s))
+
+- replica/statz/_raw/js/_plugin-vue_export-helper-DlAUqK2U.js
+- replica/statz/_raw/js/_plugin-vue_export-helper-DlAUqK2U.js::_
+- function s
+- ./About-BT3fL39Z.js
+- ./AccaBttsCard-CVYJhNMM.js
+- ./AccaBttsRow-G6ITQJcS.js
+- ./AccaFtrCard-BzQJSKQq.js
+- ./AccaFtrRow-DJ-AKTLk.js
+- ./AccaRecord-D_Wa2S-g.js
+- ./AccaSheet-C7LuIP9V.js
+- ./AccountDeletion-BnswX81w.js
+- ./Accounts-B0r4Mqja.js
+- ./Accuracy-14DrYQWE.js
+- ./AccuracyDrillDown-1FSsSf_H.js
+- ./Acquisition-Bd1bosAU.js
+- ./ActionSheet-BZKSzna8.js
+- ./ActiveAxisHeading-CSjkUXnB.js
+- ./ActiveSubscribers-BW9irlx_.js
+- ./AdvertiserReporting-DKK0g8kb.js
+- ./Advertisers-BclwygEX.js
+- ./AerialDuels-WiORiBVy.js
+- ./AiFootballPredictions-C3tkpsjN.js
+- ./AllSports-PfOj1lJ7.js
+- ./AllTime-BDAJ1pum.js
+- ./AlreadyPro-vIE21TG7.js
+- ...and 1083 more
+
+### replica/statz/_work/js/app-C_noSiin.js (945 member(s))
+
+- ./About-BT3fL39Z.js
+- ./AccaBttsCard-CVYJhNMM.js
+- ./AccaBttsRow-G6ITQJcS.js
+- ./AccaFtrCard-BzQJSKQq.js
+- ./AccaFtrRow-DJ-AKTLk.js
+- ./AccaRecord-D_Wa2S-g.js
+- ./AccaSheet-C7LuIP9V.js
+- ./AccountDeletion-BnswX81w.js
+- ./Accounts-B0r4Mqja.js
+- ./Accuracy-14DrYQWE.js
+- ./AccuracyDrillDown-1FSsSf_H.js
+- ./Acquisition-Bd1bosAU.js
+- ./ActionSheet-BZKSzna8.js
+- ./ActiveAxisHeading-CSjkUXnB.js
+- ./ActiveSubscribers-BW9irlx_.js
+- ./AdvertiserReporting-DKK0g8kb.js
+- ./Advertisers-BclwygEX.js
+- ./AerialDuels-WiORiBVy.js
+- ./AiFootballPredictions-C3tkpsjN.js
+- ./AllSports-PfOj1lJ7.js
+- ./AllTime-BDAJ1pum.js
+- ./AlreadyPro-vIE21TG7.js
+- ./ApiTokenManager-BIWNG4xg.js
+- replica/statz/_work/js/app-C_noSiin.js
+- function __vite__mapDeps
+- ...and 920 more
+
+### @/db (909 member(s))
+
+- @/components/CtaTrial
+- @/components/DestaquesDia
+- @/components/FiltrosLinks
+- @/components/OportunidadesLista
+- @/components/PainelCamadas
+- @/db
+- @/db/hub-schema
+- @/db/schema
+- @/lib/alertaEscalacao
+- @/lib/alertDiff
+- @/lib/apitou/analise
+- @/lib/apitou/particoes
+- @/lib/apitou/store
+- @/lib/appConfig
+- @/lib/arbitros
+- @/lib/arbitrosFonte
+- @/lib/auth
+- @/lib/backtest
+- @/lib/bankers
+- @/lib/bankersLedger
+- @/lib/cache
+- @/lib/camadas
+- @/lib/credibility
+- @/lib/cronAuth
+- @/lib/destaques
+- ...and 884 more
+
+### react (893 member(s))
+
+- @/components/AnalyticsPageview
 - @/components/apitou/AnaliseTab
+- @/components/apitou/BetSlipDock
 - @/components/apitou/DesajustesTab
 - @/components/apitou/JogosTab
 - @/components/BuscaGlobal
@@ -21,6 +139,7 @@ Generated: 2026-12-08T01:31:53.975Z
 - @/components/ConfiraAConta
 - @/components/DateStrip
 - @/components/DateStrip7
+- @/components/DesempenhoHistorico
 - @/components/ElencoBase
 - @/components/ExploreSheet
 - @/components/FaixaRisco
@@ -31,45 +150,71 @@ Generated: 2026-12-08T01:31:53.975Z
 - @/components/gameread/PropsTab
 - @/components/H2HPalpiteCard
 - @/components/home/Atalhos
-- @/components/hub/OddsMultiCasa
-- @/components/ImgRemoto
-- @/components/InstallApp
-- @/components/kingstats/DesempenhoTab
-- @/components/kingstats/JogoDetalhe
-- @/components/kingstats/JogosTab
-- @/components/kingstats/OportunidadesTab
-- ...and 573 more
+- @/components/home/ComparativoMetodo
+- @/components/hub/AiReport
+- @/components/hub/DestaquesConfronto
+- @/components/hub/FatoresXg
+- ...and 868 more
 
-### @/db (586 member(s))
+### ./vendor-WjjG8Nmy.js (825 member(s))
 
-- @/components/CtaTrial
-- @/db
-- @/db/hub-schema
-- @/db/schema
-- @/lib/alertDiff
-- @/lib/appConfig
-- @/lib/auth
-- @/lib/cache
-- @/lib/credibility
-- @/lib/cronAuth
-- @/lib/duelosEngine
-- @/lib/engine
-- @/lib/espn
-- @/lib/espnTempos
-- @/lib/fallbackPlayersDb
-- @/lib/fallbackSync
-- @/lib/fcm
-- @/lib/feitoCedido
-- @/lib/fiveDollar
-- @/lib/goalApi
-- @/lib/golsLadder
-- @/lib/h2hPropsSummary
-- @/lib/halves
-- @/lib/hub/halvesQueries
-- @/lib/keys
-- ...and 561 more
+- ./vendor-WjjG8Nmy.js
+- function __
+- function _b
+- function _c
+- function _E
+- function _f
+- function _g
+- function _h
+- function _l
+- function _m
+- function _r
+- function _s
+- function _S
+- function _T
+- function _w
+- function _y
+- function $c
+- function $d
+- function $E
+- function $i
+- function $o
+- function $p
+- function $r
+- function $S
+- function $t
+- ...and 800 more
 
-### replica/sokkerpro/evidence/EV-002-bundle-main.js (548 member(s))
+### ./vendor-WjjG8Nmy.js (825 member(s))
+
+- ./vendor-WjjG8Nmy.js
+- function __
+- function _b
+- function _c
+- function _E
+- function _f
+- function _g
+- function _h
+- function _l
+- function _m
+- function _r
+- function _s
+- function _S
+- function _T
+- function _w
+- function _y
+- function $c
+- function $d
+- function $E
+- function $i
+- function $o
+- function $p
+- function $r
+- function $S
+- function $t
+- ...and 800 more
+
+### replica/sokkerpro/evidence/EV-002-bundle-main.js (568 member(s))
 
 - replica/sokkerpro/evidence/EV-002-bundle-main.js
 - function __vite__mapDeps
@@ -96,9 +241,9 @@ Generated: 2026-12-08T01:31:53.975Z
 - function ad
 - function Ad
 - function ai
-- ...and 523 more
+- ...and 543 more
 
-### assert (247 member(s))
+### assert (381 member(s))
 
 - assert
 - html2canvas-pro
@@ -125,9 +270,38 @@ Generated: 2026-12-08T01:31:53.975Z
 - const OWNER_EMAILS
 - const TRIAL_DAYS
 - src/lib/bestLine.test.cjs
-- ...and 222 more
+- ...and 356 more
 
-### src/lib/espn.ts (219 member(s))
+### replica/statz/_work/js/vendor-WjjG8Nmy.js::o (381 member(s))
+
+- function y
+- function Fe
+- replica/statz/_work/js/app-C_noSiin.js::_
+- replica/statz/_work/js/app-C_noSiin.js::a
+- replica/statz/_work/js/app-C_noSiin.js::A
+- replica/statz/_work/js/app-C_noSiin.js::b
+- replica/statz/_work/js/app-C_noSiin.js::c
+- replica/statz/_work/js/app-C_noSiin.js::C
+- replica/statz/_work/js/app-C_noSiin.js::d
+- replica/statz/_work/js/app-C_noSiin.js::f
+- replica/statz/_work/js/app-C_noSiin.js::F
+- replica/statz/_work/js/app-C_noSiin.js::g
+- replica/statz/_work/js/app-C_noSiin.js::h
+- replica/statz/_work/js/app-C_noSiin.js::i
+- replica/statz/_work/js/app-C_noSiin.js::l
+- replica/statz/_work/js/app-C_noSiin.js::o
+- replica/statz/_work/js/app-C_noSiin.js::p
+- replica/statz/_work/js/app-C_noSiin.js::s
+- replica/statz/_work/js/app-C_noSiin.js::t
+- replica/statz/_work/js/app-C_noSiin.js::u
+- function z
+- replica/statz/_work/js/app-DLBnB-P6.js::_
+- replica/statz/_work/js/app-DLBnB-P6.js::F
+- replica/statz/_work/js/app-DLBnB-P6.js::u
+- function b
+- ...and 356 more
+
+### src/lib/espn.ts (272 member(s))
 
 - web-push
 - scripts/debug-team-stats.ts
@@ -154,12 +328,68 @@ Generated: 2026-12-08T01:31:53.975Z
 - function evOf
 - function lineNumber
 - function marketOddFor
-- ...and 194 more
+- ...and 247 more
 
-### node:fs (160 member(s))
+### src/lib/model.ts (257 member(s))
 
-- @/lib/fallbackPlayers
-- @/lib/playerKey
+- drizzle-orm/node-postgres
+- scripts/fadiga-brier.ts
+- function arg
+- function brier1x2
+- function brierBin
+- function deslocar
+- function fmt
+- function jogoDoTime
+- function jogoDoTimeFora
+- function main
+- function media
+- function pareado
+- function sinal
+- scripts/hub-backfill-cards.ts
+- function aplicarLote
+- function arg
+- function flag
+- function main
+- function num
+- scripts/rho-brier.ts
+- function arg
+- function brier
+- function chaveDaGrade
+- function clamp01
+- function fatorial
+- ...and 232 more
+
+### node:assert/strict (192 member(s))
+
+- node:assert/strict
+- src/lib/alertaEscalacao.test.cjs
+- function fator
+- function t
+- src/lib/alertaEscalacao.ts
+- function alertaPrincipal
+- function alertasDeDesfalques
+- function alertasDeEscalacao
+- function arred
+- function detalheDoAlerta
+- function impactoPctDoFator
+- function mesclarAlertas
+- function num
+- function ordenar
+- src/lib/apitou/paraTendencias.ts
+- function amostraDaSerie
+- function num
+- function tendenciasDoResumo
+- src/lib/backtest.test.cjs
+- function pick
+- function t
+- src/lib/backtest.ts
+- function dois
+- function filtrarPicks
+- function liquidada
+- ...and 167 more
+
+### node:fs (166 member(s))
+
 - dotenv
 - node:child_process
 - node:crypto
@@ -183,96 +413,11 @@ Generated: 2026-12-08T01:31:53.975Z
 - function carregarParser
 - function erro
 - function flag
-- ...and 135 more
+- function gravarNoBanco
+- function idadeAtualMin
+- ...and 141 more
 
-### src/app/hub/[id]/page.tsx (157 member(s))
-
-- @/components/hub/AiReport
-- @/components/hub/DestaquesConfronto
-- @/components/hub/FatoresXg
-- @/components/hub/PadroesEstatisticos
-- @/lib/alertaEscalacao
-- @/lib/alertScan
-- @/lib/camadas
-- @/lib/comboBuilder
-- @/lib/danielTipsScore
-- @/lib/edgeReal
-- @/lib/forcaAdversarioDados
-- @/lib/frequencia
-- @/lib/h2hEngine
-- @/lib/hub/aiReport
-- @/lib/hub/fatoresXg
-- @/lib/hub/padroes
-- @/lib/hub/queries
-- @/lib/hub/resolver
-- @/lib/model
-- @/lib/perfilConfronto
-- @/lib/riscoRotacao
-- @/lib/tendencias
-- @/lib/tendenciasFonte
-- @/lib/vereditoEngine
-- @/lib/xgOfficial
-- ...and 132 more
-
-### src/lib/providers.ts (138 member(s))
-
-- @/lib/encryption
-- @/lib/trackStats
-- node:assert
-- scripts/test-track-record.ts
-- function main
-- function perto
-- src/lib/espnTempos.test.cjs
-- function teste
-- src/lib/espnTempos.ts
-- function cartoesPorTempoEspn
-- function golsPorTempoEspn
-- function ladosDoHeader
-- function num
-- function splitDoEspn
-- function vazio
-- src/lib/hub/estadoJogo.test.cjs
-- src/lib/hub/estadoJogo.ts
-- function estadoDoJogo
-- const HORAS_ATE_ENCERRAR
-- src/lib/hub/smStats.test.cjs
-- function linha
-- function teste
-- src/lib/hub/smStats.ts
-- function chave
-- function ladoDaLinha
-- ...and 113 more
-
-### src/lib/model.ts (131 member(s))
-
-- scripts/rho-impacto.ts
-- function amostraAoVivo
-- function arg
-- function grade1X2
-- function imprimir
-- function jogo
-- function main
-- function medir
-- function pad
-- function padL
-- function pct1
-- function pickDo
-- function pp
-- function serie
-- src/lib/camadas.test.cjs
-- function historico
-- function jogo
-- function t
-- src/lib/camadas.ts
-- function camada
-- function camadaDixon
-- function camadaForma
-- function camadaMercado
-- function camadaPoisson
-- function camadaXg
-- ...and 106 more
-
-### src/lib/apitou/store.ts (126 member(s))
+### src/lib/apitou/store.ts (156 member(s))
 
 - Error
 - fs
@@ -299,97 +444,13 @@ Generated: 2026-12-08T01:31:53.975Z
 - function entradaMotor
 - function extrairDesajustes
 - function statDoJogador
-- ...and 101 more
+- ...and 131 more
 
-### src/db/schema.ts (113 member(s))
+### src/lib/playerPropsEngine.ts (113 member(s))
 
-- drizzle-orm/node-postgres
-- scripts/hub-backfill-cards.ts
-- function aplicarLote
-- function arg
-- function flag
-- function main
+- function ajusteAssistenciasPorXag
+- function ajustePassesPorProgressao
 - function num
-- scripts/rho-brier.ts
-- function arg
-- function brier
-- function chaveDaGrade
-- function clamp01
-- function fatorial
-- function fmt
-- function grade
-- function lerCongelado
-- function logLoss
-- function main
-- function media
-- function pareado
-- function poisson
-- function sinal
-- scripts/rho-otimo.ts
-- function arg
-- function flag
-- ...and 88 more
-
-### src/app/edge/page.tsx (111 member(s))
-
-- @/components/DesempenhoHistorico
-- @/components/DestaquesDia
-- @/components/FiltrosLinks
-- @/components/OportunidadesLista
-- @/components/PainelCamadas
-- @/components/SeloFrescor
-- @/components/ValorEsperado
-- @/lib/backtest
-- @/lib/bankers
-- @/lib/bankersLedger
-- @/lib/destaques
-- @/lib/download
-- @/lib/exportacao
-- @/lib/idadeDado
-- @/lib/opportunitiesEngine
-- @/lib/rankingsData
-- @/lib/rankingsEngine
-- @/lib/trackRecord
-- @/lib/valueBet
-- scripts/track-record.ts
-- function arg
-- function flag
-- function main
-- src/app/api/backtest/route.ts
-- const dynamic
-- ...and 86 more
-
-### node:assert/strict (98 member(s))
-
-- node:assert/strict
-- src/lib/alertaEscalacao.test.cjs
-- function fator
-- function t
-- src/lib/alertaEscalacao.ts
-- function alertaPrincipal
-- function alertasDeDesfalques
-- function alertasDeEscalacao
-- function arred
-- function detalheDoAlerta
-- function impactoPctDoFator
-- function mesclarAlertas
-- function num
-- function ordenar
-- src/lib/backtest.test.cjs
-- function pick
-- function t
-- src/lib/backtest.ts
-- function dois
-- function filtrarPicks
-- function liquidada
-- function msData
-- function oddValida
-- function opcoesDoLedger
-- function rodarBacktest
-- ...and 73 more
-
-### src/lib/playerPropsEngine.ts (98 member(s))
-
 - src/lib/duelosEngine.test.cjs
 - function jog
 - src/lib/duelosEngine.ts
@@ -412,39 +473,7 @@ Generated: 2026-12-08T01:31:53.975Z
 - function pct
 - const PESO_FORMA
 - const PESO_H2H
-- const PESO_LIGA
-- const PISO_PROB
-- function taxaDeSerie
-- ...and 73 more
-
-### src/lib/tendencias.ts (91 member(s))
-
-- src/lib/apitou/paraTendencias.ts
-- function amostraDaSerie
-- function num
-- function tendenciasDoResumo
-- src/lib/danielTipsScore.test.cjs
-- function jogo
-- function serie
-- function test
-- src/lib/danielTipsScore.ts
-- function avaliarLinhas
-- function candidatosDoJogo
-- function candidatosDoTime
-- function confirmacaoH2H
-- function danielTipsScore
-- function mediaDe
-- function melhorApostaDoTime
-- function melhorLinha
-- const MIN_JOGOS_MATCHUP
-- function num
-- function ordenar
-- const PISO_ACERTO
-- src/lib/frequencia.test.cjs
-- function jogo
-- function serie
-- function test
-- ...and 66 more
+- ...and 88 more
 
 ### src/lib/formaRecente.ts (84 member(s))
 
@@ -475,63 +504,63 @@ Generated: 2026-12-08T01:31:53.975Z
 - const FATOR_H2H_MAX
 - ...and 59 more
 
-### src/app/arbitros/[slug]/page.tsx (65 member(s))
+### src/db/schema.ts (78 member(s))
 
-- @/lib/apitou/analise
-- @/lib/apitou/particoes
-- @/lib/apitou/store
-- @/lib/arbitros
-- @/lib/arbitrosFonte
-- @/lib/hub/halvesSync
-- @/lib/hub/sync-runner
-- @/lib/pipelineHealth
-- @/lib/rankingsWarm
-- src/app/api/apitou/desajustes/route.ts
-- const dynamic
-- function GET
-- src/app/api/apitou/jogo/[id]/route.ts
-- const dynamic
-- function GET
-- function resumoDesajustes
-- function resumoProps
-- src/app/api/apitou/jogos/route.ts
-- const dynamic
-- function GET
-- src/app/api/apitou/sync/route.ts
-- const dynamic
-- function executarSync
-- function GET
-- function iguaisSeguro
-- ...and 40 more
+- src/db/hub-schema.ts
+- const hubAiReport
+- const hubAnalysis
+- const hubArbitrage
+- const hubArbitrageLeg
+- const hubBookmakerOdd
+- const hubFavoriteTeam
+- const hubFixture
+- const hubFixtureContext
+- const hubFixtureSource
+- const hubJobLog
+- const hubLeague
+- const hubLineup
+- const hubLineupPlayer
+- const hubOpportunity
+- const hubOutlier
+- const hubPlayer
+- const hubPlayerStat
+- const hubPredictionRow
+- const hubPrompt
+- const hubPurchase
+- const hubReferee
+- const hubRefereeAppearance
+- const hubScenario
+- const hubScenarioLeg
+- ...and 53 more
 
-### src/app/palpites/[liga]/page.tsx (63 member(s))
+### src/lib/understat.ts (74 member(s))
 
-- @/components/match/MatchClient
-- @/components/QuotaConsumo
-- @/components/screener/PropsScreener
-- @/components/seo/IndiceMercados
-- @/components/seo/PaginaMercado
-- @/lib/hub/amostra
-- @/lib/seoLigaDados
-- @/lib/seoLigas
-- @/lib/seoMercadoDados
-- @/lib/seoMercadoMontagem
-- @/lib/seoMercados
-- next
-- next.config.ts
-- scripts/seo-check.ts
-- function main
-- function motivo
-- src/app/jogos/[id]/page.tsx
-- function generateMetadata
-- function MatchPage
-- src/app/palpites/[liga]/page.tsx
-- function CardJogo
-- function Destaque
-- function diaSP
-- const dynamicParams
-- function Faq
-- ...and 38 more
+- src/lib/players.test.cjs
+- function t
+- src/lib/players.ts
+- function acharJogador
+- function normJogador
+- function xgDoJogador
+- src/lib/playersStore.ts
+- function jogadoresUnderstat
+- function xgJogadorDaPartida
+- src/lib/understat.test.cjs
+- function perto
+- function rede
+- function t
+- src/lib/understat.ts
+- function acharTime
+- function bloquearUnderstat
+- function decodificarUnderstat
+- function extrairBloco
+- function getUnderstatXG
+- function isUnderstatLeague
+- function liberarUnderstat
+- const MANUTENCAO_MS
+- const MANUTENCAO_TEXTO
+- function normUnderstat
+- function paginaEmManutencao
+- ...and 49 more
 
 ### src/lib/bankers.ts (61 member(s))
 
@@ -591,34 +620,34 @@ Generated: 2026-12-08T01:31:53.975Z
 - const LIMITE_JOGOS
 - ...and 32 more
 
-### src/lib/forcaAdversario.ts (56 member(s))
+### replica/betmines/brier_benchmark.py (50 member(s))
 
-- src/lib/forcaAdversario.test.cjs
-- src/lib/forcaAdversario.ts
-- function arred3
-- function clamp
-- const FATOR_MAX
-- const FATOR_MIN
-- function fatorAjusteAdversario
-- function fatorAjusteGolsSofridos
-- function fatorPorForca
-- const FORCA_NEUTRA
-- function forcaDoTime
-- function forcaPorPPG
-- function forcasDaTabela
-- const INTENSIDADE_MAX
-- const INTENSIDADE_PADRAO
-- const MEIA_FORCA_EMPATE
-- const MIN_AJUSTE
-- const MIN_FORCAS
-- const MIN_TIMES_TABELA
-- function normalizarIntensidade
-- function normalizarNome
-- function pontosAjustados
-- function fatorFormaAjustada
-- src/lib/h2hEngine.test.cjs
-- function semJogador
-- ...and 31 more
+- argparse
+- glob
+- hashlib
+- html
+- json
+- math
+- os
+- PIL
+- re
+- statistics
+- struct
+- sys
+- time
+- traceback
+- urllib.request
+- zlib
+- replica/_tools/extract_page.py
+- function extract
+- replica/aiscore/pbdec.py
+- function _is_msg
+- function decode
+- function main
+- function read_varint
+- function try_message
+- replica/betmines/brier_benchmark.py
+- ...and 25 more
 
 ### src/lib/momentum.ts (46 member(s))
 
@@ -678,92 +707,34 @@ Generated: 2026-12-08T01:31:53.975Z
 - const dynamic
 - ...and 20 more
 
-### replica/betmines/brier_benchmark.py (42 member(s))
+### src/lib/hub/analystTypes.test.cjs (42 member(s))
 
-- glob
-- hashlib
-- json
-- math
-- os
-- PIL
-- re
-- statistics
-- struct
-- sys
-- time
-- urllib.request
-- zlib
-- replica/aiscore/pbdec.py
-- function _is_msg
-- function decode
-- function main
-- function read_varint
-- function try_message
-- replica/betmines/brier_benchmark.py
-- function brier3
-- function devig
-- function dixon_coles
-- function fetch
-- function load_cache
+- @/lib/prompts/analystPrompts
+- src/lib/hub/analystInput.ts
+- function buildAnalystInput
+- function finitoOuNulo
+- function iso
+- function linhasDeOdd
+- src/lib/hub/analystReport.ts
+- function analistaConfigurado
+- function baseUrl
+- function chamarLLM
+- function chave
+- function extrairJSON
+- function gerarAnaliseAnalista
+- function lerRelatorioAnalista
+- function modelo
+- const modeloAnalista
+- function salvarRelatorioAnalista
+- src/lib/hub/analystTypes.test.cjs
+- function analysisFake
+- function ctxFake
+- function eq
+- function t
+- src/lib/hub/analystTypes.ts
+- const BLOCOS_QUANT
+- function isObj
 - ...and 17 more
-
-### src/components/match/BestLineCard.tsx (39 member(s))
-
-- @/components/AnalyticsPageview
-- @/components/apitou/BetSlipDock
-- @/components/Shell
-- @/context/OddsFormatContext
-- @/lib/bestLine
-- @/lib/mercadosEsperados
-- @/lib/mercadosPoisson
-- next/font/google
-- next/script
-- src/app/layout.tsx
-- const metadata
-- function RootLayout
-- const viewport
-- src/components/match/BestLineCard.tsx
-- function BestLineCard
-- function Chip
-- function classeScore
-- function DvpRow
-- function GraficoBarras
-- function Metric
-- function pct
-- function ScoreBadge
-- function unidadeDe
-- src/components/match/HistoricoModal.tsx
-- function fmtData
-- ...and 14 more
-
-### src/lib/nerdytips/fonte.ts (36 member(s))
-
-- src/lib/nerdytips/fonte.js::odd
-- src/lib/nerdytips/fonte.test.cjs
-- function check
-- function fx
-- src/lib/nerdytips/fonte.ts
-- function baixarHtml
-- const BASE
-- function cabecalhosDeLiga
-- function cardPalpite
-- function celulas
-- function decodificar
-- function lerOdds
-- function mesclarDestaques
-- function numero
-- function painelStats
-- function parseBoard
-- function parseCombinada
-- function parseDestaques
-- function parsePartida
-- function parseProgresso
-- function pctDe
-- function pickClasse
-- function pickDa
-- function statusDe
-- function texto
-- ...and 11 more
 
 ### src/lib/hub/model.ts (35 member(s))
 
@@ -906,30 +877,31 @@ Generated: 2026-12-08T01:31:53.975Z
 - function tzOffsetMinutes
 - function writeCacheDb
 
-### @/lib/nerdytips/store (22 member(s))
+### src/lib/statsAvancadas.ts (23 member(s))
 
-- @/lib/nerdytips/fonte
-- @/lib/nerdytips/store
-- src/app/api/nerdytips/builder/route.ts
-- const dynamic
-- function GET
-- const maxDuration
-- src/app/api/nerdytips/destaques/route.ts
-- const dynamic
-- function GET
-- const maxDuration
-- src/app/api/nerdytips/palpites/route.ts
-- const dynamic
-- function GET
-- const maxDuration
-- src/app/api/nerdytips/partida/[id]/route.ts
-- const dynamic
-- function GET
-- const maxDuration
-- src/app/api/nerdytips/progresso/route.ts
-- const dynamic
-- function GET
-- const maxDuration
+- src/lib/hub/smStats.test.cjs
+- function linha
+- function teste
+- src/lib/hub/smStats.ts
+- function chave
+- function ladoDaLinha
+- function nomesDa
+- function num
+- const SM_TIME_STAT_NOMES
+- function statsTimeSm
+- function valorStatTimeSm
+- src/lib/statsAvancadas.test.cjs
+- function teste
+- src/lib/statsAvancadas.ts
+- const AVANCADAS_VAZIAS
+- const AVANCADO_VAZIO
+- function chave
+- function lerTimeEspn
+- const METRICAS_AVANCADAS
+- function nomesSm
+- function num
+- function statsAvancadasEspn
+- function statsAvancadasSportmonks
 
 ### src/lib/oportunidadeFiltros.ts (22 member(s))
 
@@ -956,52 +928,145 @@ Generated: 2026-12-08T01:31:53.975Z
 - const PESO_SCORE_PROB
 - const PESO_SCORE_TRUST
 
-### src/app/hub/classificacao/page.tsx (21 member(s))
+### ./useRegistrationGate-tZWv8QNJ.js (20 member(s))
 
-- @/components/hub/TabelaClassificacao
-- @/components/hub/TabelaJustica
-- @/lib/hub/justicaDados
-- @/lib/hub/standings
-- @/lib/hub/zonas
-- scripts/justica-tabela.ts
-- function main
-- src/app/api/hub/standings/route.ts
-- const dynamic
-- function GET
-- src/app/hub/classificacao/page.tsx
-- function ClassificacaoPage
-- function dataBR
-- const dynamic
-- const metadata
-- function nb
-- src/components/hub/TabelaClassificacao.tsx
-- function Forma
-- function LegendaZonas
-- function Num
-- function TabelaClassificacao
+- ./useRegistrationGate-tZWv8QNJ.js
+- function _
+- function A
+- function b
+- function E
+- function G
+- function H
+- function i
+- function L
+- function N
+- function o
+- function P
+- function s
+- function T
+- function U
+- function v
+- function V
+- function x
+- function y
+- function z
 
-### @/lib/gameread (20 member(s))
+### src/lib/fcm.ts (19 member(s))
 
-- @/lib/gameread
-- @/lib/marketTranslations
-- src/app/api/gameread/fixtures/[id]/comparison/route.ts
-- const dynamic
-- function GET
-- function round
-- src/app/api/gameread/fixtures/[id]/lines/route.ts
-- const dynamic
-- function GET
-- function pct100
-- src/app/api/gameread/fixtures/route.ts
-- const dynamic
-- function GET
-- src/app/api/gameread/props-radar/route.ts
-- const dynamic
-- function GET
-- src/app/api/gameread/teams/[id]/history/route.ts
-- const dynamic
-- function GET
-- function pairValue
+- crypto
+- function hashPass
+- function verifyPass
+- src/lib/fcm.ts
+- function accessToken
+- function b64url
+- function chaveAssina
+- const FCM_ENABLED
+- function FCM_URL
+- function fcmDiagnostico
+- const ICONE_NOTIFICACAO
+- function limparVar
+- function normalizarChavePrivada
+- function sendFcmToTokens
+- function signJwt
+- src/lib/liveAlerts.ts
+- function enviarAlertaAoVivo
+- function payloadGol
+- function payloadNativo
+
+### class Ki (16 member(s))
+
+- class Ki
+- method Ki.$
+- method Ki.constructor
+- method Ki.current
+- method Ki.h
+- method Ki.has
+- method Ki.l
+- method Ki.m
+- method Ki.p
+- method Ki.params
+- method Ki.queryParams
+- method Ki.routeParams
+- method Ki.toString
+- method Ki.u
+- method Ki.valueOf
+- function O
+
+### class Ki (16 member(s))
+
+- class Ki
+- method Ki.$
+- method Ki.constructor
+- method Ki.current
+- method Ki.h
+- method Ki.has
+- method Ki.l
+- method Ki.m
+- method Ki.p
+- method Ki.params
+- method Ki.queryParams
+- method Ki.routeParams
+- method Ki.toString
+- method Ki.u
+- method Ki.valueOf
+- function O
+
+### class Ki (16 member(s))
+
+- class Ki
+- method Ki.$
+- method Ki.constructor
+- method Ki.current
+- method Ki.h
+- method Ki.has
+- method Ki.l
+- method Ki.m
+- method Ki.p
+- method Ki.params
+- method Ki.queryParams
+- method Ki.routeParams
+- method Ki.toString
+- method Ki.u
+- method Ki.valueOf
+- function O
+
+### replica/statz/_raw/js/clubBand-Dx6mXCjF.js (16 member(s))
+
+- replica/statz/_raw/js/clubBand-Dx6mXCjF.js
+- function b
+- function c
+- function g
+- function l
+- function o
+- function p
+- ./teamColour-CabkqXob.js
+- function A
+- function b
+- function c
+- function f
+- function g
+- replica/statz/_raw/js/teamColour-CabkqXob.js::l
+- function o
+- replica/statz/_raw/js/teamColour-CabkqXob.js::t
+
+### src/components/FaixaRisco.tsx (16 member(s))
+
+- @/lib/valueBet
+- src/components/FaixaRisco.tsx
+- function estrelasDoTrust
+- function EstrelaSVG
+- function FaixaTag
+- function FaixaTagDeOdd
+- function OddJustaLinha
+- function SeloAcertos
+- function trustCor
+- function TrustEstrelas
+- function TrustNota
+- src/components/ValorEsperado.tsx
+- const EV_TITLE
+- function evCor
+- function PorqueValor
+- const STAKE_TITLE
 
 ### src/lib/alertDiff.test.cjs (16 member(s))
 
@@ -1072,20 +1137,21 @@ Generated: 2026-12-08T01:31:53.975Z
 - function scoreOf
 - function scoreOffsetDe
 
-### src/lib/fiveDollar.ts (12 member(s))
+### replica/statz/_work/js/debounce-XUmFmq0X.js (13 member(s))
 
-- src/lib/fiveDollar.ts
-- function canonico
-- function chaveNome
-- function fiveDollarFetch
-- function fiveDollarFindFixture
-- function fiveDollarFixture
-- function fiveDollarFixtures
-- function fiveDollarOdds
-- function fiveDollarTeamStats
-- const MAPEAMENTO_LIGAS
-- function nomesParecidos
-- function par
+- replica/statz/_work/js/debounce-XUmFmq0X.js
+- function ee
+- function Le
+- function M
+- function oe
+- function pe
+- function Pe
+- function Q
+- function ue
+- function ve
+- function ye
+- function z
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::W
 
 ### src/lib/kingstats.ts (12 member(s))
 
@@ -1116,6 +1182,20 @@ Generated: 2026-12-08T01:31:53.975Z
 - const FILTROS_STATUS
 - function normalizarStatus
 - function passaStatus
+
+### src/app/track-record/page.tsx (11 member(s))
+
+- @/lib/ledger/agregados
+- src/app/track-record/page.tsx
+- function Badge
+- function CurvaBanca
+- function dataCurta
+- const metadata
+- function n2
+- function pct
+- function roiLinha
+- function sinal
+- function TrackRecord
 
 ### src/lib/comboDoDia.test.cjs (11 member(s))
 
@@ -1183,6 +1263,19 @@ Generated: 2026-12-08T01:31:53.975Z
 - const text
 - const typography
 
+### src/lib/valorExibicao.ts (10 member(s))
+
+- src/lib/valorExibicao.test.cjs
+- function ok
+- src/lib/valorExibicao.ts
+- const MARGEM_ODD_JUSTA
+- const ODD_VALOR_MIN
+- function oddJustaDe
+- const PROB_VALOR_MAX
+- function r2
+- function semValor
+- function semValorPct
+
 ### test-gameread.mjs (10 member(s))
 
 - test-gameread.mjs
@@ -1195,6 +1288,42 @@ Generated: 2026-12-08T01:31:53.975Z
 - function kb
 - function label
 - function rateFromBits
+
+### class nh (9 member(s))
+
+- class nh
+- method nh.active
+- method nh.constructor
+- method nh.off
+- method nh.on
+- method nh.pause
+- method nh.resume
+- method nh.run
+- method nh.stop
+
+### class nh (9 member(s))
+
+- class nh
+- method nh.active
+- method nh.constructor
+- method nh.off
+- method nh.on
+- method nh.pause
+- method nh.resume
+- method nh.run
+- method nh.stop
+
+### src/lib/destaques.ts (9 member(s))
+
+- src/lib/destaques.ts
+- function agoraTimestamp
+- const CHANCE_MIN_DESTAQUE
+- function ehOver
+- const JANELA_DESTAQUE_HORAS
+- function mediaTotalGols
+- function montarDestaques
+- const SUSTENTA_MIN
+- function sustentaLado
 
 ### src/lib/h2hPalpite.test.cjs (9 member(s))
 
@@ -1220,46 +1349,35 @@ Generated: 2026-12-08T01:31:53.975Z
 - function zonasDaLiga
 - function zonasDeGrupo
 
-### class po (8 member(s))
+### ./teamColour-CabkqXob.js (7 member(s))
 
-- class po
-- method po.cleanExpired
-- method po.clear
-- method po.constructor
-- method po.delete
-- method po.get
-- method po.getStatus
-- method po.set
+- ./teamColour-CabkqXob.js
+- function A
+- function b
+- function c
+- function f
+- function g
+- function o
 
-### class fo (7 member(s))
+### replica/statz/_work/js/bestBet-D39-SnIU.js (7 member(s))
 
-- class fo
-- method fo.checkHealth
-- method fo.constructor
-- method fo.getMemoryUsage
-- method fo.getMetrics
-- method fo.mark
-- method fo.measure
+- replica/statz/_work/js/bestBet-D39-SnIU.js
+- function _
+- function c
+- function d
+- function e
+- function f
+- function h
 
-### src/app/api/players/[id]/last10/route.ts (7 member(s))
+### src/components/PainelCamadas.tsx (7 member(s))
 
-- @/lib/playerLast10
-- @/lib/playerMinutesAF
-- src/app/api/players/[id]/last10/route.ts
-- const dynamic
-- function GET
-- const maxDuration
-- function num
-
-### src/components/hub/TabelaJustica.tsx (7 member(s))
-
-- @/lib/hub/justica
-- src/components/hub/TabelaJustica.tsx
-- function Delta
-- function LegendaJustica
-- function num
+- src/components/PainelCamadas.tsx
+- function Barra
+- function LinhaCamada
+- function nomeDoLado
+- function PainelCamadas
 - function pct
-- function TabelaJustica
+- function pct1
 
 ### src/lib/analytics.test.cjs (7 member(s))
 
@@ -1281,6 +1399,15 @@ Generated: 2026-12-08T01:31:53.975Z
 - function num2
 - function pct
 
+### ./sportPlans-BUbGCZ4i.js (6 member(s))
+
+- ./sportPlans-BUbGCZ4i.js
+- function a
+- function i
+- function l
+- function r
+- function t
+
 ### e2e/screener.spec.ts (6 member(s))
 
 - e2e/screener.spec.ts
@@ -1298,6 +1425,15 @@ Generated: 2026-12-08T01:31:53.975Z
 - function divergencias
 - function fmt
 - function validarCampos
+
+### src/components/hub/FatoresXg.tsx (6 member(s))
+
+- @/lib/hub/fatoresXg
+- src/components/hub/FatoresXg.tsx
+- function FatoresXg
+- function Lado
+- function LinhaFator
+- function sinal
 
 ### src/lib/goalApi.ts (6 member(s))
 
@@ -1335,14 +1471,6 @@ Generated: 2026-12-08T01:31:53.975Z
 - function zafronixTournament
 - function zafronixTournaments
 
-### class vo (5 member(s))
-
-- class vo
-- method vo.cleanup
-- method vo.constructor
-- method vo.getStatus
-- method vo.init
-
 ### replica/duarteai/raw/sw.js (5 member(s))
 
 - replica/duarteai/raw/sw.js
@@ -1350,14 +1478,6 @@ Generated: 2026-12-08T01:31:53.975Z
 - function farol
 - function guardaDestino
 - function reportaClique
-
-### scripts/push-value-alerts.ts (5 member(s))
-
-- @/lib/valueAlertPush
-- scripts/push-value-alerts.ts
-- function arg
-- function flag
-- function main
 
 ### scripts/test-ligas-filter.mjs (5 member(s))
 
@@ -1398,20 +1518,6 @@ Generated: 2026-12-08T01:31:53.975Z
 - function mostrarNotificacao
 - function normalizar
 
-### scripts/hub-sync.ts (4 member(s))
-
-- scripts/hub-sync.ts
-- function arg
-- function main
-- function num
-
-### src/components/Lineup.tsx (4 member(s))
-
-- src/components/Lineup.tsx
-- function coords
-- function LineupPitch
-- function PlayerDot
-
 ### src/lib/deviceId.ts (4 member(s))
 
 - src/lib/deviceId.ts
@@ -1432,6 +1538,13 @@ Generated: 2026-12-08T01:31:53.975Z
 - function strikerFetch
 - function strikerGetPlayer
 - function strikerSearchPlayers
+
+### src/lib/textosUi.test.cjs (4 member(s))
+
+- src/lib/textosUi.test.cjs
+- function ok
+- src/lib/textosUi.ts
+- function humanizar
 
 ### eslint.config.mjs (3 member(s))
 
@@ -1476,9 +1589,25 @@ Generated: 2026-12-08T01:31:53.975Z
 
 - ./.next/dev/types/routes.d.ts
 
+### ./debounce-XUmFmq0X.js (1 member(s))
+
+- ./debounce-XUmFmq0X.js
+
 ### ./globals.css (1 member(s))
 
 - ./globals.css
+
+### ./Modal-BviuNqG0.js (1 member(s))
+
+- ./Modal-BviuNqG0.js
+
+### ./useRegistrationGate-DPA2gBvl.js (1 member(s))
+
+- ./useRegistrationGate-DPA2gBvl.js
+
+### ./useRegistrationGate-DPA2gBvl.js (1 member(s))
+
+- ./useRegistrationGate-DPA2gBvl.js
 
 ### dotenv/config (1 member(s))
 
@@ -1804,6 +1933,78 @@ Generated: 2026-12-08T01:31:53.975Z
 
 - replica/scorelab/web/fbb6bd47fe8c92e0.js
 
+### replica/statz/_raw/widget.js (1 member(s))
+
+- replica/statz/_raw/widget.js
+
+### replica/varstats/_raw/4bd1b696-f785427dddbba9fb.js (1 member(s))
+
+- replica/varstats/_raw/4bd1b696-f785427dddbba9fb.js
+
+### replica/varstats/_raw/js/1255-a61cfd06a575b673.js (1 member(s))
+
+- replica/varstats/_raw/js/1255-a61cfd06a575b673.js
+
+### replica/varstats/_raw/js/1822-1d191ee9a6d498ba.js (1 member(s))
+
+- replica/varstats/_raw/js/1822-1d191ee9a6d498ba.js
+
+### replica/varstats/_raw/js/2467-36cfb2bb0e29f7df.js (1 member(s))
+
+- replica/varstats/_raw/js/2467-36cfb2bb0e29f7df.js
+
+### replica/varstats/_raw/js/2547-7a6458e04f56b980.js (1 member(s))
+
+- replica/varstats/_raw/js/2547-7a6458e04f56b980.js
+
+### replica/varstats/_raw/js/2619-3c9e02e22d10480a.js (1 member(s))
+
+- replica/varstats/_raw/js/2619-3c9e02e22d10480a.js
+
+### replica/varstats/_raw/js/4bd1b696-f785427dddbba9fb.js (1 member(s))
+
+- replica/varstats/_raw/js/4bd1b696-f785427dddbba9fb.js
+
+### replica/varstats/_raw/js/6147-683369fab4cd3a25.js (1 member(s))
+
+- replica/varstats/_raw/js/6147-683369fab4cd3a25.js
+
+### replica/varstats/_raw/js/6394-e21a7c89d314a62e.js (1 member(s))
+
+- replica/varstats/_raw/js/6394-e21a7c89d314a62e.js
+
+### replica/varstats/_raw/js/787-db673e6aa7efdec0.js (1 member(s))
+
+- replica/varstats/_raw/js/787-db673e6aa7efdec0.js
+
+### replica/varstats/_raw/js/8153-48b4de6e65d797ba.js (1 member(s))
+
+- replica/varstats/_raw/js/8153-48b4de6e65d797ba.js
+
+### replica/varstats/_raw/js/8200-c3ace474921ab599.js (1 member(s))
+
+- replica/varstats/_raw/js/8200-c3ace474921ab599.js
+
+### replica/varstats/_raw/js/8438-966beadd2f1c5352.js (1 member(s))
+
+- replica/varstats/_raw/js/8438-966beadd2f1c5352.js
+
+### replica/varstats/_raw/js/9311-70f6123a1b97d788.js (1 member(s))
+
+- replica/varstats/_raw/js/9311-70f6123a1b97d788.js
+
+### replica/varstats/_raw/js/layout-e19e83750ba3a631.js (1 member(s))
+
+- replica/varstats/_raw/js/layout-e19e83750ba3a631.js
+
+### replica/varstats/_raw/js/page-bccdad9d95ead908.js (1 member(s))
+
+- replica/varstats/_raw/js/page-bccdad9d95ead908.js
+
+### replica/varstats/_raw/js/page-e3ab0ba39cd2d278.js (1 member(s))
+
+- replica/varstats/_raw/js/page-e3ab0ba39cd2d278.js
+
 ## God Nodes
 
 Nodes with unusually high fan-in + fan-out relative to the rest of this graph — often a sign of a shared utility, a bottleneck, or a module that has taken on too many responsibilities.
@@ -1818,12 +2019,10 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - @/lib/auth
 - @/lib/cache
 - @/lib/cronAuth
-- @/lib/engine
 - @/lib/espn
 - @/lib/hub/queries
 - @/lib/kingstats
 - @/lib/mainLeagues
-- @/lib/opportunitiesEngine
 - @/lib/providers
 - @/lib/rateLimit
 - @/lib/trackRecord
@@ -1845,9 +2044,7 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - react
 - replica/betmines/brier_benchmark.py
 - function main
-- replica/betmines/brier_blend.mjs
 - replica/sokkerpro/evidence/EV-002-bundle-main.js
-- function CQ
 - function ea
 - function fi
 - function fX
@@ -1855,28 +2052,219 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - function iX
 - function JY
 - function oX
-- function PQ
-- function Qo
 - function qY
 - function sX
 - function tX
 - function TY
 - function ur
-- function WX
-- function xd
 - replica/sokkerpro/js/chunk-Bge4cWS6.js::c
 - replica/sokkerpro/js/chunk-Bge4cWS6.js::d
 - replica/sokkerpro/js/chunk-Bge4cWS6.js::e
 - replica/sokkerpro/js/chunk-d9EBW8bw.js::a
 - replica/sokkerpro/js/chunk-d9EBW8bw.js::C
 - replica/sokkerpro/js/chunk-d9EBW8bw.js::r
+- replica/statz/_raw/js/_plugin-vue_export-helper-DlAUqK2U.js
+- replica/statz/_raw/js/_plugin-vue_export-helper-DlAUqK2U.js::_
+- replica/statz/_raw/js/app-C_noSiin.js
+- class Ki
+- replica/statz/_raw/js/BottomNav-Bdk74okE.js
+- replica/statz/_raw/js/FeatureCard-DPB5Ezzl.js
+- ./Hub-src1xh_P.js
+- ./HubAccaOfTheDayCard-HjUtEG6i.js
+- ./HubNextFixtures-AJ-q8gLg.js
+- ./HubTop10Card-BBR65q5J.js
+- ./Legacy-Dx6zuo_C.js
+- ./LinkTiles-CnCkc8UF.js
+- ./MatchHero-Df4YP6Q2.js
+- ./Matchup-DLXSqKIi.js
+- ./ModuleCard-l_XeI6YT.js
+- ./PastDueBanner-C95gPWJ9.js
+- function rs
+- replica/statz/_raw/js/Show.js
+- ./vendor-WjjG8Nmy.js
+- function da
+- function de
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::e
+- function ee
+- function Ee
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::f
+- function fe
+- function j_
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::l
+- function ld
+- function Le
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::m
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::n
+- function Ne
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::o
+- function Oe
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::p
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::q
+- function rm
+- function rr
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::t
+- function ti
+- function Ue
+- function vu
+- function wb
+- replica/statz/_work/js/_plugin-vue_export-helper-DlAUqK2U.js
+- replica/statz/_work/js/_plugin-vue_export-helper-DlAUqK2U.js::_
+- replica/statz/_work/js/accaLocale-C3eW8_Ik.js
+- replica/statz/_work/js/app-C_noSiin.js
+- class Ki
+- ./app-DLBnB-P6.js
+- replica/statz/_work/js/app-DLBnB-P6.js::c
+- replica/statz/_work/js/app-DLBnB-P6.js::f
+- replica/statz/_work/js/app-DLBnB-P6.js::i
+- class Ki
+- replica/statz/_work/js/app-DLBnB-P6.js::t
+- replica/statz/_work/js/betBuilderLeg-BqciSMCj.js
+- replica/statz/_work/js/BoostCardV2-Cgew_lJQ.js
+- replica/statz/_work/js/BottomNav-Bdk74okE.js
+- ./BottomNav-USNOSZNW.js
+- ./cards-Bw1D0fjS.js
+- replica/statz/_work/js/columns-H2yWz-MW.js
+- replica/statz/_work/js/CompetitionFixtureDrawerPicker-CTjZosu4.js
+- replica/statz/_work/js/CompetitionFixturePicker-RN-zYxdI.js
+- replica/statz/_work/js/CompPill-DCZlHjMK.js
+- replica/statz/_work/js/CsvButton-Chl9gkfh.js
+- ./Explainer-BdsqqrrS.js
+- replica/statz/_work/js/FantasyBoard-CSm6I4VK.js
+- function ss
+- ./FantasyDetailPanel-CB4QCYNq.js
+- replica/statz/_work/js/FeatureCard-CeNbykvK.js
+- replica/statz/_work/js/FeatureCard-DPB5Ezzl.js
+- ./figures-CCjohCxf.js
+- replica/statz/_work/js/FixtureBetCard-BoXOI2sL.js
+- function $e
+- ./FixtureBets-DCl1UhOA.js
+- function Ko
+- replica/statz/_work/js/FixtureWeekCard-JvQAVGlu.js
+- function ge
+- ./FormEdges-KW5sizCx.js
+- function fs
+- ./FormSquares-BAVwmupO.js
+- ./Hub-Df7f41pO.js
+- ./Hub-DiXBUmve.js
+- ./Hub-src1xh_P.js
+- ./HubAccaOfTheDayCard-DzmJor-U.js
+- ./HubAccaOfTheDayCard-HjUtEG6i.js
+- ./HubNextFixtures-AJ-q8gLg.js
+- ./HubNextFixtures-CFqkQUAs.js
+- ./HubProBanner-D-8KM_Dw.js
+- ./HubTop10Card-BBR65q5J.js
+- ./HubTop10Card-yQ_eLR3I.js
+- ./imageLibrary-mnqIv5oF.js
+- ./Index-CnLjDiXO.js
+- ./Index-CnwJMQYM.js
+- ./Index-D9QrRMN2.js
+- function pt
+- ./Index-yiSg3SPa.js
+- function P
+- ./Legacy-DeqW0DPT.js
+- ./Legacy-Dx6zuo_C.js
+- ./LinkTiles-CnCkc8UF.js
+- ./Masthead-De4aOsz4.js
+- ./MastheadRow-BGzD6lpT.js
+- ./MastheadTabs-CZNIwbwd.js
+- ./MatchHero-Df4YP6Q2.js
+- ./MatchHero-DYSAcrV4.js
+- ./Matchup-DLXSqKIi.js
+- ./Matchup-DwGz9od1.js
+- replica/statz/_work/js/Modal-BviuNqG0.js
+- ./ModuleCard-l_XeI6YT.js
+- ./MultiPicker-CZDIKPUj.js
+- ./OutrightsTable-BAGCe5mT.js
+- function ut
+- ./PastDueBanner-C95gPWJ9.js
+- function rs
+- ./PastDueBanner-VMZl-dtQ.js
+- function rs
+- ./PlayerCell-h6puHjGy.js
+- function X
+- ./playerProp-CU9j88uS.js
+- ./PlayerProps-Te4Lqau2.js
+- function zl
+- ./Players-Bmo6niPu.js
+- function js
+- ./projectionRows-CiAc_iLp.js
+- ./ProjectionsMasthead-N_6qJRbE.js
+- ./projectionsSlipStore-DIojIJYg.js
+- ./projI18n--fxbdII4.js
+- ./PromoModal-pPINqpzO.js
+- ./PromoModalCard-CKQ0oavn.js
+- ./PropCard-DV7FicIR.js
+- function Ae
+- ./ProUpgradeModal-n2As_QFF.js
+- ./QuestionsCard-BcU2IOBB.js
+- ./RegistrationGate-DRVOW7jz.js
+- ./RegistrationPrompt-DmK0eIwj.js
+- function de
+- ./Show-CQRbpPn9.js
+- ./Show-DM9npV5V.js
+- function jt
+- ./Show-DmhAa6hy.js
+- replica/statz/_work/js/Show.js
+- ./ShowV2-CMWPUDEh.js
+- ./slipLegs-B-WfFyIf.js
+- ./SportPlan-DfpHL3dl.js
+- function Rs
+- ./statHead-SxZr5ry3.js
+- ./StatTile-DH2afJrS.js
+- ./StatzTable-Cel0I6Su.js
+- function We
+- ./Top10Rows-BMBWyEfe.js
+- ./useRegistrationGate-tZWv8QNJ.js
+- ./vendor-WjjG8Nmy.js
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::_
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::B
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::C
+- function da
+- function de
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::e
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::E
+- function ee
+- function Ee
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::f
+- function fe
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::g
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::H
+- function j_
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::k
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::l
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::L
+- function ld
+- function Le
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::m
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::n
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::N
+- function Ne
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::o
+- function Oe
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::p
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::q
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::Q
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::r
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::R
+- function rm
+- function rr
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::t
+- function ti
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::u
+- function Ue
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::v
+- function vu
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::w
+- function wb
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::x
 - scripts/apitou-sync.mjs
+- scripts/fadiga-brier.ts
+- function main
+- scripts/fbref-dataset.mjs
 - scripts/import-boleiros.ts
 - scripts/rho-brier.ts
-- function main
 - scripts/rho-impacto.ts
-- src/app/api/cron/diario/route.ts
-- src/app/api/cron/live/route.ts
+- scripts/test-llm-report.ts
 - src/app/api/matches/[id]/perfil-confronto/route.ts
 - function GET
 - src/app/api/matches/[id]/stats/route.ts
@@ -1895,14 +2283,11 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - src/app/hub/classificacao/page.tsx
 - src/app/hub/liga/[id]/page.tsx
 - src/app/hub/page.tsx
-- src/app/layout.tsx
-- src/app/palpites-ia/page.tsx
 - src/app/palpites/[liga]/page.tsx
 - src/app/supertips/jogo/[id]/page.tsx
 - src/components/apitou/Ui.tsx
 - src/components/flash/GamesBoard.tsx
 - src/components/gameread/types.ts
-- src/components/kingstats/Ui.tsx
 - src/components/match/BestLineCard.tsx
 - src/components/match/DanielTipsCard.tsx
 - src/components/match/InfoTabs.tsx
@@ -1911,7 +2296,6 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - src/components/OportunidadesLista.tsx
 - src/components/Shell.tsx
 - src/components/ui.tsx
-- src/context/BetSlipContext.tsx
 - src/db/hub-schema.ts
 - src/db/schema.ts
 - src/lib/alertDiff.test.cjs
@@ -1923,36 +2307,39 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - src/lib/apitou/store.ts
 - src/lib/arbitros.test.cjs
 - src/lib/arbitros.ts
+- src/lib/ausenciasLambda.test.cjs
+- src/lib/ausenciasLambda.ts
 - src/lib/auth.ts
-- src/lib/bankers.test.cjs
 - src/lib/bankers.ts
 - src/lib/blocoAnalises.ts
 - src/lib/cache.ts
 - function cached
 - function fetchJson
 - src/lib/camadas.ts
+- src/lib/criacao.ts
 - src/lib/danielTipsScore.test.cjs
 - src/lib/danielTipsScore.ts
 - src/lib/decay.test.cjs
-- src/lib/decay.ts
 - src/lib/engine.ts
+- function analyzeMatch
+- src/lib/escanteiosRapidos.ts
 - src/lib/espn.ts
+- src/lib/fbref.ts
 - src/lib/fcm.ts
-- src/lib/firebaseClient.ts
 - src/lib/forcaAdversario.ts
 - src/lib/formaRecente.ts
-- src/lib/frequencia.ts
 - src/lib/gameread.ts
 - src/lib/h2hEngine.ts
 - src/lib/hub/amostra.ts
 - src/lib/hub/analysis.ts
+- src/lib/hub/analystReport.ts
+- src/lib/hub/analystTypes.test.cjs
+- src/lib/hub/analystTypes.ts
 - src/lib/hub/bzzoiro-hub.ts
 - src/lib/hub/cascade.ts
-- function persistFixture
 - src/lib/hub/espn-hub.ts
 - src/lib/hub/identity.ts
 - src/lib/hub/model.ts
-- function runHubModel
 - src/lib/hub/queries.ts
 - src/lib/hub/sportmonks.ts
 - src/lib/hub/standings.ts
@@ -1960,38 +2347,36 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - function getKey
 - src/lib/mainLeagues.ts
 - src/lib/mercadosPoisson.ts
+- src/lib/model.test.cjs
 - src/lib/model.ts
 - function runModel
-- src/lib/momentum.test.cjs
 - src/lib/momentum.ts
 - src/lib/motivoPick.ts
 - src/lib/nerdytips/fonte.test.cjs
 - src/lib/nerdytips/fonte.ts
 - src/lib/oportunidadeFiltros.ts
 - src/lib/opportunitiesEngine.ts
+- src/lib/padraoConsistente.ts
+- src/lib/parametrosLiga.ts
 - src/lib/perfilConfronto.ts
-- src/lib/pilares.test.cjs
 - function normName
 - src/lib/playerMinutesAF.ts
 - src/lib/playerProps.ts
 - src/lib/playerPropsCalculator.ts
 - src/lib/playerPropsEngine.test.cjs
 - src/lib/playerPropsEngine.ts
+- function calcularProp
 - src/lib/providers.ts
 - function afFetch
 - src/lib/push.ts
-- src/lib/rankingsData.ts
 - src/lib/rankingsEngine.test.cjs
 - src/lib/rankingsEngine.ts
-- src/lib/rhoOtimo.test.cjs
 - src/lib/rhoOtimo.ts
 - src/lib/riscoRotacao.test.cjs
 - src/lib/riscoRotacao.ts
 - src/lib/screener.test.cjs
 - src/lib/screener.ts
 - src/lib/screenerProps.ts
-- src/lib/seoLigas.test.cjs
-- src/lib/seoLigas.ts
 - src/lib/seoMercadoMontagem.test.cjs
 - src/lib/seoMercados.test.cjs
 - src/lib/seoMercados.ts
@@ -2003,229 +2388,501 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - src/lib/tendenciasFonte.ts
 - src/lib/tipsRadar.ts
 - src/lib/trackRecord.ts
+- src/lib/understat.test.cjs
+- src/lib/understat.ts
 - src/lib/valueBet.ts
 - src/lib/veredito.ts
-- function gerarVeredito
 - src/lib/vereditoEngine.ts
 - src/lib/winProb.ts
+- src/lib/xgCascade.test.cjs
+- src/lib/xgCascade.ts
+- src/lib/xgOfficial.ts
 - src/lib/xlsx.test.cjs
-- src/lib/xlsx.ts
-- test-gameread.mjs
 
 ## Structural Surprises
 
-- @/components/DateStrip has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/components/LeagueFilter has 21 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/components/ui has 38 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/context/AppContext has 52 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/db has 235 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/db/hub-schema has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/db/schema has 58 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/auth has 83 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/cache has 41 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/cronAuth has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/engine has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/espn has 88 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/hub/queries has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/kingstats has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/mainLeagues has 33 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/opportunitiesEngine has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/providers has 32 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/rateLimit has 40 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/trackRecord has 22 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/validate has 23 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- assert has 100 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- drizzle-orm has 207 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- drizzle-orm/pg-core has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- lucide-react has 109 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- next has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- next/link has 63 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- next/navigation has 59 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- next/server has 205 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- node:assert has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- node:assert/strict has 26 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- node:crypto has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- node:fs has 47 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- node:path has 26 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- pg has 26 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- react has 252 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/betmines/brier_benchmark.py has 21 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function main has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/betmines/brier_blend.mjs has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/sokkerpro/evidence/EV-002-bundle-main.js has 714 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function CQ has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function ea has 31 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function fi has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function fX has 21 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function io has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function iX has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function JY has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function oX has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function PQ has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function Qo has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function qY has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function sX has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function tX has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function TY has 28 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function ur has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function WX has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function xd has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/sokkerpro/js/chunk-Bge4cWS6.js::c has 32 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/sokkerpro/js/chunk-Bge4cWS6.js::d has 27 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/sokkerpro/js/chunk-Bge4cWS6.js::e has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/sokkerpro/js/chunk-d9EBW8bw.js::a has 65 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/sokkerpro/js/chunk-d9EBW8bw.js::C has 54 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- replica/sokkerpro/js/chunk-d9EBW8bw.js::r has 41 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- scripts/apitou-sync.mjs has 29 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- scripts/import-boleiros.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- scripts/rho-brier.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function main has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- scripts/rho-impacto.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/api/cron/diario/route.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/api/cron/live/route.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/api/matches/[id]/perfil-confronto/route.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function GET has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/api/matches/[id]/stats/route.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/api/matches/[id]/team-stats/route.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/api/screener/props/route.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/api/screener/route.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/api/webhooks/stripe/route.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/arbitros/[slug]/page.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/bankers/page.tsx has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/desempenho/page.tsx has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/edge/duelos/page.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/edge/page.tsx has 26 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/forebet/page.tsx has 23 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function ForebetPage has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/hub/[id]/page.tsx has 22 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/hub/classificacao/page.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/hub/liga/[id]/page.tsx has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/hub/page.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/layout.tsx has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/palpites-ia/page.tsx has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/palpites/[liga]/page.tsx has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/app/supertips/jogo/[id]/page.tsx has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/apitou/Ui.tsx has 21 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/flash/GamesBoard.tsx has 24 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/gameread/types.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/kingstats/Ui.tsx has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/match/BestLineCard.tsx has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/match/DanielTipsCard.tsx has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/match/InfoTabs.tsx has 39 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/match/MatchClient.tsx has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/nerdytips/Ui.tsx has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/OportunidadesLista.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/Shell.tsx has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/components/ui.tsx has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/context/BetSlipContext.tsx has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/db/hub-schema.ts has 40 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/db/schema.ts has 49 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/alertDiff.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/apitou/engine.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/apitou/engine.ts has 24 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/apitou/fonte.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/apitou/particoes.test.cjs has 23 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/apitou/particoes.ts has 22 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/apitou/store.ts has 38 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/arbitros.test.cjs has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/arbitros.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/auth.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/bankers.test.cjs has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/bankers.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/blocoAnalises.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/cache.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function cached has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function fetchJson has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/camadas.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/danielTipsScore.test.cjs has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/danielTipsScore.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/decay.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/decay.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/engine.ts has 30 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/espn.ts has 54 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/fcm.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/firebaseClient.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/forcaAdversario.ts has 25 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/formaRecente.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/frequencia.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/gameread.ts has 26 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/h2hEngine.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/amostra.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/analysis.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/bzzoiro-hub.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/cascade.ts has 29 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function persistFixture has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/espn-hub.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/identity.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/model.ts has 30 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function runHubModel has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/queries.ts has 35 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/sportmonks.ts has 21 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/hub/standings.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function runHubSync has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function getKey has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/mainLeagues.ts has 27 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/mercadosPoisson.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/model.ts has 41 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function runModel has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/momentum.test.cjs has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/momentum.ts has 26 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/motivoPick.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/nerdytips/fonte.test.cjs has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/nerdytips/fonte.ts has 25 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/oportunidadeFiltros.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/opportunitiesEngine.ts has 22 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/perfilConfronto.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/pilares.test.cjs has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function normName has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/playerMinutesAF.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/playerProps.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/playerPropsCalculator.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/playerPropsEngine.test.cjs has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/playerPropsEngine.ts has 40 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/providers.ts has 52 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function afFetch has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/push.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/rankingsData.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/rankingsEngine.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/rankingsEngine.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/rhoOtimo.test.cjs has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/rhoOtimo.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/riscoRotacao.test.cjs has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/riscoRotacao.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/screener.test.cjs has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/screener.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/screenerProps.ts has 24 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/seoLigas.test.cjs has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/seoLigas.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/seoMercadoMontagem.test.cjs has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/seoMercados.test.cjs has 21 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/seoMercados.ts has 27 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/smTempos.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/supertips.ts has 35 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function comparePayload has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/tendencias.test.cjs has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/tendencias.ts has 26 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/tendenciasFonte.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/tipsRadar.ts has 26 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/trackRecord.ts has 30 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/valueBet.ts has 40 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/veredito.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- function gerarVeredito has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/vereditoEngine.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/winProb.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/xlsx.test.cjs has 15 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/xlsx.ts has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
-- test-gameread.mjs has 14 connections (fan-in + fan-out) — well above the graph average of 4.6. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/components/DateStrip has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/components/LeagueFilter has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/components/ui has 39 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/context/AppContext has 52 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/db has 254 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/db/hub-schema has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/db/schema has 59 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/auth has 85 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/cache has 44 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/cronAuth has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/espn has 90 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/hub/queries has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/kingstats has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/mainLeagues has 33 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/providers has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/rateLimit has 42 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/trackRecord has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/validate has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- assert has 131 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- drizzle-orm has 226 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- drizzle-orm/pg-core has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- lucide-react has 113 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- next has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- next/link has 66 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- next/navigation has 59 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- next/server has 207 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- node:assert has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- node:assert/strict has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- node:crypto has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- node:fs has 57 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- node:path has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- pg has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- react has 256 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/betmines/brier_benchmark.py has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function main has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/sokkerpro/evidence/EV-002-bundle-main.js has 714 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ea has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function fi has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function fX has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function io has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function iX has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function JY has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function oX has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function qY has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function sX has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function tX has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function TY has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ur has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/sokkerpro/js/chunk-Bge4cWS6.js::c has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/sokkerpro/js/chunk-Bge4cWS6.js::d has 27 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/sokkerpro/js/chunk-Bge4cWS6.js::e has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/sokkerpro/js/chunk-d9EBW8bw.js::a has 65 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/sokkerpro/js/chunk-d9EBW8bw.js::C has 54 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/sokkerpro/js/chunk-d9EBW8bw.js::r has 41 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/_plugin-vue_export-helper-DlAUqK2U.js has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/_plugin-vue_export-helper-DlAUqK2U.js::_ has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/app-C_noSiin.js has 989 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- class Ki has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/BottomNav-Bdk74okE.js has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/FeatureCard-DPB5Ezzl.js has 36 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Hub-src1xh_P.js has 66 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubAccaOfTheDayCard-HjUtEG6i.js has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubNextFixtures-AJ-q8gLg.js has 29 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubTop10Card-BBR65q5J.js has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Legacy-Dx6zuo_C.js has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./LinkTiles-CnCkc8UF.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./MatchHero-Df4YP6Q2.js has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Matchup-DLXSqKIi.js has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./ModuleCard-l_XeI6YT.js has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./PastDueBanner-C95gPWJ9.js has 67 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function rs has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/Show.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./vendor-WjjG8Nmy.js has 967 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function da has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function de has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::e has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ee has 30 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Ee has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::f has 30 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function fe has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function j_ has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::l has 34 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ld has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Le has 25 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::m has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::n has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Ne has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::o has 37 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Oe has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::p has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::q has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function rm has 35 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function rr has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_raw/js/vendor-WjjG8Nmy.js::t has 27 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ti has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Ue has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function vu has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function wb has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/_plugin-vue_export-helper-DlAUqK2U.js has 164 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/_plugin-vue_export-helper-DlAUqK2U.js::_ has 163 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/accaLocale-C3eW8_Ik.js has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/app-C_noSiin.js has 989 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- class Ki has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./app-DLBnB-P6.js has 1065 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/app-DLBnB-P6.js::c has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/app-DLBnB-P6.js::f has 43 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/app-DLBnB-P6.js::i has 68 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- class Ki has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/app-DLBnB-P6.js::t has 96 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/betBuilderLeg-BqciSMCj.js has 25 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/BoostCardV2-Cgew_lJQ.js has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/BottomNav-Bdk74okE.js has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./BottomNav-USNOSZNW.js has 27 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./cards-Bw1D0fjS.js has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/columns-H2yWz-MW.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/CompetitionFixtureDrawerPicker-CTjZosu4.js has 49 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/CompetitionFixturePicker-RN-zYxdI.js has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/CompPill-DCZlHjMK.js has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/CsvButton-Chl9gkfh.js has 27 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Explainer-BdsqqrrS.js has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/FantasyBoard-CSm6I4VK.js has 59 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ss has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./FantasyDetailPanel-CB4QCYNq.js has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/FeatureCard-CeNbykvK.js has 36 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/FeatureCard-DPB5Ezzl.js has 36 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./figures-CCjohCxf.js has 37 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/FixtureBetCard-BoXOI2sL.js has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function $e has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./FixtureBets-DCl1UhOA.js has 83 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Ko has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/FixtureWeekCard-JvQAVGlu.js has 41 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ge has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./FormEdges-KW5sizCx.js has 91 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function fs has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./FormSquares-BAVwmupO.js has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Hub-Df7f41pO.js has 66 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Hub-DiXBUmve.js has 59 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Hub-src1xh_P.js has 66 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubAccaOfTheDayCard-DzmJor-U.js has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubAccaOfTheDayCard-HjUtEG6i.js has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubNextFixtures-AJ-q8gLg.js has 29 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubNextFixtures-CFqkQUAs.js has 29 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubProBanner-D-8KM_Dw.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubTop10Card-BBR65q5J.js has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./HubTop10Card-yQ_eLR3I.js has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./imageLibrary-mnqIv5oF.js has 30 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Index-CnLjDiXO.js has 36 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Index-CnwJMQYM.js has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Index-D9QrRMN2.js has 34 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function pt has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Index-yiSg3SPa.js has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function P has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Legacy-DeqW0DPT.js has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Legacy-Dx6zuo_C.js has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./LinkTiles-CnCkc8UF.js has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Masthead-De4aOsz4.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./MastheadRow-BGzD6lpT.js has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./MastheadTabs-CZNIwbwd.js has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./MatchHero-Df4YP6Q2.js has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./MatchHero-DYSAcrV4.js has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Matchup-DLXSqKIi.js has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Matchup-DwGz9od1.js has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/Modal-BviuNqG0.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./ModuleCard-l_XeI6YT.js has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./MultiPicker-CZDIKPUj.js has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./OutrightsTable-BAGCe5mT.js has 64 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ut has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./PastDueBanner-C95gPWJ9.js has 67 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function rs has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./PastDueBanner-VMZl-dtQ.js has 73 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function rs has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./PlayerCell-h6puHjGy.js has 27 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function X has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./playerProp-CU9j88uS.js has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./PlayerProps-Te4Lqau2.js has 53 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function zl has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Players-Bmo6niPu.js has 77 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function js has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./projectionRows-CiAc_iLp.js has 58 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./ProjectionsMasthead-N_6qJRbE.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./projectionsSlipStore-DIojIJYg.js has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./projI18n--fxbdII4.js has 24 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./PromoModal-pPINqpzO.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./PromoModalCard-CKQ0oavn.js has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./PropCard-DV7FicIR.js has 48 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Ae has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./ProUpgradeModal-n2As_QFF.js has 36 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./QuestionsCard-BcU2IOBB.js has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./RegistrationGate-DRVOW7jz.js has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./RegistrationPrompt-DmK0eIwj.js has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function de has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Show-CQRbpPn9.js has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Show-DM9npV5V.js has 34 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function jt has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Show-DmhAa6hy.js has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/Show.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./ShowV2-CMWPUDEh.js has 29 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./slipLegs-B-WfFyIf.js has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./SportPlan-DfpHL3dl.js has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Rs has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./statHead-SxZr5ry3.js has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./StatTile-DH2afJrS.js has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./StatzTable-Cel0I6Su.js has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function We has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./Top10Rows-BMBWyEfe.js has 34 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./useRegistrationGate-tZWv8QNJ.js has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- ./vendor-WjjG8Nmy.js has 1123 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::_ has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::B has 34 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::C has 29 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function da has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function de has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::e has 110 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::E has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ee has 30 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Ee has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::f has 179 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function fe has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::g has 87 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::H has 66 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function j_ has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::k has 48 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::l has 204 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::L has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ld has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Le has 25 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::m has 102 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::n has 139 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::N has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Ne has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::o has 217 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Oe has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::p has 95 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::q has 154 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::Q has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::r has 29 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::R has 42 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function rm has 35 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function rr has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::t has 170 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ti has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::u has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function Ue has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::v has 77 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function vu has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::w has 100 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function wb has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- replica/statz/_work/js/vendor-WjjG8Nmy.js::x has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- scripts/apitou-sync.mjs has 29 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- scripts/fadiga-brier.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function main has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- scripts/fbref-dataset.mjs has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- scripts/import-boleiros.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- scripts/rho-brier.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- scripts/rho-impacto.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- scripts/test-llm-report.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/api/matches/[id]/perfil-confronto/route.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function GET has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/api/matches/[id]/stats/route.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/api/matches/[id]/team-stats/route.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/api/screener/props/route.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/api/screener/route.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/api/webhooks/stripe/route.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/arbitros/[slug]/page.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/bankers/page.tsx has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/desempenho/page.tsx has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/edge/duelos/page.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/edge/page.tsx has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/forebet/page.tsx has 24 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function ForebetPage has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/hub/[id]/page.tsx has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/hub/classificacao/page.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/hub/liga/[id]/page.tsx has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/hub/page.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/palpites/[liga]/page.tsx has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/app/supertips/jogo/[id]/page.tsx has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/apitou/Ui.tsx has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/flash/GamesBoard.tsx has 24 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/gameread/types.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/match/BestLineCard.tsx has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/match/DanielTipsCard.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/match/InfoTabs.tsx has 39 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/match/MatchClient.tsx has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/nerdytips/Ui.tsx has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/OportunidadesLista.tsx has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/Shell.tsx has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/components/ui.tsx has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/db/hub-schema.ts has 42 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/db/schema.ts has 50 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/alertDiff.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/apitou/engine.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/apitou/engine.ts has 24 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/apitou/fonte.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/apitou/particoes.test.cjs has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/apitou/particoes.ts has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/apitou/store.ts has 38 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/arbitros.test.cjs has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/arbitros.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/ausenciasLambda.test.cjs has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/ausenciasLambda.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/auth.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/bankers.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/blocoAnalises.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/cache.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function cached has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function fetchJson has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/camadas.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/criacao.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/danielTipsScore.test.cjs has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/danielTipsScore.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/decay.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/engine.ts has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function analyzeMatch has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/escanteiosRapidos.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/espn.ts has 55 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/fbref.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/fcm.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/forcaAdversario.ts has 25 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/formaRecente.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/gameread.ts has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/h2hEngine.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/amostra.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/analysis.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/analystReport.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/analystTypes.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/analystTypes.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/bzzoiro-hub.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/cascade.ts has 30 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/espn-hub.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/identity.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/model.ts has 30 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/queries.ts has 38 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/sportmonks.ts has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/hub/standings.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function runHubSync has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function getKey has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/mainLeagues.ts has 27 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/mercadosPoisson.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/model.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/model.ts has 60 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function runModel has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/momentum.ts has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/motivoPick.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/nerdytips/fonte.test.cjs has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/nerdytips/fonte.ts has 25 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/oportunidadeFiltros.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/opportunitiesEngine.ts has 24 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/padraoConsistente.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/parametrosLiga.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/perfilConfronto.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function normName has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/playerMinutesAF.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/playerProps.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/playerPropsCalculator.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/playerPropsEngine.test.cjs has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/playerPropsEngine.ts has 43 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function calcularProp has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/providers.ts has 54 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function afFetch has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/push.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/rankingsEngine.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/rankingsEngine.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/rhoOtimo.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/riscoRotacao.test.cjs has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/riscoRotacao.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/screener.test.cjs has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/screener.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/screenerProps.ts has 24 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/seoMercadoMontagem.test.cjs has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/seoMercados.test.cjs has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/seoMercados.ts has 27 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/smTempos.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/supertips.ts has 35 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- function comparePayload has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/tendencias.test.cjs has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/tendencias.ts has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/tendenciasFonte.ts has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/tipsRadar.ts has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/trackRecord.ts has 34 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/understat.test.cjs has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/understat.ts has 24 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/valueBet.ts has 40 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/veredito.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/vereditoEngine.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/winProb.ts has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/xgCascade.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/xgCascade.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/xgOfficial.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/xlsx.test.cjs has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - function _is_msg has a self-referential "calls" edge.
 - function decode has a self-referential "calls" edge.
+- function yt has a self-referential "calls" edge.
+- function $c has a self-referential "calls" edge.
+- function bc has a self-referential "calls" edge.
+- function du has a self-referential "calls" edge.
+- function Ec has a self-referential "calls" edge.
+- function Ee has a self-referential "calls" edge.
+- function en has a self-referential "calls" edge.
+- function fc has a self-referential "calls" edge.
+- function fh has a self-referential "calls" edge.
+- function fu has a self-referential "calls" edge.
+- function gg has a self-referential "calls" edge.
+- function Hg has a self-referential "calls" edge.
+- function Hh has a self-referential "calls" edge.
+- function hu has a self-referential "calls" edge.
+- function im has a self-referential "calls" edge.
+- function jc has a self-referential "calls" edge.
+- function Jv has a self-referential "calls" edge.
+- function Kh has a self-referential "calls" edge.
+- function Ln has a self-referential "calls" edge.
+- function lo has a self-referential "calls" edge.
+- function Nn has a self-referential "calls" edge.
+- function Oo has a self-referential "calls" edge.
+- function os has a self-referential "calls" edge.
+- function Qh has a self-referential "calls" edge.
+- function Qo has a self-referential "calls" edge.
+- function Qr has a self-referential "calls" edge.
+- function rh has a self-referential "calls" edge.
+- function rr has a self-referential "calls" edge.
+- function rs has a self-referential "calls" edge.
+- function sm has a self-referential "calls" edge.
+- function su has a self-referential "calls" edge.
+- function tc has a self-referential "calls" edge.
+- function Th has a self-referential "calls" edge.
+- function ti has a self-referential "calls" edge.
+- function Vh has a self-referential "calls" edge.
+- function xh has a self-referential "calls" edge.
+- function Xn has a self-referential "calls" edge.
+- function Xp has a self-referential "calls" edge.
+- function xr has a self-referential "calls" edge.
+- function zc has a self-referential "calls" edge.
+- function zo has a self-referential "calls" edge.
+- function yt has a self-referential "calls" edge.
+- function yt has a self-referential "calls" edge.
+- function $c has a self-referential "calls" edge.
+- function bc has a self-referential "calls" edge.
+- function du has a self-referential "calls" edge.
+- function Ec has a self-referential "calls" edge.
+- function Ee has a self-referential "calls" edge.
+- function en has a self-referential "calls" edge.
+- function fc has a self-referential "calls" edge.
+- function fh has a self-referential "calls" edge.
+- function fu has a self-referential "calls" edge.
+- function gg has a self-referential "calls" edge.
+- function Hg has a self-referential "calls" edge.
+- function Hh has a self-referential "calls" edge.
+- function hu has a self-referential "calls" edge.
+- function im has a self-referential "calls" edge.
+- function jc has a self-referential "calls" edge.
+- function Jv has a self-referential "calls" edge.
+- function Kh has a self-referential "calls" edge.
+- function Ln has a self-referential "calls" edge.
+- function lo has a self-referential "calls" edge.
+- function Nn has a self-referential "calls" edge.
+- function Oo has a self-referential "calls" edge.
+- function os has a self-referential "calls" edge.
+- function Qh has a self-referential "calls" edge.
+- function Qo has a self-referential "calls" edge.
+- function Qr has a self-referential "calls" edge.
+- function rh has a self-referential "calls" edge.
+- function rr has a self-referential "calls" edge.
+- function rs has a self-referential "calls" edge.
+- function sm has a self-referential "calls" edge.
+- function su has a self-referential "calls" edge.
+- function tc has a self-referential "calls" edge.
+- function Th has a self-referential "calls" edge.
+- function ti has a self-referential "calls" edge.
+- function Vh has a self-referential "calls" edge.
+- function xh has a self-referential "calls" edge.
+- function Xn has a self-referential "calls" edge.
+- function Xp has a self-referential "calls" edge.
+- function xr has a self-referential "calls" edge.
+- function zc has a self-referential "calls" edge.
+- function zo has a self-referential "calls" edge.
 - function fatorial has a self-referential "calls" edge.
 - function fatorial has a self-referential "calls" edge.
+- function fact has a self-referential "calls" edge.
 - function fact has a self-referential "calls" edge.
 - function traduzirPick has a self-referential "calls" edge.
 - function fact has a self-referential "calls" edge.
 
 ## Open Questions
 
-- 83 node(s) have no incoming or outgoing edges (.next/dev/types/routes.d.ts, module:dotenv/config, next-env.d.ts, postcss.config.mjs, re-apitou/data-model/types.ts, replica/dumblescore/raw/js/0dca29abc4a4ce91.js, replica/dumblescore/raw/js/17e6be2d8c90b70d.js, replica/dumblescore/raw/js/236f7e5abd6f09ff.js, replica/dumblescore/raw/js/249261e921aeebba.js, replica/dumblescore/raw/js/24a5d3badb44fda2.js, ...) — dead code, an entry point, or a gap in extraction?
-- The graph has 122 disconnected components — the largest has 3677 node(s). Confirm this reflects real module boundaries rather than missed cross-file edges.
+- 105 node(s) have no incoming or outgoing edges (.next/dev/types/routes.d.ts, module:dotenv/config, next-env.d.ts, postcss.config.mjs, re-apitou/data-model/types.ts, replica/dumblescore/raw/js/0dca29abc4a4ce91.js, replica/dumblescore/raw/js/17e6be2d8c90b70d.js, replica/dumblescore/raw/js/236f7e5abd6f09ff.js, replica/dumblescore/raw/js/249261e921aeebba.js, replica/dumblescore/raw/js/24a5d3badb44fda2.js, ...) — dead code, an entry point, or a gap in extraction?
+- The graph has 148 disconnected components — the largest has 4067 node(s). Confirm this reflects real module boundaries rather than missed cross-file edges.

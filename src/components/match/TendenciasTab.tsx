@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Info, RefreshCw } from "lucide-react";
 import type { Periodo } from "@/lib/tendencias";
 import { QuentesBlock } from "./QuentesBlock";
 import { PadraoConsistenteCard } from "./PadraoConsistenteCard";
+import { Escanteios1TCard } from "./Escanteios1TCard";
 import { useTendencias, type TendenciaItem, type TendenciasResp } from "./useTendencias";
 
 /**
@@ -215,6 +216,30 @@ export function TendenciasTab({
               padrao={data.padraoConsistente?.fora ?? null}
             />
           </section>
+
+          {/* Escanteios no 1º tempo — mesmo desenho do Padrão Consistente.
+              A ESPN não publica minuto de escanteio no histórico por time
+              (ver `lib/escanteiosRapidos.ts`), por isso a linha é a de 1ºT
+              (Over 5.5), alimentada por `match_halves_cache`. */}
+          {data.escanteiosRapidos && (
+            <section
+              aria-label="Escanteios no 1º tempo"
+              className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+            >
+              <Escanteios1TCard
+                teamName={homeNome}
+                lado="casa"
+                resultado={data.escanteiosRapidos.casa}
+                meta={data.escanteiosRapidos.meta1T}
+              />
+              <Escanteios1TCard
+                teamName={awayNome}
+                lado="fora"
+                resultado={data.escanteiosRapidos.fora}
+                meta={data.escanteiosRapidos.meta1T}
+              />
+            </section>
+          )}
 
           {lista.length === 0 ? (
             <div className="rounded-2xl border border-line bg-panel p-4 text-center">
