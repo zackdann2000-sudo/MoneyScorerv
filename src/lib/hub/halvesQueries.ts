@@ -1,4 +1,4 @@
-import { inArray } from "drizzle-orm";
+import { inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { matchHalvesCache, type HalvesLado } from "@/db/schema";
 
@@ -58,6 +58,9 @@ export async function halvesTemDados(): Promise<boolean> {
     const [linha] = await db
       .select({ id: matchHalvesCache.id })
       .from(matchHalvesCache)
+      /* Linha de “tentei e o fornecedor não tinha” não aquece nada: só conta
+         como cache quente quem tem alguma estatística por tempo. */
+      .where(ne(matchHalvesCache.source, "bzzoiro:sem-dado"))
       .limit(1);
     return !!linha;
   } catch {

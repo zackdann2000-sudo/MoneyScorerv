@@ -2,7 +2,7 @@
 
 import { Flag, Zap } from "lucide-react";
 import type { ResultadoEscanteios } from "@/lib/escanteiosRapidos";
-import { rotuloOver } from "@/lib/escanteiosRapidos";
+import { MIN_AMOSTRA_ESCANTEIOS, rotuloOver } from "@/lib/escanteiosRapidos";
 import { AnelPorcentagem, BolinhasSerie } from "./AnelPorcentagem";
 
 interface Escanteios1TCardProps {
@@ -80,9 +80,23 @@ export function Escanteios1TCard({ teamName, lado, resultado, meta }: Escanteios
         </>
       ) : (
         <div className="rounded-xl border border-line bg-panel2/60 p-3 text-center">
+          {/* Duas razões diferentes, dois avisos diferentes: `total > 0` quer
+              dizer que o cache PEGOU estes jogos, mas a amostra não chega ao
+              mínimo para publicar porcentagem. Dizer “o cron não cobriu” com
+              dado na mão seria mentir sobre a base. */}
           <p className="text-[10.5px] font-bold text-mut">
-            Sem base de 1º tempo para este time — o cache do cron ainda não cobriu
-            estes jogos.
+            {resultado && resultado.total > 0 ? (
+              <>
+                Amostra curta: só <b className="text-ink">{resultado.total}</b> de{" "}
+                {MIN_AMOSTRA_ESCANTEIOS} jogos com dado de 1º tempo — sem
+                porcentagem até fechar a base.
+              </>
+            ) : (
+              <>
+                Sem base de 1º tempo para este time — o cache do cron ainda não cobriu
+                estes jogos.
+              </>
+            )}
           </p>
         </div>
       )}

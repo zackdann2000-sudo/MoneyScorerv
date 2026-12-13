@@ -18,11 +18,18 @@ export type HalvesPar = {
 export type CandidatoHalves = {
   fixtureId: number;
   espnId: string;
+  /** Vazio quando o Hub nunca viu este jogo na Bzzoiro — o sync resolve pelo nome. */
   bzzoiroEventId: string;
   league: string;
   matchDate: Date | null;
   homeEspnId: string;
   awayEspnId: string;
+  /**
+   * Nomes usados só para ACHAR o evento na Bzzoiro (`bzFindEventId`) quando
+   * `bzzoiroEventId` está vazio. Não entram na linha gravada.
+   */
+  homeName?: string;
+  awayName?: string;
 };
 
 /** Linha pronta para `INSERT` em `match_halves_cache`. */
