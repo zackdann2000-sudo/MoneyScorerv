@@ -3,7 +3,7 @@ import { FORM_JANELA } from "./formWeight";
 import { mediaPonderadaComPesos, pesosDeJogo, type OpcoesDecaimento } from "./decay";
 import { ajusteDeDesfalques, type AjusteDesfalque, type DesfalqueJogador } from "./desfalqueLambda";
 import type { AjusteRotacao } from "./riscoRotacao";
-import { ajusteDeFadiga, type AjusteFadiga } from "./fadigaCalendario";
+import { ajusteDeFadiga, emMs, type AjusteFadiga } from "./fadigaCalendario";
 import { ajusteDeAusencias, type AjusteAusencias, type ElencoDoJogo } from "./ausenciasLambda";
 import { ajusteCriacaoDoJogo, type AjusteCriacaoJogo, type CriacaoDoJogo } from "./criacao";
 import { xgMedido, type XgFonte } from "./xgCascade";
@@ -419,6 +419,62 @@ export type ComplementoModelo = {
   criacao?: CriacaoDoJogo | null;
 };
 
+/**
+ * Executa o motor estatístico preditivo puro (Poisson + ajuste Dixon-Coles) para uma partida.
+ *
+ * ## Arquitetura do cálculo
+ * 1. **Taxas base (`teamRates`):** resume o histórico de cada equipe com peso por posição
+ *    na janela recente (`FORM_JANELA`), decaimento temporal exponencial e blend gols/xG
+ *    proporcional à cobertura de xG (até 50/50 quando cobertura >= `COBERTURA_XG_CHEIA`).
+ *    Se qualquer lado tiver 0 jogos, interrompe cedo com `status: "dados_insuficientes"`.
+ * 2. **Expectativa inicial (`lambdaHome`, `lambdaAway`):**
+ *    - **Modo completo (`>= 5` jogos em ambos os lados, `dc-poisson-1.0`):** calcula forças
+ *      relativas (`forcasRelativas`) combinando 65% da taxa geral mesclada com xG e 35% do
+ *      recorte casa/fora, com regressão à média (`shrink`, `PRIOR_JOGOS = 4`) e fatores de
+ *      mando (`complemento.liga` ou padrão `1.18` / `0.92`).
+ *    - **Modo reduzido (`< 5` jogos em algum lado, `fallback_simples`):** usa média simples
+ *      cruzada entre ataque e defesa adversária multiplicada pelo mando.
+ * 3. **Camadas contextuais sobre os λ (em sequência, antes da grade):**
+ *    `H2H (últimos 7)` -> `Desfalques (sidelined)` -> `Risco de rotação` ->
+ *    `Fator Fadiga (< 4 dias de descanso)` -> `Ausências na escalação (XI)` -> `Criação (xAG/passes)`.
+ *    Ajustar os λ antes da matriz garante coerência entre todos os mercados derivados.
+ * 4. **Grade adaptativa e probabilidades:** dimensiona o teto via `gradeMaxPara`
+ *    (`GRADE_MIN = 8` até `GRADE_MAX_TETO = 40`, cauda `<= 1e-6`), multiplica as PMFs de
+ *    Poisson (`pois(x, lh) * pois(y, la)`), aplica `dcTau` (`RHO = -0.06`, exceto no fallback),
+ *    normaliza pelo total da grade e deriva 1X2, linhas de gols, BTTS, clean sheets, placares
+ *    mais prováveis, mercados extras (cartões/escanteios) e narrativa textual.
+ *
+ * @param homeName - Nome do time mandante (usado nos textos, fatores e match de fadiga/escalação).
+ * @param awayName - Nome do time visitante.
+ * @param homeGames - Histórico recente de jogos do mandante (preferencialmente do mais recente ao mais antigo).
+ * @param awayGames - Histórico recente de jogos do visitante.
+ * @param [leagueAvgGoals=2.65] - Média total de gols por jogo da liga (dividida por 2 para formar `leagueHalf`).
+ * @param [h2h] - Confrontos diretos recentes; espera `{ games }` onde cada item tem `homeScore` e `awayScore` (usa até `JANELA_H2H = 7`).
+ * @param [desfalques] - Lista de jogadores ausentes publicados (`role = sidelined`) para ajuste proporcional do ataque. Quando omitida/nula, aplica fator `1.00`.
+ * @param [opcoesDecaimento] - Configuração de referência temporal (`agora` e `meiaVidaDias`) passada a `teamRates` e usada como fallback de data no Fator Fadiga.
+ * @param [rotacao] - Ajuste pré-calculado de risco de rotação ("trap game") por proximidade de jogo decisivo.
+ * @param [complemento] - Insumos opcionais do último quilômetro:
+ * @param [complemento.escalacao] - Elenco publicado (`casa`/`fora`) com `role`, `posicao` e `gols`; evita dupla contagem de jogadores já descontados em `desfalques`.
+ * @param [complemento.liga] - Multiplicadores medidos da liga (`mandoCasa`, `mandoFora`); quando ausentes ou inválidos, usa `HOME_ADV` (`1.18`) e `AWAY_ADJ` (`0.92`).
+ * @param [complemento.dataJogo] - Data/hora da partida analisada, usada como referência de descanso no Fator Fadiga.
+ * @param [complemento.criacao] - Perfil criativo (`xAG` e passes progressivos do FBref) de ambos os lados (efeito limitado a ±6%).
+ *
+ * @returns {Analysis} Objeto completo da análise preditiva:
+ * - `status`: `"ok"` ou `"dados_insuficientes"` (quando um dos times tem 0 jogos).
+ * - `model_type`: `"dc-poisson-1.0"`, `"fallback_simples"` (`< 5` jogos) ou `"nenhum"`.
+ * - `sample`: `{ home, away, leagueAvg }` com o tamanho das amostras e média da liga usada.
+ * - `lambdaHome` / `lambdaAway`: Expectativas finais de gols (já ajustadas pelas camadas) arredondadas a 2 casas.
+ * - `xg`: `{ home, away, coverage, fonte }` com xG médio ponderado, menor cobertura entre os lados e origem do xG.
+ * - `extras`: `{ cards, corners }` com `lambda`, `sample` e probabilidades `over` nas linhas configuradas.
+ * - `probs`: Probabilidades normalizadas (`0..1`, 4 casas) de `home`, `draw`, `away`, `over05`, `over15`, `over25`, `under25`, `btts`, `homeScore`, `awayScore`, `cleanSheetHome`, `cleanSheetAway`, ou `null` sem dados.
+ * - `topScores`: Os 6 placares exatos mais prováveis (`{ score: "x-y", p }` com `p` em `%`, 1 casa decimal).
+ * - `confidence`: `"alta"` (`minSample >= 8`), `"média"` (`5..7`) ou `"baixa"` (fallback / sem dados).
+ * - `factors`: Lista de frases objetivas resumindo métricas e ajustes aplicados.
+ * - `h2hAjuste`, `desfalques`, `rotacao`, `fadiga`, `ausencias`, `criacao`: Detalhamento auditável de cada ajuste aplicado (ou `null` quando inativo/sem impacto).
+ * - `rates`: `{ home, away }` com as métricas completas calculadas por `teamRates`.
+ * - `narrative`: Textos prontos para UI (`resumo`, `mandante`, `visitante`, `decisivos`, `cenarios`, `conclusao`, `alerta`, `mercados`).
+ * - `updatedAt`: Timestamp ISO-8601 da execução do modelo.
+ */
 export function runModel(
   homeName: string,
   awayName: string,
@@ -520,10 +576,16 @@ export function runModel(
      cede 5% a mais ao adversário. Entra depois da rotação e ANTES da grade,
      pelo mesmo motivo dos outros ajustes: toda probabilidade publicada tem que
      sair coerente com o λ final. A conta mora em `lib/fadigaCalendario`. */
-  const referenciaFadiga = complemento?.dataJogo ?? opcoesDecaimento?.agora ?? undefined;
+  const referenciaFadiga =
+    emMs(complemento?.dataJogo) != null
+      ? complemento!.dataJogo!
+      : emMs(opcoesDecaimento?.agora) != null
+        ? opcoesDecaimento!.agora!
+        : Date.now();
+  const referenciaMs = emMs(referenciaFadiga);
   const ajusteFadiga = ajusteDeFadiga(
-    { time: homeName, ultimoJogo: ultimaData(homeGames) },
-    { time: awayName, ultimoJogo: ultimaData(awayGames) },
+    { time: homeName, ultimoJogo: ultimaData(homeGames, referenciaMs) },
+    { time: awayName, ultimoJogo: ultimaData(awayGames, referenciaMs) },
     referenciaFadiga,
   );
   if (ajusteFadiga.aplicado) {
@@ -656,17 +718,20 @@ export function runModel(
 }
 
 /**
- * Data do jogo mais recente da amostra — referência do Fator Fadiga.
+ * Data do jogo mais recente da amostra anterior à referência — referência do Fator Fadiga.
  *
- * Não confia na ordem do array: pega o maior timestamp válido. Histórico sem
- * data nenhuma devolve `null` (e aí a regra de descanso simplesmente não roda).
+ * Não confia na ordem do array: pega o maior timestamp válido estritamente
+ * anterior à partida analisada (`referenciaMs`), evitando que um jogo futuro
+ * mascare o último jogo real. Histórico sem data válida devolve `null`.
  */
-function ultimaData(games: HistGame[]): string | null {
+function ultimaData(games: HistGame[], referenciaMs: number | null): string | null {
   let melhor = -Infinity;
   let data: string | null = null;
   for (const g of games) {
-    const t = Date.parse(String(g?.date ?? ""));
-    if (Number.isFinite(t) && t > melhor) {
+    const t = emMs(g?.date);
+    if (t == null) continue;
+    if (referenciaMs != null && t >= referenciaMs) continue;
+    if (t > melhor) {
       melhor = t;
       data = g.date;
     }

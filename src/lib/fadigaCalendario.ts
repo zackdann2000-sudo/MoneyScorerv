@@ -39,24 +39,25 @@ export const PENALIDADE_ATAQUE_CANSADO = 0.95;
 export const BONUS_DEFESA_ADVERSARIA = 1.05;
 
 const MS_DIA = 86_400_000;
+const DATA_CIVIL_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Aceita Date, ISO, epoch ms/s — `null` quando não dá para datar. */
-function emMs(valor: unknown): number | null {
+const ehDataCivil = (valor: unknown): boolean =>
+  typeof valor === "string" && DATA_CIVIL_RE.test(valor.trim());
+
+/** Aceita Date, ISO, epoch ms/s positivos — `null` quando não dá para datar. */
+export function emMs(valor: unknown): number | null {
   if (valor == null) return null;
   if (valor instanceof Date) {
     const t = valor.getTime();
     return Number.isFinite(t) ? t : null;
   }
   if (typeof valor === "number") {
-    if (!Number.isFinite(valor)) return null;
+    if (!Number.isFinite(valor) || valor <= 0) return null;
     /* epoch em segundos (10 dígitos) vs milissegundos (13). */
     return valor < 1e12 ? valor * 1000 : valor;
   }
   if (typeof valor === "string" && valor.trim()) {
-    /* "2026-05-01" sem hora: Date.parse trata como UTC — a diferença de fuso
-       pode mover o dia em ±1. Para a regra de 4 dias isso é irrelevante, então
-       não compensamos: o valor publicado nunca fica perto da borda por acaso. */
-    const t = Date.parse(valor);
+    const t = Date.parse(valor.trim());
     return Number.isFinite(t) ? t : null;
   }
   return null;
@@ -70,8 +71,13 @@ export function diasDeDescanso(
   const jogo = emMs(ultimoJogo);
   const ref = emMs(referencia);
   if (jogo == null || ref == null) return null;
-  const dias = Math.floor((ref - jogo) / MS_DIA);
-  /* Data futura ou igual à referência: o jogo ainda não aconteceu — não é
+  /* Quando alguma ponta traz só data civil (YYYY-MM-DD), compara dias UTC
+     inteiros para evitar erro de ±1 dia por horário/fuso na borda de 4 dias. */
+  const dias =
+    ehDataCivil(ultimoJogo) || ehDataCivil(referencia)
+      ? Math.floor(ref / MS_DIA) - Math.floor(jogo / MS_DIA)
+      : Math.floor((ref - jogo) / MS_DIA);
+  /* Data futura em relação à referência: o jogo ainda não aconteceu — não é
      descanso, é dado inconsistente. Fora. */
   if (dias < 0) return null;
   return dias;
@@ -144,13 +150,14 @@ export function ajusteDeFadiga(
   fora: { time: string; ultimoJogo: string | Date | number | null | undefined },
   referencia?: string | Date | number | null,
 ): AjusteFadiga {
-  const ref = referencia ?? Date.now();
+  const ref = emMs(referencia) != null ? referencia : Date.now();
   const c = descansoDoLado(casa?.time ?? "", casa?.ultimoJogo, ref);
   const f = descansoDoLado(fora?.time ?? "", fora?.ultimoJogo, ref);
 
   /* Cada λ recebe o próprio desgaste e a defesa frouxa do adversário. */
-  const fatorCasa = +(c.fatorAtaque * f.fatorDefesa).toFixed(4);
-  const fatorFora = +(f.fatorAtaque * c.fatorDefesa).toFixed(4);
+  const fatorSeguro = (v: number): number => (Number.isFinite(v) && v > 0 ? +v.toFixed(4) : 1);
+  const fatorCasa = fatorSeguro(c.fatorAtaque * f.fatorDefesa);
+  const fatorFora = fatorSeguro(f.fatorAtaque * c.fatorDefesa);
 
   const avisos: string[] = [];
   if (c.cansado) {

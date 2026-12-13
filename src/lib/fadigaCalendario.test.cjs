@@ -148,4 +148,41 @@ assert.ok(
   "o motivo congelado precisa registrar o ajuste",
 );
 
+/* ---------------- blindagem de bordas ---------------- */
+
+// epochs numéricos não positivos não são datas válidas
+for (const ruim of [0, -1, -86400, Number.NaN, Number.POSITIVE_INFINITY]) {
+  assert.strictEqual(diasDeDescanso(ruim, "2026-05-10T00:00:00Z"), null, `epoch inválido ${ruim}`);
+}
+
+// data civil sem hora (YYYY-MM-DD) vs timestamp com hora: compara dias UTC sem perder 1 dia
+assert.strictEqual(diasDeDescanso("2026-05-01T21:00:00Z", "2026-05-05"), 4);
+assert.strictEqual(diasDeDescanso("2026-05-01", "2026-05-04T02:00:00Z"), 3);
+
+// dataJogo vazia/inválida faz fallback para opcoesDecaimento.agora em runModel
+const dataInvalida = historico();
+const comFallbackAgora = runModel("Casa", "Fora", dataInvalida.casa, dataInvalida.fora, 2.65, undefined, null, { agora: "2026-05-04" }, null, {
+  dataJogo: "",
+});
+assert.ok(comFallbackAgora.fadiga, "dataJogo vazia deve cair para opcoesDecaimento.agora");
+assert.strictEqual(comFallbackAgora.fadiga.casa.dias, 3);
+
+// jogo futuro no histórico não deve mascarar o jogo recente anterior à partida
+const comJogoFuturo = historico();
+comJogoFuturo.casa.unshift(jogo(1, 0, true, "2099-01-01"));
+const semMascara = runModel("Casa", "Fora", comJogoFuturo.casa, comJogoFuturo.fora, 2.65, undefined, null, undefined, null, {
+  dataJogo: "2026-05-04",
+});
+assert.ok(semMascara.fadiga, "jogo futuro no histórico não pode esconder o último jogo real");
+assert.strictEqual(semMascara.fadiga.casa.dias, 3);
+
+// fatores sempre finitos e positivos mesmo se referencia vier vazia/inválida
+const refInvalida = ajusteDeFadiga(
+  { time: "A", ultimoJogo: "2026-05-01" },
+  { time: "B", ultimoJogo: "2026-05-01" },
+  "",
+);
+assert.ok(Number.isFinite(refInvalida.fatorCasa) && refInvalida.fatorCasa > 0);
+assert.ok(Number.isFinite(refInvalida.fatorFora) && refInvalida.fatorFora > 0);
+
 console.log("fadigaCalendario: ok");

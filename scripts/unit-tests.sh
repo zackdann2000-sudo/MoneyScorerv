@@ -123,6 +123,7 @@ SUITES+=(
   "decay|src/lib/decay.test.cjs"
   "parametrosLiga|src/lib/parametrosLiga.test.cjs"
   "model|src/lib/model.test.cjs"
+  "gradeMaxPara|src/lib/gradeMaxPara.test.cjs"
   "blend|src/lib/blend.test.cjs"
   "rhoOtimo|src/lib/rhoOtimo.test.cjs"
   "propsXg|src/lib/propsXg.test.cjs"
