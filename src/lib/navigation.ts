@@ -74,6 +74,7 @@ export const GRUPOS: NavGroup[] = [
       { href: "/bankers", label: "Bankers (conf. 9+)", icon: Crown },
       { href: "/oportunidades", label: "Oportunidades", icon: CircleDollarSign },
       { href: "/tips-radar", label: "Tips Radar", icon: Activity },
+      { href: "/radar-mercados", label: "Radar de Mercados", icon: Swords },
       { href: "/screener", label: "Screener avançado", icon: BarChart3 },
       { href: "/gameread", label: "Props (GameRead)", icon: Radar },
       { href: "/edge", label: "Edge (picks + radar)", icon: TrendingUp },

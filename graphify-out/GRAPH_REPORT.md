@@ -1,17 +1,17 @@
 # Graph Report
 
-Generated: 2026-12-13T16:33:48.323Z
+Generated: 2026-12-13T19:11:02.538Z
 
 ## Summary
 
-- **Nodes:** 10620
-- **Edges:** 25199
-- **Communities:** 194
-- **God nodes:** 389
+- **Nodes:** 10669
+- **Edges:** 25304
+- **Communities:** 193
+- **God nodes:** 391
 
 ## Communities
 
-### ./app-DLBnB-P6.js (1314 member(s))
+### ./app-DLBnB-P6.js (1320 member(s))
 
 - replica/statz/_work/js/_plugin-vue_export-helper-DlAUqK2U.js
 - replica/statz/_work/js/_plugin-vue_export-helper-DlAUqK2U.js::_
@@ -38,7 +38,7 @@ Generated: 2026-12-13T16:33:48.323Z
 - function Z
 - ./AccaRecord-nTF6nXPy.js
 - ./AccaSheet-CIqUgTSw.js
-- ...and 1289 more
+- ...and 1295 more
 
 ### replica/statz/_raw/js/app-C_noSiin.js (1108 member(s))
 
@@ -98,7 +98,7 @@ Generated: 2026-12-13T16:33:48.323Z
 - function __vite__mapDeps
 - ...and 920 more
 
-### @/db (909 member(s))
+### @/db (921 member(s))
 
 - @/components/CtaTrial
 - @/components/DestaquesDia
@@ -125,9 +125,9 @@ Generated: 2026-12-13T16:33:48.323Z
 - @/lib/credibility
 - @/lib/cronAuth
 - @/lib/destaques
-- ...and 884 more
+- ...and 896 more
 
-### react (893 member(s))
+### react (901 member(s))
 
 - @/components/AnalyticsPageview
 - @/components/apitou/AnaliseTab
@@ -154,7 +154,7 @@ Generated: 2026-12-13T16:33:48.323Z
 - @/components/hub/AiReport
 - @/components/hub/DestaquesConfronto
 - @/components/hub/FatoresXg
-- ...and 868 more
+- ...and 876 more
 
 ### ./vendor-WjjG8Nmy.js (825 member(s))
 
@@ -388,7 +388,7 @@ Generated: 2026-12-13T16:33:48.323Z
 - function liquidada
 - ...and 167 more
 
-### node:fs (166 member(s))
+### node:fs (171 member(s))
 
 - dotenv
 - node:child_process
@@ -415,7 +415,7 @@ Generated: 2026-12-13T16:33:48.323Z
 - function flag
 - function gravarNoBanco
 - function idadeAtualMin
-- ...and 141 more
+- ...and 146 more
 
 ### src/lib/apitou/store.ts (156 member(s))
 
@@ -475,7 +475,7 @@ Generated: 2026-12-13T16:33:48.323Z
 - const PESO_H2H
 - ...and 88 more
 
-### src/lib/formaRecente.ts (84 member(s))
+### src/lib/radarMercados.ts (108 member(s))
 
 - src/lib/blocoAnalises.test.cjs
 - function check
@@ -502,7 +502,7 @@ Generated: 2026-12-13T16:33:48.323Z
 - src/lib/formaRecente.ts
 - function ajusteH2H
 - const FATOR_H2H_MAX
-- ...and 59 more
+- ...and 83 more
 
 ### src/db/schema.ts (78 member(s))
 
@@ -1398,15 +1398,6 @@ Generated: 2026-12-13T16:33:48.323Z
 - function nomeSelecao
 - function num2
 - function pct
-
-### ./sportPlans-BUbGCZ4i.js (6 member(s))
-
-- ./sportPlans-BUbGCZ4i.js
-- function a
-- function i
-- function l
-- function r
-- function t
 
 ### e2e/screener.spec.ts (6 member(s))
 
@@ -2369,6 +2360,8 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - src/lib/providers.ts
 - function afFetch
 - src/lib/push.ts
+- src/lib/radarMercados.test.cjs
+- src/lib/radarMercados.ts
 - src/lib/rankingsEngine.test.cjs
 - src/lib/rankingsEngine.ts
 - src/lib/rhoOtimo.ts
@@ -2405,35 +2398,35 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - @/components/LeagueFilter has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/components/ui has 39 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/context/AppContext has 52 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/db has 254 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/db has 258 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/db/hub-schema has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/db/schema has 59 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/db/schema has 61 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/auth has 85 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/cache has 44 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/cronAuth has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/espn has 90 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/espn has 92 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/hub/queries has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/kingstats has 18 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- @/lib/mainLeagues has 33 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- @/lib/mainLeagues has 34 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/providers has 32 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/rateLimit has 42 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/trackRecord has 22 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - @/lib/validate has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- assert has 131 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- drizzle-orm has 226 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- assert has 133 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- drizzle-orm has 231 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - drizzle-orm/pg-core has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- lucide-react has 113 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- lucide-react has 114 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - next has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - next/link has 66 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - next/navigation has 59 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- next/server has 207 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- next/server has 209 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - node:assert has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - node:assert/strict has 26 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - node:crypto has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - node:fs has 57 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - node:path has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- pg has 28 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- react has 256 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- pg has 31 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- react has 258 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - replica/betmines/brier_benchmark.py has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - function main has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - replica/sokkerpro/evidence/EV-002-bundle-main.js has 714 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
@@ -2703,7 +2696,7 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - src/lib/ausenciasLambda.ts has 15 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - src/lib/auth.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - src/lib/bankers.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
-- src/lib/blocoAnalises.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/blocoAnalises.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - src/lib/cache.ts has 23 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - function cached has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - function fetchJson has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
@@ -2761,6 +2754,8 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 - src/lib/providers.ts has 54 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - function afFetch has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - src/lib/push.ts has 20 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/radarMercados.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
+- src/lib/radarMercados.ts has 21 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - src/lib/rankingsEngine.test.cjs has 17 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - src/lib/rankingsEngine.ts has 16 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
 - src/lib/rhoOtimo.ts has 19 connections (fan-in + fan-out) — well above the graph average of 4.7. Likely a god node / hotspot worth reviewing for excessive coupling.
@@ -2885,4 +2880,4 @@ Nodes with unusually high fan-in + fan-out relative to the rest of this graph �
 ## Open Questions
 
 - 105 node(s) have no incoming or outgoing edges (.next/dev/types/routes.d.ts, module:dotenv/config, next-env.d.ts, postcss.config.mjs, re-apitou/data-model/types.ts, replica/dumblescore/raw/js/0dca29abc4a4ce91.js, replica/dumblescore/raw/js/17e6be2d8c90b70d.js, replica/dumblescore/raw/js/236f7e5abd6f09ff.js, replica/dumblescore/raw/js/249261e921aeebba.js, replica/dumblescore/raw/js/24a5d3badb44fda2.js, ...) — dead code, an entry point, or a gap in extraction?
-- The graph has 148 disconnected components — the largest has 4067 node(s). Confirm this reflects real module boundaries rather than missed cross-file edges.
+- The graph has 148 disconnected components — the largest has 4116 node(s). Confirm this reflects real module boundaries rather than missed cross-file edges.

@@ -95,6 +95,7 @@ SUITES+=(
   "screener|src/lib/screener.test.cjs"
   "screenerProps|src/lib/screenerProps.test.cjs"
   "tipsRadar|src/lib/tipsRadar.test.cjs"
+  "radarMercados|src/lib/radarMercados.test.cjs"
   "bestLine|src/lib/bestLine.test.cjs"
   "trialIntent|src/lib/trialIntent.test.cjs"
   "feedUnificado|src/lib/feedUnificado.test.cjs"
