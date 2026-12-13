@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, RefreshCw } from "lucide-react";
 import type { Periodo } from "@/lib/tendencias";
 import { QuentesBlock } from "./QuentesBlock";
+import { PadraoConsistenteCard } from "./PadraoConsistenteCard";
 import { useTendencias, type TendenciaItem, type TendenciasResp } from "./useTendencias";
 
 /**
@@ -201,6 +202,19 @@ export function TendenciasTab({
             homeNome={homeNome}
             awayNome={awayNome}
           />
+
+          <section aria-label="Padrão Consistente" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <PadraoConsistenteCard
+              teamName={homeNome}
+              lado="casa"
+              padrao={data.padraoConsistente?.casa ?? null}
+            />
+            <PadraoConsistenteCard
+              teamName={awayNome}
+              lado="fora"
+              padrao={data.padraoConsistente?.fora ?? null}
+            />
+          </section>
 
           {lista.length === 0 ? (
             <div className="rounded-2xl border border-line bg-panel p-4 text-center">

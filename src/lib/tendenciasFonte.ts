@@ -83,6 +83,12 @@ type JogoCompacto = {
   clearances?: number | null;
   shotsInsideBox?: number | null;
   shotsOutsideBox?: number | null;
+  oppShots?: number | null;
+  xgF?: number | null;
+  xgA?: number | null;
+  xgEst?: number | null;
+  oppXgEst?: number | null;
+  xgFonte?: HistGame["xgFonte"];
   xgOtF?: number | null;
   xgOtA?: number | null;
   bigChances?: number | null;
@@ -143,6 +149,12 @@ export function compactar(g: HistGame): JogoCompacto {
     clearances: g.clearances ?? null,
     shotsInsideBox: g.shotsInsideBox ?? null,
     shotsOutsideBox: g.shotsOutsideBox ?? null,
+    oppShots: g.oppShots ?? null,
+    xgF: g.xgF ?? null,
+    xgA: g.xgA ?? null,
+    xgEst: g.xgEst ?? null,
+    oppXgEst: g.oppXgEst ?? null,
+    xgFonte: g.xgFonte ?? null,
     xgOtF: g.xgOtF ?? null,
     xgOtA: g.xgOtA ?? null,
     bigChances: g.bigChances ?? null,

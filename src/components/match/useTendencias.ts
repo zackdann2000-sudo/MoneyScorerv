@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Periodo, QuentesLado, Sequencia, Tendencia } from "@/lib/tendencias";
+import type { PadraoConsistente } from "@/lib/padraoConsistente";
 
 /**
  * Hook único para `/api/matches/[id]/tendencias`.
@@ -39,6 +40,7 @@ export type TendenciasResp = {
     maxAmostra: number;
   };
   quentes: { casa: QuentesLado; fora: QuentesLado };
+  padraoConsistente?: { casa: PadraoConsistente | null; fora: PadraoConsistente | null };
   fontes: {
     casa: { origem: string; idadeMin: number | null; fonte: string; jogos: number };
     fora: { origem: string; idadeMin: number | null; fonte: string; jogos: number };

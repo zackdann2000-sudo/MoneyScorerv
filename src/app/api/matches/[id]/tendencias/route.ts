@@ -30,6 +30,7 @@ import {
   type Tendencia,
 } from "@/lib/tendencias";
 import { amostraDe, historicoDoConfronto, metaAmostra } from "@/lib/tendenciasFonte";
+import { calcularPadraoConsistente, JANELA_PADRAO_MAX } from "@/lib/padraoConsistente";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +61,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     }
     const m = matchFromSummary(sm, league, id);
 
-    const hist = await historicoDoConfronto(league, m.home, m.away, amostra);
+    const hist = await historicoDoConfronto(league, m.home, m.away, Math.max(amostra, JANELA_PADRAO_MAX));
     const casa = amostraDe(hist.casa);
     const fora = amostraDe(hist.fora);
 
@@ -77,8 +78,19 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     }));
 
     const cem = marcadas.filter((t) => t.cemPorCento).length;
-    const casaN = hist.casa.jogos.length;
-    const foraN = hist.fora.jogos.length;
+    const casaN = Math.min(hist.casa.jogos.length, amostra);
+    const foraN = Math.min(hist.fora.jogos.length, amostra);
+
+    const padraoConsistente = {
+      casa: calcularPadraoConsistente(hist.casa.jogos, {
+        teamName: m.home.name,
+        ladoProximoJogo: "casa",
+      }).principal,
+      fora: calcularPadraoConsistente(hist.fora.jogos, {
+        teamName: m.away.name,
+        ladoProximoJogo: "fora",
+      }).principal,
+    };
 
     return NextResponse.json({
       match: {
@@ -108,6 +120,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
         casa: gerarQuentes(casa, amostra),
         fora: gerarQuentes(fora, amostra),
       },
+      padraoConsistente,
       fontes: {
         casa: metaAmostra(hist.casa),
         fora: metaAmostra(hist.fora),
